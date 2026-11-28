@@ -235,21 +235,21 @@ export const SET_FX = {
   'boersen-gauner': { fx: 'geld', c: '#7FBF6E', name: 'Geldscheine' },
   'disco-kuh': { fx: 'disco', c: '#C86BFF', name: 'Disco-Fieber' },
   'raketen-esel': { fx: 'feuer', c: '#FF9A2E', name: 'Raketenglut' },
-  'piraten-papagei': { fx: 'glanz', c: '#4FB0E0', name: 'Meeresgischt' },
+  'piraten-papagei': { fx: 'wellen', c: '#4FB0E0', name: 'Meeresgischt' },
   daemonenritter: { fx: 'feuer', c: '#FF4A1C', name: 'Höllenfeuer' },
   'cyborg-hahn': { fx: 'blitz', c: '#57F5F1', name: 'Stromschlag' },
   'kuh-kaiser': { fx: 'glanz', c: '#FFD34E', name: 'Kaiserlicher Glanz' },
-  'bennet-verletzt': { fx: 'glanz', c: '#FFE98A', name: 'Sternchen' },
-  'nico-schreit': { fx: 'blitz', c: '#FF7AA8', name: 'Schallwellen' },
+  'bennet-verletzt': { fx: 'kopfweh', c: '#FFE98A', name: 'Sternchen' },
+  'nico-schreit': { fx: 'schall', c: '#FF7AA8', name: 'Schallwellen' },
   'alp-quasselt': { fx: 'stink', c: '#9AA9C4', name: 'Bla-Bla-Wolke' },
-  'mr-passt-schon': { fx: 'glanz', c: '#7FD3F0', name: 'Passt-schon-Aura' },
+  'mr-passt-schon': { fx: 'chill', c: '#7FD3F0', name: 'Passt-schon-Aura' },
   'mama-sports': { fx: 'blitz', c: '#FF5C8A', name: 'Power' },
   'dumme-kuh': { fx: 'disco', c: '#FF8AC2', name: 'Dumme Herzchen' },
-  'dickes-huhn': { fx: 'glanz', c: '#7FD3F0', name: 'Planschwasser' },
+  'dickes-huhn': { fx: 'wasser', c: '#7FD3F0', name: 'Planschwasser' },
   'bontje-lebkuchen': { fx: 'disco', c: '#FF7A5C', name: 'Zuckerglitzer' },
   'schmatz-zwillinge': { fx: 'geld', c: '#F7C34D', name: 'Krümelregen' },
   'nacht-gohan': { fx: 'feuer', c: '#FFD34E', name: 'Kampfaura' },
-  'mogli-schielt': { fx: 'glanz', c: '#B8A6FF', name: 'Schwindel' },
+  'mogli-schielt': { fx: 'spirale', c: '#B8A6FF', name: 'Schwindel' },
   'dicker-gojo': { fx: 'blitz', c: '#5C8CFF', name: 'Blaue Aura' },
   // Rüstungs-Sets
   ritter: { fx: 'glanz', c: '#E9EEF2', name: 'Ritterglanz' },
@@ -257,7 +257,7 @@ export const SET_FX = {
   astronaut: { fx: 'sterne', c: '#B8A6FF', name: 'Sternenstaub' },
   weihnachtsmann: { fx: 'schnee', c: '#FFFFFF', name: 'Schneegestöber' },
   goldkuh: { fx: 'geld', c: '#F5C542', name: 'Goldregen' },
-  pharao: { fx: 'glanz', c: '#FFD86B', name: 'Sonnenkönig' },
+  pharao: { fx: 'sonne', c: '#FFD86B', name: 'Sonnenkönig' },
 };
 const fxc = (set) => (SET_FX[set] || {}).c || '#FFD34E';
 // Hinter der Figur (viewBox 0 0 120 200, Überstand erlaubt)
@@ -280,6 +280,15 @@ export function fxBack(fx, set) {
     case 'sakura': return `<g class="fxb fx-sakura"><ellipse cx="60" cy="100" rx="56" ry="80" fill="${c}" opacity=".22"/><path d="M-6 40q30-10 50 6M126 60q-30-12-46 4" stroke="#5B3A2E" stroke-width="4" fill="none" stroke-linecap="round"/>${[[4, 38], [22, 42], [36, 44], [118, 58], [100, 56], [86, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#E07AA0" stroke-width="1.2"/>`).join('')}</g>`;
     case 'sterne': return `<g class="fxb fx-stars"><circle cx="60" cy="100" r="70" fill="#1B1640" opacity=".55"/><circle cx="60" cy="100" r="70" fill="${c}" opacity=".18"/>${[[14, 70], [100, 50], [28, 150], [106, 140], [60, 30], [84, 176], [20, 110]].map(([x, y], k) => `<circle class="st s${k % 3}" cx="${x}" cy="${y}" r="${1.4 + (k % 3) * .6}" fill="#FFFFFF"/>`).join('')}<path d="M92 22a10 10 0 1 0 8 14a8 8 0 1 1-8-14z" fill="#FFE98A"/></g>`;
     case 'schnee': return `<g class="fxb fx-snow"><ellipse cx="60" cy="100" rx="58" ry="84" fill="#BFE6FF" opacity=".22"/><path d="M-4 200q20-12 40-4t44-2t44 6v4H-4z" fill="#FFFFFF" stroke="#BFD3E0" stroke-width="2"/></g>`;
+    // v1.7.1 eigene Effekte je Figur (statt alle denselben Strahlenkranz)
+    case 'wellen': return `<g class="fxb fx-waves"><circle cx="60" cy="80" r="60" fill="#BFE6FF" opacity=".18"/><g class="wv w0"><path d="M-60 176q15-14 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0v30h-240z" fill="#3B9AD9" stroke="#2A2420" stroke-width="2"/></g><g class="wv w1"><path d="M-60 188q15-12 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0v20h-240z" fill="#7FD3F0" stroke="#2A2420" stroke-width="2"/></g><g class="ship" transform="translate(92 140)"><path d="M0 22h30l-6 10H6z" fill="#8A5A2B" stroke="#2A2420" stroke-width="2"/><path d="M15 22V0" stroke="#2A2420" stroke-width="2"/><path d="M15 2l12 14H15z" fill="#FFFFFF" stroke="#2A2420" stroke-width="1.5"/><path d="M15 2l-8 4 8 4" fill="#2A2420"/></g></g>`;
+    case 'sonne': return `<g class="fxb fx-sun"><g class="pyr" fill="#D9A441" stroke="#2A2420" stroke-width="2" stroke-linejoin="round" opacity=".85"><path d="M-14 198l26-40 26 40z"/><path d="M96 198l22-34 22 34z"/><path d="M12 158l4 40M118 164l-6 34" stroke="#B07D2A"/></g>
+      <g transform="translate(0 58)"><g class="disk"><circle cx="60" cy="40" r="62" fill="#FFD86B" opacity=".35"/><circle cx="60" cy="40" r="46" fill="#FFC23A" opacity=".6" class="glow"/><g class="wing" fill="#3B82F6" stroke="#2A2420" stroke-width="2" stroke-linejoin="round"><path d="M38 40q-26-10-52-4q20 6 24 10q-14 2-20 8q22-2 48-6z"/><path d="M82 40q26-10 52-4q-20 6-24 10q14 2 20 8q-22-2-48-6z"/></g><circle cx="60" cy="40" r="20" fill="#F5C542" stroke="#2A2420" stroke-width="2.5"/><circle cx="60" cy="40" r="12" fill="#FFE98A"/></g></g></g>`;
+    case 'kopfweh': return `<g class="fxb fx-ouch"><circle cx="60" cy="46" r="46" fill="#FFE98A" opacity=".2" class="glow"/><g class="pfl" stroke="#2A2420" stroke-width="2"><g transform="rotate(-25 14 150)"><rect x="0" y="144" width="28" height="11" rx="5" fill="#F3C9A0"/><rect x="10" y="144" width="8" height="11" fill="#E8B48A"/></g><g transform="rotate(30 106 120)"><rect x="92" y="114" width="28" height="11" rx="5" fill="#F3C9A0"/><rect x="102" y="114" width="8" height="11" fill="#E8B48A"/></g></g></g>`;
+    case 'schall': return `<g class="fxb fx-sound" fill="none" stroke="${c}" stroke-linecap="round">${[0, 1, 2, 3].map((k) => `<path class="arc a${k}" d="M84 22q20 22 0 46" stroke-width="5"/><path class="arc a${k}" d="M36 22q-20 22 0 46" stroke-width="5"/>`).join('')}</g>`;
+    case 'chill': return `<g class="fxb fx-chill"><circle cx="60" cy="110" r="70" fill="${c}" opacity=".14"/>${[0, 1, 2].map((k) => `<circle class="ring r${k}" cx="60" cy="110" r="40" fill="none" stroke="${c}" stroke-width="3"/>`).join('')}<path d="M-10 186h140" stroke="#F5E6A8" stroke-width="10" stroke-linecap="round" opacity=".7"/><g class="palm" transform="translate(110 104)"><path d="M0 84q-4-40 4-80" stroke="#8A5A2B" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M4 4q-26-6-34 10M4 4q-14-18-30-14M4 4q18-14 30-6M4 4q20 4 26 20" stroke="#3FA34D" stroke-width="6" fill="none" stroke-linecap="round"/></g></g>`;
+    case 'wasser': return `<g class="fxb fx-water"><ellipse cx="60" cy="190" rx="66" ry="14" fill="#7FD3F0" opacity=".75"/><ellipse cx="60" cy="190" rx="66" ry="14" fill="none" stroke="#2A2420" stroke-width="2"/>${[0, 1, 2].map((k) => `<ellipse class="rip p${k}" cx="60" cy="190" rx="30" ry="6" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>`).join('')}<g class="duck" transform="translate(6 168)"><path d="M0 14q2 10 16 10q14 0 14-10q-6 2-10-2q4-12-6-12q-10 0-6 10q-4 4-8 4z" fill="#F5E642" stroke="#2A2420" stroke-width="2" stroke-linejoin="round"/><path d="M2 6l-6 2 6 2" fill="#FF8A1C" stroke="#2A2420" stroke-width="1.5"/></g></g>`;
+    case 'spirale': return `<g class="fxb fx-spiral"><g class="sp"><circle cx="60" cy="90" r="78" fill="${c}" opacity=".18"/><path d="M60 90m0-6a6 6 0 1 1-6 6a14 14 0 1 1 14 14a24 24 0 1 1-24-24a36 36 0 1 1 36 36a50 50 0 1 1-50-50a66 66 0 1 1 66 66" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" opacity=".7"/></g></g>`;
     case 'glanz': return `<g class="fxb fx-shine" style="--fc:${c}"><g class="rays" opacity=".38">${Array.from({ length: 12 }, (_, k) => `<path d="M60 100L${(60 + 86 * Math.cos(k * Math.PI / 6 - 0.11)).toFixed(1)} ${(100 + 96 * Math.sin(k * Math.PI / 6 - 0.11)).toFixed(1)}L${(60 + 86 * Math.cos(k * Math.PI / 6 + 0.11)).toFixed(1)} ${(100 + 96 * Math.sin(k * Math.PI / 6 + 0.11)).toFixed(1)}z" fill="${c}"/>`).join('')}</g><ellipse cx="60" cy="100" rx="52" ry="70" fill="${c}" opacity=".22"/></g>`;
     default: return '';
   }
@@ -298,6 +307,13 @@ export function fxFront(fx, set) {
     case 'sakura': return `<g class="fxf fx-sakura">${[[14, 0], [40, 1], [70, 2], [98, 3], [26, 4], [86, 5]].map(([x, k]) => `<g class="drop d${k}" transform="translate(${x} 0)"><path d="M0 -5q5 2 4 6q-2 4-4 4q-2 0-4-4q-1-4 4-6z" fill="${c}" stroke="#E07AA0" stroke-width="1"/></g>`).join('')}</g>`;
     case 'sterne': return `<g class="fxf fx-stars" fill="#FFE98A">${[[18, 40], [104, 90], [16, 176]].map(([x, y], k) => `<path class="tw t${k}" d="M${x} ${y - 6}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z"/>`).join('')}</g>`;
     case 'schnee': return `<g class="fxf fx-snow">${[[10, 0], [34, 1], [58, 2], [84, 3], [108, 4], [22, 5], [96, 6]].map(([x, k]) => `<g class="drop d${k}" transform="translate(${x} 0)"><path d="M-4 0h8M0 -4v8M-3 -3l6 6M3 -3l-6 6" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></g>`).join('')}</g>`;
+    case 'wellen': return `<g class="fxf fx-waves">${[[10, 0], [40, 1], [84, 2], [110, 3]].map(([x, k]) => `<circle class="spr s${k}" cx="${x}" cy="182" r="${2 + (k % 2)}" fill="#FFFFFF" stroke="#7FD3F0"/>`).join('')}</g>`;
+    case 'sonne': return `<g class="fxf fx-sun" fill="#F5D27A">${[[10, 0], [30, 1], [92, 2], [110, 3], [20, 4], [100, 5]].map(([x, k]) => `<circle class="sand s${k}" cx="${x}" cy="196" r="${k % 2 ? 1.6 : 2.4}"/>`).join('')}<g class="ankh a0" transform="translate(4 70)"><path d="M6 10v16M0 14h12M6 10q-6-4-6-10q0-5 6-5q6 0 6 5q0 6-6 10" fill="none" stroke="#F5C542" stroke-width="3" stroke-linecap="round"/></g><g class="ankh a1" transform="translate(104 96)"><path d="M6 10v16M0 14h12M6 10q-6-4-6-10q0-5 6-5q6 0 6 5q0 6-6 10" fill="none" stroke="#F5C542" stroke-width="3" stroke-linecap="round"/></g></g>`;
+    case 'kopfweh': return `<g class="fxf fx-ouch"><g transform="translate(60 2) scale(1 .38)"><g class="orb"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.6s" repeatCount="indefinite"/>${[0, 1, 2, 3].map((k) => `<g transform="rotate(${k * 90}) translate(36 0) scale(1 2.6)"><path d="M0 -8l2.4 5 5.6.8-4 4 1 5.6L0 9.6-5 12.4l1-5.6-4-4 5.6-.8z" fill="${k % 2 ? '#FFE98A' : '#FFFFFF'}" stroke="#2A2420" stroke-width="1.4" stroke-linejoin="round"/></g>`).join('')}</g></g><g class="tweet" transform="translate(96 40)"><path d="M0 6q4-8 12-4q-2 8-12 4z" fill="#7FD3F0" stroke="#2A2420" stroke-width="1.5"/><path d="M12 2l4-1-3 3" fill="#FF8A1C"/></g></g>`;
+    case 'schall': return `<g class="fxf fx-sound" font-family="var(--font-head), sans-serif" font-weight="900" fill="${c}" stroke="#2A2420" stroke-width="1.5" paint-order="stroke"><text class="shout w0" x="88" y="16" font-size="16">AAH!</text><text class="shout w1" x="-6" y="34" font-size="13">!!</text></g>`;
+    case 'chill': return `<g class="fxf fx-chill" font-size="14">${[[8, 0], [104, 1], [56, 2]].map(([x, k]) => `<text class="float f${k}" x="${x}" y="150">${['👍', '😎', '🌴'][k]}</text>`).join('')}</g>`;
+    case 'wasser': return `<g class="fxf fx-water">${[[22, 0], [46, 1], [80, 2], [100, 3], [64, 4]].map(([x, k]) => `<circle class="bub b${k}" cx="${x}" cy="184" r="${3 + (k % 3)}" fill="#DDF6FF" fill-opacity=".5" stroke="#FFFFFF" stroke-width="1.5"/>`).join('')}${[0, 1].map((k) => `<path class="spl s${k}" d="M${k ? 104 : 14} 184q${k ? 6 : -6}-14 ${k ? 14 : -14}-18" stroke="#7FD3F0" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
+    case 'spirale': return `<g class="fxf fx-spiral" font-family="var(--font-head), sans-serif" font-weight="900" font-size="15" fill="#FFFFFF" stroke="#2A2420" stroke-width="1.4" paint-order="stroke">${[[6, 60, 0], [104, 44, 1], [96, 150, 2]].map(([x, y, k]) => `<text class="q q${k}" x="${x}" y="${y}">${['?', '@', '?'][k]}</text>`).join('')}</g>`;
     case 'glanz': return `<g class="fxf fx-shine" fill="#FFFFFF">${[[16, 50], [104, 40], [22, 150], [100, 160], [60, -8]].map(([x, y], k) => `<path class="tw t${k}" d="M${x} ${y - 7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${k % 2 ? c : '#FFFFFF'}"/>`).join('')}</g>`;
     default: return '';
   }

@@ -2033,11 +2033,11 @@ export function renderGame(root, ctx) {
     if (rid === meId) {
       // v0.56: du jubelst selbst – deine Figur unten rechts hüpft, das 🎉 kommt von ihr
       local.meJubAt = Date.now() + ch.payAt - 150;
-      keepFx(`<div class="cheerfx me burst" data-aim-to="@me" data-aim-anchor="center" style="animation-delay:${ch.payAt - 150}ms" aria-hidden="true">${gagHtml(avatarLookup(meId)?.outfit)}</div>`, ch.payAt + 1700, tg);
+      keepFx(`<div class="cheerfx me burst" data-aim-to="@me" data-aim-anchor="center" style="animation-delay:${ch.payAt - 150}ms;--gd:${ch.payAt - 150}ms" aria-hidden="true">${gagHtml(avatarLookup(meId)?.outfit)}</div>`, ch.payAt + 1700, tg);
     } else if (ri >= 0) {
       const pr = avatarLookup(rid);
       const inner = pr?.shop ? shopAvatarFull(pr.shop, '', pr.outfit) : `<span class="cheerhead">${avatar(v.players[ri], ri)}</span>`;
-      keepFx(`<div class="cheerfx ${rid === meId ? 'me' : ''} ${pr?.shop ? 'full' : ''}" data-aim-to="${esc(rid)}" data-aim-anchor="center" style="animation-delay:${ch.payAt - 150}ms" aria-hidden="true">${inner}${gagHtml(pr?.outfit)}</div>`, ch.payAt + 1700, tg);
+      keepFx(`<div class="cheerfx ${rid === meId ? 'me' : ''} ${pr?.shop ? 'full' : ''}" data-aim-to="${esc(rid)}" data-aim-anchor="center" style="animation-delay:${ch.payAt - 150}ms;--gd:${ch.payAt - 150}ms" aria-hidden="true">${inner}${gagHtml(pr?.outfit)}</div>`, ch.payAt + 1700, tg);
     }
   }
   // v0.52.1: Rattenrunde – wer eine Karte legt, dessen Schein fliegt verdeckt in den Topf in der Mitte

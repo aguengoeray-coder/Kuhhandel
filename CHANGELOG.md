@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v1.7.1 – Geschenk-Nachricht, eigene Set-Effekte, Gag-Fix (Alp 28.11. 20:05)
+
+- [x] **🎁 Geschenk-Nachricht:** Wer etwas geschenkt bekommt, sieht beim nächsten Öffnen „Nico hat dir … geschenkt“ – mit seiner Figur, die das Teil gleich anhat (Tabelle `shop_gifts`, `shop_gifts_seen`).
+- [x] **Eigene Hintergrund-Effekte** statt des gemeinsamen Strahlenkranzes: Pharao (Flügelsonne, Pyramiden, Wüstensand, Ankh), Bennet (Sternchen kreisen um den Kopf, Pflaster, Vögelchen), Nico (Schallwellen + „AAH!“), Mr. Passt schon (Palme, ruhige Wellenringe, 👍😎), Dickes Huhn (Planschbecken, Quietscheente, Blubberblasen), Mogli (Hypno-Spirale, ? @), Papagei (Meereswellen, Piratenschiff, Gischt).
+- [x] **Fix:** Die Gegenstands-Gags beim Jubel liefen unsichtbar zu früh ab – jetzt starten sie mit dem Jubel.
+- [x] Sammelbuch zählt wie der Server (Mythisches = Bonus, zählt nicht zu 100 %).
+- [x] Seltenheitsrahmen am Tisch deutlicher (leuchtender Rand, auch auf gleichfarbigem Platz).
+- [x] SQL `supabase/v1.7.1-geschenk-nachricht.sql`.
+
 ## v1.7.0 – Sammelbuch, Verschenken, neue Köpfe, Gags (Alp 28.11. 18:45)
 
 - [x] **📖 Sammelbuch** (Anziehen → Sammelbuch): alle Kisten-Gegenstände nach Seltenheit, fehlende gesperrt; Belohnungen einmalig bei 25 % (3 Gratis-Kisten), 50 % (250 Dublonen), 75 % (10 Gratis-Kisten), 100 % (1000 Dublonen) – serverseitig `shop_claim_book`.

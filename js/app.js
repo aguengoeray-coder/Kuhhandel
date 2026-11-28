@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '1.7.0';
+export const APP_VERSION = '1.7.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1285,6 +1285,22 @@ async function loadTitles() {
   const m = new Map(); data.forEach((r) => { if (r.user_id) m.set(r.user_id, [...(m.get(r.user_id) || []), r.title]); });
   shopTitles = m; render();
 }
+// v1.7.1 Geschenke: beim Öffnen der Startseite „🎁 Nico hat dir … geschenkt“
+async function loadGifts() {
+  const r = await sb.from('shop_gifts').select('id, from_user, item_id').eq('seen', false).order('id').limit(10).then((x) => x, () => null);
+  const list = r?.data || []; if (!list.length) return;
+  const need = [...new Set(list.map((g) => g.from_user))].filter((id) => !profiles.get(id));
+  if (need.length) { const pr = await sb.from('profiles').select('id, name, animal, color').in('id', need).then((x) => x, () => null); for (const p of pr?.data || []) profiles.set(p.id, p); }
+  showGifts(list.map((g) => ({ from: profiles.get(g.from_user)?.name || 'Jemand', item: g.item_id })));
+}
+function showGifts(gifts) { if (!gifts.length || modal || ui.screen !== 'home') return; modal = { kind: 'gift', gifts }; render(); }
+function giftBody() {
+  const g = modal.gifts; const it = (id) => BOX_ITEMS[id] || { name: id, rarity: 'gewoehnlich', slot: 'ding' };
+  const first = g[0]; const o = { ...(shopMe.outfit || {}) }; o[it(first.item).slot] = first.item; delete o.fx;
+  return `<div class="giftpop r-${it(first.item).rarity}"><div class="gp-rays"></div><div class="gp-fig">${shopAvatarFull(shopMe.active || 'noergler', 'gp-av', o)}</div>
+    <h2>🎁 Geschenk!</h2>${g.map((x) => `<p class="mtext"><b>${esc(x.from)}</b> hat dir <b class="gp-it">${esc(it(x.item).name)}</b> geschenkt.</p>`).join('')}
+    <button type="button" class="abtn primary gp-ok" data-m="giftOk">Danke! 🙌</button></div>`;
+}
 async function loadShop(force = false) {
   if (!me?.id || (!force && shopMe.state !== 'idle')) return;
   shopMe.state = 'loading';
@@ -1313,6 +1329,7 @@ async function loadShop(force = false) {
     const bs = await sb.from('shop_box_state').select('since_legend, since_epic').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ data: null }));
     shopMe.inventory = new Set((inv?.data || []).map((x) => x.item_id)); shopMe.invCount = Object.fromEntries((inv?.data || []).map((x) => [x.item_id, x.n || 1])); shopMe.outfit = wo?.data?.outfit || {}; sb.rpc('shop_box_status').then((r) => { if (r?.data) { shopMe.daily = !!r.data.daily; shopMe.freeBoxes = Number(r.data.free_boxes) || 0; } }, () => {}); sb.from('shop_wallets').select('outfit_presets').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.outfit_presets)) shopMe.presets = r.data.outfit_presets; }, () => {}); // v0.95 Outfits im Konto (ohne Spalte: Gerät)
     sb.from('shop_box_state').select('book_claimed').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.book_claimed)) shopMe.bookClaimed = r.data.book_claimed; }, () => {}); // v1.7
+    loadGifts(); // v1.7.1
     sb.from('profiles').select('id, name').neq('id', me.id).order('name').limit(60).then((r) => { if (Array.isArray(r?.data)) shopMe.friends = r.data.filter((x) => x.name); }, () => {});
     shopMe.boxState = bs?.data || { since_legend: 0, since_epic: 0 }; shopMe.boxOk = !inv?.error && Array.isArray(inv?.data);
     if (Object.keys(shopMe.outfit).length) shopOutfits.set(me.id, shopMe.outfit); else shopOutfits.delete(me.id);
@@ -2149,6 +2166,7 @@ function renderModal() {
   if (modal.kind === 'kasse') body = kasseBody();
   if (modal.kind === 'admin') body = adminBody();
   if (modal.kind === 'bugs') body = bugsBody();
+  if (modal.kind === 'gift') body = giftBody();
   if (modal.kind === 'mystats') body = `<h2>📊 Meine Statistik</h2>${myStatsBody(modal.mine)}`;
   if (modal.kind === 'stats') {
     const rows = modal.stats;
@@ -2206,7 +2224,7 @@ function renderModal() {
   el.onclick = async (e) => {
     const b = e.target.closest('[data-m]');
     if (!b) return;
-    if (b.dataset.m === 'close') { modal = null; return render(); }
+    if (b.dataset.m === 'close' || b.dataset.m === 'giftOk') { if (modal?.kind === 'gift' && !DEMO) sb.rpc('shop_gifts_seen').then(() => {}, () => {}); modal = null; return render(); }
     if (b.dataset.m === 'go') return openModal(b.dataset.v);
     if (b.dataset.m === 'push') { await togglePush(); return render(); }
     if (b.dataset.m === 'logout') { modal = null; render(); return doLogout(); }
@@ -2427,7 +2445,7 @@ function adminBody() {
 
 function demo(kind) {
   if (params.get('shopav')) shopAvatars.set('u2', params.get('shopav'));
-  if (params.get('fits')) { shopOutfits.set('u2', { brust: 'brust:goldruestung', beine: 'beine:raketenstiefel', ding: 'ding:donnerhammer' }); shopOutfits.set('u3', { ding: 'ding:gummihuhn' }); } // v0.91 Demo
+  if (params.get('fits')) { shopOutfits.set('u2', { brust: 'brust:goldruestung', beine: 'beine:raketenstiefel', ding: 'ding:donnerhammer' }); shopOutfits.set('u3', { ding: 'ding:gummihuhn' }); shopOutfits.set('u4', { kopf: 'kopf:krone', ding: 'ding:egitarre' }); ['u2', 'u3', 'u4'].forEach((id, k) => { if (!shopAvatars.get(id)) shopAvatars.set(id, ['boersen-gauner', 'opa-ratte', 'disco-kuh'][k]); }); } // v0.91 Demo
   if (params.get('titles')) { shopTitles = new Map([['u2', ['krone']], ['u3', ['rattenschwanz']], ['u4', ['geldregen']], ['u1', ['krone', 'geldregen']]]); }
   if (params.get('allav')) [['u1', 'alp-quasselt'], ['u2', 'nico-schreit'], ['u3', 'bennet-verletzt'], ['u4', 'kuh-kaiser']].forEach(([id, av]) => shopAvatars.set(id, av));
   const demoProfiles = { u1: ['Alp', 'pferd', '#1D5FC2'], u2: ['Nico', 'schwein', '#B8285F'], u3: ['Bennet', 'esel', '#0B7A68'], u4: ['Mo', 'hahn', '#B58A00'] };
@@ -2469,7 +2487,7 @@ function demo(kind) {
     ui.screen = 'playing';
     ui.game = { id: 'g0', code: 'HOFX', host: 'u1', status: 'playing', version: 5, players: demoState.players, state: demoState };
   }
-  if (params.get('modal')) { modal = { kind: params.get('modal'), pin: '4821', stats: params.get('modal') === 'stats' ? DEMO_STATS : undefined }; }
+  if (params.get('modal')) { modal = { kind: params.get('modal'), gifts: [{ from: 'Nico', item: params.get('gift') || 'ding:egitarre' }], pin: '4821', stats: params.get('modal') === 'stats' ? DEMO_STATS : undefined }; }
   if (params.get('modal') === 'mystats') modal.mine = DEMO_MYSTATS;
   if (params.get('modal') === 'kasse') modal.kasse = DEMO_KASSE;
   if (params.get('modal') === 'admin') { modal.tab = params.get('tab') || 'users'; modal.adminData = { ...ADMIN_DEMO }; modal.pwFor = params.get('pwfor') || null; modal.confirm = params.get('confirm') || null; }

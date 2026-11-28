@@ -109,9 +109,9 @@ export function renderShop(root, ctx) {
   // v1.7 Doppeltes verschenken: ab 2 Stück an einen Mitspieler
   let giftPick = null;
   const giftHtml = (id, n) => { if (n < 2 || typeof ctx.giftItem !== 'function' || !BOX_ITEMS[id]) return '';
-    if (giftPick !== id) return '<button class="wd-gift" data-gift="' + esc(id) + '">🎁 Doppeltes verschenken</button>';
+    if (giftPick !== id) return '<button class="wd-gift" data-gift="' + esc(id) + '" title="Doppeltes verschenken" aria-label="Doppeltes verschenken">🎁</button>';
     const ps = (typeof ctx.friends === 'function' ? ctx.friends() : []) || [];
-    return '<div class="wd-giftto"><small>An wen?</small>' + (ps.length ? ps.map((f) => '<button data-giftto="' + esc(f.id) + '">' + esc(f.name) + '</button>').join('') : '<small>Noch keine Mitspieler gefunden.</small>') + '<button class="x" data-gift="">✕</button></div>'; };
+    return '<div class="wd-giftto"><small>🎁 Doppeltes verschenken – an wen?</small>' + (ps.length ? ps.map((f) => '<button data-giftto="' + esc(f.id) + '">' + esc(f.name) + '</button>').join('') : '<small>Noch keine Mitspieler gefunden.</small>') + '<button class="x" data-gift="">✕</button></div>'; };
   const savePresets = () => { try { localStorage.setItem(PKEY, JSON.stringify(presets)); } catch { /* privat/gesperrt: nur für diese Sitzung */ } if (typeof ctx.savePresets === 'function') ctx.savePresets([0, 1, 2].map((k) => presets[k] || null)); };
   // v0.91 Kuh-Kiste + Garderobe
   let inventory = new Set(ctx.inventory || []);
@@ -255,11 +255,11 @@ export function renderShop(root, ctx) {
   };
   // v1.7 Sammelbuch: alle Kisten-Gegenstände, fehlende als Schatten, Belohnungen bei 25/50/75/100 %
   const BOOK = [[25, '3 📦 Gratis-Kisten'], [50, '250 ' + DUB], [75, '10 📦 Gratis-Kisten'], [100, '1000 ' + DUB]];
-  const bookHtml = () => { const all = Object.keys(BOX_ITEMS); const have = all.filter((id) => inventory.has(id)).length; const pct = Math.floor(have * 100 / all.length);
+  const bookHtml = () => { const all = Object.keys(BOX_ITEMS).filter((id) => !BOX_ITEMS[id].forge); /* v1.7.1 wie der Server: Mythisches (nur Schmiede) zählt nicht, ist Bonus */ const have = all.filter((id) => inventory.has(id)).length; const pct = Math.floor(have * 100 / all.length);
     const got = new Set(typeof ctx.bookClaimed === 'function' ? ctx.bookClaimed() : []);
     const lv = BOOK.map(([l, t]) => '<div class="bk-lv' + (got.has(l) ? ' done' : pct >= l ? ' ready' : '') + '"><b>' + l + ' %</b><span>' + t + '</span>' + (got.has(l) ? '<i>✓</i>' : pct >= l ? '<button data-book="' + l + '" ' + (busy ? 'disabled' : '') + '>Abholen</button>' : '<i>🔒</i>') + '</div>').join('');
-    const grp = ['mythisch', 'legendaer', 'episch', 'selten', 'gewoehnlich'].map((r) => { const ids = all.filter((id) => BOX_ITEMS[id].rarity === r); const h = ids.filter((id) => inventory.has(id)).length;
-      return '<h4 class="bk-h r-' + r + '">' + esc(RNAME[r] || r) + ' <small>' + h + '/' + ids.length + '</small></h4><div class="wd-grid bk-grid">' + ids.map((id) => '<button class="wd-cell r-' + r + (inventory.has(id) ? '' : ' locked') + '" data-part="' + esc(id) + '" data-bookitem="1">' + itemThumb(id) + '<small>' + esc(BOX_ITEMS[id].name) + '</small></button>').join('') + '</div>'; }).join('');
+    const grp = ['mythisch', 'legendaer', 'episch', 'selten', 'gewoehnlich'].map((r) => { const ids = Object.keys(BOX_ITEMS).filter((id) => BOX_ITEMS[id].rarity === r); const h = ids.filter((id) => inventory.has(id)).length;
+      return '<h4 class="bk-h r-' + r + '">' + esc(RNAME[r] || r) + ' <small>' + h + '/' + ids.length + (r === 'mythisch' ? ' · Bonus, nur aus der Schmiede' : '') + '</small></h4><div class="wd-grid bk-grid">' + ids.map((id) => '<button class="wd-cell r-' + r + (inventory.has(id) ? '' : ' locked') + '" data-part="' + esc(id) + '" data-bookitem="1">' + itemThumb(id) + '<small>' + esc(BOX_ITEMS[id].name) + '</small></button>').join('') + '</div>'; }).join('');
     return '<div class="bk"><div class="bk-top"><b>📖 ' + have + ' / ' + all.length + '</b><div class="bk-bar"><i style="width:' + pct + '%"></i></div><b>' + pct + ' %</b></div><div class="bk-lvs">' + lv + '</div>' + grp + '</div>'; };
   const tierLabel = { selten: 'Selten', episch: 'Episch', legendaer: 'Legendär', kult: 'Kult' };
   // v0.92 Bühne links: deine Figur (oder die Anprobe) groß im Spot
