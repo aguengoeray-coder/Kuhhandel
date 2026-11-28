@@ -158,12 +158,18 @@ function render() {
   const KEEP = ['.mbox', '.games-list', '.news'];
   const kept = KEEP.map((sel) => { const el = document.querySelector(sel); return el ? el.scrollTop : 0; });
   const snapAll = document.querySelector('.stage') ? null : snapScroll(app); // v0.99 alle Scroll-Fenster
-  renderInner();
+  // v1.9 (Alp): Während man in einem Fenster tippt (Fehler melden, Spruch …), nicht neu zeichnen – sonst springt auf dem iPhone die Tastatur weg
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && /^(text|search|password|number|)$/.test(ae.type || ''))) && ae.closest('.mbox, .shop-overlay')) {
+    if (!ui.renderLater) { ui.renderLater = true; ae.addEventListener('blur', () => { ui.renderLater = false; setTimeout(render, 0); }, { once: true }); }
+    ui.keepModal = true; // Spiel/Startseite zeichnen weiter, nur das Fenster mit dem Textfeld bleibt stehen
+  }
+  try { renderInner(); } finally { ui.keepModal = false; }
   KEEP.forEach((sel, i) => { const el = document.querySelector(sel); if (el && kept[i]) el.scrollTop = kept[i]; });
   if (snapAll) restoreScroll(app, snapAll);
 }
 function renderInner() {
-  renderModal();
+  if (!ui.keepModal) renderModal();
   let ver = document.getElementById('appver');
   if (!ver) { ver = document.createElement('div'); ver.id = 'appver'; document.body.appendChild(ver); }
   ver.textContent = `v${APP_VERSION}`;
@@ -2324,7 +2330,7 @@ function renderModal() {
   // v1.1 Admin: Dublonen / Gratis-Kisten verschenken
   el.querySelectorAll('form.bugform').forEach((f) => {
     f.t.oninput = () => { modal.bugDraft = f.t.value; };
-    f.onsubmit = async (e) => { e.preventDefault(); const t = String(f.t.value || '').trim(); if (!t) return; modal.okMsg = ''; modal.error = '';
+    f.onsubmit = async (e) => { e.preventDefault(); const t = String(f.t.value || '').trim(); if (!t) return; f.t.blur(); modal.okMsg = ''; modal.error = '';
       if (DEMO) { modal.bugs = [{ id: Date.now(), name: me?.name || 'Du', text: t, context: bugCtx(), votes: [], done: false, created_at: new Date().toISOString() }, ...(modal.bugs || [])]; modal.bugDraft = ''; modal.okMsg = 'Danke! Steht jetzt in der Liste.'; return render(); }
       const { error } = await sb.rpc('feedback_add', { p_text: t, p_context: bugCtx() });
       if (error) { modal.error = String(error.message || 'Hat nicht geklappt.').replace(/^.*?:\s*/, ''); return render(); }
@@ -2494,7 +2500,7 @@ function demo(kind) {
   if (params.get('punch')) { ui.isAdmin = true; setTimeout(() => showPunch(params.get('pfrom') || 'u1', params.get('punch')), 300); } // Screenshots: Prügel-Animation
   if (kind === 'login' || kind === 'create') { ui.screen = 'login'; auth.mode = kind === 'create' ? 'create' : 'login'; me.name = ''; return render(); }
   if (params.get('react')) reactions.set(params.get('react'), { text: params.get('rtext') === 'ehrlich' ? EHRLICH : params.get('rtext') === 'unehrlich' ? UNEHRLICH : params.get('rtext') === 'mehr' ? REACTIONS[2] : params.get('rtext') === 'lach' ? '😂' : params.get('rtext') === 'nico' ? 'Nico, schrei nicht!' : 'Bluff!', from: params.get('reactfrom') || null, until: Date.now() + 600000 });
-  if (params.get('pick')) gameLocal.reactTo = params.get('pick');
+  if (params.get('pick')) gameLocal.reactTo = params.get('pick'); if (params.get('rptab')) gameLocal.rpTab = params.get('rptab');
   if (params.get('score')) gameLocal.scoreOpen = params.get('score');
   if (params.get('oldv')) versions = { u3: '0.11.0' };
   if (params.get('admin')) ui.isAdmin = true;

@@ -6,6 +6,12 @@
 - [x] **Die turnende Linda** (Flamingo im Turnanzug, Bein hoch, Turnband) – Effekt „Turnband“: schwingende Bänder, Glitzer, 10,0.
 - [x] **Die quengelnde Nila** (Schildkröte mit Panzer, Tränen, Schmollmund) – Effekt „Quengelwolke“: Regenwolke, „Menno!“, „Will aber!“, „Nööö!“.
 - [x] Alle drei als Kult-Figuren für 50 Dublonen; SQL `supabase/v1.9-neue-figuren.sql` (Preis + Auswahl).
+- [x] **Flüssiger am Tisch:** neuer Standard „Ruhig“ – Mitspieler-Figuren und ihre Effekte stehen still (bleiben sichtbar), nur deine Figur bewegt sich; Jubel/Gags laufen weiter. Umstellbar unter Aussehen → Effekte am Tisch (Ruhig / Alle bewegt / Nur meine / Aus).
+- [x] **Kuhhandel:** deine Sets stehen beim Antworten wieder mittig über der Hand (nicht rechts im Kasten).
+- [x] **💬-Fenster:** breiter, Sprüche in 3 Spalten, Aktionen in einer Reihe – alles ohne Scrollen.
+- [x] **Bieten:** über deinem Geld steht, was nach dem Bezahlen übrig bliebe („bei 130: 100 übrig“, ohne Wechselgeld gerechnet) bzw. „reicht nicht“.
+- [x] **Siegertreppchen:** Höhe nur nach Punkten – Platz 3 ist nie mehr höher als Platz 2.
+- [x] **Fehler melden:** Beim Tippen wird das Fenster nicht mehr neu gezeichnet (auf dem iPhone sprang die Tastatur weg und es wirkte abgestürzt).
 
 ## v1.8.0 – Statistik für alle, mehr Highlights, eigene Effekte (Alp 28.11. 21:28)
 

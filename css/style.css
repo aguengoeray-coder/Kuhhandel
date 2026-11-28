@@ -4765,3 +4765,33 @@ table.stats tr.tap:active td { background: #F3F1EA; }
 .fx-whine .mm { animation: fxpop 3s ease-out infinite; } .fx-whine .m1 { animation-delay: -1s; } .fx-whine .m2 { animation-delay: -2s; }
 .sa-body .ribbon { animation: fxsway 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 100%; }
 @media (prefers-reduced-motion: reduce) { .fx-gym *, .fx-band *, .fx-whine *, .sa-body .ribbon { animation: none !important; } }
+/* v1.9 (Alp): Podest-Höhe richtet sich nur nach den Punkten – Symbole in einer Zeile, damit Platz 3 nie höher wird als Platz 2 */
+.pods.grow .pod .picons { flex-wrap: nowrap; max-width: 100%; overflow: hidden; }
+.pods.grow .pod .picons .ci { flex: 0 1 18px; min-width: 10px; }
+.pods.grow .pod .pblock { min-height: calc(60px + var(--sh, 1) * 56px) !important; }
+@media (max-height: 500px) { .pods.grow .pod .pblock { min-height: calc(54px + var(--sh, 1) * 44px) !important; } }
+/* v1.9 (Alp): 💬-Fenster – alles auf einen Blick, ohne Scrollen (breiter, 3 Spalten, kompaktere Knöpfe) */
+.reactpick.v3 { width: 640px; top: 8px; max-height: calc(100% - 16px); gap: 6px; padding-top: 8px; padding-bottom: 8px; }
+.reactpick.v3 .rp-tabs button { padding-top: 5px; padding-bottom: 5px; }
+.reactpick.v3 .rp-says { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.reactpick.v3 .rp-says button { min-height: 30px; padding: 3px 6px; font-size: 12px; line-height: 1.15; }
+.reactpick.v3 .rp-says.own { margin-bottom: 4px; }
+.reactpick.v3 .rp-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.reactpick.v3 .rp-tile { padding: 5px 3px 4px; border-radius: 10px; }
+.reactpick.v3 .rp-tile i { font-size: 20px; }
+.reactpick.v3 .rp-tile b { font-size: 11px; }
+.reactpick.v3 .rp-tile small { font-size: 10px; }
+.reactpick.v3 .rp-emogrid { gap: 4px; }
+.reactpick.v3 .rp-lbl, .reactpick.v3 .rp-tip { margin: 2px 0; font-size: 11.5px; }
+/* v1.9 (Alp): eigene Sets auch beim Kuhhandel-Antworten wie immer mittig über der Hand (nicht rechts im Kasten) */
+.stage:has(.tduel.respond) .mysets { left: 50%; right: auto; translate: -50% 0; bottom: 55px; flex-wrap: nowrap; max-width: none; border-radius: 999px; padding: 3px 8px 3px 10px; }
+.stage:has(.tduel.respond) .mysets small { width: auto; margin-bottom: 0; }
+@media (max-height: 500px) { .stage:has(.tduel.respond) .tcenter > .tduel { zoom: calc(var(--bzt, 1) * .86); } }
+/* v1.9 Rest nach dem Bezahlen beim Bieten */
+.stage .fan-wrap .fansum, .fansum { position: relative; }
+.stage .fan-wrap .fansum .fanrest, .fansum .fanrest { position: absolute; bottom: calc(100% + 4px); left: 0; translate: 0 0; z-index: 6; white-space: nowrap; font: 700 11px/1.2 var(--font-head); font-style: normal; color: #fff; background: rgba(43,47,54,.85); padding: 2px 7px; border-radius: 999px; }
+.fansum .fanrest.no { background: #C8243A; }
+/* v1.9 (Alp): Spiel ruckelt – Standard „Ruhig“: Mitspieler-Figuren und ihre Effekte stehen still (bleiben sichtbar), nur deine Figur bewegt sich; Jubel/Gags laufen weiter */
+html[data-fx="ruhig"] .stage .prow .shop-avatar-full, html[data-fx="ruhig"] .stage .prow .shop-avatar-full *, html[data-fx="ruhig"] .stage .prow .seatfig::before, html[data-fx="ruhig"] .stage .prow .seatfig::after { animation-play-state: paused !important; }
+html[data-fx="ruhig"] .stage .prow .shop-avatar { animation-play-state: paused !important; }
+html[data-fx="ruhig"] .stage .prow .shop-avatar * { animation-play-state: paused !important; }
