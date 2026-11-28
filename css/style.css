@@ -4704,3 +4704,51 @@ html[data-fx="aus"] .prow :is(.seatfig)::before, html[data-fx="aus"] .prow .seat
 .fx-waves .spr { animation: fxsplash 1.4s ease-out infinite; transform-box: fill-box; transform-origin: 50% 100%; } .fx-waves .s1 { animation-delay: .35s; } .fx-waves .s2 { animation-delay: .7s; } .fx-waves .s3 { animation-delay: 1.05s; }
 @media (prefers-reduced-motion: reduce) { .fx-waves * { animation: none !important; } }
 .shop-avatar-full .fx-ouch g[transform], .shop-avatar-full .fx-ouch .orb, .shop-avatar-full .fx-sun g[transform] { transform-box: view-box; transform-origin: 0 0; }
+/* v1.8 Statistik für alle */
+.mys-who { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 8px; }
+.mys-who button { border: 2px solid #E4DFD3; background: #fff; border-radius: 999px; padding: 4px 12px; font: 700 13px var(--font-head); color: var(--ink); cursor: pointer; }
+.mys-who button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.mys-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.mys-badges span { background: linear-gradient(180deg, #FFE98A, #F5C542); border: 2px solid #2A2420; border-radius: 999px; padding: 2px 10px; font: 800 12px var(--font-head); color: #2A2420; }
+.mys h3 small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.mys-riv { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mys-riv > div:not(.tag) { display: flex; align-items: center; gap: 8px; background: #F3F1EA; border-radius: 10px; padding: 6px 10px; }
+.mys-riv > div span { font: 800 15px var(--font-head); font-variant-numeric: tabular-nums; }
+.mys-riv > div.up span { color: #2F8F4E; } .mys-riv > div.down span { color: #C8243A; }
+.mys-riv .tag { font-size: 12.5px; padding: 4px 8px; border-radius: 8px; background: #FFF4D6; }
+table.stats tr.tap { cursor: pointer; }
+table.stats tr.tap:active td { background: #F3F1EA; }
+/* v1.8 eigene Set-Effekte (vorher geteilt) */
+.fxf .drop { animation: fxfall 3s linear infinite; }
+.fx-gold .glow, .fx-hearts .glow, .fx-orbs .glow { animation: fxsunpulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.fx-gold .ringg { animation: fxspin 10s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; } @keyframes fxbeam { 50% { opacity: .2; } }
+.fx-gold g[transform], .fx-gold .beams path, .fx-orbs g[transform], .fx-orbs .orb2 { transform-box: view-box; transform-origin: 0 0; }
+.fx-gold .tw, .fx-rocket .star { animation: fxtw 1.4s ease-in-out infinite; } .fx-gold .t1, .fx-rocket .s1 { animation-delay: -.5s; } .fx-gold .t2, .fx-rocket .s2 { animation-delay: -.9s; } .fx-rocket .s3 { animation-delay: -1.1s; }
+.fx-stock .line { stroke-dasharray: 100; animation: fxdraw 3s ease-out infinite; } @keyframes fxdraw { 0% { stroke-dashoffset: 100; } 60%, 100% { stroke-dashoffset: 0; } }
+.fx-stock .arrow { animation: fxbeam 3s ease-in-out infinite; }
+.fx-stock .tick { animation: fxrise 3.6s ease-out infinite; } .fx-stock .k1 { animation-delay: -1.2s; } .fx-stock .k2 { animation-delay: -2.4s; }
+.fx-crook .spot { animation: fxbeam 2.4s ease-in-out infinite; }
+.fx-crook .dol { animation: fxwobble 1.6s ease-in-out infinite; } .fx-crook .d1 { animation-delay: -.5s; } .fx-crook .d2 { animation-delay: -1s; }
+.fx-crook .bill { animation: fxrise 2.2s ease-out infinite; } .fx-crook .b1 { animation-delay: -1.1s; }
+.fx-rocket .speed { animation: fxspeed .6s linear infinite; } .fx-rocket .sp1 { animation-delay: -.15s; } .fx-rocket .sp2 { animation-delay: -.3s; } .fx-rocket .sp3 { animation-delay: -.45s; }
+@keyframes fxspeed { 0% { translate: 0 -30px; opacity: 0; } 30% { opacity: 1; } 100% { translate: 0 40px; opacity: 0; } }
+.fx-rocket .puff { animation: fxpuff 1.4s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; } .fx-rocket .p1 { animation-delay: -.45s; } .fx-rocket .p2 { animation-delay: -.9s; }
+@keyframes fxpuff { 0% { scale: .3; opacity: .9; } 100% { scale: 1.4; opacity: 0; translate: 0 -10px; } }
+.fx-aura .spk { animation: fxflick .18s steps(2) infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes fxflick { 0% { scale: 1 1; } 100% { scale: 1.05 1.08; } }
+.fx-aura .rock { animation: fxrise 2.6s ease-in infinite; } .fx-aura .r1 { animation-delay: -.6s; } .fx-aura .r2 { animation-delay: -1.3s; } .fx-aura .r3 { animation-delay: -1.9s; }
+.fx-aura .zap { animation: fxzap .9s steps(1) infinite; } .fx-aura .z1 { animation-delay: -.3s; } .fx-aura .z2 { animation-delay: -.6s; } @keyframes fxzap { 0%, 60% { opacity: 0; } 61%, 100% { opacity: 1; } }
+.fx-power .ring { opacity: 0; animation: fxwave 1.6s ease-out infinite; transform-box: view-box; transform-origin: 60px 110px; } .fx-power .r1 { animation-delay: .53s; } .fx-power .r2 { animation-delay: 1.06s; }
+.fx-power .bell { animation: fxlift 1.2s ease-in-out infinite; } @keyframes fxlift { 50% { translate: 0 -10px; } }
+.fx-power .sweat { animation: fxsplash 1.2s ease-out infinite; } .fx-power .s1 { animation-delay: .4s; } .fx-power .s2 { animation-delay: .8s; }
+.fx-power .flex { animation: fxwobble 1s ease-in-out infinite; transform-box: fill-box; }
+.fx-hearts .bigh { animation: fxbeat 1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; } @keyframes fxbeat { 0%, 100% { scale: 1; } 15% { scale: 1.12; } 30% { scale: .98; } 45% { scale: 1.08; } }
+.fx-hearts .h { animation: fxrise 3s ease-in infinite; } .fx-hearts .h1 { animation-delay: -.6s; } .fx-hearts .h2 { animation-delay: -1.2s; } .fx-hearts .h3 { animation-delay: -1.8s; } .fx-hearts .h4 { animation-delay: -2.4s; }
+.fx-candy .lolli { animation: fxsway 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.fx-crumbs .drop { animation-duration: 2.4s; }
+.fx-orbs .ringd { animation: fxspin 8s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.fx-cheese .wedge { animation: fxbob 2.6s ease-in-out infinite; } .fx-cheese .w1 { animation-delay: -1.3s; }
+.fx-cheese .mief { animation: fxbeam 2s ease-in-out infinite; }
+.fx-cheese .fly { animation: fxbuzz 1.6s ease-in-out infinite; } .fx-cheese .f1 { animation-delay: -.8s; } @keyframes fxbuzz { 0%, 100% { translate: 0 0; } 25% { translate: 8px -6px; } 50% { translate: -4px -10px; } 75% { translate: -8px 2px; } }
+.fx-blabla .bub { animation: fxpop 3s ease-out infinite; } .fx-blabla .b1 { animation-delay: -1s; } .fx-blabla .b2 { animation-delay: -2s; }
+@keyframes fxpop { 0% { opacity: 0; translate: 0 6px; } 10%, 70% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -8px; } }
+@media (prefers-reduced-motion: reduce) { .fx-gold *, .fx-stock *, .fx-crook *, .fx-rocket *, .fx-aura *, .fx-power *, .fx-hearts *, .fx-candy *, .fx-crumbs *, .fx-orbs *, .fx-cheese *, .fx-blabla * { animation: none !important; } .fx-power .ring { opacity: .4; } .fx-stock .line { stroke-dasharray: none; } }

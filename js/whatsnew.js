@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '1.8.0', date: '28.11.', items: ['📊 Statistik für alle: Namen in der Bestenliste antippen – mit Siegesserie, Rivalen, Angstgegner und mehr', '🏅 Mehr Highlights am Spielende (Schnäppchenjäger, Großeinkäufer …)', '✨ 12 Figuren haben jetzt ihren eigenen Hintergrund-Effekt', '👑 Rekord-Titel stehen jetzt in der Statistik statt am Tisch'] },
   { v: '1.7.1', date: '28.11.', items: ['🎁 Geschenkt bekommen? Beim Öffnen siehst du, von wem – und hast es gleich an', '🏺 Neue Hintergründe: Pharao, Bennet, Nico, Mr. Passt schon, Dickes Huhn, Mogli und Papagei haben jetzt ihren eigenen Effekt', '🎸 Gegenstands-Gags beim Jubeln jetzt richtig sichtbar'] },
   { v: '1.7.0', date: '28.11.', items: ['📖 Sammelbuch: sammle alle Gegenstände – Belohnungen bei 25/50/75/100 % (Gratis-Kisten und Dublonen)', '🎁 Doppelte Gegenstände an Freunde verschenken', '👑 8 neue Köpfe: Krone, Heiligenschein, Teufelshörner, Wikingerhelm …', '🎸 Dein Gegenstand jubelt mit, wenn du ein Tier bekommst', '🟣 Seltene Outfits leuchten am Tisch im Namensschild'] },
   { v: '1.6.0', date: '28.11.', items: ['🛹 Beine mit Bewegung: Räder drehen sich, Traktor qualmt und blinkt, Stelzen federn, Wolke 7 mit Regenbogen', '👢 Neu in der Kiste: Gummistiefel, Cowboystiefel, Hoverboard, Moonboots, Jetpack-Hose, Lava-Stiefel'] },

@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v1.8.0 – Statistik für alle, mehr Highlights, eigene Effekte (Alp 28.11. 21:28)
+
+- [x] **Statistik für jeden Spieler:** In der Bestenliste einen Namen antippen oder oben in der Statistik wählen. Neu: Siegesserie (aktuell/Rekord), Kuhhandel-Quote, bestes Schnäppchen, Ø Preis pro Tier, Ratten pro Spiel, Spezialkarten, Bluff-Nullen, Siege je Spielart, **Rivalen** (wer hatte mehr Punkte) mit Angstgegner/Lieblingsopfer, Rekord-Abzeichen (👑 🐀 💸).
+- [x] **Spielende:** bis zu 5 Highlight-Karten, neu „Schnäppchenjäger“ und „Großeinkäufer“; gespeichert werden jetzt auch Käufe, Ausgaben, Bluffs, Spielart.
+- [x] **Krone/Rattenschwanz nicht mehr am Tisch** (Verwechslung mit der Kopf-Krone, weniger Gewusel) – sie stehen jetzt als Abzeichen in der Statistik.
+- [x] **Eigene Hintergrund-Effekte statt geteilter:** Goldene Kuh (Goldaura, Goldbarren, Münzen), Business-Huhn (Aktienkurs), Börsen-Gauner (Spotlight, $-Koffer), Raketen-Esel (Speed, Rauchwolken), Nacht-Gohan (Kampfaura, Steine), Mama Sports (Power-Ringe, Hantel, 💪), Dumme Kuh (schlagendes Herz), Bontje (Lolli, Streusel), Schmatz-Zwillinge (Kekse, Krümel), Dicker Gojo (blaue/rote Kugeln), Opa-Ratte (Käse, Fliegen), Alp quasselt (BLA-Sprechblasen).
+
 ## v1.7.1 – Geschenk-Nachricht, eigene Set-Effekte, Gag-Fix (Alp 28.11. 20:05)
 
 - [x] **🎁 Geschenk-Nachricht:** Wer etwas geschenkt bekommt, sieht beim nächsten Öffnen „Nico hat dir … geschenkt“ – mit seiner Figur, die das Teil gleich anhat (Tabelle `shop_gifts`, `shop_gifts_seen`).
