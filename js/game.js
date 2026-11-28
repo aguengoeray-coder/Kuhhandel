@@ -1672,7 +1672,11 @@ export function renderGame(root, ctx) {
     <div class="auslage shelf ${local.tradeOpen || state.phase === 'trade' ? 'hide' : ''}" style="--sc:${Math.min(SHELF_MAX * 1.22, 470 / Math.max(1, myItems.length * 44)).toFixed(3)};--sg:${myItems.length > 8 ? 5 : 12}px" aria-label="Deine Karten">${myAnimals}</div>
     ${state.phase === 'trade' || (local.tradeOpen && local.tradePicked) ? mySetsStrip() : ''}
     ${leftActionsHtml ? `<div class="dock">${leftActionsHtml}</div>` : ''}
-    <div class="fan-wrap slots ${pickMode ? 'picking' : ''} ${iLead ? 'leading' : ''}" style="--ov:${fanOv}px" aria-label="Dein Geld: ${sum(me.money)} Taler">${fan}${handMoney.length ? `<span class="fansum" aria-hidden="true">${sum(handMoney)}<i class="taler"></i></span>` : pickMode === 'sel' && me.money.length ? '<span class="fanempty">Alles im Feld</span>' : ''}</div>
+    <div class="fan-wrap slots ${pickMode ? 'picking' : ''} ${iLead ? 'leading' : ''}" style="--ov:${fanOv}px" aria-label="Dein Geld: ${sum(me.money)} Taler">${fan}${handMoney.length ? `<span class="fansum" aria-hidden="true">${sum(handMoney)}<i class="taler"></i>${(() => { // v1.9 (Alp): beim Bieten sehen, was nach dem Bezahlen übrig bliebe (ohne Wechselgeld)
+      const au = state.phase === 'auction' ? auction : null; if (!au || !au.high || au.auctioneer === meId || !au.high.amount) return '';
+      const amt = au.high.player === meId ? au.high.amount : au.high.amount + BID_STEP; // führst du: dein Gebot, sonst das nächste (+10)
+      const pk = bestPay(me.money, amt); if (!pk.length || sum(me.money) < amt) return `<em class="fanrest no">${amt} reicht nicht</em>`;
+      const paid = pk.reduce((t, i) => t + me.money[i], 0); return `<em class="fanrest">bei ${amt}: ${sum(me.money) - paid} übrig</em>`; })()}</span>` : pickMode === 'sel' && me.money.length ? '<span class="fanempty">Alles im Feld</span>' : ''}</div>
   </div>`;
 
   // ----- Menü oben links in der Tischecke -----
