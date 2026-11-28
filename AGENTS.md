@@ -45,7 +45,7 @@ Besitzer: Alp. Mitentwickler: Nico. Sprache im Spiel und in Absprachen: **Deutsc
 | `js/demo.js` | Beispiel-Spielstände für Screenshots (`?demo=turn`, `auction`, `tradesetup` …) |
 | `css/style.css` | Gestaltung |
 | `js/shop.js`, `css/shop.css` | Shop (Reiter Avatare/Sprüche, Kaufen/Auswählen) |
-| `js/shopavatars.js` | 23 Shop-Avatare als SVG: runder Kopf (Tisch) + Ganzkörper `shopAvatarFull(id, cls, outfit)` (Shop, Startseite, Tisch) |
+| `js/shopavatars.js` | 26 Shop-Avatare als SVG: runder Kopf (Tisch) + Ganzkörper `shopAvatarFull(id, cls, outfit)` (Shop, Startseite, Tisch) |
 | `js/outfits.js` | v0.91 Outfits (Kopf/Brust/Beine/Gegenstand), Kuh-Kiste-Katalog (`BOX_ITEMS` = `shop_box_pool` in `supabase/v0.91-kuhkiste.sql`, Test prüft), Set-Effekte |
 | `js/quartets.js` | Quartett-Show: eigene Szene je Tier für alle (`quartetShow`, `QSHOW_MS`); Rattenkönig-Show + Rattenmütze (`ratKingShow`, `ratHat`) |
 | `js/modes.js` | Startbildschirm: Spielmodus-Kacheln (Klassisch, Turbo, Börsen-Chaos, Beitreten) mit eigenen Bildern |

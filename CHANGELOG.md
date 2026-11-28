@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v1.9.0 – Drei neue Figuren (Alp 28.11. 21:33)
+
+- [x] **Klimmzug Mina** (Pferd, hängt an der Klimmzugstange, zieht sich hoch) – Effekt „Wiederholungen“: Kreidestaub, 12 … 13 … 14!
+- [x] **Die turnende Linda** (Flamingo im Turnanzug, Bein hoch, Turnband) – Effekt „Turnband“: schwingende Bänder, Glitzer, 10,0.
+- [x] **Die quengelnde Nila** (Schildkröte mit Panzer, Tränen, Schmollmund) – Effekt „Quengelwolke“: Regenwolke, „Menno!“, „Will aber!“, „Nööö!“.
+- [x] Alle drei als Kult-Figuren für 50 Dublonen; SQL `supabase/v1.9-neue-figuren.sql` (Preis + Auswahl).
+
 ## v1.8.0 – Statistik für alle, mehr Highlights, eigene Effekte (Alp 28.11. 21:28)
 
 - [x] **Statistik für jeden Spieler:** In der Bestenliste einen Namen antippen oder oben in der Statistik wählen. Neu: Siegesserie (aktuell/Rekord), Kuhhandel-Quote, bestes Schnäppchen, Ø Preis pro Tier, Ratten pro Spiel, Spezialkarten, Bluff-Nullen, Siege je Spielart, **Rivalen** (wer hatte mehr Punkte) mit Angstgegner/Lieblingsopfer, Rekord-Abzeichen (👑 🐀 💸).

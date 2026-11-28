@@ -233,6 +233,37 @@ const AVATARS = [
     <path d="M30 96q30 18 60 0" fill="none" stroke="#C98A4E" stroke-width="3"/>
     <path d="M14 76h20M16 84h18M86 76h20M86 84h18" stroke="#8A6340" stroke-width="2"/>
   `, '<g class="sa-notes"><path d="M96 12q10 0 10 8t-10 8q4-8 0-16z" fill="#F7C34D" stroke="#8B5B12" stroke-width="1.5"/><circle cx="18" cy="22" r="3" fill="#E8B84F"/><circle cx="24" cy="14" r="2" fill="#E8B84F"/></g>') },
+  // v1.9 (Alp 28.11.): Klimmzug Mina, turnende Linda, quengelnde Nila
+  { id:'klimmzug-mina', name:'Klimmzug Mina', tier:'kult', price:50, animal:'Pferd', motion:'pullup', art: () => shell(`
+    <path d="M40 40L34 12 54 32M80 40l6-28-20 20" fill="#7A4A2A"/>
+    <path d="M44 26q8-18 16-14q8-4 16 14q-8-6-16-4q-8-2-16 4z" fill="#2A2420"/>
+    <path d="M36 50q24-28 48 0v30q-2 28-24 28q-22 0-24-28z" fill="#9A5E36"/>
+    <path d="M34 40q26-12 52 0l-2 9q-24-10-48 0z" fill="#3FA34D"/><path d="M40 42h40" stroke="#FFFFFF" stroke-width="2"/>
+    ${eye(48,60,5)}${eye(72,60,5)}<path d="M42 52l10 1M78 52l-10 1" stroke-width="3"/>
+    <ellipse cx="60" cy="88" rx="19" ry="15" fill="#C48A5E"/><circle cx="53" cy="84" r="2.6" fill="#4A2A18"/><circle cx="67" cy="84" r="2.6" fill="#4A2A18"/>
+    <path d="M50 94q10 5 20 0" fill="none"/><path d="M52 94l3 3M68 94l-3 3" stroke-width="2"/>
+  `, '<g class="sa-notes"><path d="M100 16q4 8 0 12q-4-4 0-12z" fill="#7FD3F0" stroke="#2A2420" stroke-width="1.5"/><path d="M14 30q3 6 0 9q-3-3 0-9z" fill="#7FD3F0" stroke="#2A2420" stroke-width="1.5"/></g>') },
+  { id:'turn-linda', name:'Die turnende Linda', tier:'kult', price:50, animal:'Flamingo', motion:'dance', art: () => shell(`
+    <path d="M60 104q-20 0-20-26q0-34 26-40q22-4 26 18" fill="none" stroke="#F58AB0" stroke-width="16"/>
+    <path d="M60 104q-20 0-20-26q0-34 26-40q22-4 26 18" fill="none" stroke-width="3" opacity="0"/>
+    <ellipse cx="72" cy="44" rx="22" ry="20" fill="#F7A1C1"/>
+    <path d="M86 50q18 2 22 14q2 8-6 10q-2-12-16-14z" fill="#FFF4DE"/><path d="M101 66q5 2 3 8q-4-1-5-6z" fill="#2A2420"/>
+    ${eye(72,40,5)}<path d="M64 30l14-2" stroke-width="2.5"/>
+    <path d="M52 30q4-14 14-10q-6 2-6 10" fill="#FF5C8A"/><circle cx="60" cy="26" r="4" fill="#F5E642"/>
+    <ellipse cx="62" cy="52" rx="5" ry="3" fill="#FF7AA8" stroke="none"/>
+  `, '<g class="sa-notes"><path d="M12 30q10-14 20 0t20 0" fill="none" stroke="#FF5C8A" stroke-width="3" stroke-linecap="round"/></g>') },
+  { id:'quengel-nila', name:'Die quengelnde Nila', tier:'kult', price:50, animal:'Schildkröte', motion:'whine', art: () => shell(`
+    <ellipse cx="60" cy="68" rx="38" ry="36" fill="#8FCB6B"/>
+    <path d="M30 46q30-26 60 0" fill="none" stroke="#5E9A44" stroke-width="3"/>
+    <path d="M40 30q8-10 14-2M80 30q-8-10-14-2" fill="none" stroke-width="2.5"/>
+    <circle cx="60" cy="30" r="6" fill="#FF7AA8"/><path d="M54 30l-8-6v12zM66 30l8-6v12z" fill="#FF7AA8"/>
+    <ellipse cx="46" cy="62" rx="9" ry="10" fill="#fff"/><ellipse cx="74" cy="62" rx="9" ry="10" fill="#fff"/>
+    <circle cx="47" cy="65" r="5" fill="#2A2420"/><circle cx="73" cy="65" r="5" fill="#2A2420"/><circle cx="49" cy="62" r="1.8" fill="#fff" stroke="none"/><circle cx="75" cy="62" r="1.8" fill="#fff" stroke="none"/>
+    <path d="M36 52l16 4M84 52l-16 4" stroke-width="2.5"/>
+    <path d="M50 88q10-8 20 0" fill="#C8243A"/><path d="M53 86q7-3 14 0" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+    <path d="M38 74q-2 8 2 12q4-4 2-12z" fill="#7FD3F0" stroke-width="1.5"/><path d="M82 74q2 8-2 12q-4-4-2-12z" fill="#7FD3F0" stroke-width="1.5"/>
+    <ellipse cx="38" cy="80" rx="6" ry="3.5" fill="#F4A7B8" stroke="none" opacity=".7"/><ellipse cx="82" cy="80" rx="6" ry="3.5" fill="#F4A7B8" stroke="none" opacity=".7"/>
+  `, '<g class="sa-notes" font-family="var(--font-head), sans-serif" font-weight="900" font-size="11" fill="#2A2420"><text x="88" y="20">Nööö!</text></g>') },
 ];
 
 export const SHOP_AVATARS = AVATARS.map(({ art, ...meta }) => ({ ...meta, render: art }));
@@ -256,6 +287,10 @@ export const SHOP_AVATAR_CSS = `
 .shop-avatar[data-motion="sigh"] .shop-avatar-art{animation:shop-sigh 4s ease-in-out infinite}
 .shop-avatar[data-motion="rock"] .shop-avatar-art{animation:shop-rock 3.5s ease-in-out infinite}
 .shop-avatar[data-motion="shake"] .shop-avatar-art{animation:shop-shake 2.8s ease-in-out infinite}
+.shop-avatar[data-motion="pullup"] .shop-avatar-art{animation:shop-pullup 1.6s ease-in-out infinite}
+.shop-avatar[data-motion="whine"] .shop-avatar-art{animation:shop-whine .5s ease-in-out infinite}
+@keyframes shop-pullup{0%,100%{transform:translateY(0)}45%,55%{transform:translateY(-4px)}}
+@keyframes shop-whine{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
 .shop-avatar[data-motion="coin"] .sa-coins{animation:shop-drop 2.6s ease-in-out infinite}
 .shop-avatar[data-motion="grin"] .shop-avatar-art{animation:shop-grin 3.6s ease-in-out infinite}
 .shop-avatar[data-motion="dance"] .shop-avatar-art{animation:shop-dance 2.4s ease-in-out infinite}
@@ -421,6 +456,18 @@ const BODIES = {
   'mogli-schielt': { feet: 'pfote', fur: '#FAFAF7', top: '#FAFAF7', sleeve: '#FAFAF7', pants: '#FAFAF7', shoes: '#F4C6D0', armL: 'down', armR: 'up',
     back: '<path d="M88 150q30 6 24 40q-10-24-24-26" fill="#FAFAF7" stroke="#2A2420" stroke-width="3"/>',
     chest: '<path d="M44 94q16 10 32 0" fill="none" stroke="#2D7BD8" stroke-width="5"/><circle cx="60" cy="102" r="5" fill="#E8B83F" stroke="#2A2420" stroke-width="2"/>' },
+  'klimmzug-mina': { feet: 'huf', fur: '#9A5E36', top: '#3FA34D', sleeve: '#9A5E36', pants: '#2F3A4A', shoes: '#4A3530', armL: 'up', armR: 'up',
+    back: '<path d="M2 58H118" stroke="#9AA3AA" stroke-width="6" stroke-linecap="round"/><path d="M2 58H118" stroke="#2A2420" stroke-width="1.5" opacity=".4"/><path d="M6 58V200M114 58V200" stroke="#6B7680" stroke-width="5"/><path d="M88 150q26 4 22 40q-8-22-22-28" fill="#2A2420" stroke="#2A2420" stroke-width="2"/>',
+    chest: '<path d="M44 104q8 6 16 0q8 6 16 0" fill="none" stroke="#2E7D3A" stroke-width="2.5"/><path d="M52 118h16M52 128h16M52 138h16M60 114v28" stroke="#2E7D3A" stroke-width="2"/>' },
+  'turn-linda': { feet: 'kralle', fur: '#F7A1C1', hand: '#F7A1C1', top: '#FF5C8A', sleeve: '#F7A1C1', pants: '#F7A1C1', shoes: '#E8A52F', armL: 'up', armR: 'up',
+    legL: 'M50 150V190', legR: 'M70 150Q92 146 104 124',
+    back: '<path d="M30 112q-26-10-24 20q14-10 28-6z" fill="#F7A1C1" stroke="#2A2420" stroke-width="2.5"/>',
+    chest: '<path d="M40 96q20 16 40 0" fill="none" stroke="#FFFFFF" stroke-width="3"/><circle cx="60" cy="120" r="3" fill="#F5E642" stroke="#2A2420" stroke-width="1.5"/><path d="M34 148q26 10 52 0" fill="none" stroke="#C8243A" stroke-width="3"/>',
+    front: '<path d="M102 60q14-18 4-34q-8-12 2-24" fill="none" stroke="#FF5C8A" stroke-width="4" stroke-linecap="round" class="ribbon"/><path d="M102 60l-2 10" stroke="#2A2420" stroke-width="3"/>' },
+  'quengel-nila': { feet: 'pfote', fur: '#8FCB6B', hand: '#8FCB6B', top: '#FFC2D6', sleeve: '#8FCB6B', pants: '#8FCB6B', shoes: '#5E9A44', armL: 'down', armR: 'down',
+    back: '<ellipse cx="60" cy="124" rx="46" ry="42" fill="#B0703A" stroke="#2A2420" stroke-width="3"/><path d="M60 90l14 10v18l-14 10-14-10v-18z M34 112l12 6v16l-12 8M86 112l-12 6v16l12 8M60 128v20M46 150l14-2 14 2" fill="none" stroke="#6E4220" stroke-width="2.5"/>',
+    chest: '<path d="M44 96q16 8 32 0" fill="none" stroke="#FF7AA8" stroke-width="3"/><path d="M50 112h20M48 124h24M50 136h20" stroke="#E7A6B4" stroke-width="2"/>',
+    front: '<path d="M44 196q-8-4-6-10" fill="none" stroke="#2A2420" stroke-width="2"/>' },
   'dicker-gojo': { feet: 'pfote', fur: '#F0BE88', top: '#F0BE88', sleeve: '#F0BE88', pants: '#F0BE88', shoes: '#C98A4E', armL: 'hold', armR: 'hip',
     back: '<ellipse cx="60" cy="130" rx="44" ry="38" fill="#F0BE88" stroke="#2A2420" stroke-width="3"/>',
     chest: '<ellipse cx="60" cy="134" rx="26" ry="24" fill="#FBE3C5" stroke="none"/>',

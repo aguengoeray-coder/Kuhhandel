@@ -4752,3 +4752,16 @@ table.stats tr.tap:active td { background: #F3F1EA; }
 .fx-blabla .bub { animation: fxpop 3s ease-out infinite; } .fx-blabla .b1 { animation-delay: -1s; } .fx-blabla .b2 { animation-delay: -2s; }
 @keyframes fxpop { 0% { opacity: 0; translate: 0 6px; } 10%, 70% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -8px; } }
 @media (prefers-reduced-motion: reduce) { .fx-gold *, .fx-stock *, .fx-crook *, .fx-rocket *, .fx-aura *, .fx-power *, .fx-hearts *, .fx-candy *, .fx-crumbs *, .fx-orbs *, .fx-cheese *, .fx-blabla * { animation: none !important; } .fx-power .ring { opacity: .4; } .fx-stock .line { stroke-dasharray: none; } }
+/* v1.9 Effekte der neuen Figuren */
+.fx-gym .chalk { animation: fxpuff 1.6s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; } .fx-gym .c1 { animation-delay: -.5s; } .fx-gym .c2 { animation-delay: -1s; }
+.fx-gym .rep { animation: fxrise 2.4s ease-out infinite; transform-box: fill-box; } .fx-gym .k1 { animation-delay: -.8s; } .fx-gym .k2 { animation-delay: -1.6s; }
+.fx-band .rib { stroke-dasharray: 60 40; animation: fxribbon 2.2s linear infinite; } .fx-band .r2 { animation-duration: 3s; animation-direction: reverse; }
+@keyframes fxribbon { to { stroke-dashoffset: -100; } }
+.fx-band .tw { animation: fxtw 1.4s ease-in-out infinite; } .fx-band .t1 { animation-delay: -.5s; } .fx-band .t2 { animation-delay: -.9s; }
+.fx-band .score { animation: fxbob 2s ease-in-out infinite; }
+.fx-whine .cloud { animation: fxbob 2.4s ease-in-out infinite; }
+.fx-whine .rain { animation: fxdrip 1s linear infinite; } .fx-whine .d1 { animation-delay: -.25s; } .fx-whine .d2 { animation-delay: -.5s; } .fx-whine .d3 { animation-delay: -.75s; }
+@keyframes fxdrip { 0% { translate: 0 0; opacity: 0; } 20% { opacity: 1; } 100% { translate: 0 40px; opacity: 0; } }
+.fx-whine .mm { animation: fxpop 3s ease-out infinite; } .fx-whine .m1 { animation-delay: -1s; } .fx-whine .m2 { animation-delay: -2s; }
+.sa-body .ribbon { animation: fxsway 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 100%; }
+@media (prefers-reduced-motion: reduce) { .fx-gym *, .fx-band *, .fx-whine *, .sa-body .ribbon { animation: none !important; } }
