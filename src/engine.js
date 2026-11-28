@@ -1011,6 +1011,8 @@ export function pay(prev, playerId, cardIndices) {
   const st = stat(state, buyer.id);
   st.buys += 1;
   if (!st.maxBuy || pm.amount > st.maxBuy.amount) st.maxBuy = { amount: pm.amount, animal: pm.animal };
+  { const av = ANIMALS.find((x) => x.id === pm.animal)?.value || 0; st.spent = (st.spent || 0) + pm.amount; // v1.8 Statistik
+    if (av >= 250 && av - pm.amount > 0 && (!st.bestDeal || av - pm.amount > st.bestDeal.gain)) st.bestDeal = { animal: pm.animal, amount: pm.amount, gain: av - pm.amount }; }
   log(state, `${payer.name} zahlt mit ${cards.length} Karte(n). ${buyer.name} bekommt ${animalName(pm.animal)}.`);
   state.lastEvent = { n: logNo(state), type: 'auction_won', animal: pm.animal, buyer: buyer.id, amount: pm.amount, cardCount: cards.length, payer: pm.payer, payee: pm.payee, self: !!pm.self, ...(pm.forced ? { forced: true } : {}) };
   { const av = ANIMALS.find((x) => x.id === pm.animal)?.value || 0; if (pm.amount <= av) bumpStreak(state, buyer.id, 1); } // v1.2 Schnäppchen
@@ -1337,6 +1339,12 @@ export function awards(state) {
   let rich = null;
   for (const p of state.players) { const v = sum(p.money); if (!rich || v > rich.v) rich = { id: p.id, v }; }
   if (rich) out.push({ key: 'rich', title: 'Sparfuchs', who: rich.id, name: name(rich.id), text: `${rich.v} Taler übrig` });
+  // v1.8 Schnäppchen + Großeinkäufer
+  let deal = null;
+  for (const p of state.players) { const d = st[p.id]?.bestDeal; if (d && d.gain >= 100 && (!deal || d.gain > deal.gain)) deal = { id: p.id, ...d }; }
+  if (deal) out.push({ key: 'deal', title: 'Schnäppchenjäger', who: deal.id, name: name(deal.id), text: `${animalName(deal.animal)} für nur ${deal.amount}` });
+  const sp = best('spent', 200);
+  if (sp && (st[sp.id]?.buys || 0) >= 2) out.push({ key: 'spend', title: 'Großeinkäufer', who: sp.id, name: name(sp.id), text: `${sp.v} Taler ausgegeben` });
   // Momente zum Lachen
   const bl = best('bluffZeros', 2);
   if (bl) out.push({ key: 'bluff', title: 'Bluffer', who: bl.id, name: name(bl.id), text: `${bl.v} Nullen untergejubelt` });

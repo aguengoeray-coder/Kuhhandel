@@ -373,7 +373,8 @@ function fitTop(root) {
 // Eigene neue Karte: genau auf den passenden Stapel in deiner Auslage fliegen lassen (Ziel erst nach dem Zeichnen bekannt)
 // v0.91 Erfolgs-Zubehör (nur der aktuelle Rekordhalter): 👑 Kuhhandel-Krone, 🐀 Rattenschwanz, 💸 Geldregen
 function titleBits(pr) {
-  const t = pr?.titles || []; if (!t.length) return '';
+  return ''; // v1.8 (Alp): Rekord-Titel nicht mehr am Tisch (Krone verwechselbar mit Kopf-Krone) – sie stehen jetzt in der Statistik
+  const t = pr?.titles || []; if (!t.length) return ''; // eslint-disable-line no-unreachable
   return `<span class="titles" aria-label="Rekorde: ${t.map((x) => ({ krone: 'Kuhhandel-König', rattenschwanz: 'Ratten-Sammler', geldregen: 'Geldregen' })[x]).join(', ')}">${t.includes('krone') ? '<i class="tt-krone" title="Kuhhandel-König: die meisten gewonnenen Kuhhandel">👑</i>' : ''}${t.includes('rattenschwanz') ? '<i class="tt-ratte" title="Ratten-Sammler: am häufigsten die Ratte genommen"></i>' : ''}${t.includes('geldregen') ? '<i class="tt-geld" title="Geldregen: am häufigsten am Ende das meiste Geld"><b></b><b></b><b></b></i>' : ''}</span>`;
 }
 const tapState = { down: null, fired: null, H: {} }; // v0.88 sichere Tipps über Neuzeichnen hinweg
@@ -1811,7 +1812,7 @@ export function renderGame(root, ctx) {
     if (poor && (!rich || rich.who !== poor.id)) list.push({ key: 'poor', title: 'Pleitegeier', who: poor.id, name: state.players.find((p) => p.id === poor.id)?.name || '?', text: `nur noch ${poor.v} Taler` });
     return list;
   };
-  const ICON = { buy: '💸', trade: '🐮', rat: '🐀', ratcards: '🧀', special: '⭐', money: '🍀', rich: '🏦', poor: '📉', bluff: '🃏', pech: '🌧️', tip: '💶', geiz: '🤏' };
+  const ICON = { deal: '🏷️', spend: '🛍️', buy: '💸', trade: '🐮', rat: '🐀', ratcards: '🧀', special: '⭐', money: '🍀', rich: '🏦', poor: '📉', bluff: '🃏', pech: '🌧️', tip: '💶', geiz: '🤏' };
   H.shareReport = async () => {
     const sc = scores(state).sort((a, b) => b.score - a.score);
     const text = ['📈 Börsenbericht – Team Rockets Tier Börse', `🏆 ${sc[0].name} gewinnt mit ${sc[0].score} Punkten`,
@@ -1832,8 +1833,8 @@ export function renderGame(root, ctx) {
   }
   const tallyTotal = TALLY_START + v.players.length * TALLY_STEP + 900;
   // v0.85 (Alp): Vor der Abrechnung werden die Highlights der Partie angeteasert (Kuhhandel-König, teuerster Kauf …) – erst danach erfährt man den Sieger
-  const AW_ORDER = ['trade', 'buy', 'rat', 'special', 'bluff', 'pech', 'geiz', 'money', 'ratcards', 'tip', 'rich', 'poor'];
-  const awList = state.phase === 'ended' ? reportList().filter((a) => a.who).sort((a, b) => (AW_ORDER.indexOf(a.key) + 99) % 99 - (AW_ORDER.indexOf(b.key) + 99) % 99).slice(0, 4) : [];
+  const AW_ORDER = ['trade', 'buy', 'deal', 'rat', 'special', 'bluff', 'spend', 'pech', 'geiz', 'money', 'ratcards', 'tip', 'rich', 'poor'];
+  const awList = state.phase === 'ended' ? reportList().filter((a) => a.who).sort((a, b) => (AW_ORDER.indexOf(a.key) + 99) % 99 - (AW_ORDER.indexOf(b.key) + 99) % 99).slice(0, 5) : [];
   const AW_INTRO = 1300; const AW_STEP = Math.round(2600 * INFO_F);
   const awMs = ctx.demoPodium || !awList.length ? 0 : AW_INTRO + awList.length * AW_STEP + 600;
   const endEl = local.tallyAt ? Date.now() - local.tallyAt : Infinity;

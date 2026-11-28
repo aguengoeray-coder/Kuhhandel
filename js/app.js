@@ -1,7 +1,7 @@
 // Kuhhandel – Startseite, Lobby und Warteraum
 import { snapScroll, restoreScroll } from './keepscroll.js';
 import { SUPABASE_URL, SUPABASE_KEY, PUSH_PUBLIC_KEY } from './config.js';
-import { createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX } from '../src/engine.js';
+import { isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX } from '../src/engine.js';
 import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showBusy } from './game.js';
 import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '1.7.1';
+export const APP_VERSION = '1.8.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1589,7 +1589,7 @@ function maybeRecordResults() {
   const rows = scores(g.state).map((r) => {
     const pl = g.players.find((x) => (x.seat || x.id) === r.id);
     const st = g.state.stats?.[r.id] || {};
-    const extras = { animals: r.quartets, maxBuy: st.maxBuy || null, tradesWon: st.tradesWon || 0, tradesLost: st.tradesLost || 0, ratsTaken: st.ratsTaken || 0, specialsWon: st.specialsWon || 0, money: (g.state.players.find((x) => x.id === r.id)?.money || []).reduce((x, y) => x + y, 0) }; // v0.91 money: für „Geldregen“
+    const extras = { animals: r.quartets, maxBuy: st.maxBuy || null, tradesWon: st.tradesWon || 0, tradesLost: st.tradesLost || 0, ratsTaken: st.ratsTaken || 0, specialsWon: st.specialsWon || 0, buys: st.buys || 0, spent: st.spent || 0, bluffZeros: st.bluffZeros || 0, ratCards: st.ratCards || 0, overpaid: st.overpaid || 0, bestDeal: st.bestDeal || null, mode: isDuo(g.state) ? 'duo' : isBoerse(g.state) ? 'boerse' : isTurbo(g.state) ? 'turbo' : 'klassisch', money: (g.state.players.find((x) => x.id === r.id)?.money || []).reduce((x, y) => x + y, 0) }; // v0.91 money: für „Geldregen“
     return pl ? { player_id: pl.id, name: r.name, score: r.score, quartets: r.quartets.length, won: (g.state.winner || []).includes(r.id), extras } : null;
   }).filter(Boolean);
   if (g.state.settings?.stake) sb.rpc('kasse_settle', { p_game: g.id }).then(({ error }) => { if (error) logError(`Kasse: ${error.message}`); }); // v0.84 Einsatz abrechnen
@@ -1691,29 +1691,57 @@ function bugsBody() {
     ${ui.isAdmin && open.length ? `<button type="button" class="abtn primary bugcopy" data-m="bugCopy">📋 Alle offenen kopieren (${open.length})</button>` : ''}
     ${list ? `<h3 class="bug-sec">Offen (${open.length})</h3><ul class="buglist">${open.map(item).join('') || '<li class="bug empty">Nichts offen 🎉</li>'}</ul>${done.length ? `<details class="bug-done"><summary>Erledigt (${done.length})</summary><ul class="buglist">${done.map(item).join('')}</ul></details>` : ''}` : '<p class="mtext">Lädt …</p>'}`;
 }
+// v1.8 Statistik für jeden Spieler (Bestenliste antippen oder oben wählen), mit Rivalen, Serien und Spielarten
 async function loadMyStats() {
-  if (DEMO) { modal.mine = DEMO_MYSTATS; return render(); }
-  let res = await sb.from('game_results').select('score, quartets, won, created_at, extras').eq('player_id', me.id).order('created_at', { ascending: false }).limit(500);
-  if (res.error) res = await sb.from('game_results').select('score, quartets, won, created_at').eq('player_id', me.id).order('created_at', { ascending: false }).limit(500);
+  if (DEMO) { modal.all = DEMO_ALLSTATS(); modal.mine = modal.all.filter((r) => r.player_id === me?.id); return render(); }
+  let res = await sb.from('game_results').select('game_id, player_id, name, score, quartets, won, created_at, extras').order('created_at', { ascending: false }).limit(2000);
   if (res.error) { modal.error = 'Statistik konnte nicht geladen werden.'; return render(); }
-  modal.mine = res.data || [];
+  modal.all = res.data || []; modal.mine = modal.all.filter((r) => r.player_id === me?.id);
   render();
 }
-function myStatsBody(rows) {
-  if (!rows) return '<p class="mtext">Lädt …</p>';
-  if (!rows.length) return '<p class="mtext">Noch keine fertigen Spiele. Nach deinem ersten Spielende steht hier deine Statistik.</p>';
+const DEMO_ALLSTATS = () => { const out = []; const ppl = [['u1', 'Alp'], ['u2', 'Nico'], ['u3', 'Mira'], ['u4', 'Tom']];
+  DEMO_MYSTATS.forEach((r, k) => { const gid = 'g' + k; const t = new Date(Date.now() - k * 864e5).toISOString();
+    out.push({ ...r, game_id: gid, player_id: me?.id || 'u1', name: me?.name || 'Alp', created_at: t, extras: r.extras ? { ...r.extras, buys: 3, spent: 540, ratsTaken: k % 3, specialsWon: k % 2, bluffZeros: k % 4, mode: ['klassisch', 'turbo', 'boerse'][k % 3] } : null });
+    ppl.slice(1, 2 + (k % 3)).forEach(([id, n], q) => out.push({ game_id: gid, player_id: id, name: n, score: Math.max(300, r.score + (q % 2 ? 900 : -700) - k * 40), quartets: 3, won: !r.won && q === 0, created_at: t, extras: { tradesWon: q + 1, tradesLost: 1, ratsTaken: q, mode: ['klassisch', 'turbo', 'boerse'][k % 3] } })); });
+  return out; };
+const MODE_NAME = { klassisch: 'Klassisch', turbo: 'Turbo', boerse: 'Börsen-Chaos', duo: 'Zu zweit' };
+const TITLE_NAME = { krone: ['👑', 'Kuhhandel-König'], rattenschwanz: ['🐀', 'Ratten-Sammler'], geldregen: ['💸', 'Geldregen'] };
+function myStatsBody(all, pid) {
+  if (!all) return '<p class="mtext">Lädt …</p>';
+  const rows = all.filter((r) => r.player_id === pid);
+  const people = new Map(); all.forEach((r) => { if (!people.has(r.player_id)) people.set(r.player_id, r.name); });
+  const pick = `<div class="mys-who">${[...people.entries()].sort((a, b) => (a[0] === me?.id ? -1 : b[0] === me?.id ? 1 : a[1].localeCompare(b[1]))).map(([id, n]) => `<button type="button" class="${id === pid ? 'on' : ''}" data-m="statsOf" data-pid="${esc(id)}">${id === me?.id ? 'Ich' : esc(n)}</button>`).join('')}</div>`;
+  if (!rows.length) return pick + '<p class="mtext">Noch keine fertigen Spiele. Nach dem ersten Spielende steht hier die Statistik.</p>';
   const n = rows.length; const wins = rows.filter((r) => r.won).length;
-  const avg = (k) => Math.round(rows.reduce((a, r) => a + r[k], 0) / n * (k === 'quartets' ? 10 : 1)) / (k === 'quartets' ? 10 : 1);
+  const avg = (k) => Math.round(rows.reduce((a, r) => a + (r[k] || 0), 0) / n * (k === 'quartets' ? 10 : 1)) / (k === 'quartets' ? 10 : 1);
   const best = Math.max(...rows.map((r) => r.score));
   const ex = rows.map((r) => r.extras).filter(Boolean);
-  const count = {};
-  ex.forEach((e) => (e.animals || []).forEach((a) => { count[a] = (count[a] || 0) + 1; }));
+  const sumX = (k) => ex.reduce((a, e) => a + (Number(e[k]) || 0), 0);
+  const count = {}; ex.forEach((e) => (e.animals || []).forEach((a) => { count[a] = (count[a] || 0) + 1; }));
   const fav = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
   const buy = ex.map((e) => e.maxBuy).filter(Boolean).sort((a, b) => b.amount - a.amount)[0];
-  const tw = ex.reduce((a, e) => a + (e.tradesWon || 0), 0); const tl = ex.reduce((a, e) => a + (e.tradesLost || 0), 0);
+  const deal = ex.map((e) => e.bestDeal).filter(Boolean).sort((a, b) => b.gain - a.gain)[0];
+  const tw = sumX('tradesWon'); const tl = sumX('tradesLost');
   const aname = (id) => ANIMALS.find((a) => a.id === id)?.name || id;
+  // Serien (neueste zuerst)
+  let cur = 0; for (const r of rows) { if (r.won) cur += 1; else break; }
+  let top = 0, run = 0; [...rows].reverse().forEach((r) => { run = r.won ? run + 1 : 0; top = Math.max(top, run); });
+  // Rivalen: in gemeinsamen Spielen – wer hatte mehr Punkte?
+  const byGame = new Map(); all.forEach((r) => { if (!byGame.has(r.game_id)) byGame.set(r.game_id, []); byGame.get(r.game_id).push(r); });
+  const riv = new Map();
+  rows.forEach((mine) => (byGame.get(mine.game_id) || []).forEach((o) => { if (o.player_id === pid) return; const x = riv.get(o.player_id) || { name: o.name, w: 0, l: 0 }; if (mine.score > o.score) x.w += 1; else if (mine.score < o.score) x.l += 1; riv.set(o.player_id, x); }));
+  const rivals = [...riv.values()].sort((a, b) => (b.w + b.l) - (a.w + a.l)).slice(0, 4);
+  const fear = [...riv.values()].filter((x) => x.w + x.l >= 2 && x.l > x.w).sort((a, b) => (b.l - b.w) - (a.l - a.w))[0];
+  const prey = [...riv.values()].filter((x) => x.w + x.l >= 2 && x.w > x.l).sort((a, b) => (b.w - b.l) - (a.w - a.l))[0];
+  // Spielarten
+  const modes = {}; rows.forEach((r) => { const m = r.extras?.mode; if (!m) return; const x = modes[m] || (modes[m] = { g: 0, w: 0 }); x.g += 1; x.w += r.won ? 1 : 0; });
+  const titles = (shopTitles.get(pid) || []).filter((t) => TITLE_NAME[t]);
+  const buys = sumX('buys'); const spent = sumX('spent');
   const last = rows.slice(0, 12).reverse();
-  return `<div class="mys">
+  const fact = (icon, label, val, sub = '') => `<div>${icon}<span><small>${label}</small><b>${val}</b>${sub ? `<em>${sub}</em>` : ''}</span></div>`;
+  const ico = (t) => `<span class="mysvs">${t}</span>`;
+  return `${pick}<div class="mys">
+    ${titles.length ? `<div class="mys-badges">${titles.map((t) => `<span>${TITLE_NAME[t][0]} ${TITLE_NAME[t][1]}</span>`).join('')}</div>` : ''}
     <div class="mysnums">
       <div><b>${n}</b><small>Spiele</small></div><div><b>${wins}</b><small>Siege</small></div><div><b>${Math.round((wins / n) * 100)} %</b><small>Quote</small></div>
       <div><b>${best}</b><small>Rekord</small></div><div><b>${avg('score')}</b><small>Ø Punkte</small></div><div><b>${String(avg('quartets')).replace('.', ',')}</b><small>Ø Quartette</small></div>
@@ -1721,11 +1749,19 @@ function myStatsBody(rows) {
     <h3>Letzte Spiele</h3>
     <div class="myslast">${last.map((r) => `<span class="${r.won ? 'w' : ''}" title="${r.score} Punkte"><i style="height:${Math.max(8, Math.round((r.score / best) * 46))}px"></i><small>${r.won ? '🏆' : ''}</small></span>`).join('')}</div>
     <div class="mysfacts">
-      ${fav ? `<div>${miniCard(fav[0])}<span><small>Lieblingstier</small><b>${esc(aname(fav[0]))}</b><em>${fav[1]}× als Quartett</em></span></div>` : ''}
-      ${buy ? `<div>${miniCard(buy.animal)}<span><small>Teuerster Kauf</small><b>${esc(aname(buy.animal))} für ${buy.amount}</b></span></div>` : ''}
-      ${ex.length ? `<div><span class="mysvs">⇄</span><span><small>Kuhhandel</small><b>${tw} gewonnen · ${tl} verloren</b></span></div>` : ''}
+      ${fact(ico('🔥'), 'Siegesserie', `${cur} aktuell`, `Rekord: ${top} in Folge`)}
+      ${ex.length ? fact(ico('⇄'), 'Kuhhandel', tw + tl ? `${Math.round((tw / (tw + tl)) * 100)} % gewonnen` : '–', `${tw} gewonnen · ${tl} verloren`) : ''}
+      ${fav ? fact(miniCard(fav[0]), 'Lieblingstier', esc(aname(fav[0])), `${fav[1]}× als Quartett`) : ''}
+      ${buy ? fact(miniCard(buy.animal), 'Teuerster Kauf', `${esc(aname(buy.animal))} für ${buy.amount}`) : ''}
+      ${deal ? fact(miniCard(deal.animal), 'Bestes Schnäppchen', `${esc(aname(deal.animal))} für ${deal.amount}`, `${deal.gain} unter Wert`) : ''}
+      ${buys ? fact(ico('🛍️'), 'Ø Preis pro Tier', Math.round(spent / buys), `${buys} Tiere ersteigert`) : ''}
+      ${ex.length ? fact(ico('🐀'), 'Ratten', String(Math.round((sumX('ratsTaken') / ex.length) * 10) / 10).replace('.', ',') + ' pro Spiel', `${sumX('ratsTaken')} insgesamt`) : ''}
+      ${ex.length ? fact(ico('⭐'), 'Spezialkarten', sumX('specialsWon'), sumX('bluffZeros') ? `${sumX('bluffZeros')} Bluff-Nullen im Kuhhandel` : '') : ''}
+      ${Object.keys(modes).length ? fact(ico('🎲'), 'Nach Spielart', Object.entries(modes).map(([m, x]) => `${MODE_NAME[m] || m} ${x.w}/${x.g}`).join(' · ')) : ''}
     </div>
-    ${ex.length < n ? `<p class="tnote">Lieblingstier, teuerster Kauf und Kuhhandel werden seit v0.28 gezählt.</p>` : ''}
+    ${rivals.length ? `<h3>Rivalen <small>(wer hatte mehr Punkte)</small></h3><div class="mys-riv">${rivals.map((x) => `<div class="${x.w > x.l ? 'up' : x.w < x.l ? 'down' : ''}"><b>${esc(x.name)}</b><span>${x.w} : ${x.l}</span></div>`).join('')}
+      ${fear ? `<div class="tag">😱 Angstgegner: <b>${esc(fear.name)}</b></div>` : ''}${prey ? `<div class="tag">😈 Lieblingsopfer: <b>${esc(prey.name)}</b></div>` : ''}</div>` : ''}
+    ${ex.length < n || !rows.some((r) => r.extras?.buys !== undefined) ? `<p class="tnote">Manche Werte (Schnäppchen, Ø Preis, Spielart) werden erst seit v1.8 gezählt.</p>` : ''}
   </div>`;
 }
 
@@ -2167,14 +2203,14 @@ function renderModal() {
   if (modal.kind === 'admin') body = adminBody();
   if (modal.kind === 'bugs') body = bugsBody();
   if (modal.kind === 'gift') body = giftBody();
-  if (modal.kind === 'mystats') body = `<h2>📊 Meine Statistik</h2>${myStatsBody(modal.mine)}`;
+  if (modal.kind === 'mystats') { const pid = modal.pid || me?.id; const nm = pid === me?.id ? 'Meine Statistik' : `Statistik: ${esc((modal.all || []).find((r) => r.player_id === pid)?.name || '')}`; body = `<h2>📊 ${nm}</h2>${myStatsBody(modal.all, pid)}`; }
   if (modal.kind === 'stats') {
     const rows = modal.stats;
     body = `<h2>🏆 Bestenliste</h2>
       ${!rows ? '<p class="mtext">Lädt …</p>' : !rows.length ? '<p class="mtext">Noch keine fertigen Spiele. Nach dem ersten Spielende steht hier, wer vorne liegt.</p>' : `
       <table class="stats">
         <thead><tr><th></th><th>Spieler</th><th>Siege</th><th>Spiele</th><th>Quote</th><th>Rekord</th><th>Ø Quartette</th></tr></thead>
-        <tbody>${rows.map((r, i) => `<tr class="${r.id === me.id ? 'me' : ''}"><td class="rank">${i + 1}</td>
+        <tbody>${rows.map((r, i) => `<tr class="${r.id === me.id ? 'me' : ''} tap" data-m="statsOf" data-pid="${esc(r.id)}"><td class="rank">${i + 1}</td>
           <td class="who">${avatarHtml(r.id, r.name, 'tiny')}${esc(profiles.get(r.id)?.name || r.name)}</td>
           <td><b>${r.wins}</b></td><td>${r.games}</td><td>${Math.round((r.wins / r.games) * 100)} %</td>
           <td>${r.best}</td><td>${(r.quartets / r.games).toFixed(1).replace('.', ',')}</td></tr>`).join('')}</tbody>
@@ -2224,6 +2260,7 @@ function renderModal() {
   el.onclick = async (e) => {
     const b = e.target.closest('[data-m]');
     if (!b) return;
+    if (b.dataset.m === 'statsOf') { const pid = b.dataset.pid; if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = pid; return render(); }
     if (b.dataset.m === 'close' || b.dataset.m === 'giftOk') { if (modal?.kind === 'gift' && !DEMO) sb.rpc('shop_gifts_seen').then(() => {}, () => {}); modal = null; return render(); }
     if (b.dataset.m === 'go') return openModal(b.dataset.v);
     if (b.dataset.m === 'push') { await togglePush(); return render(); }
@@ -2488,7 +2525,7 @@ function demo(kind) {
     ui.game = { id: 'g0', code: 'HOFX', host: 'u1', status: 'playing', version: 5, players: demoState.players, state: demoState };
   }
   if (params.get('modal')) { modal = { kind: params.get('modal'), gifts: [{ from: 'Nico', item: params.get('gift') || 'ding:egitarre' }], pin: '4821', stats: params.get('modal') === 'stats' ? DEMO_STATS : undefined }; }
-  if (params.get('modal') === 'mystats') modal.mine = DEMO_MYSTATS;
+  if (params.get('modal') === 'mystats') { modal.all = DEMO_ALLSTATS(); if (params.get('pid')) modal.pid = params.get('pid'); }
   if (params.get('modal') === 'kasse') modal.kasse = DEMO_KASSE;
   if (params.get('modal') === 'admin') { modal.tab = params.get('tab') || 'users'; modal.adminData = { ...ADMIN_DEMO }; modal.pwFor = params.get('pwfor') || null; modal.confirm = params.get('confirm') || null; }
   render();
