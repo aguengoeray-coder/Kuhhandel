@@ -58,6 +58,7 @@ const valHtml = (id) => { const d = kursDiff(id); return d ? `<s>${d.base}</s><b
 const specialsOf = (p) => p.specials || [];
 const ratsOf = (p) => p.animals[RAT] || 0;
 const karten = (n) => (n === 1 ? '1 Karte' : `${n} Karten`);
+const SP_ARM_MS = 900; // v2.1.3: Spezialkarten-Entscheidung erst nach kurzer Pause antippbar (gegen Vertippen beim Buzzer-Gedränge)
 // v1.9.2: kurzer Zustand neben der Kartenzahl am Platz (Langform im title)
 const shortStat = (s) => ({ versteigert: '📣', 'gepfändet': '⚖️', gepasst: '✋', Aufdecker: '⭐', 'kein Buzz': '🚫', offline: '📴', '🤖 Bot': '🤖' })[s]
   || String(s).replace(/^Buzz (\d+)/, '⚡ $1').replace(/^erst ab (\d+)/, 'ab $1').replace(/^max\. (\d+)/, '≤ $1');
@@ -897,8 +898,8 @@ export function renderGame(root, ctx) {
   const seatOf = (id) => SEATS[seatList.findIndex((p) => p.id === id)] || null;
   // Kuhhandel Schritt 1 (Gegner + Tier wählen): mögliche Gegner lassen sich auch direkt am Platz antippen
   const pickTrades = state.phase === 'turn' && myTurn && local.tradeOpen && !local.tradePicked ? possibleTrades(state, meId) : null;
-  const pickTargets = pickTrades ? [...new Set(pickTrades.map((t) => t.target))] : [];
-  if (pickTrades && !pickTargets.includes(local.tradeTarget)) local.tradeTarget = pickTargets[0];
+  const pickTargets = pickTrades ? [...new Set(pickTrades.filter((t) => !local.tradePreAnimal || t.animal === local.tradePreAnimal).map((t) => t.target))] : [];
+  if (pickTrades && !pickTargets.includes(local.tradeTarget)) local.tradeTarget = pickTargets.length === 1 ? pickTargets[0] : null; // v2.1.3 (Alp): bei mehreren Gegnern nichts vorwählen – man muss bewusst antippen
   const tradeMap = {};
   if (state.phase === 'turn' && myTurn && !v.mustDraw && !calmLeft) possibleTrades(state, meId).forEach((t) => { (tradeMap[t.target] ||= new Set()).add(t.animal); });
   // dezente Pfeile zwischen den Plätzen: so herum wird gespielt
@@ -955,8 +956,8 @@ export function renderGame(root, ctx) {
     const om = state.phase === 'auction' && v.auction?.openMoney?.[p.id];
     const openMoney = om ? `<div class="openmoney" title="${esc(p.name)} hat offen gezeigt" aria-label="Offene Scheine: ${om.join(', ') || 'keine'}">${om.length ? om.map((m) => `<i style="--m:${MONEY_COLORS[m]}">${m}</i>`).join('') : '<em>keine Scheine</em>'}<b>= ${om.reduce((x, y) => x + y, 0)}</b></div>` : '';
     const ratPile = laidN ? `<div class="ratpile" aria-label="${laidN} gelegt">${Array.from({ length: Math.min(laidN, 6) }, () => '<i></i>').join('')}<b>${laidN}</b></div>` : '';
-    return `<div class="prow seat-${seatOf(p.id)}${turnMark}${dim}${isLeader ? ' leader' : ''}${topRarity(avatarLookup(p.id)?.outfit) ? ` rar-${topRarity(avatarLookup(p.id)?.outfit)}` : ''}${local.out && local.out[p.id] && local.out[p.id].from <= Date.now() && Date.now() < local.out[p.id].until ? ' out' : ''}${ouchOn(p.id) ? ' ouch' : ''}" data-pid="${esc(p.id)}" style="--c:${SEAT_COLORS[i]}${flashing ? `;--fl:-${flashEl}ms` : ''}">${coin}${ratPile}${openMoney}${(() => { const hn = Array.isArray(state.hands?.[p.id]) ? state.hands[p.id].length : 0; return hn ? `<span class="handchip" title="${hn} Börsen-Karte${hn > 1 ? 'n' : ''} auf der Hand" aria-label="${hn} Karte${hn > 1 ? 'n' : ''} auf der Hand"><i></i>${hn > 1 ? `×${hn}` : ''}</span>` : ''; })()}
-      ${bubble}${nudge}${pickTargets.includes(p.id) ? `<button type="button" class="seatpick ${local.tradeTarget === p.id ? 'on' : ''}" data-a="tTarget" data-v="${esc(p.id)}" aria-label="Kuhhandel mit ${esc(p.name)}"><span>${local.tradeTarget === p.id ? '✓ gewählt' : 'antippen'}</span></button>` : ''}
+    return `<div class="prow seat-${seatOf(p.id)}${state.phase === 'turn' && myTurn && local.tradeOpen && local.tradeTarget === p.id ? ' trtarget' : ''}${turnMark}${dim}${isLeader ? ' leader' : ''}${topRarity(avatarLookup(p.id)?.outfit) ? ` rar-${topRarity(avatarLookup(p.id)?.outfit)}` : ''}${local.out && local.out[p.id] && local.out[p.id].from <= Date.now() && Date.now() < local.out[p.id].until ? ' out' : ''}${ouchOn(p.id) ? ' ouch' : ''}" data-pid="${esc(p.id)}" style="--c:${SEAT_COLORS[i]}${flashing ? `;--fl:-${flashEl}ms` : ''}">${coin}${ratPile}${openMoney}${(() => { const hn = Array.isArray(state.hands?.[p.id]) ? state.hands[p.id].length : 0; return hn ? `<span class="handchip" title="${hn} Börsen-Karte${hn > 1 ? 'n' : ''} auf der Hand" aria-label="${hn} Karte${hn > 1 ? 'n' : ''} auf der Hand"><i></i>${hn > 1 ? `×${hn}` : ''}</span>` : ''; })()}
+      ${bubble}${nudge}${pickTargets.includes(p.id) ? `<button type="button" class="seatpick ${local.tradeTarget === p.id ? 'on' : ''}" data-a="tTarget" data-v="${esc(p.id)}" aria-label="Kuhhandel mit ${esc(p.name)}"><span>${local.tradeTarget === p.id ? '✓ gewählt' : local.tradeTarget ? 'wechseln' : '👆 wählen'}</span></button>` : ''}
       <div class="pid" data-a="${isMe ? 'reactTo' : 'setsOf'}" data-v="${esc(p.id)}" role="button" aria-label="${esc(isMe ? 'Reaktion senden' : `Tiere von ${p.name} ansehen`)}">
         ${turnMark ? '<span class="turnhint" aria-label="ist dran">⏳</span>' : ''}<div class="avatar seatfig" style="--c:${SEAT_COLORS[i]};--bd:-${(i * 0.9).toFixed(1)}s" aria-hidden="true">${aliveFig(p, i, avatarLookup(p.id)?.shop)}${kingHat(p.id)}${moodHtml(p.id)}</div>${ouchOn(p.id) ? `<span class="ouchwrap">${OUCH}</span>` : ''}
         <div class="pname"><span class="ribbon-s" style="--c:${SEAT_COLORS[i]}">${myPartner === p.id ? '<b class="teamb" title="Dein Partner">🤝</b>' : ''}${esc(isMe ? 'Du' : p.name)}</span><span class="tag-s ${isLeader && fresh ? 'pop' : ''}${status !== karten(count) ? ' withstat' : ''}">${`<span class="mcnt" title="${karten(count)} Geld">${isMe ? '<i></i>' : `<span class="mfan" aria-hidden="true" style="--n:${Math.min(count, 8)}">${Array.from({ length: Math.min(count, 8) }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</span>`}${count}${myPartner === p.id && Array.isArray(p.money) ? `<b class="psum">${p.money.reduce((a, b) => a + b, 0)}</b>` : ''}</span>`}${status !== karten(count) ? `<em class="tstat" title="${esc(status)}">${esc(shortStat(status))}</em>` : ''}</span></div>
@@ -1185,8 +1186,15 @@ export function renderGame(root, ctx) {
     const sp = v.special;
     const now = ctx.now();
     const spRes = sp ? specialResult(v) : null; const spN = ANIMAL_BY_ID[sp?.animal]?.name || 'Spezialkarte';
-    const spMoneyBtn = (cls) => `<button type="button" class="${cls}" data-a="spSell"><span class="dchoice dmoney"><i>💰</i><span><b>KARTEN NEHMEN</b><small>+${karten(spRes?.count || 0)} · ${esc(nameOf(spRes?.player))} bekommt die ${esc(spN)}-Spezialkarte</small></span></span></button>`;
-    const spKeepBtn = (cls) => { const ok = me.money.length >= (spRes?.count || 0); return `<button type="button" class="${cls}" data-a="spBuy" ${ok ? '' : 'disabled'}><span class="dchoice dkeep"><i>⭐</i><span><b>${ok ? 'KARTE BEHALTEN' : 'ZU WENIG KARTEN'}</b><small>${ok ? `du zahlst ${karten(spRes?.count || 0)} an ${esc(nameOf(spRes?.player))}` : `zum Behalten brauchst du ${karten(spRes?.count || 0)}`}</small></span></span></button>`; };
+    // v2.1.3 (Alp): eindeutig „SCHEINE NEHMEN“ ↔ „TIER NEHMEN“ (vorher Karten/Karte – zu leicht verwechselt) + kurze Sperre gegen Vertippen
+    const scheine = (n) => (n === 1 ? '1 Geldschein' : `${n} Geldscheine`);
+    const spKey = spRes ? `${sp.revealer}|${spRes.player}|${spRes.count}` : null;
+    if (spKey && local.spArm?.key !== spKey) local.spArm = { key: spKey, at: Date.now() };
+    const spArming = spKey && Date.now() - local.spArm.at < SP_ARM_MS;
+    if (spArming) wakeLocal(local.spArm.at + SP_ARM_MS + 20);
+    const armCls = spArming ? ' arming' : '';
+    const spMoneyBtn = (cls) => `<button type="button" class="${cls}${armCls}" data-a="spSell"><span class="dchoice dmoney"><i>💵</i><span><b>SCHEINE NEHMEN</b><small>du bekommst ${scheine(spRes?.count || 0)} · ${esc(nameOf(spRes?.player))} bekommt das Tier</small></span></span></button>`;
+    const spKeepBtn = (cls) => { const ok = me.money.length >= (spRes?.count || 0); return `<button type="button" class="${cls}${armCls}" data-a="spBuy" ${ok ? '' : 'disabled'}><span class="dchoice dkeep"><i>${miniCard(sp.animal, 'dmc')}</i><span><b>${ok ? `TIER NEHMEN` : 'ZU WENIG SCHEINE'}</b><small>${ok ? `${esc(spN)} bleibt bei dir · du zahlst ${scheine(spRes?.count || 0)} an ${esc(nameOf(spRes?.player))}` : `zum Behalten brauchst du ${scheine(spRes?.count || 0)}`}</small></span></span></button>`; };
     const stage = specialStage(v, now);
     const num = specialNumber(v, now);
     const iRevealed = sp.revealer === meId;
@@ -1269,7 +1277,7 @@ export function renderGame(root, ctx) {
       }
     } else if (iRevealed) {
       if (!res) {
-        aucLeft = `<button type="button" class="pill pill-red" data-a="spSell"><small>NIEMAND HAT GEBUZZERT</small>Karte nehmen</button>`;
+        aucLeft = `<button type="button" class="pill pill-red" data-a="spSell"><small>NIEMAND HAT GEBUZZERT</small>Tier nehmen (gratis)</button>`;
       } else {
         const canBuy = me.money.length >= res.count;
         aucLeft = ctx.decideSwap ? spMoneyBtn('pill dpill moneyb') : spKeepBtn('pill dpill keepb');
@@ -1279,8 +1287,8 @@ export function renderGame(root, ctx) {
     }
     H.buzz = () => { const t = ctx.now(); haptic('buzz', ctx.vibe !== false); const n = specialNumber(v, t); if (n > 0 && !(top != null && n < top) && ctx.sendBuzz) ctx.sendBuzz(n); ctx.act((s) => buzz(s, meId, t)); };
     H.rps = (c) => ctx.act((s) => rpsPick(s, meId, c, ctx.now()));
-    H.spSell = () => ctx.act((s) => specialDecide(s, meId, 'sell', ctx.now()));
-    H.spBuy = () => ctx.act((s) => specialDecide(s, meId, 'buy', ctx.now()));
+    H.spSell = () => { if (spRes && Date.now() - (local.spArm?.at || 0) < SP_ARM_MS) return; ctx.act((s) => specialDecide(s, meId, 'sell', ctx.now())); };
+    H.spBuy = () => { if (spRes && Date.now() - (local.spArm?.at || 0) < SP_ARM_MS) return; ctx.act((s) => specialDecide(s, meId, 'buy', ctx.now())); };
   }
 
   // ----- Bezahlen: auf dem Tisch statt in einem eigenen Fenster -----
@@ -1380,16 +1388,31 @@ export function renderGame(root, ctx) {
   const animalStrip = (animal, count, note) => `<div class="tanimal" style="--a:${ANIMAL_COLORS[animal]}">${miniCard(animal)}<span><b>${count}× ${aname(animal)}${aval(animal) != null ? ` · ${valHtml(animal)}` : ''}</b>${note ? `<small>${note}</small>` : ''}</span></div>`;
   if (state.phase === 'turn' && myTurn && local.tradeOpen) {
     const trades0 = possibleTrades(state, meId);
-    const targets = [...new Set(trades0.map((t) => t.target))];
-    if (!targets.includes(local.tradeTarget)) local.tradeTarget = targets[0];
+    // v2.1.3 (Alp): kein automatisch gewählter Gegner mehr, sobald es mehrere gibt (Verwechslungen); per eigenem Set vorgewähltes Tier engt die Gegner ein
+    const targets = [...new Set(trades0.filter((t) => !local.tradePreAnimal || t.animal === local.tradePreAnimal).map((t) => t.target))];
+    if (!targets.includes(local.tradeTarget)) local.tradeTarget = targets.length === 1 ? targets[0] : null;
+    if (!local.tradeTarget) local.tradePicked = false;
     const forTarget = trades0.filter((t) => t.target === local.tradeTarget);
     if (!forTarget.some((t) => t.animal === local.tradeAnimal)) local.tradeAnimal = forTarget[0]?.animal || null;
     const chosen = forTarget.find((t) => t.animal === local.tradeAnimal);
-    const target = v.players[idxOf(local.tradeTarget)];
+    const target = local.tradeTarget ? v.players[idxOf(local.tradeTarget)] : null;
     const canOffer = chosen && (local.sel.length > 0 || me.money.length === 0);
     aucBanner = chosen?.animal === RAT ? 'Rattenhandel' : 'Kuhhandel';
     const tName = (id) => esc(nameOf(id));
-    if (!local.tradePicked) {
+    if (!target) {
+      // v2.1.3: Schritt 1a – erst bewusst den Gegner wählen
+      const preA = local.tradePreAnimal;
+      aucCenter = `<div class="tpick ${entered ? 'pop' : ''}">
+        <small class="tp-kind">Kuhhandel · Schritt 1 von 2${preA ? ` · um ${esc(aname(preA))}` : ''}</small>
+        <div class="tp-head"><b>Mit wem willst du handeln?</b><button type="button" class="tp-x" data-a="tradeClose" aria-label="Abbrechen">✕</button></div>
+        <div class="tp-whom">${targets.map((id) => { const i = idxOf(id); const p = v.players[i]; const its = trades0.filter((t) => t.target === id && (!preA || t.animal === preA));
+          return `<button type="button" class="tp-who" data-a="tTarget" data-v="${esc(id)}" style="--c:${SEAT_COLORS[i]}">${avatar(p, i)}<b>${tName(id)}</b><span class="tp-whoan">${its.map((t) => miniCard(t.animal)).join('')}</span><small>${its.length} Tier${its.length === 1 ? '' : 'e'} möglich</small></button>`; }).join('')}</div>
+        <small class="tp-hint">👆 Antippen – oder direkt auf den Platz des Gegners</small>
+      </div>`;
+      aucLeft = '';
+      aucBanner = '';
+      pickMode = null;
+    } else if (!local.tradePicked) {
       // Schritt 1: ein Fenster – Gegner oben, darunter große Kärtchen nur mit Tieren, die ihr beide habt
       const many = forTarget.length > 8 ? 'many' : '';
       aucCenter = `<div class="tpick ${entered ? 'pop' : ''}">
@@ -1434,13 +1457,13 @@ export function renderGame(root, ctx) {
         </div>` + aucCenter;
       aucLeft = `
       <button type="button" class="pill pill-white pill-small" data-a="tradeClose">Abbrechen</button>
-      <button type="button" class="pill pill-red" data-a="tradeGo" ${canOffer ? '' : 'disabled'}><small>ANGEBOT MACHEN</small>${karten(local.sel.length)}</button>`;
+      <button type="button" class="pill pill-red" data-a="tradeGo" ${canOffer ? '' : 'disabled'}><small>ANGEBOT AN ${esc(String(target.name).toUpperCase())}</small>${karten(local.sel.length)}</button>`;
       pickMode = 'sel';
     }
-    H.tTarget = (id) => { local.tradeTarget = id; local.tradeAnimal = null; local.tradePicked = false; ctx.rerender(); };
+    H.tTarget = (id) => { const pre = local.tradePreAnimal; local.tradeTarget = id; local.tradeAnimal = pre || null; local.tradePicked = !!(pre && possibleTrades(state, meId).some((t) => t.target === id && t.animal === pre)); local.tradePreAnimal = null; if (local.tradePicked) local.pickedNow = true; ctx.rerender(); };
     H.tAnimal = (id) => { local.tradeAnimal = id; local.tradePicked = true; local.pickedNow = true; ctx.rerender(); };
     H.tradeRepick = () => { local.tradePicked = false; ctx.rerender(); };
-    H.tradeClose = () => { local.tradeOpen = false; local.tradePicked = false; local.sel = []; ctx.rerender(); };
+    H.tradeClose = () => { local.tradeOpen = false; local.tradePicked = false; local.tradePreAnimal = null; local.sel = []; ctx.rerender(); };
     H.tradeGo = () => { if (showBusy() || calmLeft) return; ctx.act((s) => startTrade(s, meId, local.tradeTarget, local.tradeAnimal, local.sel)); }; // v0.77: nicht während Ruhe/Quartett-Show
   }
 
@@ -1626,7 +1649,9 @@ export function renderGame(root, ctx) {
   const setTrade = new Set(setTap ? possibleTrades(state, meId).map((t) => t.animal) : []);
   H.setTrade = (id) => {
     const t = possibleTrades(state, meId).find((x) => x.animal === id);
-    if (t) { local.tradeOpen = true; local.tradePicked = true; local.sel = []; local.tradeTarget = t.target; local.tradeAnimal = id; local.setHint = null; }
+    const tg = [...new Set(possibleTrades(state, meId).filter((x) => x.animal === id).map((x) => x.target))];
+    if (t && tg.length === 1) { local.tradeOpen = true; local.tradePicked = true; local.sel = []; local.tradeTarget = t.target; local.tradeAnimal = id; local.tradePreAnimal = null; local.setHint = null; }
+    else if (t) { local.tradeOpen = true; local.tradePicked = false; local.sel = []; local.tradeTarget = null; local.tradeAnimal = id; local.tradePreAnimal = id; local.setHint = null; } // v2.1.3: mehrere haben das Tier → erst Gegner wählen
     else local.setHint = { id, at: Date.now() };
     ctx.rerender();
   };
@@ -1701,8 +1726,8 @@ export function renderGame(root, ctx) {
   const banIdx = state.phase === 'turn' && !local.turnHold && realHolder ? idxOf(realHolder) : askMe ? meIdx : -1;
   const banFlip = flashing && state.phase === 'turn' && !aucBanner;
   const table = `<div class="gtable">
-    <div class="tbanner ${askMe || banIdx >= 0 ? 'mine' : ''} ${banFlip ? 'flip' : ''} ${local.urgeNow ? 'pulse' : ''}" ${banIdx >= 0 || banFlip ? `style="${banIdx >= 0 ? `--c:${SEAT_COLORS[banIdx]};` : ''}--fl:-${flashEl}ms"` : ''}>${banner}</div>
-    ${aucCenter && state.phase !== 'ended' ? `<div class="deckpill ${v.deck <= 5 ? 'low' : ''}${local.deckTick && Date.now() - local.deckTick < 1600 ? ' tick' : ''}" style="--tk:-${local.deckTick ? Math.min(1600, Date.now() - local.deckTick) : 0}ms" title="Karten im Stapel" aria-label="${v.deck} Karten im Stapel"><i></i><b>${v.deck}</b><small>im Stapel</small></div>` : ''}
+    <div class="tbanner ${askMe || banIdx >= 0 ? 'mine' : ''} ${banFlip ? 'flip' : ''} ${local.urgeNow ? 'pulse' : ''}" ${banIdx >= 0 || banFlip ? `style="${banIdx >= 0 ? `--c:${SEAT_COLORS[banIdx]};` : ''}--fl:-${flashEl}ms"` : ''}>${banner}${aucCenter && state.phase !== 'ended' ? `<div class="deckpill ${v.deck <= 5 ? 'low' : ''}${local.deckTick && Date.now() - local.deckTick < 1600 ? ' tick' : ''}" style="--tk:-${local.deckTick ? Math.min(1600, Date.now() - local.deckTick) : 0}ms" title="Karten im Stapel" aria-label="${v.deck} Karten im Stapel"><i></i><b>${v.deck}</b><small>im Stapel</small></div>` : ''}</div>
+    ${'' /* v2.1.3 (Alp): Stapel-Anzeige hängt jetzt rechts am Banner statt oben rechts unter einem Mitspieler */}
     ${shownHolder === meId && realHolder === meId && state.phase === 'turn' ? `<div class="myglow ${flashing ? 'in' : ''}" style="--fl:-${Math.min(flashEl, 99999)}ms" aria-hidden="true"></div>` : ''}
     <div class="tcenter">${aucCenter || `
     <div class="deck-wrap">
@@ -1833,8 +1858,8 @@ export function renderGame(root, ctx) {
   H.modal = (kind) => ctx.openModal(kind);
   H.auction = () => (showBusy() || calmLeft) ? undefined : ctx.act((s) => (isDuo(s) ? divideLook(s, meId, ctx.now()) : drawForAuction(s, meId, ctx.now())));
   H.duoPass = () => ctx.act((s) => duoPass(s, meId));
-  H.tradeOpen = () => { if (showBusy() || calmLeft) return; local.tradeOpen = true; local.tradePicked = false; local.sel = []; local.tradeTarget = null; local.tradeAnimal = null; ctx.rerender(); };
-  H.tradeWith = (val) => { const [pid, animal] = String(val).split('|'); local.tradeOpen = true; local.tradePicked = true; local.sel = []; local.tradeTarget = pid; local.tradeAnimal = animal; ctx.rerender(); };
+  H.tradeOpen = () => { if (showBusy() || calmLeft) return; local.tradeOpen = true; local.tradePicked = false; local.tradePreAnimal = null; local.sel = []; local.tradeTarget = null; local.tradeAnimal = null; ctx.rerender(); };
+  H.tradeWith = (val) => { const [pid, animal] = String(val).split('|'); local.tradePreAnimal = null; local.tradeOpen = true; local.tradePicked = true; local.sel = []; local.tradeTarget = pid; local.tradeAnimal = animal; ctx.rerender(); };
 
   // ----- Überlagerung je nach Phase -----
   let overlay = '';

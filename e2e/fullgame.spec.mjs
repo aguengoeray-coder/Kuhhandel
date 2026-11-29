@@ -78,9 +78,10 @@ async function play(browser, url, g) {
     if (await $('[data-a="ratTake"]')) { if (st.steps % 3 && await tap('.fan-wrap button.money.fan.pick')) { await page.waitForTimeout(50); if (await tap('[data-a="ratGo"]:not([disabled])')) continue; } await tap('[data-a="ratTake"]'); continue; }
     // Kuhhandel (Schritt 2 offen)
     if (await $('[data-a="tradeGo"]')) { if (!await tap('[data-a="tradeGo"]:not([disabled])')) { if (!await tap('.fan-wrap button.money.fan.pick')) await tap('[data-a="tradeClose"]'); } continue; }
+    if (await tap('.tp-who')) continue; // v2.1.3: erst Gegner wählen
     if (await tap('.tp-t')) continue;
     if (st.steps % 2 === 0 && await tap('[data-a="tradeOpen"]:not([disabled])')) {
-      await page.waitForTimeout(80); await tap('.tp-t'); await page.waitForTimeout(80); await tap('.fan-wrap button.money.fan.pick'); await page.waitForTimeout(50);
+      await page.waitForTimeout(80); await tap('.tp-who'); await page.waitForTimeout(80); await tap('.tp-t'); await page.waitForTimeout(80); await tap('.fan-wrap button.money.fan.pick'); await page.waitForTimeout(50);
       if (!await tap('[data-a="tradeGo"]:not([disabled])')) await tap('[data-a="tradeClose"]');
       continue;
     }
