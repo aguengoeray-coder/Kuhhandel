@@ -4834,3 +4834,41 @@ html[data-hand="l"] .stage .dock { right: auto !important; left: 8px !important;
 html[data-hand="l"] .stage .meplate { left: auto !important; right: 22px !important; }
 html[data-hand="l"] .stage .fan-wrap .fansum { order: -1; }
 .tfx-note { flex-basis: 100%; font-size: 11px; color: var(--muted); }
+/* v2.0.1 (Alp): Entscheidung Auktionator/Aufdecker – klar: „Geld nehmen“ (grün, 💰) ↔ „Tier behalten“ (orange, Tierkarte) */
+.dchoice { display: flex; align-items: center; gap: 8px; text-align: left; }
+.dchoice > i { flex: none; font-style: normal; font-size: 24px; line-height: 1; display: flex; }
+.dchoice > i .mcard.dmc { width: 30px; height: 38px; }
+.dchoice > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.dchoice b { font: 800 15px/1.05 var(--font-head); letter-spacing: .2px; }
+.dchoice small { font: 700 10.5px/1.15 var(--font-body); opacity: .92; white-space: normal; }
+.dbtn, .dpill { padding: 8px 12px !important; min-height: 56px; border-radius: 16px !important; }
+.dbtn.moneyb, .dpill.moneyb { background: #2F8F4E !important; color: #fff !important; border: 3px solid #1E6B37 !important; box-shadow: 0 4px 0 #1E6B37 !important; }
+.dbtn.keepb, .dpill.keepb { background: #F08A24 !important; color: #fff !important; border: 3px solid #B45F0E !important; box-shadow: 0 4px 0 #B45F0E !important; }
+.dbtn:disabled, .dpill:disabled { background: #9AA3AA !important; border-color: #6B7680 !important; box-shadow: none !important; }
+.dpill { width: 100%; display: flex !important; align-items: center; justify-content: flex-start; }
+.tbtn.dbtn { max-width: 210px; }
+.dbtn { display: flex; align-items: center; margin-top: 8px; width: 210px; max-width: 100%; cursor: pointer; font: inherit; }
+.dbtn.hintme { animation: none; }
+/* v2.0.1 (Alp): Kuhhandel – deine Auslage bleibt wie immer über der Hand; das Duell-Feld wird dafür kompakter */
+@media (max-height: 500px) { .stage.h-tduel .tcenter > .tduel, .stage.h-respond .tcenter > .tduel { zoom: calc(var(--bzt, 1) * .74) !important; } .stage.h-tpick .tcenter > .tpick { zoom: .82; } }
+/* v2.0.1 (Alp): Kuhhandel-Auftritt – Tier und Anzahl groß */
+.eintro .eistake { display: flex; align-items: center; gap: 10px; animation: eistake .5s cubic-bezier(.2,1.6,.4,1) both; animation-delay: .25s; }
+.eintro .eicards { display: flex; }
+.eintro .eistake .eicard { width: 74px; height: 74px; border-radius: 14px; border-width: 4px; margin-left: calc(var(--k) * -34px); rotate: calc((var(--k) - .5) * 8deg); }
+.eintro .eistake .eicard svg { width: 64px; height: 64px; }
+.eintro .eicount { font: 900 46px/1 var(--font-head); color: #FFD23F; text-shadow: 0 3px 0 #2A2420, 0 0 12px rgba(0,0,0,.4); }
+.eintro .einame { font: 900 30px/1 var(--font-head); color: #fff; text-shadow: 0 3px 0 #2A2420; text-transform: uppercase; }
+@keyframes eistake { from { scale: .3; opacity: 0; } to { scale: 1; opacity: 1; } }
+@media (min-height: 700px) { .eintro .eistake .eicard { width: 96px; height: 96px; } .eintro .eistake .eicard svg { width: 84px; height: 84px; } .eintro .eicount { font-size: 60px; } .eintro .einame { font-size: 40px; } }
+@media (prefers-reduced-motion: reduce) { .eintro .eistake { animation: none; } }
+/* v2.0.1 (Alp): Kuhhandel-Ergebnis – Urteil groß oben */
+.du-verdict { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 6px; padding: 6px 12px; border-radius: 12px; background: #F3F1EA; text-align: center; }
+.du-verdict b { font: 900 22px/1.1 var(--font-head); color: var(--ink); }
+.du-verdict span { font: 800 15px var(--font-head); color: #5B5348; display: inline-flex; align-items: center; gap: 4px; }
+.du-verdict.win { background: #2F8F4E; } .du-verdict.win b, .du-verdict.win span { color: #fff; }
+.du-verdict.lose { background: #C8243A; } .du-verdict.lose b, .du-verdict.lose span { color: #fff; }
+.du-verdict .taler { width: 18px; height: 12px; }
+.evcard.duel.bad { border-color: #C8243A; }
+.rc-verdict { margin: 0 0 4px; }
+@media (max-height: 500px) { .du-verdict { padding: 3px 10px; margin-bottom: 3px; } .du-verdict b { font-size: 18px; } .du-verdict span { font-size: 13px; } }
+.du-verdict.sold { background: #2B5FA8; } .du-verdict.sold b, .du-verdict.sold span { color: #fff; }

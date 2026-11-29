@@ -1046,7 +1046,14 @@ export function renderGame(root, ctx) {
     aucBanner = urge ? 'Alle warten auf dich!' : a.forced ? `⚖️ Zwangsversteigerung · ${iAmAuctioneer ? 'dein Tier' : `${esc(nameOf(a.auctioneer))}s Tier`}` : `${esc(nameOf(a.auctioneer))} ${iAmAuctioneer ? 'versteigerst' : 'versteigert'}`;
     // Nach Ablauf entscheidet der Auktionator: „Zuschlag“ sitzt beim Gebot des Höchstbietenden, „Selbst kaufen“ unten links – weit auseinander
     const decideHere = iAmAuctioneer && !revealing && !running && a.high;
-    const sellBtn = decideHere ? `<button type="button" class="tbtn accept sidebtn ${urge ? 'urge' : 'hintme'}" data-a="sell"><small>ZUSCHLAG AN ${esc(nameOf(a.high.player)).toUpperCase()}</small><span class="amt in">+${high}</span><em>bekommst du</em></button>` : '';
+    // v2.0.1 (Alp): beide Entscheidungen klar benannt (Geld nehmen ↔ Tier behalten); Plätze tauschbar unter Aussehen
+    const aName = ANIMAL_BY_ID[a.animal]?.name || 'Tier';
+    const sellInner = decideHere ? `<span class="dchoice dmoney"><i>💰</i><span><b>GELD NEHMEN</b><small>+${high} · ${esc(aName)} geht an ${esc(nameOf(a.high.player))}</small></span></span>` : '';
+    const buyInner = decideHere && !a.forced ? (sum(me.money) >= high ? `<span class="dchoice dkeep"><i>${miniCard(a.animal, "dmc")}</i><span><b>${esc(aName).toUpperCase()} BEHALTEN</b><small>du zahlst ${high} an ${esc(nameOf(a.high.player))}</small></span></span>` : `<span class="dchoice dkeep"><i>${miniCard(a.animal, "dmc")}</i><span><b>ZU WENIG GELD</b><small>zum Behalten brauchst du ${high}</small></span></span>`) : '';
+    const swapDecide = decideHere && !a.forced && ctx.decideSwap;
+    const sellBtn = decideHere ? (swapDecide
+      ? `<button type="button" class="dbtn keepb ${urge ? 'urge' : ''}" data-a="buy" ${sum(me.money) >= high ? '' : 'disabled'}>${buyInner}</button>`
+      : `<button type="button" class="dbtn moneyb ${urge ? 'urge' : 'hintme'}" data-a="sell">${sellInner}</button>`) : '';
     // v0.79 „Warte, warte, warte!“ sitzt unter dem Gebots-Schild – direkt bei Uhr und Preis
     const aWaitBtn = !iAmAuctioneer && running && !(a.waits || []).includes(meId) ? waitBtn(true, `+${Math.round(waitExtraMs(state, (a.waits || []).length) / 1000)} s`, 'aWait') : '';
     aucCenter = revealing ? `<div class="auc aucreveal">${card}</div>` : `<div class="auc aucmain"><div class="aucrow"><div class="aside l">${ainfo}</div>${card}<div class="aside r">${info}${sellBtn}${aWaitBtn}</div></div>${countdown}</div>`;
@@ -1059,7 +1066,8 @@ export function renderGame(root, ctx) {
         aucLeft = ''; // „Du versteigerst“ steht schon oben im Schild
       } else if (a.high) {
         aucLeft = a.forced ? `<div class="ldecide">⚖️ Gepfändet – du musst verkaufen</div>` // Zwangsversteigerung: kein Vorkaufsrecht
-          : `<button type="button" class="pill pill-white ${urge ? 'urge' : ''}" data-a="buy" ${myTotal >= high ? '' : 'disabled'}><small>${myTotal >= high ? 'SELBST KAUFEN' : 'ZU WENIG GELD'}</small><span class="amt out">−${high}</span></button>`;
+          : swapDecide ? `<button type="button" class="pill dpill moneyb ${urge ? 'urge' : ''}" data-a="sell">${sellInner}</button>`
+          : `<button type="button" class="pill dpill keepb ${urge ? 'urge' : ''}" data-a="buy" ${myTotal >= high ? '' : 'disabled'}>${buyInner}</button>`;
       } else {
         aucLeft = `<button type="button" class="pill pill-red" data-a="sell"><small>NIEMAND HAT GEBOTEN</small>${a.forced ? 'Tier behalten' : 'Tier nehmen'}</button>`;
       }
@@ -1174,6 +1182,9 @@ export function renderGame(root, ctx) {
   if (state.phase === 'special') {
     const sp = v.special;
     const now = ctx.now();
+    const spRes = sp ? specialResult(v) : null; const spN = ANIMAL_BY_ID[sp?.animal]?.name || 'Spezialkarte';
+    const spMoneyBtn = (cls) => `<button type="button" class="${cls}" data-a="spSell"><span class="dchoice dmoney"><i>💰</i><span><b>KARTEN NEHMEN</b><small>+${karten(spRes?.count || 0)} · ${esc(nameOf(spRes?.player))} bekommt die ${esc(spN)}-Spezialkarte</small></span></span></button>`;
+    const spKeepBtn = (cls) => { const ok = me.money.length >= (spRes?.count || 0); return `<button type="button" class="${cls}" data-a="spBuy" ${ok ? '' : 'disabled'}><span class="dchoice dkeep"><i>⭐</i><span><b>${ok ? 'KARTE BEHALTEN' : 'ZU WENIG KARTEN'}</b><small>${ok ? `du zahlst ${karten(spRes?.count || 0)} an ${esc(nameOf(spRes?.player))}` : `zum Behalten brauchst du ${karten(spRes?.count || 0)}`}</small></span></span></button>`; };
     const stage = specialStage(v, now);
     const num = specialNumber(v, now);
     const iRevealed = sp.revealer === meId;
@@ -1208,7 +1219,7 @@ export function renderGame(root, ctx) {
       info = '<div class="aucinfo">Niemand hat gebuzzert</div>';
     }
     // Aufdecker entscheidet: „Verkaufen“ sitzt neben der Karte (beim Buzzer-Gewinner), „Selbst kaufen“ unten links
-    if (!big && stage !== 'wait' && stage !== 'countdown' && stage !== 'rps' && iRevealed && res) big = `<button type="button" class="tbtn accept sidebtn" data-a="spSell"><small>VERKAUFEN · ${esc(nameOf(res.player)).toUpperCase()} ZAHLT</small><span class="amt in">+${karten(res.count)}</span></button>`;
+    if (!big && stage !== 'wait' && stage !== 'countdown' && stage !== 'rps' && iRevealed && res) big = ctx.decideSwap ? spKeepBtn('dbtn keepb') : spMoneyBtn('dbtn moneyb');
     aucBanner = `${esc(nameOf(sp.revealer))} ${iRevealed ? 'hast' : 'hat'} eine Spezialkarte`;
     aucCenter = `<div class="auc aucmain"><div class="aucrow">
       <div class="aside l">${(() => { const hs = v.players.map((p, i) => [p, i]).filter(([p]) => p.animals[sp.animal] > 0); return `<div class="owners">${hs.length ? `<small>${esc(aname(sp.animal))} haben</small><div class="olist">${hs.map(([p, i]) => `<span class="own ${p.id === meId ? 'me' : ''}">${avatar(p, i)}<b>${p.id === meId ? 'Du' : esc(p.name)} ×${p.animals[sp.animal]}</b></span>`).join('')}</div>` : `<span class="onew">Noch keiner hat ${esc(aname(sp.animal))}</span>`}</div>`; })()}</div>
@@ -1259,7 +1270,7 @@ export function renderGame(root, ctx) {
         aucLeft = `<button type="button" class="pill pill-red" data-a="spSell"><small>NIEMAND HAT GEBUZZERT</small>Karte nehmen</button>`;
       } else {
         const canBuy = me.money.length >= res.count;
-        aucLeft = `<button type="button" class="pill pill-white" data-a="spBuy" ${canBuy ? '' : 'disabled'}><small>${canBuy ? 'SELBST KAUFEN' : 'ZU WENIG KARTEN'}</small><span class="amt out">−${karten(res.count)}</span></button>`;
+        aucLeft = ctx.decideSwap ? spMoneyBtn('pill dpill moneyb') : spKeepBtn('pill dpill keepb');
       }
     } else {
       aucLeft = `<div class="ldecide">${esc(nameOf(sp.revealer))} entscheidet …</div>`;
@@ -1696,8 +1707,8 @@ export function renderGame(root, ctx) {
         : `<div class="deck ${v.deck === 0 ? 'empty' : ''} ${topCls}">${v.deck > 0 ? deckFace : ''}</div>`}
       <span class="deck-count ${v.deck > 0 && v.deck <= 5 ? 'low' : ''}">${v.deck > 0 ? `${v.deck} im Stapel${v.deck <= 5 ? ' – bald nur noch Kuhhandel' : ''}` : 'Stapel leer – nur Kuhhandel'}${isTurbo(state) ? '<b class="turbotag">⚡ Turbo</b>' : ''}${isBoerse(state) ? `<b class="turbotag boersetag">📈 Börse${state.hektik ? ` · ⚡ Hektik ${state.hektik}` : ''}${state.blind ? ` · 🙈 Blind ${state.blind}` : ''}</b>` : ''}${state.settings?.stake ? `<b class="turbotag staketag" title="Einsatz: Platz 1 bekommt den Topf">💶 Topf ${state.settings.stake * v.players.length} €</b>` : ''}${kursZettel(state)}</span>
     </div>`}</div>
-    <div class="auslage shelf ${local.tradeOpen || state.phase === 'trade' ? 'hide' : ''}" style="--sc:${Math.min(SHELF_MAX * 1.22, 470 / Math.max(1, myItems.length * 44)).toFixed(3)};--sg:${myItems.length > 8 ? 5 : 12}px" aria-label="Deine Karten">${myAnimals}</div>
-    ${state.phase === 'trade' || (local.tradeOpen && local.tradePicked) ? mySetsStrip() : ''}
+    <div class="auslage shelf ${local.tradeOpen && !local.tradePicked && state.phase !== 'trade' ? 'hide' : ''}${state.phase === 'trade' || (local.tradeOpen && local.tradePicked) ? ' intrade' : ''}" style="--sc:${Math.min(SHELF_MAX * 1.22, 470 / Math.max(1, myItems.length * 44)).toFixed(3)};--sg:${myItems.length > 8 ? 5 : 12}px" aria-label="Deine Karten">${myAnimals}</div>
+    ${'' /* v2.0.1 (Alp): beim Kuhhandel dieselbe Auslage wie immer statt eigener Leiste */}
     ${leftActionsHtml ? `<div class="dock">${leftActionsHtml}</div>` : ''}
     <div class="fan-wrap slots ${pickMode ? 'picking' : ''} ${iLead ? 'leading' : ''}" style="--ov:${fanOv}px" aria-label="Dein Geld: ${sum(me.money)} Taler">${fan}${handMoney.length ? `<span class="fansum" aria-hidden="true">${sum(handMoney)}<i class="taler"></i>${(() => { // v1.9.1 (Alp): nachdem du geboten hast – darunter ein gleich großes Kästchen: so viel Geld hättest du nach dem Bezahlen (ohne Wechselgeld)
       const au = state.phase === 'auction' ? auction : null; if (!au || !au.high || au.high.player !== meId || !au.high.amount) return '';
@@ -2343,7 +2354,7 @@ export function renderGame(root, ctx) {
       const dur = playIntro(key, {
         parts: [partOf(t.challenger), partOf(t.target)],
         title: rat ? 'RATTENHANDEL!' : 'KUHHANDEL!', dark: rat,
-        center: `<span class="eicard" style="--a:${ANIMAL_COLORS[t.animal] || '#888'}">${art(t.animal)}</span><span class="eium">${esc(wantText(v.players[idxOf(t.challenger)]?.name || '?', v.players[idxOf(t.target)]?.name || '?', t.animal, t.count, t.challenger === meId, t.target === meId))}</span>`,
+        center: `<span class="eistake"><span class="eicards">${Array.from({ length: Math.max(1, t.count) }, (_, k) => `<span class="eicard" style="--a:${ANIMAL_COLORS[t.animal] || '#888'};--k:${k}">${art(t.animal)}</span>`).join('')}</span><b class="eicount">${t.count}×</b><b class="einame">${esc(rat ? 'Ratte' : (ANIMAL_BY_ID[t.animal]?.name || ''))}</b></span><span class="eium">${esc(wantText(v.players[idxOf(t.challenger)]?.name || '?', v.players[idxOf(t.target)]?.name || '?', t.animal, t.count, t.challenger === meId, t.target === meId))}</span>`,
         sub: nth > 1 ? `${nth}. Duell heute · ${w[t.challenger] || 0}:${w[t.target] || 0}` : '',
         short: nth >= 3, rival: nth >= 3 && nth === maxPair,
       });
@@ -2439,7 +2450,7 @@ export function renderGame(root, ctx) {
       const verb = (id, du, er) => (id === meId ? du : er);
       const ecP = (id) => { const i = idxOf(id); return i >= 0 ? `<span class="ec-p">${avatar(v.players[i], i)}<b>${nm(id)}</b></span>` : ''; };
       const deal = (from, amt, to, cls = '') => `<div class="ec-deal">${ecP(from)}<span class="ec-arr">→</span><span class="ec-amt ${cls}">${amt}</span><span class="ec-arr">→</span>${ecP(to)}</div>`;
-      let card = ''; let kind = ''; let title = ''; let body = ''; let tone = ''; let reveal = false; let duel = '';
+      let card = ''; let kind = ''; let title = ''; let body = ''; let tone = ''; let reveal = false; let duel = ''; let verdict = '';
       // Bausteine für die Ergebnis-Fenster nebeneinander (Versteigerung, Spezialkarte)
       const dSide = (id, role, inner, cls, tag) => `<div class="du-side ${cls}">${tag ? `<span class="du-tag">${tag}</span>` : ''}${ecP(id)}<span class="du-role">${role}</span>${inner}</div>`;
       const dMid = (cardHtml, sign) => `<div class="du-mid">${cardHtml}${sign}</div>`;
@@ -2517,7 +2528,16 @@ export function renderGame(root, ctx) {
           duel += `<div class="du-foot ecr-after">${pills.map((x) => x.startsWith('<span') ? x.replace('<span class="me">', '<span class="du-pill me">') : `<span class="du-pill">${x}</span>`).join('')}</div>`;
           reveal = true;
         }
-        tone = e.winner === meId ? 'good' : '';
+        tone = e.winner === meId ? 'good' : (e.challenger === meId || e.target === meId) ? 'bad' : '';
+        // v2.0.1 (Alp): Ergebnis auf einen Blick – gewonnen/verloren, was, für wie viel
+        { const inIt = e.challenger === meId || e.target === meId; const isRat = e.animal === RAT; const paid = e.accepted ? (e.offerSum ?? e.paid) : e.diff;
+          const what = `${e.count}× ${esc(aname(e.animal))}`; const pay = paid != null ? `${paid} ${'<i class="taler"></i>'}` : '';
+          const won = e.winner === meId;
+          const big = isRat ? (won ? `🎉 ${what} LOSGEWORDEN` : inIt ? `🐀 ${what} BEKOMMEN` : `${nm(e.winner)} wird ${what} los`)
+            : won ? `🏆 GEWONNEN: ${what}` : inIt && e.accepted ? `💰 VERKAUFT: ${what}` : inIt ? `❌ VERLOREN: ${what}` : `${nm(e.winner)} gewinnt ${what}`;
+          const sub = paid == null ? '' : e.accepted ? (won ? `du zahlst ${pay}` : inIt ? `du bekommst ${pay}` : `für ${pay}`)
+            : paid === 0 ? 'Gleichstand – effektiv 0' : won ? `effektiv bezahlt: ${pay}` : inIt ? `du bekommst effektiv ${pay}` : `effektiv ${pay}`;
+          verdict = `<div class="du-verdict ${won ? 'win' : inIt && e.accepted && !isRat ? 'sold' : inIt ? 'lose' : ''}"><b>${big}</b>${sub ? `<span>${sub}</span>` : ''}</div>`; }
       }
       const badge = local.res.quartet ? '<span class="ec-badge">Quartett!</span>' : '';
       // v0.54.1 Quittung: ruhige Ergebnis-Karte neben dem Stapel statt großem Fenster über dem Tisch
@@ -2544,7 +2564,7 @@ export function renderGame(root, ctx) {
       if (rc && !reveal) {
         const moneyRow = rc.money ? `<div class="rc-line rc-cash">${rc.money.pot ? '<span class="rc-p pot"><i>🫙</i><b>Topf</b></span>' : rcP(rc.money.from)}<span class="rc-arr">→</span><span class="rc-amt">${rc.money.txt}</span><span class="rc-arr">→</span>${rcP(rc.money.to)}</div>` : '';
         const html = `<div class="evcard receipt ${tone}" data-a="resClose" role="button" aria-live="polite" style="--el:-${el}ms;--dur:${local.res.dur}ms">
-          <small class="ec-kind">${kind}</small><b class="ec-title">${title}</b>
+          <small class="ec-kind">${kind}</small>${e.type === 'trade' && verdict && (e.challenger === meId || e.target === meId) ? verdict.replace('du-verdict', 'du-verdict rc-verdict') : `<b class="ec-title">${title}</b>`}
           <div class="rc-line rc-get"><span class="rc-card ${rc.sp ? 'sp' : ''}">${rc.card}${rc.sp ? '<i class="rc-star">★</i>' : ''}${rc.cnt > 1 ? `<em>×${rc.cnt}</em>` : ''}${badge}</span><span class="rc-arr">→</span>${rcP(rc.to)}</div>
           ${moneyRow}${rc.note ? `<small class="rc-note">${rc.note}</small>` : ''}
           ${local.res.quartet ? `<small class="rc-note q">Quartett! ${nm(receiverOf(e))} ${verb(receiverOf(e), 'hast', 'hat')} alle 4× ${esc(aname(e.animal))}</small>` : ''}<i class="rtimer"></i></div>`;
@@ -2553,7 +2573,7 @@ export function renderGame(root, ctx) {
         wakeLocal(local.res.at + local.res.dur + 50);
       } else {
       const html = duel ? `<div class="evcard duel ${tone} ${reveal ? 'reveal' : ''}" data-a="resClose" role="button" aria-live="polite" style="--el:-${el}ms;--dur:${local.res.dur}ms">
-        <small class="ec-kind">${kind}</small><b class="ec-title">${title}</b>${duel}${local.res.quartet ? `<span class="ec-sub du-q"><span class="ec-badge">Quartett!</span> ${nm(receiverOf(e))} ${verb(receiverOf(e), 'hast', 'hat')} jetzt alle 4× ${esc(aname(e.animal))}</span>` : ''}
+        <small class="ec-kind">${kind}</small>${verdict || `<b class="ec-title">${title}</b>`}${duel}${local.res.quartet ? `<span class="ec-sub du-q"><span class="ec-badge">Quartett!</span> ${nm(receiverOf(e))} ${verb(receiverOf(e), 'hast', 'hat')} jetzt alle 4× ${esc(aname(e.animal))}</span>` : ''}
         ${local.res.hint ? '<small class="ec-hint">Tippen zum Schließen</small>' : ''}<i class="rtimer"></i></div>` : `<div class="evcard ${tone} ${reveal ? 'reveal' : ''}" data-a="resClose" role="button" aria-live="polite" style="--el:-${el}ms;--dur:${local.res.dur}ms">
         <div class="ec-art">${card}${badge}</div>
         <div class="ec-body"><small class="ec-kind">${kind}</small><b class="ec-title">${title}</b>${body}${local.res.quartet ? `<span class="ec-sub">${nm(receiverOf(e))} ${verb(receiverOf(e), 'hast', 'hat')} jetzt alle 4× ${esc(aname(e.animal))}</span>` : ''}</div>
