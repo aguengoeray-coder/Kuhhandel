@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.0.1 – Kuhhandel klarer, Geld oder Tier eindeutig (Alp 29.11. 03:16–03:35)
+
+- [x] **Geld nehmen ↔ Tier behalten** (Auktionator, Spezialkarte): grün „💰 GELD NEHMEN · +130 · Pferd geht an Nico“ und orange „PFERD BEHALTEN · du zahlst 130“ – mit Tierbild, nichts mehr verwechselbar. Unter Aussehen tauschbar, wo „Geld nehmen“ steht.
+- [x] **Kuhhandel:** deine Auslage (Handkarten mit Tier-Sets davor) bleibt genau wie sonst – keine eigene Leiste mehr; das Duell-Feld ist dafür kompakter.
+- [x] **Kuhhandel-Auftritt:** Tier und Anzahl groß in der Mitte („1× HUND“).
+- [x] **Kuhhandel-Ergebnis:** großes Urteil oben – 🏆 GEWONNEN (grün) / ❌ VERLOREN (rot) / 💰 VERKAUFT (blau) mit „effektiv bezahlt“ bzw. „du bekommst“.
+
 ## v2.0.0 – Wer fängt an?, Knöpfe links/rechts, größere Knöpfe, mehr Statistik (Alp 29.11. 02:44)
 
 - [x] **Schnick-Schnack-Schnuck zu Spielbeginn** (immer, alle Spielarten): alle wählen gleichzeitig, 10 s Zeit (sonst automatisch), Gleichstand → nur die Gleichen nochmal; der Sieger fängt an.

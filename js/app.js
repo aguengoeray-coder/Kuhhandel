@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.0.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -746,6 +746,7 @@ function renderPlaying() {
     soundName: SOUND_NAMES[soundLevel()],
     toggleSound: () => { const order = ['off', 'low', 'on', 'high']; const next = order[(order.indexOf(soundLevel()) + 1) % order.length]; store.set('kh_sound', next); setVolume(SOUND_LEVELS[next]); if (next !== 'off') playSound('bid'); render(); },
     vibe: vibeOn(),
+    decideSwap: !!theme.dswap, // v2.0.1 „Geld nehmen“ bei meinen Knöpfen
     introsOff: !!store.get('kh_intros_off') || matchMedia('(prefers-reduced-motion: reduce)').matches, // v0.63 Schalter „Intros aus“
     toggleIntros: () => { if (store.get('kh_intros_off')) store.del('kh_intros_off'); else store.set('kh_intros_off', '1'); render(); },
     toggleVibe: () => { store.set('kh_vibe', vibeOn() ? 'off' : 'on'); render(); },
@@ -1415,7 +1416,7 @@ async function openShop(startTab, only) {
       shopMe.outfit = v; if (Object.keys(v).length) shopOutfits.set(me.id, v); else shopOutfits.delete(me.id);
       return v;
     },
-    useDesign(id) { if (SPECIAL_PRESETS[id]) { theme = { ...SPECIAL_PRESETS[id].v, bigText: theme.bigText, fx: theme.fx, hand: theme.hand }; saveTheme(store, theme); applyTheme(theme); } },
+    useDesign(id) { if (SPECIAL_PRESETS[id]) { theme = { ...SPECIAL_PRESETS[id].v, bigText: theme.bigText, fx: theme.fx, hand: theme.hand, dswap: theme.dswap }; saveTheme(store, theme); applyTheme(theme); } },
     async saveCustom(text) {
       let v = text;
       if (!DEMO) { const { data, error } = await sb.rpc('shop_set_custom_saying', { p_text: text }); if (error) throw err(error, 'Der Spruch konnte nicht gespeichert werden.'); v = data || text; }
@@ -2282,9 +2283,9 @@ function renderModal() {
     if (b.dataset.m === 'themeShop') { modal = null; render(); return openShop(); }
     if (b.dataset.m === 'theme' || b.dataset.m === 'themePreset' || b.dataset.m === 'themeReset') {
       if (b.dataset.m === 'theme') theme = { ...theme, [b.dataset.k]: b.dataset.v };
-      if (b.dataset.m === 'themePreset') theme = { ...(PRESETS[b.dataset.v] || SPECIAL_PRESETS[b.dataset.v]).v, bigText: theme.bigText, fx: theme.fx, hand: theme.hand };
+      if (b.dataset.m === 'themePreset') theme = { ...(PRESETS[b.dataset.v] || SPECIAL_PRESETS[b.dataset.v]).v, bigText: theme.bigText, fx: theme.fx, hand: theme.hand, dswap: theme.dswap };
       if (b.dataset.m === 'theme' && b.dataset.k === 'table') theme = { ...theme, bg: bgForTable(b.dataset.v), bgPat: theme.tablePat === 'glatt' ? 'glatt' : 'filz' }; // v0.90: Hintergrund passt automatisch
-      if (b.dataset.m === 'themeReset') theme = { ...DEFAULT_THEME, bigText: theme.bigText, fx: theme.fx, hand: theme.hand };
+      if (b.dataset.m === 'themeReset') theme = { ...DEFAULT_THEME, bigText: theme.bigText, fx: theme.fx, hand: theme.hand, dswap: theme.dswap };
       saveTheme(store, theme); applyTheme(theme); return render();
     }
     if (modal.kind === 'bugs') {
