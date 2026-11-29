@@ -336,6 +336,8 @@ function fitSeats(root) {
     const over = row.getBoundingClientRect().bottom - limit; if (over <= 0) continue;
     const z0 = Number(getComputedStyle(chips).zoom) || 1;
     chips.style.zoom = String(Math.max(0.4, z0 * (c.height - over) / Math.max(1, c.height)).toFixed(3));
+    // v2.0.1: nachmessen – reicht eine Runde nicht (Umbruch der Chips), nochmal kleiner
+    for (let k = 0; k < 3; k++) { const o2 = row.getBoundingClientRect().bottom - limit; const z = Number(chips.style.zoom); if (o2 <= 0 || z <= 0.4) break; chips.style.zoom = String(Math.max(0.4, z * 0.88).toFixed(3)); }
   }
 }
 function fitAuslage(root) {
@@ -2806,6 +2808,7 @@ export function renderGame(root, ctx) {
   if (unchanged) {
     local.justAdded = null;
     fitStage();
+    fitSeats(root); // v2.0.1: Figur kann sich ohne Neuzeichnen ändern (Jubel, Aura)
     if (ctx.playSound) { [...new Set(sounds)].forEach((k, i) => setTimeout(() => ctx.playSound(k), i * 180)); later.forEach(([k, ms]) => setTimeout(() => ctx.playSound(k), ms)); }
     return;
   }
