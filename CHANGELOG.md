@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.1.3 – Eindeutige Knöpfe (Alp 29.11. 18:32)
+
+- [x] **Spezialkarte:** „💵 SCHEINE NEHMEN“ (du bekommst X Geldscheine, der andere das Tier) ↔ „TIER NEHMEN“ (mit Tierbild, du zahlst X Geldscheine) statt „Karten nehmen / Karte behalten“. Beide Knöpfe sind die ersten 0,9 s gesperrt (Ladebalken), damit man sich im Buzzer-Gedränge nicht vertippt. „Niemand hat gebuzzert“ → „Tier nehmen (gratis)“.
+- [x] **Kuhhandel – mit wem?** Bei mehreren möglichen Gegnern wird niemand mehr vorgewählt: erst „Mit wem willst du handeln?“ (große Knöpfe mit Figur, Name und möglichen Tieren, oder Platz antippen). Auch beim Antippen eines eigenen Sets, wenn mehrere dieses Tier haben (vorher wurde einfach der erste genommen). Der gewählte Gegner leuchtet am Platz, der Knopf heißt „Angebot an NAME“.
+- [x] **Stapel-Anzeige** hängt jetzt rechts am Banner in der Mitte (vorher oben rechts, teils unter einem Mitspieler).
+
 ## v2.1.2 – Shop übersichtlicher (Alp 29.11. 15:37)
 
 - [x] **Sammelbuch in der Kuh-Kiste** (Knopf mit Fortschritt, „Belohnung bereit!“); Teil im Sammelbuch antippen → direkt anprobieren. Unter „Anziehen“ und das extra Raster in der Kiste entfallen.

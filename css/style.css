@@ -4921,3 +4921,23 @@ html[data-fx="ruhig"] .stage .prow .afull *, html[data-fx="ruhig"] .stage .prow 
 @keyframes decktick { 0% { transform: scale(2.2) translateY(-4px); color: #FFE98A; } 30% { transform: scale(1.3); } 100% { transform: scale(1); color: #fff; } }
 @keyframes deckglow { 0% { box-shadow: 0 0 0 0 rgba(255,233,138,.9); } 100% { box-shadow: 0 0 0 14px rgba(255,233,138,0); } }
 @media (prefers-reduced-motion: reduce) { .fivecards, .fc-fan i, .stage .deckpill.tick, .stage .deckpill.tick b { animation: none !important; } }
+/* v2.1.3 Stapel-Anzeige am Banner (nicht mehr unter einem Mitspieler) */
+.gtable > .tbanner { position: relative; }
+.stage .tbanner .deckpill { position: absolute; top: 50%; left: calc(100% + 10px); transform: translateY(-50%); visibility: visible; white-space: nowrap; font-size: 14px; line-height: 1; }
+/* v2.1.3 Spezialkarte: kurze Sperre gegen Vertippen */
+.dbtn.arming, .dpill.arming { pointer-events: none; filter: saturate(.45) brightness(.9); position: relative; overflow: hidden; }
+.dbtn.arming::after, .dpill.arming::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: rgba(255,255,255,.85); transform-origin: left; animation: sparm .9s linear both; }
+@keyframes sparm { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* v2.1.3 Kuhhandel: erst bewusst den Gegner wählen */
+.tp-whom { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 6px 0 2px; }
+.tp-who { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 120px; padding: 8px 12px 7px; border-radius: 16px; border: 3px solid var(--c); background: #fff; color: var(--ink, #222); font-family: var(--font-head); cursor: pointer; box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 70%, #000); }
+.tp-who:active { transform: translateY(2px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 70%, #000); }
+.tp-who .avatar { width: 46px; height: 46px; }
+.tp-who b { font-size: 16px; }
+.tp-who small { font: 700 11px var(--font-body); opacity: .7; }
+.tp-whoan { display: flex; gap: 2px; }
+.tp-whoan .mcard { width: 20px; height: 26px; }
+.tp-hint { display: block; text-align: center; font: 700 11px var(--font-body); opacity: .75; margin-top: 4px; }
+.stage .prow.trtarget .pid { outline: 4px solid #FFD34E; outline-offset: 3px; border-radius: 18px; animation: trpulse 1.2s ease-in-out infinite; }
+@keyframes trpulse { 50% { outline-color: #fff; } }
+@media (prefers-reduced-motion: reduce) { .stage .prow.trtarget .pid, .dbtn.arming::after, .dpill.arming::after { animation: none; } }
