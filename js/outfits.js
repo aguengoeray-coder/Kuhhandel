@@ -85,6 +85,15 @@ const PARTS = {
   'brust:astronaut': { top: '#E9EEF2', sleeve: '#E9EEF2', chest: '<rect x="46" y="102" width="28" height="18" rx="3" fill="#5B6670" stroke="#2A2420" stroke-width="2"/><circle cx="53" cy="111" r="2.5" fill="#E2643A"/><circle cx="60" cy="111" r="2.5" fill="#F5D75B"/><circle cx="67" cy="111" r="2.5" fill="#4FB0E0"/><path d="M40 140h40" stroke="#E2643A" stroke-width="4"/>' },
   'beine:astronaut': { pants: '#E9EEF2', shoes: '#5B6670', legExtra: '<path d="M42 168h12M66 168h12" stroke="#E2643A" stroke-width="4"/>' },
   'brust:goldruestung': { top: 'url(#gold-glow)', sleeve: '#D9A72B', chest: '<path d="M40 100q20 12 40 0M42 122q18 10 36 0" fill="none" stroke="#8A5A12" stroke-width="2.5"/><circle cx="60" cy="112" r="6" fill="#C8443A" stroke="#8A5A12" stroke-width="2"/>', back: '<path d="M34 92Q14 146 22 190H98Q106 146 86 92Z" fill="#B8352E" stroke="#2A2420" stroke-width="3"/>' },
+  // v2.1 neue Kisten-Sets
+  'brust:rennanzug': { top: '#E23B3B', sleeve: '#E23B3B', chest: '<path d="M40 100h40M38 140h44" stroke="#FFFFFF" stroke-width="4"/><circle cx="60" cy="120" r="10" fill="#FFFFFF" stroke="#2A2420" stroke-width="2"/><text x="60" y="124.5" text-anchor="middle" font-size="12" font-weight="900" fill="#2A2420" font-family="sans-serif">7</text><rect x="42" y="106" width="10" height="5" fill="#F5E642"/><rect x="68" y="106" width="10" height="5" fill="#2B5FA8"/>' },
+  'beine:rennauto': { ride: 'rennauto' },
+  'brust:kletterweste': { top: '#F08A24', sleeve: '#3B6EA8', chest: '<path d="M60 96v52" stroke="#B45F0E" stroke-width="3"/><circle cx="46" cy="128" r="9" fill="none" stroke="#C8243A" stroke-width="3"/><circle cx="46" cy="128" r="5" fill="none" stroke="#C8243A" stroke-width="2"/><path d="M70 110l6 0 2 6-4 2-4-2z" fill="#9AA3AA" stroke="#2A2420" stroke-width="1.5"/>' },
+  'beine:bergschuhe': { pants: '#6B5A48', shoes: '#7A4A2A', feet: 'sneaker', legExtra: '<path d="M40 176l8-3M40 181l8-3M72 176l8-3M72 181l8-3" stroke="#F5E642" stroke-width="1.5"/>' },
+  'brust:hawaiihemd': { top: '#FF8A3D', sleeve: '#FF8A3D', chest: '<g fill="#FFF3B0" stroke="#C8243A" stroke-width="1.2"><circle cx="46" cy="110" r="5"/><circle cx="74" cy="122" r="5"/><circle cx="50" cy="138" r="4"/><circle cx="72" cy="102" r="3.5"/></g><path d="M60 96v52" stroke="#B45F0E" stroke-width="1.5"/>' },
+  'beine:plateauschuhe': { pants: '#7A4BD1', shoes: '#F5E642', feet: 'plateau' },
+  'beine:bobbycar': { ride: 'bobbycar' },
+  'beine:einrad': { ride: 'einrad' },
   'beine:skateboard': { ride: 'skateboard' },
   'beine:rollschuhe': { ride: 'rollschuhe' },
   'beine:stelzen': { ride: 'stelzen' },
@@ -161,6 +170,18 @@ export const BOX_ITEMS = {
   // v0.92 Untergründe (Fach Beine): die Figur steht/fährt auf etwas
   'beine:rollschuhe': { slot: 'beine', name: 'Rollschuhe', rarity: 'gewoehnlich' },
   'beine:stelzen': { slot: 'beine', name: 'Sprungstelzen', rarity: 'gewoehnlich' },
+  // v2.1 neue Kisten-Sets (Alp 29.11.)
+  'kopf:rennmaus': { slot: 'kopf', name: 'Rennfahrer-Maus', rarity: 'episch', head: 'rennmaus' },
+  'brust:rennanzug': { slot: 'brust', name: 'Rennanzug', rarity: 'episch' },
+  'beine:rennauto': { slot: 'beine', name: 'Rennauto', rarity: 'episch' },
+  'kopf:bergziege': { slot: 'kopf', name: 'Bergziege', rarity: 'selten', head: 'bergziege' },
+  'brust:kletterweste': { slot: 'brust', name: 'Kletterweste', rarity: 'selten' },
+  'beine:bergschuhe': { slot: 'beine', name: 'Bergschuhe', rarity: 'selten' },
+  'kopf:djfrosch': { slot: 'kopf', name: 'DJ-Frosch', rarity: 'legendaer', head: 'dj-frosch' },
+  'brust:hawaiihemd': { slot: 'brust', name: 'Hawaiihemd', rarity: 'legendaer' },
+  'beine:plateauschuhe': { slot: 'beine', name: 'Plateauschuhe', rarity: 'legendaer' },
+  'beine:bobbycar': { slot: 'beine', name: 'Bobbycar', rarity: 'selten' },
+  'beine:einrad': { slot: 'beine', name: 'Einrad', rarity: 'gewoehnlich' },
   'beine:skateboard': { slot: 'beine', name: 'Skateboard', rarity: 'selten' },
   'beine:traktor': { slot: 'beine', name: 'Mini-Traktor', rarity: 'episch' },
   'beine:wolke': { slot: 'beine', name: 'Wolke 7', rarity: 'legendaer' },
@@ -254,6 +275,9 @@ export const SET_FX = {
   'klimmzug-mina': { fx: 'gym', c: '#3FA34D', name: 'Wiederholungen' },
   'turn-linda': { fx: 'band', c: '#FF5C8A', name: 'Turnband' },
   'quengel-nila': { fx: 'quengel', c: '#7FD3F0', name: 'Quengelwolke' },
+  rennmaus: { fx: 'rennen', c: '#E23B3B', name: 'Zielflagge' },
+  bergziege: { fx: 'gipfel', c: '#7FD3F0', name: 'Gipfelsturm' },
+  djfrosch: { fx: 'dj', c: '#B57BFF', name: 'Party' },
   // Rüstungs-Sets
   ritter: { fx: 'glanz', c: '#E9EEF2', name: 'Ritterglanz' },
   samurai: { fx: 'sakura', c: '#FFB7D0', name: 'Kirschblüten' },
@@ -283,6 +307,10 @@ export function fxBack(fx, set) {
     case 'sakura': return `<g class="fxb fx-sakura"><ellipse cx="60" cy="100" rx="56" ry="80" fill="${c}" opacity=".22"/><path d="M-6 40q30-10 50 6M126 60q-30-12-46 4" stroke="#5B3A2E" stroke-width="4" fill="none" stroke-linecap="round"/>${[[4, 38], [22, 42], [36, 44], [118, 58], [100, 56], [86, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="#E07AA0" stroke-width="1.2"/>`).join('')}</g>`;
     case 'sterne': return `<g class="fxb fx-stars"><circle cx="60" cy="100" r="70" fill="#1B1640" opacity=".55"/><circle cx="60" cy="100" r="70" fill="${c}" opacity=".18"/>${[[14, 70], [100, 50], [28, 150], [106, 140], [60, 30], [84, 176], [20, 110]].map(([x, y], k) => `<circle class="st s${k % 3}" cx="${x}" cy="${y}" r="${1.4 + (k % 3) * .6}" fill="#FFFFFF"/>`).join('')}<path d="M92 22a10 10 0 1 0 8 14a8 8 0 1 1-8-14z" fill="#FFE98A"/></g>`;
     case 'schnee': return `<g class="fxb fx-snow"><ellipse cx="60" cy="100" rx="58" ry="84" fill="#BFE6FF" opacity=".22"/><path d="M-4 200q20-12 40-4t44-2t44 6v4H-4z" fill="#FFFFFF" stroke="#BFD3E0" stroke-width="2"/></g>`;
+    // v2.1 Effekte der neuen Sets
+    case 'rennen': return `<g class="fxb fx-race"><circle cx="60" cy="110" r="66" fill="#FFFFFF" opacity=".1"/><path class="track" d="M-10 214h140" stroke="#2A2420" stroke-width="8" stroke-dasharray="14 10" opacity=".55"/><g class="flag" transform="translate(4 60)"><path d="M0 0v70" stroke="#2A2420" stroke-width="3"/><g class="cloth">${[0, 1, 2, 3].map((x) => [0, 1, 2].map((y) => `<rect x="${2 + x * 7}" y="${y * 7}" width="7" height="7" fill="${(x + y) % 2 ? '#FFFFFF' : '#2A2420'}"/>`).join('')).join('')}</g></g></g>`;
+    case 'gipfel': return `<g class="fxb fx-peak"><path d="M-14 200L26 110L46 140L70 90L120 200z" fill="#8A9BAA" stroke="#2A2420" stroke-width="2" stroke-linejoin="round" opacity=".85"/><path d="M26 110l-8 18 8-4 8 6zM70 90l-10 22 10-6 10 8z" fill="#FFFFFF"/><g transform="translate(70 66)"><path d="M0 24V0M-7 7h14" stroke="#2A2420" stroke-width="3"/></g></g>`;
+    case 'dj': return `<g class="fxb fx-dj"><circle cx="60" cy="100" r="68" fill="#1B1640" opacity=".55"/>${[0, 1, 2, 3].map((k) => `<path class="beam b${k}" d="M60 -20L${-10 + k * 46} 210L${10 + k * 46} 210z" fill="${['#FF5C8A', '#7CF0FF', '#F5E642', '#5BE37D'][k]}" opacity=".22"/>`).join('')}</g>`;
     // v1.9 neue Figuren
     case 'gym': return `<g class="fxb fx-gym"><circle cx="60" cy="110" r="64" fill="${c}" opacity=".18"/>${[0, 1, 2].map((k) => `<circle class="chalk c${k}" cx="${[14, 104, 60][k]}" cy="56" r="10" fill="#FFFFFF" opacity=".6"/>`).join('')}</g>`;
     case 'band': return `<g class="fxb fx-band"><circle cx="60" cy="100" r="66" fill="${c}" opacity=".16"/><path class="rib" d="M-6 150q20-40 40-10t40-10t40-30t20-20" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" pathLength="100"/><path class="rib r2" d="M-6 60q24 30 44 0t40 10t44-20" fill="none" stroke="#F5E642" stroke-width="4" stroke-linecap="round" pathLength="100"/></g>`;
@@ -327,6 +355,9 @@ export function fxFront(fx, set) {
     case 'sakura': return `<g class="fxf fx-sakura">${[[14, 0], [40, 1], [70, 2], [98, 3], [26, 4], [86, 5]].map(([x, k]) => `<g class="drop d${k}" transform="translate(${x} 0)"><path d="M0 -5q5 2 4 6q-2 4-4 4q-2 0-4-4q-1-4 4-6z" fill="${c}" stroke="#E07AA0" stroke-width="1"/></g>`).join('')}</g>`;
     case 'sterne': return `<g class="fxf fx-stars" fill="#FFE98A">${[[18, 40], [104, 90], [16, 176]].map(([x, y], k) => `<path class="tw t${k}" d="M${x} ${y - 6}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z"/>`).join('')}</g>`;
     case 'schnee': return `<g class="fxf fx-snow">${[[10, 0], [34, 1], [58, 2], [84, 3], [108, 4], [22, 5], [96, 6]].map(([x, k]) => `<g class="drop d${k}" transform="translate(${x} 0)"><path d="M-4 0h8M0 -4v8M-3 -3l6 6M3 -3l-6 6" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></g>`).join('')}</g>`;
+    case 'rennen': return `<g class="fxf fx-race" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".8">${[[96, 70, 0], [100, 110, 1], [94, 150, 2]].map(([x, y, k]) => `<path class="spd s${k}" d="M${x} ${y}h18"/>`).join('')}</g>`;
+    case 'gipfel': return `<g class="fxf fx-peak" fill="#FFFFFF">${[[10, 0], [30, 1], [52, 2], [76, 3], [98, 4], [110, 5]].map(([x, k]) => `<g transform="translate(${x} 0)"><g class="drop" style="animation-delay:-${(k * 0.6).toFixed(1)}s"><path d="M0 -4v8M-4 0h8M-3 -3l6 6M3 -3l-6 6" stroke="#FFFFFF" stroke-width="1.6"/></g></g>`).join('')}</g>`;
+    case 'dj': return `<g class="fxf fx-dj"><g transform="translate(6 176)">${[0, 1, 2, 3, 4].map((k) => `<rect class="eq e${k}" x="${k * 7}" y="-30" width="5" height="30" fill="${['#FF5C8A', '#F5E642', '#5BE37D', '#7CF0FF', '#B57BFF'][k]}"/>`).join('')}</g><g transform="translate(84 176)">${[0, 1, 2, 3, 4].map((k) => `<rect class="eq e${4 - k}" x="${k * 7}" y="-30" width="5" height="30" fill="${['#FF5C8A', '#F5E642', '#5BE37D', '#7CF0FF', '#B57BFF'][k]}"/>`).join('')}</g>${[[12, 60, 0], [104, 40, 1]].map(([x, y, k]) => `<text class="note n${k}" x="${x}" y="${y}" font-size="16">♪</text>`).join('')}</g>`;
     case 'gym': return `<g class="fxf fx-gym" font-family="var(--font-head), sans-serif" font-weight="900" font-size="14" fill="#FFFFFF" stroke="#2A2420" stroke-width="2" paint-order="stroke">${['12', '13', '14!'].map((t, k) => `<text class="rep k${k}" x="${[4, 98, 92][k]}" y="${[100, 120, 90][k]}">${t}</text>`).join('')}</g>`;
     case 'band': return `<g class="fxf fx-band"><text class="score" x="0" y="40" font-family="var(--font-head), sans-serif" font-weight="900" font-size="13" fill="#2A2420"><tspan class="card">10,0</tspan></text>${[[16, 140, 0], [104, 40, 1], [96, 170, 2]].map(([x, y, k]) => `<path class="tw t${k}" d="M${x} ${y - 6}l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#FFF6C8"/>`).join('')}</g>`;
     case 'quengel': return `<g class="fxf fx-whine">${[[38, 0], [52, 1], [66, 2], [80, 3]].map(([x, k]) => `<path class="rain d${k}" d="M${x} -4q3 6 0 8q-3-2 0-8z" fill="#7FD3F0" stroke="#2A2420" stroke-width="1"/>`).join('')}<g font-family="var(--font-head), sans-serif" font-weight="900" font-size="11" fill="#FFFFFF" stroke="#2A2420" stroke-width="2" paint-order="stroke">${['Menno!', 'Will aber!', 'Nööö!'].map((t, k) => `<text class="mm m${k}" x="${[-8, 76, -4][k]}" y="${[70, 110, 150][k]}">${t}</text>`).join('')}</g></g>`;
@@ -381,6 +412,10 @@ export function setOf(o) {
 export const BOX_SETS = { ritter: { name: 'Ritter', icon: '🛡️' }, samurai: { name: 'Samurai', icon: '⛩️' }, astronaut: { name: 'Astronaut', icon: '🚀' }, weihnachtsmann: { name: 'Weihnachtsmann', icon: '🎅' },
   // v1.0.1: Sets mit Teilen anderer Namen (Goldene Kuh = vorhandener Kopf + Goldrüstung + neue Hufe)
   goldkuh: { name: 'Goldene Kuh', icon: '👑', parts: ['kopf:goldkuh', 'brust:goldruestung', 'beine:goldhufe'] },
+  // v2.1 (Alp): drei neue Sets – auch komplett für Dublonen kaufbar (price)
+  rennmaus: { name: 'Rennfahrer-Maus', icon: '🏁', parts: ['kopf:rennmaus', 'brust:rennanzug', 'beine:rennauto'], price: 400 },
+  bergziege: { name: 'Bergziege', icon: '🏔️', parts: ['kopf:bergziege', 'brust:kletterweste', 'beine:bergschuhe'], price: 250 },
+  djfrosch: { name: 'DJ-Frosch', icon: '🎧', parts: ['kopf:djfrosch', 'brust:hawaiihemd', 'beine:plateauschuhe'], price: 600 },
   pharao: { name: 'Pharao', icon: '🏺' } };
 export const boxSetParts = (set) => BOX_SETS[set]?.parts || ['kopf', 'brust', 'beine'].map((k) => `${k}:${set}`);
 export function boxSetOf(id) { return Object.keys(BOX_SETS).find((s) => boxSetParts(s).includes(String(id || ''))) || null; }

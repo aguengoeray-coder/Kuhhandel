@@ -1702,7 +1702,7 @@ export function renderGame(root, ctx) {
   const banFlip = flashing && state.phase === 'turn' && !aucBanner;
   const table = `<div class="gtable">
     <div class="tbanner ${askMe || banIdx >= 0 ? 'mine' : ''} ${banFlip ? 'flip' : ''} ${local.urgeNow ? 'pulse' : ''}" ${banIdx >= 0 || banFlip ? `style="${banIdx >= 0 ? `--c:${SEAT_COLORS[banIdx]};` : ''}--fl:-${flashEl}ms"` : ''}>${banner}</div>
-    ${aucCenter && state.phase !== 'ended' ? `<div class="deckpill ${v.deck <= 5 ? 'low' : ''}" title="Karten im Stapel" aria-label="${v.deck} Karten im Stapel"><i></i><b>${v.deck}</b><small>im Stapel</small></div>` : ''}
+    ${aucCenter && state.phase !== 'ended' ? `<div class="deckpill ${v.deck <= 5 ? 'low' : ''}${local.deckTick && Date.now() - local.deckTick < 1600 ? ' tick' : ''}" style="--tk:-${local.deckTick ? Math.min(1600, Date.now() - local.deckTick) : 0}ms" title="Karten im Stapel" aria-label="${v.deck} Karten im Stapel"><i></i><b>${v.deck}</b><small>im Stapel</small></div>` : ''}
     ${shownHolder === meId && realHolder === meId && state.phase === 'turn' ? `<div class="myglow ${flashing ? 'in' : ''}" style="--fl:-${Math.min(flashEl, 99999)}ms" aria-hidden="true"></div>` : ''}
     <div class="tcenter">${aucCenter || `
     <div class="deck-wrap">
@@ -2644,6 +2644,13 @@ export function renderGame(root, ctx) {
     }
   }
 
+  // v2.1 (Alp): „Nur noch 5 Karten!“ für alle, danach zählt der Stapel sichtbar runter
+  if (local.prevDeck != null && local.prevDeck > 5 && v.deck <= 5 && v.deck > 1 && state.phase !== 'ended') {
+    keepFx(`<div class="fivecards" role="status"><span class="fc-fan" aria-hidden="true">${[0, 1, 2, 3, 4].map((k) => `<i style="--k:${k}"></i>`).join('')}</span><b>Nur noch ${v.deck} Karten!</b><small>Jetzt zählt jede Versteigerung</small></div>`, 3400, 'five');
+    sounds.push('drum');
+  }
+  if (local.prevDeck != null && v.deck < local.prevDeck && v.deck <= 5) { local.deckTick = Date.now(); wakeLocal(Date.now() + 30); }
+  if (local.deckTick && Date.now() - local.deckTick < 1600) wakeLocal(local.deckTick + 1620);
   // Letzte Karte / Stapel leer: kurz groß ankündigen (ändert die Taktik)
   if (local.prevDeck != null && v.deck !== local.prevDeck && v.deck <= 1 && state.phase !== 'ended') {
     keepFx(`<div class="lastcard" role="status">${v.deck === 1 ? '⚡ Letzte Karte im Stapel!' : '🐮 Stapel leer – ab jetzt nur noch Kuhhandel!'}</div>`, 4300);

@@ -365,3 +365,9 @@
   .forge-hint { margin: 2px 0 4px; font-size: 10.5px; line-height: 1.2; }
   .wd-grid.forging { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); }
 }
+/* v2.1: Kuh-Kiste antippen = Animation sofort fertig */
+.box-stage.shake{cursor:pointer}
+.box-reveal{cursor:pointer}
+.box-reveal.skip,.box-reveal.skip *{animation-delay:0s!important;animation-duration:.01s!important;animation-iteration-count:1!important}
+.box-reveal.skip .br-flash,.box-reveal.skip .br-confetti{display:none}
+.box-reveal.skip .br-rays{animation:brspin 6s linear infinite!important}

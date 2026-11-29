@@ -4894,3 +4894,30 @@ html[data-hand="l"] .stage .fan-wrap .fansum { order: -1; }
 /* v2.0.3 (Alp): Namen im Kuhhandel-VS knallig in Spielerfarbe */
 .eintro .einame { background: #FFD23F; color: #2A2420; border: 3px solid #2A2420; font-size: 22px; padding: 4px 16px; text-shadow: none; box-shadow: 0 4px 0 rgba(0,0,0,.35), 0 0 16px rgba(255,255,255,.35); }
 @media (min-height: 700px) { .eintro .einame { font-size: 28px; } }
+/* v2.1 neue Fahrzeuge + Set-Effekte */
+.sa-rider .racecar .wheel, .sa-rider .bobby .wheel, .sa-rider .unicycle .wheel { animation: fxspin .5s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.sa-rider .racecar .pf { animation: fxpuff 1s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; } .sa-rider .racecar .p2 { animation-delay: -.5s; }
+.sa-rider .unicycle { animation: fxsway 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.fx-race .cloth { animation: fxwave2 .6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0 50%; } @keyframes fxwave2 { to { transform: skewY(-8deg) scaleX(.9); } }
+.fx-race .track { animation: fxtrack .5s linear infinite; } @keyframes fxtrack { to { stroke-dashoffset: -24; } }
+.fx-race .spd { animation: fxspeed .5s linear infinite; } .fx-race .s1 { animation-delay: -.17s; } .fx-race .s2 { animation-delay: -.34s; }
+.fx-dj .beam { animation: fxbeam 1.2s ease-in-out infinite; transform-box: view-box; transform-origin: 60px -20px; } .fx-dj .b1 { animation-delay: -.3s; } .fx-dj .b2 { animation-delay: -.6s; } .fx-dj .b3 { animation-delay: -.9s; }
+.fx-dj .eq { animation: fxeq .45s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; } .fx-dj .e1 { animation-delay: -.1s; } .fx-dj .e2 { animation-delay: -.2s; } .fx-dj .e3 { animation-delay: -.3s; } .fx-dj .e4 { animation-delay: -.4s; }
+@keyframes fxeq { from { scale: 1 .25; } to { scale: 1 1; } }
+.fx-dj .note { animation: fxrise 2s ease-out infinite; transform-box: fill-box; } .fx-dj .n1 { animation-delay: -1s; }
+.fx-peak .drop { animation-duration: 4s; }
+@media (prefers-reduced-motion: reduce) { .fx-race *, .fx-dj *, .fx-peak *, .sa-rider .racecar *, .sa-rider .bobby *, .sa-rider .unicycle { animation: none !important; } }
+html[data-fx="ruhig"] .stage .prow .afull *, html[data-fx="ruhig"] .stage .prow .sa-rider * { animation-play-state: paused !important; }
+/* v2.1 „Nur noch 5 Karten!“ + Stapel zählt sichtbar runter */
+.fivecards { position: absolute; left: var(--cx, 50%); top: 38%; transform: translate(-50%, -50%); z-index: 33; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 26px 10px; border-radius: 22px; background: linear-gradient(180deg, #E53950, #A81830); color: #fff; border: 3px solid #fff; box-shadow: 0 12px 30px rgba(0,0,0,.45), 0 0 40px rgba(229,57,80,.5); font-family: var(--font-head); pointer-events: none; animation: fivein 3.4s cubic-bezier(.2,1.4,.4,1) both; margin-top: calc(var(--dh, 0px) * .4); }
+.fivecards b { font-size: 26px; font-weight: 800; white-space: nowrap; letter-spacing: .3px; }
+.fivecards small { font: 700 12px var(--font-body); opacity: .9; }
+.fc-fan { position: relative; width: 120px; height: 46px; display: block; }
+.fc-fan i { position: absolute; left: 50%; bottom: 0; width: 26px; height: 38px; margin-left: -13px; border-radius: 5px; background: #FFF3D6; border: 2px solid #7A1020; box-shadow: inset 0 0 0 3px var(--back, #C8243A); transform-origin: 50% 120%; transform: rotate(calc((var(--k) - 2) * 16deg)); animation: fcfan .5s cubic-bezier(.2,1.6,.4,1) calc(var(--k) * 70ms + 150ms) both; }
+@keyframes fcfan { from { transform: rotate(0deg) translateY(10px); opacity: 0; } }
+@keyframes fivein { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); } 10% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 16%, 86% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(.95); } }
+.stage .deckpill.tick b { display: inline-block; animation: decktick 1.6s ease-out var(--tk, 0ms) both; }
+.stage .deckpill.tick { animation: deckglow 1.6s ease-out var(--tk, 0ms) both; }
+@keyframes decktick { 0% { transform: scale(2.2) translateY(-4px); color: #FFE98A; } 30% { transform: scale(1.3); } 100% { transform: scale(1); color: #fff; } }
+@keyframes deckglow { 0% { box-shadow: 0 0 0 0 rgba(255,233,138,.9); } 100% { box-shadow: 0 0 0 14px rgba(255,233,138,0); } }
+@media (prefers-reduced-motion: reduce) { .fivecards, .fc-fan i, .stage .deckpill.tick, .stage .deckpill.tick b { animation: none !important; } }
