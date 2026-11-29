@@ -88,7 +88,7 @@ async function play(browser, url, g) {
     if (await tap('[data-a="pass"].endnow:not([disabled])')) continue;
     const leading = await page.evaluate(() => /Du\s*führst/.test(document.querySelector('.bidbox')?.innerText || '')).catch(() => false);
     if (leading) { await page.waitForTimeout(200); continue; }
-    for (const sel of ['[data-a="divKeep"]', '[data-a="duoPass"]:not([disabled])', '[data-a="block"]', '[data-a="batzen"]', 'button.pill[data-a="auction"]:not([disabled])', 'button.bidbtn:not([disabled])', '[data-a="sell"]', '[data-a="spSell"]', '[data-a="buzz"]:not([disabled])', '[data-a="rps"]']) if (await tap(sel)) break;
+    for (const sel of ['[data-a="startRps"]', '[data-a="divKeep"]', '[data-a="duoPass"]:not([disabled])', '[data-a="block"]', '[data-a="batzen"]', 'button.pill[data-a="auction"]:not([disabled])', 'button.bidbtn:not([disabled])', '[data-a="sell"]', '[data-a="spSell"]', '[data-a="buzz"]:not([disabled])', '[data-a="rps"]']) if (await tap(sel)) break;
   }
   await page.close();
   return { ...st, errs: [...new Set(errs)] };

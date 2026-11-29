@@ -1265,7 +1265,7 @@ test('v2.0 Start: Schnick-Schnack-Schnuck entscheidet, wer anfängt (auch per Ze
   assert.equal(s.phase, 'turn'); assert.equal(s.players[s.turn].id, 'a');
   for (let seed = 0; seed < 40; seed++) {
     let t = createGame({ players: P, seed, startRps: true, now: seed * 777 });
-    for (let i = 0; i < 60 && t.phase === 'start'; i++) t = startTimeout(t, t.start.until);
+    for (let i = 0; i < 4 && t.phase === "start"; i++) t = startTimeout(t, t.start.until);
     assert.equal(t.phase, 'turn', `Seed ${seed} entscheidet sich nicht`);
   }
   assert.equal(createGame({ players: P, seed: 1 }).phase, 'turn');

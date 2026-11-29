@@ -1419,6 +1419,11 @@ function startResolve(state, now) {
     }
     r.players = winners;
   }
+  // v2.0.4: spätestens nach 3 Runden entscheidet das Los unter den Übrigen (sonst kann es bei 4 Spielern lange dauern)
+  if (r.round >= 3) { let h = (r.until >>> 0) ^ 0x9e3779b9; for (const c of r.players.join('|')) h = Math.imul(h ^ c.charCodeAt(0), 2246822519) >>> 0; const w = r.players[h % r.players.length];
+    r.last.winners = [w]; r.last.lot = true; state.turn = state.players.findIndex((p) => p.id === w); state.phase = 'turn';
+    log(state, `Schnick-Schnack-Schnuck: nach 3 Runden entscheidet das Los – ${player(state, w).name} fängt an.`);
+    state.lastEvent = { n: logNo(state), type: 'startrps', ...r.last, winner: w }; state.start = null; return; }
   r.round += 1; r.picks = {}; r.until = now + START_RPS_MS;
   log(state, 'Schnick-Schnack-Schnuck: Gleichstand – nochmal!');
   state.lastEvent = { n: logNo(state), type: 'startrps', ...r.last };
