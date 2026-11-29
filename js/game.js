@@ -1,5 +1,5 @@
 // Kuhhandel – Spieltisch im Querformat (alle Spielphasen)
-import { shopAvatar, shopAvatarFull } from './shopavatars.js';
+import { shopAvatar, shopAvatarHead, shopAvatarFull } from './shopavatars.js';
 import {
   logNo, GameError, ANIMALS, ANIMAL_BY_ID, DONKEY_PAYOUTS, BID_STEP, cantpayMs, infoFactor, revealMs, tradeTimerSec, hektikMs, pfaendShowMs, AUCTION_START_MS, AUCTION_BID_MS, auctionStartMs, auctionBidMs, isTurbo,
   viewFor, possibleTrades, scores, currentPlayer, missionStatus, animalsOf, isTeams, partnerOf, teamOf, teamPool,
@@ -223,10 +223,14 @@ function bigAnimalCard(id, extraRows = '', cls = '') {
   </div>`;
 }
 
+// v2.1.5: ausgeblendete Sprüche (pro Gerät)
+const HIDE_KEY = 'kh_hidden_says';
+function hiddenSays() { try { const v = JSON.parse(localStorage.getItem(HIDE_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
+function setHiddenSays(v) { try { localStorage.setItem(HIDE_KEY, JSON.stringify(v)); } catch { /* egal */ } }
 let avatarLookup = () => null; // wird pro Darstellung gesetzt (Spielerbild aus dem Profil)
 function avatar(p, idx, extra = '') {
   const pr = avatarLookup(p.id);
-  if (pr?.shop) return `<div class="avatar pic shopav" style="--c:${SEAT_COLORS[idx]}" aria-hidden="true">${shopAvatar(pr.shop)}</div>${extra}`;
+  if (pr?.shop) return `<div class="avatar pic shopav" style="--c:${SEAT_COLORS[idx]}" aria-hidden="true">${shopAvatarHead(pr.shop, pr.outfit)}</div>${extra}`;
   if (pr) return `<div class="avatar pic" style="--c:${SEAT_COLORS[idx]};--bg:${pr.color}" aria-hidden="true">${art(pr.animal)}</div>${extra}`;
   return `<div class="avatar" style="--c:${SEAT_COLORS[idx]}" aria-hidden="true">${initial(p.name)}</div>${extra}`;
 }
@@ -1846,7 +1850,7 @@ export function renderGame(root, ctx) {
   H.nudge = (id) => ctx.nudge && ctx.nudge(id);
   H.takeover = (id) => ctx.takeover && ctx.takeover(id);
   H.selfPlay = () => ctx.selfPlay && ctx.selfPlay(meId);
-  H.reactClose = () => { local.reactTo = null; ctx.rerender(); };
+  H.reactClose = () => { local.reactTo = null; local.sayEdit = false; ctx.rerender(); };
   H.punch = (id) => { local.reactTo = null; if (ctx.punch) ctx.punch(id); ctx.rerender(); };
   H.scene = (val) => { const [kind, to] = String(val).split('|'); local.reactTo = null; if (ctx.scene) ctx.scene(kind, to || null); ctx.rerender(); };
   H.react = (i) => { const to = local.reactTo; local.reactTo = null; ctx.react(ctx.reactionList[Number(i)], to === meId ? null : to); };
@@ -2749,11 +2753,18 @@ export function renderGame(root, ctx) {
     const EMO = ctx.emojiList || [];
     const tabs = [['emo', '😀', 'Emojis'], ['say', '💬', 'Sprüche'], ...(ctx.scene ? [['act', '🎭', 'Aktionen']] : []), ['cards', '🃏', 'Karten']];
     const tab = tabs.some((t) => t[0] === local.rpTab) ? local.rpTab : 'emo';
-    const btn = (r, i, cls = '') => `<button type="button" class="${cls}${r.length > 18 ? ' long' : ''}" data-a="react" data-v="${i}">${esc(r)}</button>`;
-    const std = list.slice(nE, base).map((r, k) => btn(r, nE + k, 'rp-say')).join('');
-    const own = list.slice(base).map((r, k) => btn(r, base + k, 'rp-say bought')).join('');
+    // v2.1.5 (Alp): Sprüche ausblenden (eigene Auswahl aufräumen) – gilt nur auf diesem Gerät
+    const hid = hiddenSays(); const edit = !!local.sayEdit;
+    const btn = (r, i, cls = '') => edit
+      ? `<button type="button" class="${cls} rp-hide${r.length > 18 ? ' long' : ''}" data-a="sayHide" data-v="${i}" aria-label="„${esc(r)}“ ausblenden">${esc(r)}<i>✕</i></button>`
+      : `<button type="button" class="${cls}${r.length > 18 ? ' long' : ''}" data-a="react" data-v="${i}">${esc(r)}</button>`;
+    const vis = (r) => !hid.includes(r);
+    const std = list.slice(nE, base).map((r, k) => (vis(r) ? btn(r, nE + k, 'rp-say') : '')).join('');
+    const own = list.slice(base).map((r, k) => (vis(r) ? btn(r, base + k, 'rp-say bought') : '')).join('');
+    const hiddenHtml = edit && hid.length ? `<div class="rp-hidden"><small>Ausgeblendet – antippen zum Zurückholen</small><div class="rp-says">${list.map((r, i) => (hid.includes(r) ? `<button type="button" class="rp-say rp-back${r.length > 18 ? ' long' : ''}" data-a="sayShow" data-v="${i}">↺ ${esc(r)}</button>` : '')).join('')}</div></div>` : '';
+    const sayBar = `<div class="rp-saybar"><button type="button" class="rp-edit ${edit ? 'on' : ''}" data-a="sayEdit">${edit ? '✓ Fertig' : '✏️ Aufräumen'}</button>${edit ? '<small>✕ = ausblenden (nur bei dir)</small>' : hid.length ? `<small>${hid.length} ausgeblendet</small>` : ''}</div>`;
     const body = tab === 'emo' ? `<div class="rp-emogrid">${EMO.map((e, i) => `<button type="button" class="rp-e" data-a="emoji" data-v="${i}" aria-label="${e} senden">${e}</button>`).join('')}</div>`
-      : tab === 'say' ? `${own ? `<div class="rp-says own">${own}</div>` : ''}<div class="rp-says">${std}</div>`
+      : tab === 'say' ? `${sayBar}${own ? `<div class="rp-says own">${own}</div>` : ''}<div class="rp-says">${std || (own ? '' : '<small class="rp-empty">Alle Sprüche ausgeblendet – „Aufräumen“ zum Zurückholen.</small>')}</div>${hiddenHtml}`
       : tab === 'act' ? emoteTiles(to, self)
       : playerDetail(v.players[idxOf(to)], self);
     return `<div class="reactpick v3 ${self ? 'self' : ''}" role="dialog" aria-label="${self ? 'Reaktion an alle' : `Reaktion an ${esc(nameOf(to))}`}">
@@ -2762,7 +2773,10 @@ export function renderGame(root, ctx) {
       <div class="rp-body">${body}</div>
     </div>`;
   }
-  H.rpTab = (k) => { local.rpTab = k; ctx.rerender(); };
+  H.rpTab = (k) => { local.rpTab = k; local.sayEdit = false; ctx.rerender(); };
+  H.sayEdit = () => { local.sayEdit = !local.sayEdit; ctx.rerender(); };
+  H.sayHide = (i) => { const r = ctx.reactionList[Number(i)]; if (r) setHiddenSays([...new Set([...hiddenSays(), r])]); ctx.rerender(); };
+  H.sayShow = (i) => { const r = ctx.reactionList[Number(i)]; setHiddenSays(hiddenSays().filter((x) => x !== r)); ctx.rerender(); };
   H.vetoOpen = () => { local.vetoOpen = !local.vetoOpen; ctx.rerender(); };
   H.vetoSet = (val) => { local.vetoOpen = false; const m = Number(val); ctx.act((s) => setVetoMin(s, meId, m)); };
   H.actTo = (id) => { local.actTo = id; ctx.rerender(); };

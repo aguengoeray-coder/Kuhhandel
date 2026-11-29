@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.1.5 – Kopf im Spielerbild + Sprüche aufräumen (Alp 29.11. 21:24 / 21:25)
+
+- [x] **Rundes Spielerbild = getragener Kopf** (Tisch, Startseite, Warteraum, Listen): trägt man einen Kisten-Kopf mit Tierkopf (z. B. Rennfahrer-Maus) oder den Kopf eines anderen Avatars, zeigt das Bild diesen Kopf (`headIdOf` in `js/shopavatars.js`, gleiche Logik wie die Ganzkörper-Figur).
+- [x] **💬 → Sprüche → „✏️ Aufräumen“:** ✕ blendet einen Spruch aus, unten „Ausgeblendet“ holt ihn zurück. Gilt nur auf deinem Gerät, gekaufte Sprüche bleiben gekauft.
+
 ## v2.1.4 – Spielfeld-Designs + Spiel-Rückblick (Alp 29.11. 20:58 / 21:00)
 
 - [x] **4 neue Bild-Spielfelder** (eigene SVG-Illustrationen unter `img/designs/`, abgedunkelt, damit alles lesbar bleibt): 🐄 Kuhfell 100, 🌾 Heuboden 120, 📈 Tierbörse 150, 🌅 Abendweide 200 Dublonen. Passende Kartenrücken und Farben je Design.

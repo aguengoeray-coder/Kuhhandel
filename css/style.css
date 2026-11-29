@@ -4975,3 +4975,14 @@ html[data-fx="ruhig"] .stage .prow .afull *, html[data-fx="ruhig"] .stage .prow 
 .gd-tab td, .gd-tab th { white-space: nowrap; text-align: center; } .gd-tab td:first-child { text-align: left; }
 .gd-tab tr.me td { background: #EEF3FB; } .gd-tab td.best { font-weight: 800; color: #2E7D4F; }
 @media (max-height: 450px) { .mysg-an { display: none; } .gd-an .mcard { width: 15px; height: 20px; } }
+/* v2.1.5 Sprüche ausblenden */
+.rp-saybar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.rp-saybar small { font: 600 11px var(--font-body); opacity: .7; }
+.rp-edit { padding: 4px 12px; border-radius: 999px; border: 2px solid #0002; background: #fff; color: #333; font: 800 12px var(--font-head); cursor: pointer; }
+.rp-edit.on { background: #2E7D4F; color: #fff; border-color: #2E7D4F; }
+.reactpick .rp-say.rp-hide { position: relative; padding-right: 26px; border-style: dashed; }
+.reactpick .rp-say.rp-hide i { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%; background: #C0392B; color: #fff; font: 800 10px/1 var(--font-head); font-style: normal; }
+.rp-hidden { margin-top: 8px; padding-top: 6px; border-top: 2px dashed #0002; }
+.rp-hidden small { display: block; font: 600 11px var(--font-body); opacity: .65; margin-bottom: 4px; }
+.reactpick .rp-say.rp-back { opacity: .6; }
+.rp-empty { display: block; padding: 8px; opacity: .7; font: 600 12px var(--font-body); }
