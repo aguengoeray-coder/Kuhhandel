@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.1.2 – Shop übersichtlicher (Alp 29.11. 15:37)
+
+- [x] **Sammelbuch in der Kuh-Kiste** (Knopf mit Fortschritt, „Belohnung bereit!“); Teil im Sammelbuch antippen → direkt anprobieren. Unter „Anziehen“ und das extra Raster in der Kiste entfallen.
+- [x] **Avatare kompakter** (mehr auf einen Blick) + Filter „Alle / Noch nicht gekauft / Meine“.
+- [x] **Sets in drei Gruppen:** Komplett · Angefangen · Noch offen, neue Sets mit „NEU“.
+- [x] **Sprüche als kompakte Liste**, „Eigener Spruch“ nur noch eine Zeile.
+- [x] Anziehen: statt grauem Knopf steht „✓ Trägst du“.
+- [x] **Dublonen-Zähler antippen** → So verdienst du Dublonen (Partie +2, Quartett +5, Sieg +10, Gratis-Kiste, Sammelbuch, Doppelte).
+
 ## v2.1.1 – Shop-Preise geordnet (Alp 29.11. 15:01)
 
 - [x] **Jedes Kisten-Set kaufbar** (Anziehen → Sets): bezahlt werden nur die fehlenden Teile – gewöhnlich 50, selten 100, episch 200, legendär 350 je Teil.

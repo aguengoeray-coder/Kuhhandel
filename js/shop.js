@@ -118,6 +118,10 @@ export function renderShop(root, ctx) {
   let outfit = { ...(ctx.outfit || {}) };
   let draft = { ...outfit };
   let slot = ctx.slot || 'sets'; // v0.98: Garderobe startet bei den Sets
+  let kView = 'box'; // v2.1.2: Kiste-Reiter zeigt die Kiste oder das Sammelbuch
+  if (slot === 'book') { slot = 'sets'; tab = 'kiste'; kView = 'book'; }
+  let avFilter = 'alle'; // v2.1.2 Avatare: alle | offen | meine
+  let dubInfo = false; // v2.1.2: Dublonen-Zähler antippen → wie verdiene ich Dublonen?
   let lastView = '';
   let onlyMine = true;
   let forge = null; // v1.0 Schmiede: null = aus, sonst [ausgewählte Gegenstände]
@@ -154,7 +158,12 @@ export function renderShop(root, ctx) {
   const boxFree = () => { const b = typeof ctx.boxStatus === 'function' ? ctx.boxStatus() : { daily: false, free: 0 }; return b.daily ? 'daily' : b.free > 0 ? b.free : 0; };
   const boxBtn = (cls, again) => { const f = boxFree(); const lbl = f === 'daily' ? '🎁 Tägliche Gratis-Kiste' : f ? '🎁 Gratis-Kiste öffnen (' + f + ')' : (again ? 'Nochmal · ' : '📦 Kuh-Kiste öffnen · ') + BOX_PRICE + ' ' + DUB;
     return '<button class="shop-action shop-buy ' + cls + (f ? ' free' : '') + '" data-openbox ' + ((!f && balance < BOX_PRICE) || busy ? 'disabled' : '') + '>' + lbl + '</button>'; };
+  // v2.1.2 (Alp): Sammelbuch lebt jetzt im Kiste-Reiter (vorher unter Anziehen + extra Raster)
+  const bookStat = () => { const all = Object.keys(BOX_ITEMS).filter((id) => !BOX_ITEMS[id].forge); const have = all.filter((id) => inventory.has(id)).length; return { have, all: all.length, pct: Math.floor(have * 100 / all.length) }; };
+  const bookBtn = () => { const b = bookStat(); const got = new Set(typeof ctx.bookClaimed === 'function' ? ctx.bookClaimed() : []); const ready = BOOK.some(([l]) => b.pct >= l && !got.has(l));
+    return '<button class="kiste-book' + (ready ? ' ready' : '') + '" data-kview="book"><span>📖 Sammelbuch</span><b>' + b.have + ' / ' + b.all + '</b><i class="kb-bar"><i style="width:' + b.pct + '%"></i></i>' + (ready ? '<em>🎁 Belohnung bereit!</em>' : '<small>Alle Teile ansehen · Belohnungen</small>') + '</button>'; };
   const kisteTab = () => {
+    if (kView === 'book') return '<div class="kiste-bookview"><button class="kb-back" data-kview="box">← Zur Kiste</button>' + bookHtml() + '</div>';
     const r = box.res; const info = r ? itemInfo(r.item) : null;
     const left = PITY_LEGEND - (boxState.since_legend || 0);
     const stage = box.st === 'open' && r
@@ -174,8 +183,7 @@ export function renderShop(root, ctx) {
     return '<div class="kiste-wrap"><div class="kiste-main">' + stage + '</div>' +
       '<aside class="kiste-side"><h3>Was drin sein kann</h3><ul class="odds">' + odds + '</ul>' +
       '<p class="pity">🍀 Spätestens in <b>' + left + '</b> Kiste' + (left === 1 ? '' : 'n') + ' garantiert <span class="r-legendaer">Legendär</span>, jede ' + PITY_EPIC + '. mindestens <span class="r-episch">Episch</span>.</p>' +
-      '<p class="pity">Sammlung: <b>' + got + '/' + pool.length + '</b> · Doppelte geben Dublonen zurück.</p>' +
-      '<div class="kiste-show">' + pool.filter(([, it]) => it.rarity === 'legendaer').map(([id, it]) => '<span class="ks-item ' + (inventory.has(id) ? 'have' : '') + '" data-tryitem="' + esc(id) + '" tabindex="0" title="' + esc(it.name) + ' – antippen zum Anprobieren">' + itemThumb(id) + '</span>').join('') + '</div>' +
+      '<p class="pity">Doppelte geben Dublonen zurück.</p>' + bookBtn() +
       '</aside></div>';
   };
   const MONTHS = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
@@ -190,15 +198,18 @@ export function renderShop(root, ctx) {
   const setsListHtml = (mine) => {
     const rows = allSets().map((x) => { const parts = x.kind === 'kiste' ? boxSetParts(x.id) : ['kopf', 'brust', 'beine'].map((k) => k + ':' + x.id); const have = parts.filter((p) => mine.has(p) || inventory.has(p)); return { ...x, parts, have }; })
       .filter((x) => x.kind === 'avatar' || x.parts.every((p) => BOX_ITEMS[p]))
-      .sort((a, b) => (b.have.length === 3) - (a.have.length === 3) || b.have.length - a.have.length || (a.kind === 'kiste') - (b.kind === 'kiste'));
+      .sort((a, b) => (b.have.length === 3) - (a.have.length === 3) || (b.have.length > 0) - (a.have.length > 0) || b.have.length - a.have.length || !!BOX_SETS[b.id]?.neu - !!BOX_SETS[a.id]?.neu || (a.kind === 'kiste') - (b.kind === 'kiste'));
     const wearing = (x) => x.parts.every((p, i) => draft[['kopf', 'brust', 'beine'][i]] === p);
-    return '<div class="wd-setlist">' + rows.map((x) => { const full = x.have.length === 3; const o = { kopf: x.parts[0], brust: x.parts[1], beine: x.parts[2] };
+    // v2.1.2 (Alp): drei Gruppen statt einer gemischten Liste
+    const grpOf = (x) => x.have.length === 3 ? 0 : x.have.length ? 1 : 2; const GRP = ['✨ Komplett', '🧩 Angefangen', '🛒 Noch offen'];
+    let lastG = -1;
+    return '<div class="wd-setlist">' + rows.map((x) => { const g = grpOf(x); const head = g !== lastG ? '<h4 class="sr-group">' + GRP[g] + ' <small>' + rows.filter((y) => grpOf(y) === g).length + '</small></h4>' : ''; lastG = g; return head + (() => { const full = x.have.length === 3; const o = { kopf: x.parts[0], brust: x.parts[1], beine: x.parts[2] };
       const base = x.kind === 'avatar' ? x.id : (activeAvatar || 'noergler');
       return '<div class="wd-setrow' + (full ? ' full' : '') + (wearing(x) ? ' on' : '') + '"><span class="sr-fig">' + shopAvatarFull(base, 'still', o) + '</span>' +
-        '<span class="sr-txt"><b>' + esc(x.name) + '</b><small><span class="sr-dots">' + x.parts.map((p) => '<i class="' + (x.have.includes(p) ? 'ok' : '') + '"></i>').join('') + '</span>' + (full ? 'Komplett · ✨ ' + esc(SET_FX[x.id].name) : x.have.length + ' von 3 · ' + (x.kind === 'avatar' ? '🛒 Shop' : '📦 Kiste')) + '</small></span>' +
+        '<span class="sr-txt"><b>' + esc(x.name) + (x.kind === 'kiste' && BOX_SETS[x.id]?.neu ? ' <em class="sr-new">NEU</em>' : '') + '</b><small><span class="sr-dots">' + x.parts.map((p) => '<i class="' + (x.have.includes(p) ? 'ok' : '') + '"></i>').join('') + '</span>' + (full ? 'Komplett · ✨ ' + esc(SET_FX[x.id].name) : x.have.length + ' von 3 · ' + (x.kind === 'avatar' ? '🛒 Shop' : '📦 Kiste')) + '</small></span>' +
         '<span class="sr-acts">' + (full ? '<button class="sr-btn fxb' + (draft.fx === x.id ? ' on' : '') + '" data-setfx="' + esc(x.id) + '" title="Nur den Hintergrund-Effekt – zu jedem Outfit tragen">' + (draft.fx === x.id ? '✨ Effekt an' : '✨ Nur Effekt') + '</button>' : '') +
         (!full && x.kind === 'kiste' && setPrice(x.id, inventory) ? '<button class="sr-btn buy" data-buyset="' + esc(x.id) + '" ' + (busy ? 'disabled' : '') + ' title="Nur die fehlenden Teile sofort kaufen">🛒 ' + setPrice(x.id, inventory) + ' ' + DUB + '</button>' : '') + // v2.1.1: jedes Set kaufbar, man zahlt nur, was fehlt
-        '<button class="sr-btn' + (full ? ' go' : '') + '" data-wearset="' + esc(x.id) + '">' + (wearing(x) ? '✓ Trägst du' : full ? 'Anziehen' : 'Anprobieren') + '</button></span></div>'; }).join('') + '</div>';
+        '<button class="sr-btn' + (full ? ' go' : '') + '" data-wearset="' + esc(x.id) + '">' + (wearing(x) ? '✓ Trägst du' : full ? 'Anziehen' : 'Anprobieren') + '</button></span></div>'; })(); }).join('') + '</div>';
   };
   // v1.0 Schmiede-Leiste: 2 Gegenstände gleicher Seltenheit → 1 Gegenstand der nächsten Seltenheit
   const forgeBar = () => {
@@ -249,9 +260,9 @@ export function renderShop(root, ctx) {
     const cell = (id, lock) => '<button class="wd-cell r-' + rarOf(id) + (cur === id ? ' on' : '') + (lock ? ' locked' : '') + '" ' + 'data-part="' + esc(id) + '"' + (lock ? ' data-lock="1"' : '') + ' title="' + esc(partName(id, avName)) + '">' + itemThumb(id) + '<small>' + esc(itemInfo(id) ? itemInfo(id).name : avName(String(id).split(':')[1])) + '</small>' + (!lock && slot === 'ding' && cntOf(id) > 1 ? '<i class="cntbadge">×' + cntOf(id) + '</i>' : '') + (forge && forge.includes(id) ? '<i class="forgepick">' + forge.filter((x) => x === id).length + '</i>' : '') + (boxSetOf(id) ? '<i class="setbadge" title="' + esc(BOX_SETS[boxSetOf(id)].name) + '-Set">' + BOX_SETS[boxSetOf(id)].icon + '</i>' : '') + (lock ? '<em class="lk">' + (itemInfo(id) && itemInfo(id).month ? '📦 ' + MONTHS[itemInfo(id).month - 1] : '📦') + '</em>' : '') + '</button>';
     return '<div class="wd-wrap"><div class="wd-left"><div class="wd-fig">' + previewFor(draft) + '</div>' +
       (draft.fx && SET_FX[draft.fx] ? '<p class="wd-set">✨ Effekt gewählt: <b>' + esc(SET_FX[draft.fx].name) + '</b></p>' : '') + (set && !draft.fx ? '<p class="wd-set">✨ ' + (tryLocked() ? 'Anprobe' : 'Set komplett') + ': <b>' + esc(SET_FX[set].name) + '</b></p>' : missing ? '<p class="wd-miss">' + missing + '</p>' : '') +
-      (tryLocked() ? '<button class="shop-action shop-select" disabled>🔒 Nur Anprobe – erst ziehen</button>' : '<button class="shop-action shop-select" data-saveoutfit ' + (busy || JSON.stringify(draft) === JSON.stringify(outfit) ? 'disabled' : '') + '>Anziehen</button>') + infoHtml(infoId) + presetsHtml() + '</div>' +
-      '<div class="wd-right"><nav class="wd-slots">' + [{ id: 'sets', name: 'Sets', icon: '✨' }, ...SLOTS, { id: 'book', name: 'Sammelbuch', icon: '📖' }].map((x) => '<button class="' + (slot === x.id ? 'on' : '') + '" data-slot="' + x.id + '">' + x.icon + ' ' + x.name + '</button>').join('') + '</nav>' +
-      (slot === 'sets' ? setsListHtml(mine) : slot === 'book' ? bookHtml() :
+      (tryLocked() ? '<button class="shop-action shop-select" disabled>🔒 Nur Anprobe – erst ziehen</button>' : (JSON.stringify(draft) === JSON.stringify(outfit) ? '<span class="shop-action wd-wearing">✓ Trägst du</span>' : '<button class="shop-action shop-select" data-saveoutfit ' + (busy ? 'disabled' : '') + '>Anziehen</button>')) + infoHtml(infoId) + presetsHtml() + '</div>' +
+      '<div class="wd-right"><nav class="wd-slots">' + [{ id: 'sets', name: 'Sets', icon: '✨' }, ...SLOTS].map((x) => '<button class="' + (slot === x.id ? 'on' : '') + '" data-slot="' + x.id + '">' + x.icon + ' ' + x.name + '</button>').join('') + '</nav>' +
+      (slot === 'sets' ? setsListHtml(mine) :
       (slot === 'ding' && forge ? forgeBar() : '') +
       (slot === 'ding' && forge ? '' : '<div class="wd-filter"><button class="' + (onlyMine ? 'on' : '') + '" data-onlymine="1">Nur meine</button><button class="' + (!onlyMine ? 'on' : '') + '" data-onlymine="0">Alle' + (nLocked ? ' (+' + nLocked + ' 🔒)' : '') + '</button>' + (slot === 'ding' && !forge ? '<button class="wd-forge" data-forge="on">⚒️ Schmieden</button>' : '') + '</div>') + // v2.0: beim Schmieden ohne Filterzeile – mehr Platz für die Auswahl
 
@@ -317,7 +328,7 @@ export function renderShop(root, ctx) {
         ? '<div class="shop-bubble">' + (customText ? esc(customText) : '<i>noch leer – schreib was!</i>') + '</div>' +
           '<form class="shop-custom-form" data-customform><input type="text" maxlength="' + SHOP_CUSTOM.max + '" placeholder="Dein Spruch (max. ' + SHOP_CUSTOM.max + ' Zeichen)" value="' + esc(customText) + '" aria-label="Eigener Spruch" ' + (busy?'disabled':'') + '>' +
           '<button class="shop-action shop-select" type="submit" ' + (busy?'disabled':'') + '>Speichern</button></form>'
-        : '<p class="shop-emote-text">Schreib deinen ganz eigenen Spruch – nur du hast ihn, jederzeit änderbar.</p>' +
+        : '<p class="shop-emote-text">Nur du hast ihn, jederzeit änderbar.</p>' +
           '<button class="shop-action shop-buy" data-buy="' + SHOP_CUSTOM.id + '" ' + (balance<SHOP_CUSTOM.price||busy?'disabled':'') + '>Kaufen · ' + SHOP_CUSTOM.price + ' ' + DUB + '</button>') +
       '</article>';
   };
@@ -344,8 +355,9 @@ export function renderShop(root, ctx) {
           '<button role="tab" data-tab="garderobe" class="' + (tab === 'garderobe' ? 'on' : '') + '">👕 Anziehen</button>' +
           '<button role="tab" data-tab="sprueche" class="' + (tab === 'sprueche' || tab === 'emotes' ? 'on' : '') + '">💬 Sprüche & Emotes</button>' +
         '</nav>') +
-        '<div class="shop-balance" title="Dein Guthaben">' + DUB + '<strong>' + new Intl.NumberFormat('de-DE').format(balance) + '</strong></div>' +
+        '<button class="shop-balance" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<strong>' + new Intl.NumberFormat('de-DE').format(balance) + '</strong><i class="dub-i">i</i></button>' +
         '<button class="shop-close" data-close aria-label="Shop schließen">×</button></header>' +
+        (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+2</b></li><li>🐄 Jedes Quartett <b>+5</b> (bis +25)</li><li>🏆 Sieg <b>+10</b></li><li>🎁 Jeden Tag 1 Kuh-Kiste gratis</li><li>📖 Sammelbuch: Belohnungen bei 25/50/75/100 %</li><li>♻️ Doppelte aus der Kiste: 5–50 zurück</li></ul></div>' : '') +
         (notice?'<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>':'') +
         '<div class="shop-content">' +
           (only ? garderobeTab() : tab === 'kiste' ? kisteTab() : tab === 'garderobe' ? garderobeTab() : tab === 'emotes'
@@ -353,10 +365,11 @@ export function renderShop(root, ctx) {
               '<p class="shop-hint">Im Spiel: auf deine Figur tippen → 💬 → Emote auswählen.</p>'
             : tab === 'avatare'
             ? '<div class="shop-split"><aside class="shop-stage">' + stageHtml() + '</aside><div class="shop-rows">' +
-              TIERS.map((t) => '<h3 class="shop-row-h t-' + t.id + '">' + esc(t.label) + ' <small>' + t.items.filter((x) => owned.has(x.id)).length + '/' + t.items.length + '</small></h3><div class="shop-grid shop-avatar-grid">' + t.items.map(avatarCard).join('') + '</div>').join('') +
+              '<div class="wd-filter av-filter">' + [['alle', 'Alle'], ['offen', 'Noch nicht gekauft'], ['meine', 'Meine']].map(([k, l]) => '<button class="' + (avFilter === k ? 'on' : '') + '" data-avf="' + k + '">' + l + '</button>').join('') + '</div>' +
+              (TIERS.map((t) => { const its = t.items.filter((x) => avFilter === 'alle' || (avFilter === 'meine') === owned.has(x.id)); return its.length ? '<h3 class="shop-row-h t-' + t.id + '">' + esc(t.label) + ' <small>' + t.items.filter((x) => owned.has(x.id)).length + '/' + t.items.length + '</small></h3><div class="shop-grid shop-avatar-grid">' + its.map(avatarCard).join('') + '</div>' : ''; }).join('') || '<p class="shop-hint">' + (avFilter === 'offen' ? '🎉 Du hast alle Avatare!' : 'Noch keine eigenen Avatare.') + '</p>') +
               '<p class="shop-hint">Antippen = anprobieren. Ein Avatar bringt Kopf, Brust und Beine für die Garderobe mit.</p></div></div>'
             : subTabs() + (freeLeft > 0 && typeof ctx.claimFree === 'function' ? '<p class="shop-gift">🎁 Such dir <b>' + freeLeft + (freeLeft > 1 ? ' Sprüche' : ' Spruch') + '</b> gratis aus!</p>' : '') +
-              '<div class="shop-grid shop-saying-grid">' + customCard() + SHOP_SAYINGS.map(sayingCard).join('') + '</div>' +
+              '<div class="shop-saying-list">' + customCard() + SHOP_SAYINGS.map(sayingCard).join('') + '</div>' +
               '<p class="shop-hint">Gekaufte Sprüche findest du im Spiel unter 💬.</p>') +
         '</div>' + forgeFxHtml() + '</section>' // v1.4 (Alp): keine Fußzeile mehr;
     restoreScroll(root, snap); // v0.99 Scroll-Stand bleiben
@@ -364,11 +377,15 @@ export function renderShop(root, ctx) {
     root.querySelector('[data-close]')?.addEventListener('click', () => ctx.close());
     // v0.93: Gegenstands-Kacheln auf das Teil zuschneiden (jeder Gegenstand ist anders groß)
     root.querySelectorAll('.thumb-fig.slot-ding svg').forEach((svg) => { try { const g = svg.querySelector('.sa-ding'); const b = g && g.getBBox(); if (!b || !b.width) return; const m = Math.max(b.width, b.height) * 0.12 + 3; const w = Math.max(b.width, b.height * 0.75) + 2 * m; const h = Math.max(b.height, b.width / 1.1) + 2 * m; svg.setAttribute('viewBox', [b.x + b.width / 2 - w / 2, b.y + b.height / 2 - h / 2, w, h].map((x) => x.toFixed(1)).join(' ')); } catch { /* ohne Layout (Test) egal */ } });
-    root.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; notice = ''; render(); }));
+    root.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; notice = ''; if (tab === 'kiste') kView = 'box'; render(); }));
     root.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => buy(b.dataset.buy)));
     root.querySelectorAll('[data-free]').forEach(b => b.addEventListener('click', () => claim(b.dataset.free)));
     root.querySelectorAll('[data-select]').forEach(b => b.addEventListener('click', () => select(b.dataset.select)));
     root.querySelectorAll('[data-openbox]').forEach((b) => b.addEventListener('click', openBox));
+    root.querySelectorAll('[data-kview]').forEach((b) => b.addEventListener('click', () => { kView = b.dataset.kview; render(); }));
+    root.querySelectorAll('[data-avf]').forEach((b) => b.addEventListener('click', () => { avFilter = b.dataset.avf; render(); }));
+    root.querySelector('[data-dubinfo]')?.addEventListener('click', (e) => { e.stopPropagation(); dubInfo = !dubInfo; render(); });
+    if (dubInfo) root.querySelector('.shop-shell')?.addEventListener('click', (e) => { if (!e.target.closest('.dub-pop, [data-dubinfo]')) { dubInfo = false; render(); } }, { once: true });
     root.querySelector('.box-stage.shake')?.addEventListener('click', () => { boxSkipReq = true; if (boxSkip) boxSkip(); });
     root.querySelectorAll('.box-reveal').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; el.classList.add('skip'); box.skip = true; }));
     root.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => { tryOn = b.dataset.try || null; render(); }));
@@ -388,7 +405,7 @@ export function renderShop(root, ctx) {
       try { const r = await ctx.claimBook(Number(b.dataset.book)); if (r && r.dublonen) balance += r.dublonen; notice = '📖 Belohnung abgeholt: ' + (r && r.boxes ? r.boxes + ' Gratis-Kisten' : (r && r.dublonen) + ' ' + DUB) + '!'; noticeKind = 'success'; }
       catch (e) { notice = (e && e.message) || 'Abholen hat nicht geklappt.'; noticeKind = 'error'; }
       busy = false; render(); }));
-    root.querySelectorAll('[data-part]').forEach((b) => b.addEventListener('click', () => { if (forge && slot === 'ding') { const id = b.dataset.part; if (!id || b.dataset.lock) return; const picked = forge.filter((x) => x === id).length; if (forge.length < 2 && picked < Math.min(2, cntOf(id))) forge.push(id); else if (picked) forge.splice(forge.lastIndexOf(id), 1); infoId = id; return render(); } if (b.dataset.bookitem) { const id = b.dataset.part; infoId = id; if (inventory.has(id)) draft = { ...draft, [BOX_ITEMS[id].slot]: id }; return render(); } infoId = b.dataset.part || null; draft = { ...draft, [slot]: b.dataset.part || null }; if (!draft[slot]) delete draft[slot]; render(); }));
+    root.querySelectorAll('[data-part]').forEach((b) => b.addEventListener('click', () => { if (forge && slot === 'ding') { const id = b.dataset.part; if (!id || b.dataset.lock) return; const picked = forge.filter((x) => x === id).length; if (forge.length < 2 && picked < Math.min(2, cntOf(id))) forge.push(id); else if (picked) forge.splice(forge.lastIndexOf(id), 1); infoId = id; return render(); } if (b.dataset.bookitem) { const id = b.dataset.part; const it = BOX_ITEMS[id]; if (it && it.slot !== 'design') { tab = 'garderobe'; slot = it.slot; infoId = id; onlyMine = false; draft = { ...draft, [it.slot]: id }; } return render(); } /* v2.1.2: Sammelbuch → Teil gleich anprobieren */ infoId = b.dataset.part || null; draft = { ...draft, [slot]: b.dataset.part || null }; if (!draft[slot]) delete draft[slot]; render(); }));
     root.querySelector('[data-saveoutfit]')?.addEventListener('click', saveOutfit);
     root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { const k = Number(b.dataset.preset); presetSel = k;
       if (!presets[k]) { presets[k] = { ...draft }; savePresets(); notice = 'Outfit ' + (k + 1) + ' gespeichert.'; noticeKind = 'success'; return render(); }

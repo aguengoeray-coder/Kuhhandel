@@ -413,9 +413,9 @@ export const BOX_SETS = { ritter: { name: 'Ritter', icon: '🛡️' }, samurai: 
   // v1.0.1: Sets mit Teilen anderer Namen (Goldene Kuh = vorhandener Kopf + Goldrüstung + neue Hufe)
   goldkuh: { name: 'Goldene Kuh', icon: '👑', parts: ['kopf:goldkuh', 'brust:goldruestung', 'beine:goldhufe'] },
   // v2.1 (Alp): drei neue Sets
-  rennmaus: { name: 'Rennfahrer-Maus', icon: '🏁', parts: ['kopf:rennmaus', 'brust:rennanzug', 'beine:rennauto'] },
-  bergziege: { name: 'Bergziege', icon: '🏔️', parts: ['kopf:bergziege', 'brust:kletterweste', 'beine:bergschuhe'] },
-  djfrosch: { name: 'DJ-Frosch', icon: '🎧', parts: ['kopf:djfrosch', 'brust:hawaiihemd', 'beine:plateauschuhe'] },
+  rennmaus: { name: 'Rennfahrer-Maus', icon: '🏁', neu: true, parts: ['kopf:rennmaus', 'brust:rennanzug', 'beine:rennauto'] },
+  bergziege: { name: 'Bergziege', icon: '🏔️', neu: true, parts: ['kopf:bergziege', 'brust:kletterweste', 'beine:bergschuhe'] },
+  djfrosch: { name: 'DJ-Frosch', icon: '🎧', neu: true, parts: ['kopf:djfrosch', 'brust:hawaiihemd', 'beine:plateauschuhe'] },
   pharao: { name: 'Pharao', icon: '🏺' } };
 // v2.1.1 (Alp 29.11.): jedes Kisten-Set kaufbar – man zahlt nur die fehlenden Teile nach Seltenheit (= shop_buy_set in supabase/v2.1.1-shop-preise.sql)
 export const PART_PRICE = { gewoehnlich: 50, selten: 100, episch: 200, legendaer: 350 };
