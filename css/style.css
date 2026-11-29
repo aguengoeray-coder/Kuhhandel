@@ -4975,3 +4975,19 @@ html[data-fx="ruhig"] .stage .prow .afull *, html[data-fx="ruhig"] .stage .prow 
 .gd-tab td, .gd-tab th { white-space: nowrap; text-align: center; } .gd-tab td:first-child { text-align: left; }
 .gd-tab tr.me td { background: #EEF3FB; } .gd-tab td.best { font-weight: 800; color: #2E7D4F; }
 @media (max-height: 450px) { .mysg-an { display: none; } .gd-an .mcard { width: 15px; height: 20px; } }
+/* v2.1.5 Sprüche ausblenden */
+.rp-saybar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.rp-saybar small { font: 600 11px var(--font-body); opacity: .7; }
+.rp-edit { padding: 4px 12px; border-radius: 999px; border: 2px solid #0002; background: #fff; color: #333; font: 800 12px var(--font-head); cursor: pointer; }
+.rp-edit.on { background: #2E7D4F; color: #fff; border-color: #2E7D4F; }
+.reactpick .rp-say.rp-hide { position: relative; padding-right: 26px; border-style: dashed; }
+.reactpick .rp-say.rp-hide i { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%; background: #C0392B; color: #fff; font: 800 10px/1 var(--font-head); font-style: normal; }
+.rp-hidden { margin-top: 8px; padding-top: 6px; border-top: 2px dashed #0002; }
+.rp-hidden small { display: block; font: 600 11px var(--font-body); opacity: .65; margin-bottom: 4px; }
+.reactpick .rp-say.rp-back { opacity: .6; }
+.rp-empty { display: block; padding: 8px; opacity: .7; font: 600 12px var(--font-body); }
+/* v2.1.5 (Alp): Debug-Knöpfe dezent unten links in der Ecke (über der Versionsnummer), nicht mehr über dem Mitspieler oben links */
+.stage .dchips { top: auto !important; bottom: 16px !important; left: 4px !important; right: auto !important; zoom: 1 !important; translate: none; z-index: 40; flex-direction: column; align-items: flex-start; gap: 4px; opacity: .55; transition: opacity .15s; }
+.stage .dchips:hover, .stage .dchips:focus-within { opacity: 1; }
+.stage .dchips .dchip { min-height: 24px; padding: 2px 8px; font-size: 10.5px; max-width: 64px; box-shadow: none; overflow: hidden; text-overflow: ellipsis; }
+.stage .dchips .dchip.red { width: 28px; height: 28px; min-height: 0; padding: 0; display: grid; place-items: center; font-size: 14px; letter-spacing: 0; }

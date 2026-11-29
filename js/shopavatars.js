@@ -524,6 +524,12 @@ export const SHOP_AVATAR_FULL_CSS = SHOP_AVATAR_CSS.split('\n')
 const avOf = (part, slot) => { const v = String(part || ''); return v.startsWith(`${slot}:`) ? v.slice(slot.length + 1) : null; };
 // v0.93 Ausschnitte für Garderobe-Kacheln (Figur 120×200, Helm/Fahrzeug ragen etwas raus)
 const THUMB_VB = { kopf: '4 -10 112 104', brust: '14 76 92 88', beine: '-8 128 136 92', ding: '46 14 90 128' };
+// v2.1.5 (Alp): rundes Spielerbild = der Kopf, den man gerade trägt (Kisten-Kopf mit Tierkopf oder Kopf eines anderen Avatars)
+export function headIdOf(id, outfit = null) {
+  const o = fullOutfit(id, outfit); const h = itemInfo(o.kopf)?.head || avOf(o.kopf, 'kopf');
+  return h && AVATARS.some((a) => a.id === h) ? h : id;
+}
+export function shopAvatarHead(id, outfit = null, className = '') { return shopAvatar(headIdOf(id, outfit), className); }
 export function shopAvatarFull(id, className = '', outfit = null) {
   const o = fullOutfit(id, outfit);
   const headInfo = itemInfo(o.kopf);
