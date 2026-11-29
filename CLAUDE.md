@@ -80,7 +80,7 @@ Besitzer: Alp. Mitentwickler: Nico. Sprache im Spiel und in Absprachen: **Deutsc
 - Kuhhandel: verdecktes Angebot; annehmen (Geld nehmen, Tier abgeben) oder Gegenangebot.
   Gebote werden **immer getauscht**, höheres gewinnt, **Gleichstand → Herausforderer gewinnt**. Haben beide 2, geht es um 2. „Effektiv bezahlt“ (Differenz bzw. bei Annahme das Angebot) sehen alle, die einzelnen Scheine nur die Beteiligten.
 - **Schnick-Schnack-Schnuck** (v0.90): nach 20 s ohne Aktion kann man einen Mitspieler herausfordern – nur über die Live-Verbindung, ändert nichts am Spielstand.
-- **Wer fängt an?** (v2.0): Zu Beginn jeder Partie Schnick-Schnack-Schnuck (Phase `start`, `startPick`/`startTimeout`, 10 s, sonst automatisch; Gleichstand → nur die Gleichen nochmal); der Sieger beginnt.
+- **Wer fängt an?** (v2.0): Zu Beginn jeder Partie Schnick-Schnack-Schnuck (Phase `start`, `startPick`/`startTimeout`, 10 s, sonst automatisch; Gleichstand → nur die Gleichen nochmal, nach 3 Runden Los); der Sieger beginnt.
 - Kein Spielverlauf im Spiel – nur die **letzte Runde** steht klein auf dem Tisch („Letzte Runde“), alles davor muss man sich merken. Kein Zug-Überspringen.
 - **Rattenrunde:** Knopf „🤖 Auto-0 legen“ legt für dich reihum eine 0, solange du eine hast (gilt nur für die laufende Rattenrunde).
 - **Ratte:** Aufgedeckt → reihum ab links vom Aufdecker (Aufdecker macht mit, mehrere Runden): eine Geldkarte verdeckt legen

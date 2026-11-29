@@ -331,7 +331,7 @@ function fitSeats(root) {
     const c = chips.getBoundingClientRect(); if (!c.height) continue;
     const rb = row.getBoundingClientRect(); const obs = tops(sel).filter((r) => r.right > rb.left && r.left < rb.right && r.top > c.top);
     if (!obs.length) continue;
-    const limit = Math.min(...obs.map((r) => r.top)) - 14; // etwas Luft: Figur hüpft/jubelt
+    const limit = Math.min(...obs.map((r) => r.top)) - 22; // etwas Luft: Figur hüpft/jubelt
     const over = row.getBoundingClientRect().bottom - limit; if (over <= 0) continue;
     const z0 = Number(getComputedStyle(chips).zoom) || 1;
     chips.style.zoom = String(Math.max(0.4, z0 * (c.height - over) / Math.max(1, c.height)).toFixed(3));

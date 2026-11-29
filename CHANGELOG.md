@@ -2,6 +2,7 @@
 
 ## v2.0.4 – Köpfe sind eigene Tiere (Alp 29.11. 12:15)
 
+- [x] Start-Schnick-Schnack-Schnuck: spätestens nach 3 Gleichstand-Runden entscheidet das Los.
 - [x] **Jeder Kisten-Kopf bringt sein eigenes Tier mit** (wie die Goldene Kuh): Heiligenschein = Papagei, Teufelshörner = Fuchs, Krone = Flamingo, Cowboyhut = Pferd, Kochmütze = Schwein, Taucherbrille = Schildkröte, Partyhut = Kuh, Wikingerhelm = Hund, Ritterhelm = Esel, Samurai-Helm = Pferd, Raumhelm = Uhu, Pharaonen-Haube = Katze, Weihnachtsmütze = Ratte. Keine Hühner mehr.
 
 ## v2.0.3 – Einspruch einstellbar, Mitspieler antippen = Tiere, weniger Hühner (Alp 29.11. 11:17–11:21)
