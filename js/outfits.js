@@ -147,7 +147,7 @@ export const BOX_ITEMS = {
   'ding:auktionshammer': { slot: 'ding', name: 'Auktionshammer', rarity: 'selten' },
   'ding:kuhglocke': { slot: 'ding', name: 'Kuhglocke', rarity: 'selten' },
   'ding:lasso': { slot: 'ding', name: 'Lasso', rarity: 'selten' },
-  'brust:holzfaeller': { slot: 'brust', name: 'Holzfäller-Hemd', rarity: 'selten' },
+  'brust:holzfaeller': { slot: 'brust', name: 'Holzfäller-Hemd', rarity: 'gewoehnlich' },
   'beine:latzhose': { slot: 'beine', name: 'Latzhose', rarity: 'selten' },
   'design-casino': { slot: 'design', name: 'Spielfeld „Casino“', rarity: 'selten' },
   'design-bauernhof': { slot: 'design', name: 'Spielfeld „Bauernhof“', rarity: 'selten' },
@@ -217,7 +217,7 @@ export const BOX_ITEMS = {
   'kopf:cowboyhut': { slot: 'kopf', name: 'Cowboyhut', rarity: 'gewoehnlich', head: 'alp-quasselt' },
   'kopf:kochmuetze': { slot: 'kopf', name: 'Kochmütze', rarity: 'gewoehnlich', head: 'spar-schwein' },
   'kopf:taucherbrille': { slot: 'kopf', name: 'Taucherbrille', rarity: 'selten', head: 'quengel-nila' },
-  'kopf:partyhut': { slot: 'kopf', name: 'Partyhut', rarity: 'selten', head: 'disco-kuh' },
+  'kopf:partyhut': { slot: 'kopf', name: 'Partyhut', rarity: 'gewoehnlich', head: 'disco-kuh' },
   'kopf:wikinger': { slot: 'kopf', name: 'Wikingerhelm', rarity: 'episch', head: 'mr-passt-schon' },
   'kopf:krone': { slot: 'kopf', name: 'Krone', rarity: 'episch', head: 'turn-linda' },
   'kopf:heiligenschein': { slot: 'kopf', name: 'Heiligenschein', rarity: 'legendaer', head: 'piraten-papagei' },
@@ -412,11 +412,21 @@ export function setOf(o) {
 export const BOX_SETS = { ritter: { name: 'Ritter', icon: '🛡️' }, samurai: { name: 'Samurai', icon: '⛩️' }, astronaut: { name: 'Astronaut', icon: '🚀' }, weihnachtsmann: { name: 'Weihnachtsmann', icon: '🎅' },
   // v1.0.1: Sets mit Teilen anderer Namen (Goldene Kuh = vorhandener Kopf + Goldrüstung + neue Hufe)
   goldkuh: { name: 'Goldene Kuh', icon: '👑', parts: ['kopf:goldkuh', 'brust:goldruestung', 'beine:goldhufe'] },
-  // v2.1 (Alp): drei neue Sets – auch komplett für Dublonen kaufbar (price)
-  rennmaus: { name: 'Rennfahrer-Maus', icon: '🏁', parts: ['kopf:rennmaus', 'brust:rennanzug', 'beine:rennauto'], price: 400 },
-  bergziege: { name: 'Bergziege', icon: '🏔️', parts: ['kopf:bergziege', 'brust:kletterweste', 'beine:bergschuhe'], price: 250 },
-  djfrosch: { name: 'DJ-Frosch', icon: '🎧', parts: ['kopf:djfrosch', 'brust:hawaiihemd', 'beine:plateauschuhe'], price: 600 },
+  // v2.1 (Alp): drei neue Sets
+  rennmaus: { name: 'Rennfahrer-Maus', icon: '🏁', parts: ['kopf:rennmaus', 'brust:rennanzug', 'beine:rennauto'] },
+  bergziege: { name: 'Bergziege', icon: '🏔️', parts: ['kopf:bergziege', 'brust:kletterweste', 'beine:bergschuhe'] },
+  djfrosch: { name: 'DJ-Frosch', icon: '🎧', parts: ['kopf:djfrosch', 'brust:hawaiihemd', 'beine:plateauschuhe'] },
   pharao: { name: 'Pharao', icon: '🏺' } };
+// v2.1.1 (Alp 29.11.): jedes Kisten-Set kaufbar – man zahlt nur die fehlenden Teile nach Seltenheit (= shop_buy_set in supabase/v2.1.1-shop-preise.sql)
+export const PART_PRICE = { gewoehnlich: 50, selten: 100, episch: 200, legendaer: 350 };
+export const SET_NOT_FOR_SALE = ['goldkuh']; // Goldene Kuh bleibt Kisten-Trophäe
+export function setPrice(set, inventory, month = new Date().getMonth() + 1) {
+  if (!BOX_SETS[set] || SET_NOT_FOR_SALE.includes(set)) return null;
+  const inv = inventory instanceof Set ? inventory : new Set(inventory || []); const parts = boxSetParts(set);
+  if (parts.some((p) => BOX_ITEMS[p]?.month && BOX_ITEMS[p].month !== month)) return null; // Monats-Sets nur in ihrem Monat
+  const miss = parts.filter((p) => !inv.has(p)); if (!miss.length) return 0;
+  return miss.reduce((a, p) => a + (PART_PRICE[BOX_ITEMS[p]?.rarity] || 0), 0);
+}
 export const boxSetParts = (set) => BOX_SETS[set]?.parts || ['kopf', 'brust', 'beine'].map((k) => `${k}:${set}`);
 export function boxSetOf(id) { return Object.keys(BOX_SETS).find((s) => boxSetParts(s).includes(String(id || ''))) || null; }
 export function boxSetProgress(set, inventory) { const inv = inventory instanceof Set ? inventory : new Set(inventory || []); const parts = boxSetParts(set); return { have: parts.filter((p) => inv.has(p)), parts }; }

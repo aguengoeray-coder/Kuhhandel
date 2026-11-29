@@ -10,7 +10,7 @@ test('Shop enthält 23 eindeutige Avatare mit den vereinbarten Preisen', () => {
   for (const item of SHOP_AVATARS) {
     assert.ok(item.id && item.name);
     assert.ok(['selten', 'episch', 'legendaer', 'kult'].includes(item.tier));
-    assert.equal(item.price, { selten: 30, episch: 40, legendaer: 60, kult: 50 }[item.tier]);
+    assert.equal(item.price, { selten: 60, episch: 90, legendaer: 150, kult: 120 }[item.tier]);
   }
 });
 
@@ -65,7 +65,7 @@ test('Shop-SQL beschränkt Schreib-RPCs auf angemeldete Nutzer', () => {
 });
 
 test('Datenbank-Preisliste kennt jeden Shop-Artikel mit demselben Preis wie die App', () => {
-  const sql = readFileSync(new URL('../supabase/v1.9-neue-figuren.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.48-shop.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.58-neue-charaktere.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v1.9-neue-figuren.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/v2.1.1-kiste-preise.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.48-shop.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.58-neue-charaktere.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.1.1-kiste-preise.sql', import.meta.url), 'utf8');
   for (const item of [...SHOP_AVATARS, ...SHOP_SAYINGS, ...SHOP_EMOTES]) assert.ok(sql.includes(`when '${item.id}' then ${item.price}`), `${item.id} fehlt oder falscher Preis in der SQL`);
   for (const item of SHOP_AVATARS) assert.ok(sql.includes(`'${item.id}'`), `${item.id} fehlt in shop_set_avatar`);
 });
@@ -117,7 +117,7 @@ test('v0.58: zwei Gratis-Sprüche – nur Sprüche, höchstens 2, App und SQL pa
 
 test('v0.61: Emote „Verprügeln“ – im Shop, SQL-Preis aktuell, App erlaubt es Käufern und Admins', () => {
   assert.deepEqual(SHOP_EMOTES.map(({ id, price }) => [id, price]).slice(0, 1), [['emote-pruegel', 100]]);
-  const sql = readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v1.9-neue-figuren.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.1.1-kiste-preise.sql', import.meta.url), 'utf8');
   // die neue shop_buy kennt weiterhin alle Avatare und Sprüche (sie ersetzt die Funktion komplett)
   for (const item of [...SHOP_AVATARS, ...SHOP_SAYINGS, ...SHOP_EMOTES]) assert.ok(sql.includes(`when '${item.id}' then ${item.price}`), item.id);
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
@@ -126,7 +126,7 @@ test('v0.61: Emote „Verprügeln“ – im Shop, SQL-Preis aktuell, App erlaubt
 
 test('v0.63: Eigener Spruch – Preis in shop_buy, nur mit Kauf speicherbar, max. 40 Zeichen, Mitspieler sehen nur den hinterlegten Text', () => {
   assert.deepEqual([SHOP_CUSTOM.id, SHOP_CUSTOM.price, SHOP_CUSTOM.max], ['spruch-eigener', 50, 40]);
-  const sql = readFileSync(new URL('../supabase/v0.63-eigener-spruch.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v1.9-neue-figuren.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/v0.63-eigener-spruch.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.1.1-kiste-preise.sql', import.meta.url), 'utf8');
   for (const item of [...SHOP_AVATARS, ...SHOP_SAYINGS, ...SHOP_EMOTES.filter((x) => !x.scene), SHOP_CUSTOM]) assert.ok(sql.includes(`when '${item.id}' then ${item.price}`), item.id); // Stand v0.63 (Theater-Emotes kamen mit v0.67)
   assert.match(sql, /item_id = 'spruch-eigener'/);
   assert.match(sql, /char_length\(v\) > 40/);
@@ -141,7 +141,7 @@ test('v0.67: Figuren-Theater-Emotes im Shop – teurer als Sprüche, SQL kennt s
   assert.deepEqual(theater.map((x) => x.scene).sort(), ['baum', 'laugh', 'schleim', 'torte', 'verschwoerung']);
   const maxSaying = Math.max(...SHOP_SAYINGS.map((x) => x.price));
   for (const e of theater) assert.ok(e.price > maxSaying, `${e.id} muss teurer sein als Sprüche`);
-  const sql = readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v1.9-neue-figuren.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.1.1-kiste-preise.sql', import.meta.url), 'utf8');
   for (const item of [...SHOP_AVATARS, ...SHOP_SAYINGS, ...SHOP_EMOTES, SHOP_CUSTOM]) assert.ok(sql.includes(`when '${item.id}' then ${item.price}`), item.id);
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.match(app, /function canScene\(kind\) \{ return !!ui\.isAdmin \|\| shopMe\.owned\.has\(SCENE_ITEM\[kind\]\); \}/);

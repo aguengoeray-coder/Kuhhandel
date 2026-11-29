@@ -1210,9 +1210,12 @@ test('v0.91: Kuh-Kiste – Katalog in der App passt zur Datenbank-Liste, Chancen
   const fs = await import('node:fs');
   const O = await import('../js/outfits.js');
   const sql = fs.readdirSync(new URL('../supabase/', import.meta.url)).filter((f) => /^v0\.9\d-kiste|^v0\.91-kuhkiste|^v[12]\.[\d.]+-kiste/.test(f)).sort().map((f) => fs.readFileSync(new URL(`../supabase/${f}`, import.meta.url), 'utf8')).join('\n');
-  const inSql = [...new Set([...sql.matchAll(/\('([a-z:-]+)', '(gewoehnlich|selten|episch|legendaer)'\)/g)].map((m) => `${m[1]}=${m[2]}`))].sort();
+  const inSql = [...new Map([...sql.matchAll(/\('([a-z:-]+)', '(gewoehnlich|selten|episch|legendaer)'\)/g)].map((m) => [m[1], m[2]])).entries()].map(([k, r]) => `${k}=${r}`).sort(); // v2.1.1: spätere Datei gewinnt (Seltenheit geändert)
   const inApp = Object.entries(O.BOX_ITEMS).filter(([, it]) => !it.forge).map(([id, it]) => `${id}=${it.rarity}`).sort(); // v1.4: Mythisch nur aus der Schmiede
   assert.deepEqual(inSql, inApp);
+  // v2.1.1: Set-Preis = fehlende Teile nach Seltenheit (wie shop_buy_set)
+  assert.equal(O.setPrice('ritter', []), 300); assert.equal(O.setPrice('djfrosch', ['kopf:djfrosch']), 700); assert.equal(O.setPrice('goldkuh', []), null);
+  assert.equal(O.setPrice('weihnachtsmann', [], 11), null); assert.equal(O.setPrice('weihnachtsmann', [], 12), 600); assert.equal(O.setPrice('samurai', O.boxSetParts('samurai')), 0);
   assert.equal(Object.values(O.RARITIES).reduce((a, r) => a + r.chance, 0), 100);
   for (const r of Object.keys(O.RARITIES)) assert.ok(O.boxPool(r).length >= 3, `genug ${r}`);
   assert.equal(O.setOf(O.fullOutfit('noergler', {})), 'noergler');
