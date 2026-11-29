@@ -2005,10 +2005,10 @@ export function renderGame(root, ctx) {
       })() : ''}
       <div class="sform2">${openRow ? `${esc(teamsOn ? openRow.teamName : openRow.id === meId ? 'Du' : openRow.name)}: ${scoreFormula(teamsOn ? teamPool(state, openRow.team) : state.players[idxOf(openRow.id)], openRow.blocked, !!state.settings?.moneyCounts, openRow.mission)}${teamsOn ? ' (Team)' : ''}${openRow.blocked ? ` · ${esc(aname(openRow.blocked))} blockiert` : ''}${openRow.mission ? `<span class="sfmiss">🎯 ${esc(openRow.mission.text)} – ${openRow.mission.done ? `erfüllt, +${openRow.mission.bonus}` : `nicht geschafft${openRow.mission.need <= 4 ? ` (${openRow.mission.got}/${openRow.mission.need})` : ''}`}</span>` : ''}` : ''}</div>
       <div class="endbtns">
-        <button type="button" class="pill pill-white" data-a="recap">📈 Börsenbericht</button>
+        <button type="button" class="pill pill-white" data-a="recap">📈 ${ctx.openGameRecap ? 'Bericht' : 'Börsenbericht'}</button>
         ${ctx.openGameRecap ? '<button type="button" class="pill pill-white" data-a="gameRecap">🎲 Rückblick</button>' : ''}
         <button type="button" class="pill pill-red ${ctx.rematchId ? 'pulse' : ''}" data-a="rematch">${ctx.rematchId ? 'Revanche läuft – mitmachen' : 'Revanche'}</button>
-        <button type="button" class="pill pill-white" data-a="exit">Zur Startseite</button>
+        <button type="button" class="pill pill-white" data-a="exit">${ctx.openGameRecap ? '🏠 Start' : 'Zur Startseite'}</button>
       </div>
     </div></div>`;
   }

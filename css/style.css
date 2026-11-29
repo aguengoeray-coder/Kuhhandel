@@ -5024,3 +5024,6 @@ html[data-fx="ruhig"] .stage .prow .afull *, html[data-fx="ruhig"] .stage .prow 
 .du-bar.r { justify-content: flex-start; } .du-bar.r i { background: #E07A1F; }
 .mys-riv > button { width: auto; background: #F3F1EA; border-radius: 10px; padding: 6px 10px; } .mys-riv > button span { font: 800 15px var(--font-head); font-variant-numeric: tabular-nums; }
 .mys-riv > button.up span { color: #2E7D4F; } .mys-riv > button.down span { color: #C0392B; }
+/* v2.1.6: vier Knöpfe am Spielende (mit „Rückblick“) passen in eine Zeile */
+.ending .endbtns { gap: 8px; justify-content: center; flex-wrap: nowrap; }
+.ending .endbtns .pill { padding-inline: 14px; min-width: 0 !important; }
