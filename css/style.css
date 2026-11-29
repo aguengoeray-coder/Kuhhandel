@@ -4806,3 +4806,13 @@ html[data-fx="ruhig"] .stage .prow .afull, html[data-fx="ruhig"] .stage .prow .a
 .dpanel .dhead button { width: 44px; height: 44px; font-size: 20px; }
 .fansum .fanrest.no { background: #C8243A; }
 .stage .fan-wrap .fansum .fanrest.no { background: #C8243A; }
+/* v1.9.2 (Alp): Kartenanzahl am Platz immer sichtbar – Zustand (versteigert, Aufdecker, Buzz, 🔨 …) steht klein daneben */
+.tag-s { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tag-s .tstat { font-style: normal; font-size: 10.5px; font-weight: 800; padding: 0 6px; border-radius: 999px; background: rgba(0,0,0,.08); }
+.prow.leader .tag-s .tstat { background: rgba(255,255,255,.55); }
+.tag-s.withstat { padding-left: 10px; padding-right: 6px; gap: 4px; }
+.tag-s.withstat .mcnt .mfan { display: none; }
+.tag-s.withstat .mcnt::before { content: ''; display: inline-block; width: 7px; height: 10px; margin-right: 2px; border-radius: 2px; background: #C8243A; box-shadow: 1px -1px 0 #fff, 2px -2px 0 #C8243A; vertical-align: -1px; }
+.tag-s.withstat .tstat { font-size: 10px; padding: 0 5px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tag-s.withstat .tstat { overflow: visible; }
+.prow .pname { flex-wrap: nowrap; }
