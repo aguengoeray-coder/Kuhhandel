@@ -3,8 +3,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 // Kleine Knöpfe oben links auf dem Spieltisch
 export function debugChips(d) {
-  const view = d.local ? `<button type="button" class="dchip" data-dbg="cycleView" title="Spieler wechseln">Sicht: <b>${esc(d.viewName)}</b> ⟳</button>` : '';
-  return `<div class="dchips">${view}<button type="button" class="dchip red" data-dbg="panel">DEBUG</button></div>`;
+  // v2.1.5 (Alp): dezent unten links in der Ecke statt über dem Mitspieler oben links
+  const view = d.local ? `<button type="button" class="dchip" data-dbg="cycleView" title="Sicht wechseln (Spieler)">⟳ <b>${esc(d.viewName)}</b></button>` : '';
+  return `<div class="dchips">${view}<button type="button" class="dchip red" data-dbg="panel" title="Debug-Fenster" aria-label="Debug-Fenster">🛠</button></div>`;
 }
 
 // Infofenster

@@ -2740,7 +2740,7 @@ export function renderGame(root, ctx) {
       return owned ? `<button type="button" class="rp-tile" data-a="${act}" data-v="${esc(val)}"><i>${it.icon}</i><b>${esc(it.name)}</b></button>`
         : `<button type="button" class="rp-tile locked" disabled title="Im Shop unter „Emotes“"><i>${it.icon}</i><b>${esc(it.name)}</b><small>🔒 ${it.price}</small></button>`; };
     // v2.0.3 (Alp): alles über die eigene Figur – Ziel hier wählen (Mitspieler antippen zeigt nur seine Tiere)
-    if (self) { const opp = v.players.filter((p) => p.id !== meId); if (!opp.some((p) => p.id === local.actTo)) local.actTo = opp[0]?.id;
+    if (self) { const opp = v.players.filter((p) => p.id !== meId); if (local.actTo !== '*' && !opp.some((p) => p.id === local.actTo)) local.actTo = opp[0]?.id; // v2.1.5 Fix: „Alle“ (Baum-Runde) wurde sofort wieder auf den ersten Gegner gesetzt
       return `<div class="rp-targets"><span>Gegen:</span>${opp.map((p) => `<button type="button" class="${p.id === local.actTo ? 'on' : ''}" data-a="actTo" data-v="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button type="button" class="${local.actTo === '*' ? 'on' : ''}" data-a="actTo" data-v="*">🌳 Alle</button></div>`
         + (local.actTo === '*' ? `<div class="rp-tiles">${tile('baum', 'scene', 'baum|', ok.includes('baum'))}</div>` : emoteTiles(local.actTo, false).replace(/^<div class="rp-lbl">[^<]*<\/div>/, '')); }
     const kinds = ['punch', 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
