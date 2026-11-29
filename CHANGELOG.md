@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.1.4 – Spielfeld-Designs + Spiel-Rückblick (Alp 29.11. 20:58 / 21:00)
+
+- [x] **4 neue Bild-Spielfelder** (eigene SVG-Illustrationen unter `img/designs/`, abgedunkelt, damit alles lesbar bleibt): 🐄 Kuhfell 100, 🌾 Heuboden 120, 📈 Tierbörse 150, 🌅 Abendweide 200 Dublonen. Passende Kartenrücken und Farben je Design.
+- [x] **Shop → neuer Reiter „🎨 Designs“:** Vorschau, Kaufen, „Benutzen“, aktives Spielfeld markiert; Kisten-Designs mit „Nur aus der Kuh-Kiste“. Nach dem Kauf wird das Design gleich angewendet. „Aussehen“ → gesperrtes Design öffnet direkt diesen Reiter.
+- [x] **Statistik → Spiel-Rückblick:** Balken „Letzte Spiele“ und neue Liste „Alle Spiele“ (Datum, Platz, Spielart, Mitspieler, Quartette, Punkte) antippbar → Rangliste mit Quartetten, Highlights (Teuerster Kauf, Schnäppchen, Kuhhandel-König, Spezialkarten, Rattenfänger, Brieftasche, Bieter, Bluff, Glückspilz, Pechvogel), Vergleichstabelle, eigener Platz vs. Schnitt/Rekord, ‹ › zum vorigen/nächsten Spiel.
+- [x] SQL `supabase/v2.1.4-designs.sql` (Design-Preise in `shop_buy`).
+
 ## v2.1.3 – Eindeutige Knöpfe (Alp 29.11. 18:32)
 
 - [x] **Spezialkarte:** „💵 SCHEINE NEHMEN“ (du bekommst X Geldscheine, der andere das Tier) ↔ „TIER NEHMEN“ (mit Tierbild, du zahlst X Geldscheine) statt „Karten nehmen / Karte behalten“. Beide Knöpfe sind die ersten 0,9 s gesperrt (Ladebalken), damit man sich im Buzzer-Gedränge nicht vertippt. „Niemand hat gebuzzert“ → „Tier nehmen (gratis)“.

@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.1.4', date: '29.11.', items: ['🎨 4 neue Spielfelder im Shop (Reiter „Designs“): Kuhfell, Heuboden, Tierbörse, Abendweide', '🎲 Statistik: jedes Spiel antippen → Ergebnis, Highlights und Vergleich aller Spieler', '📋 Neue Liste „Alle Spiele“ mit Platz, Mitspielern und Quartetten'] },
   { v: '2.1.3', date: '29.11.', items: ['💵 Spezialkarte: klar „Scheine nehmen“ oder „Tier nehmen“ – und kurz gesperrt gegen Vertippen', '🤝 Kuhhandel: bei mehreren Gegnern wählst du immer erst bewusst, mit wem – der Gegner leuchtet, der Knopf sagt „Angebot an …“', '🃏 Stapel-Anzeige sitzt jetzt neben dem Banner statt unter einem Mitspieler'] },
   { v: '2.1.2', date: '29.11.', items: ['📖 Sammelbuch jetzt direkt bei der Kuh-Kiste', '🐮 Avatare kompakter, mit Filter „Noch nicht gekauft / Meine“', '✨ Sets sortiert: Komplett · Angefangen · Noch offen', '💰 Dublonen-Zähler antippen: so verdienst du Dublonen'] },
   { v: '2.1.1', date: '29.11.', items: ['🛒 Jedes Kisten-Set ist jetzt kaufbar – du zahlst nur die Teile, die dir noch fehlen', '💰 Neue Preise: Avatare 60–150, Set-Teile 50–350 je nach Seltenheit', '🎉 Partyhut und Holzfäller-Hemd kommen jetzt öfter aus der Kiste'] },

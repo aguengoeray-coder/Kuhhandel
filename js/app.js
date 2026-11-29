@@ -16,10 +16,10 @@ import { shopAvatar, shopAvatarFull, SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_
 import { BOX_ITEMS, RARITIES, BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit } from './outfits.js';
 // v1.3 Startseite: Set-Name nur, wenn man das Set komplett trägt – sonst der eigene Name
 function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {})); return st ? (BOX_SETS[st]?.name || SHOP_AVATARS.find((x) => x.id === st)?.name || me?.name || '') : (me?.name || a.name); }
-import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, bgForTable, DEFAULT_THEME } from './theme.js';
+import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.1.3';
+export const APP_VERSION = '2.1.4';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1436,8 +1436,10 @@ async function openShop(startTab, only) {
       shopMe.owned.add(id); shopMe.freeLeft = Math.max(0, shopMe.freeLeft - 1);
       return { freeLeft: shopMe.freeLeft };
     },
+    // v2.1.4: welches Spezial-Design ist gerade aktiv?
+    activeDesign() { return Object.entries(SPECIAL_PRESETS).find(([, p]) => Object.keys(p.v).every((k) => p.v[k] === theme[k]))?.[0] || null; },
     async buy(id) {
-      if (DEMO) { const it = [...SHOP_SAYINGS, SHOP_CUSTOM].find((x) => x.id === id); shopMe.balance -= it ? it.price : 30; shopMe.owned.add(id); return { balance: shopMe.balance }; }
+      if (DEMO) { const it = [...SHOP_SAYINGS, SHOP_CUSTOM, ...SHOP_DESIGNS].find((x) => x.id === id); shopMe.balance -= it ? it.price : 30; shopMe.owned.add(id); return { balance: shopMe.balance }; }
       const { data, error } = await sb.rpc('shop_buy', { p_item_id: id });
       if (error) throw err(error, 'Der Kauf hat nicht geklappt.');
       const row = Array.isArray(data) ? data[0] : data;
@@ -1724,8 +1726,53 @@ const DEMO_ALLSTATS = () => { const out = []; const ppl = [['u1', 'Alp'], ['u2',
   return out; };
 const MODE_NAME = { klassisch: 'Klassisch', turbo: 'Turbo', boerse: 'Börsen-Chaos', duo: 'Zu zweit' };
 const TITLE_NAME = { krone: ['👑', 'Kuhhandel-König'], rattenschwanz: ['🐀', 'Ratten-Sammler'], geldregen: ['💸', 'Geldregen'] };
+// v2.1.4 (Alp): einzelnes Spiel nachträglich ansehen – Ergebnis, Highlights, Vergleich (alles aus game_results)
+const fmtDay = (iso) => { const d = new Date(iso); const t = new Date(); const y = new Date(Date.now() - 864e5); const hm = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === t.toDateString() ? `Heute, ${hm}` : d.toDateString() === y.toDateString() ? `Gestern, ${hm}` : `${d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' })}, ${hm}`; };
+function gameDetailBody(all, gid, pid) {
+  const g = all.filter((r) => r.game_id === gid).sort((a, b) => (b.won - a.won) || b.score - a.score);
+  if (!g.length) return '<p class="mtext">Dieses Spiel gibt es nicht mehr.</p>';
+  const aname = (id) => ANIMALS.find((a) => a.id === id)?.name || id;
+  const mineRows = all.filter((r) => r.player_id === pid); const idx = mineRows.findIndex((r) => r.game_id === gid);
+  const prev = mineRows[idx + 1]; const next = mineRows[idx - 1];
+  const head = g[0]; const ex = (r) => r.extras || {};
+  const place = (r) => 1 + g.filter((o) => (o.won && !r.won) || (o.won === r.won && o.score > r.score)).length;
+  const me1 = g.find((r) => r.player_id === pid);
+  const top = (fn, min = 1) => { const best = g.map((r) => [r, fn(ex(r), r)]).filter(([, v]) => v != null && v >= min).sort((a, b) => b[1] - a[1])[0]; return best; };
+  const hl = [];
+  const win = g.filter((r) => r.won);
+  const lose = g.filter((r) => !r.won); if (g.length > 1 && win.length && lose.length) { const gap = Math.min(...win.map((r) => r.score)) - Math.max(...lose.map((r) => r.score)); hl.push(['🏆', `${win.map((r) => esc(r.name)).join(' & ') || esc(g[0].name)} gewinnt`, gap <= 0 ? 'Gleichstand an der Spitze!' : gap <= 300 ? `Hauchdünn: nur ${gap.toLocaleString('de-DE')} Punkte Vorsprung` : `${gap.toLocaleString('de-DE')} Punkte Vorsprung`]); }
+  let t;
+  if ((t = top((e) => e.maxBuy?.amount))) hl.push([miniCard(ex(t[0]).maxBuy.animal), 'Teuerster Kauf', `${esc(t[0].name)}: ${esc(aname(ex(t[0]).maxBuy.animal))} für ${t[1]}`]);
+  if ((t = top((e) => e.bestDeal?.gain))) hl.push([miniCard(ex(t[0]).bestDeal.animal), 'Bestes Schnäppchen', `${esc(t[0].name)}: ${esc(aname(ex(t[0]).bestDeal.animal))} für ${ex(t[0]).bestDeal.amount} (${t[1]} unter Wert)`]);
+  if ((t = top((e) => e.tradesWon))) hl.push(['⇄', 'Kuhhandel-König', `${esc(t[0].name)}: ${t[1]} gewonnen, ${ex(t[0]).tradesLost || 0} verloren`]);
+  if ((t = top((e) => e.specialsWon))) hl.push(['⭐', 'Spezialkarten', `${esc(t[0].name)}: ${t[1]} Stück`]);
+  if ((t = top((e) => e.ratsTaken))) hl.push(['🐀', 'Rattenfänger', `${esc(t[0].name)}: ${t[1]} Ratte${t[1] === 1 ? '' : 'n'} geschnappt${ex(t[0]).ratCards ? ` · ${ex(t[0]).ratCards} Scheine dazu` : ''}`]);
+  if ((t = top((e) => e.money))) hl.push(['💰', 'Dickste Brieftasche', `${esc(t[0].name)}: ${t[1].toLocaleString('de-DE')} Taler am Ende`]);
+  if ((t = top((e) => e.bids))) hl.push(['🔨', 'Fleißigster Bieter', `${esc(t[0].name)}: ${t[1]} Gebote`]);
+  if ((t = top((e) => e.bluffZeros))) hl.push(['🃏', 'Bluff-König', `${esc(t[0].name)}: ${t[1]}× mit Nullen geblufft`]);
+  if ((t = top((e) => e.freebies))) hl.push(['🎁', 'Glückspilz', `${esc(t[0].name)}: ${t[1]} Tier${t[1] === 1 ? '' : 'e'} umsonst`]);
+  if ((t = top((e) => e.closeLosses))) hl.push(['🌧️', 'Pechvogel', `${esc(t[0].name)}: ${t[1]}× knapp im Kuhhandel verloren`]);
+  // Persönlich: Vergleich mit dem eigenen Schnitt / Rekord
+  let mine = '';
+  if (me1) { const others = mineRows.filter((r) => r.game_id !== gid); const avgS = others.length ? Math.round(others.reduce((a, r) => a + r.score, 0) / others.length) : null; const rec = Math.max(...mineRows.map((r) => r.score));
+    const d = avgS == null ? null : me1.score - avgS;
+    mine = `<div class="gd-me"><b>${place(me1)}. Platz</b> von ${g.length}${me1.score === rec && mineRows.length > 1 ? ' · <em>🏅 Rekord!</em>' : ''}${d != null ? ` · <span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : '−'}${Math.abs(d).toLocaleString('de-DE')} zum Schnitt</span>` : ''}</div>`; }
+  const cols = [['Quartette', (r) => r.quartets], ['Ersteigert', (r) => ex(r).buys], ['Ø Preis', (r) => (ex(r).buys ? Math.round((ex(r).spent || 0) / ex(r).buys) : null)], ['Kuhhandel', (r) => (ex(r).tradesWon != null ? `${ex(r).tradesWon}:${ex(r).tradesLost || 0}` : null)], ['Spezial', (r) => ex(r).specialsWon], ['Ratten', (r) => ex(r).ratsTaken], ['Geld am Ende', (r) => ex(r).money]];
+  const usedCols = cols.filter(([, f]) => g.some((r) => f(r) != null));
+  return `<div class="gd">
+    <div class="gd-nav"><button type="button" class="abtn" data-m="statsBack">← Statistik</button><span><b>${fmtDay(head.created_at)}</b><small>${MODE_NAME[ex(head).mode] || 'Spiel'} · ${g.length} Spieler</small></span>
+      <span class="gd-pn"><button type="button" class="abtn" data-m="statsGame" data-gid="${esc(prev?.game_id || '')}" ${prev ? '' : 'disabled'} aria-label="Älteres Spiel">‹</button><button type="button" class="abtn" data-m="statsGame" data-gid="${esc(next?.game_id || '')}" ${next ? '' : 'disabled'} aria-label="Neueres Spiel">›</button></span></div>
+    ${mine}
+    <div class="gd-pod">${g.map((r) => `<div class="gd-p ${r.won ? 'w' : ''} ${r.player_id === pid ? 'me' : ''}"><span class="gd-rank">${r.won ? '🏆' : place(r) + '.'}</span><span class="gd-name"><b>${esc(r.name)}</b><small>${r.quartets} Quartett${r.quartets === 1 ? '' : 'e'}</small></span><span class="gd-an">${(ex(r).animals || []).map((a) => miniCard(a)).join('')}</span><b class="gd-score">${r.score.toLocaleString('de-DE')}</b></div>`).join('')}</div>
+    ${hl.length ? `<h3>Highlights</h3><div class="mysfacts gd-hl">${hl.map(([i, l, v]) => `<div>${String(i).startsWith('<') ? i : `<span class="mysvs">${i}</span>`}<span><small>${l}</small><b>${v}</b></span></div>`).join('')}</div>` : ''}
+    ${usedCols.length > 1 ? `<h3>Im Vergleich</h3><div class="gd-tw"><table class="stats gd-tab"><thead><tr><th></th>${usedCols.map(([n]) => `<th>${n}</th>`).join('')}</tr></thead><tbody>${g.map((r) => `<tr class="${r.player_id === pid ? 'me' : ''}"><td><b>${esc(r.name)}</b></td>${usedCols.map(([n, f]) => { const v = f(r); const vals = g.map(f).filter((x) => typeof x === 'number'); return `<td class="${typeof v === 'number' && vals.length > 1 && v === Math.max(...vals) && v > 0 ? 'best' : ''}">${v == null ? '–' : typeof v === 'number' ? v.toLocaleString('de-DE') : v}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+    ${!Object.keys(ex(head)).length ? '<p class="tnote">Für dieses ältere Spiel gibt es nur Punkte und Quartette – Highlights werden seit v1.8 gezählt.</p>' : ''}
+  </div>`;
+}
 function myStatsBody(all, pid) {
   if (!all) return '<p class="mtext">Lädt …</p>';
+  if (modal.gid) return gameDetailBody(all, modal.gid, pid);
   const rows = all.filter((r) => r.player_id === pid);
   const people = new Map(); all.forEach((r) => { if (!people.has(r.player_id)) people.set(r.player_id, r.name); });
   const pick = `<div class="mys-who">${[...people.entries()].sort((a, b) => (a[0] === me?.id ? -1 : b[0] === me?.id ? 1 : a[1].localeCompare(b[1]))).map(([id, n]) => `<button type="button" class="${id === pid ? 'on' : ''}" data-m="statsOf" data-pid="${esc(id)}">${id === me?.id ? 'Ich' : esc(n)}</button>`).join('')}</div>`;
@@ -1765,7 +1812,7 @@ function myStatsBody(all, pid) {
       <div><b>${best}</b><small>Rekord</small></div><div><b>${avg('score')}</b><small>Ø Punkte</small></div><div><b>${String(avg('quartets')).replace('.', ',')}</b><small>Ø Quartette</small></div>
     </div>
     <h3>Letzte Spiele</h3>
-    <div class="myslast">${last.map((r) => `<span class="${r.won ? 'w' : ''}" title="${r.score} Punkte"><i style="height:${Math.max(8, Math.round((r.score / best) * 46))}px"></i><small>${r.won ? '🏆' : ''}</small></span>`).join('')}</div>
+    <div class="myslast">${last.map((r) => `<button type="button" class="${r.won ? 'w' : ''}" data-m="statsGame" data-gid="${esc(r.game_id)}" title="${r.score} Punkte – antippen für Details"><i style="height:${Math.max(8, Math.round((r.score / best) * 46))}px"></i><small>${r.won ? '🏆' : ''}</small></button>`).join('')}</div>
     <div class="mysfacts">
       ${fact(ico('🔥'), 'Siegesserie', `${cur} aktuell`, `Rekord: ${top} in Folge`)}
       ${ex.length ? fact(ico('⇄'), 'Kuhhandel', tw + tl ? `${Math.round((tw / (tw + tl)) * 100)} % gewonnen` : '–', `${tw} gewonnen · ${tl} verloren`) : ''}
@@ -1781,6 +1828,10 @@ function myStatsBody(all, pid) {
       ${sumX('bids') ? fact(ico('🔨'), 'Gebote', `${sumX('bids')} insgesamt`, `Ø ${Math.round(sumX('bids') / ex.length)} pro Spiel`) : ''}
       ${Object.keys(modes).length ? fact(ico('🎲'), 'Nach Spielart', Object.entries(modes).map(([m, x]) => `${MODE_NAME[m] || m} ${x.w}/${x.g}`).join(' · ')) : ''}
     </div>
+    <h3>Alle Spiele <small>(antippen für Ergebnis &amp; Highlights)</small></h3>
+    <div class="mysgames">${rows.slice(0, modal.showAll ? 500 : 15).map((r) => { const g = byGame.get(r.game_id) || [r]; const place = 1 + g.filter((o) => o.score > r.score).length;
+      return `<button type="button" class="mysg ${r.won ? 'w' : ''}" data-m="statsGame" data-gid="${esc(r.game_id)}"><span class="mysg-pl">${r.won ? '🏆' : `${place}.`}</span><span class="mysg-t"><b>${fmtDay(r.created_at)}</b><small>${MODE_NAME[r.extras?.mode] || 'Spiel'} · ${g.length} Spieler · ${g.filter((o) => o.player_id !== pid).map((o) => esc(o.name)).join(', ')}</small></span><span class="mysg-an">${(r.extras?.animals || []).slice(0, 5).map((a) => miniCard(a)).join('')}</span><span class="mysg-s"><b>${r.score.toLocaleString('de-DE')}</b><small>Punkte</small></span><i>›</i></button>`; }).join('')}</div>
+    ${rows.length > 15 && !modal.showAll ? `<button type="button" class="abtn mysmore" data-m="statsAll">Alle ${rows.length} Spiele zeigen</button>` : ''}
     ${rivals.length ? `<h3>Rivalen <small>(wer hatte mehr Punkte)</small></h3><div class="mys-riv">${rivals.map((x) => `<div class="${x.w > x.l ? 'up' : x.w < x.l ? 'down' : ''}"><b>${esc(x.name)}</b><span>${x.w} : ${x.l}</span></div>`).join('')}
       ${fear ? `<div class="tag">😱 Angstgegner: <b>${esc(fear.name)}</b></div>` : ''}${prey ? `<div class="tag">😈 Lieblingsopfer: <b>${esc(prey.name)}</b></div>` : ''}</div>` : ''}
     ${ex.length < n || !rows.some((r) => r.extras?.buys !== undefined) ? `<p class="tnote">Manche Werte (Schnäppchen, Ø Preis, Spielart) werden erst seit v1.8 gezählt.</p>` : ''}
@@ -2225,7 +2276,8 @@ function renderModal() {
   if (modal.kind === 'admin') body = adminBody();
   if (modal.kind === 'bugs') body = bugsBody();
   if (modal.kind === 'gift') body = giftBody();
-  if (modal.kind === 'mystats') { const pid = modal.pid || me?.id; const nm = pid === me?.id ? 'Meine Statistik' : `Statistik: ${esc((modal.all || []).find((r) => r.player_id === pid)?.name || '')}`; body = `<h2>📊 ${nm}</h2>${myStatsBody(modal.all, pid)}`; }
+  if (modal.kind === 'mystats' && modal.gid) { body = `<h2>🎲 Spiel-Rückblick</h2>${myStatsBody(modal.all, modal.pid || me?.id)}`; }
+  else if (modal.kind === 'mystats') { const pid = modal.pid || me?.id; const nm = pid === me?.id ? 'Meine Statistik' : `Statistik: ${esc((modal.all || []).find((r) => r.player_id === pid)?.name || '')}`; body = `<h2>📊 ${nm}</h2>${myStatsBody(modal.all, pid)}`; }
   if (modal.kind === 'stats') {
     const rows = modal.stats;
     body = `<h2>🏆 Bestenliste</h2>
@@ -2282,14 +2334,17 @@ function renderModal() {
   el.onclick = async (e) => {
     const b = e.target.closest('[data-m]');
     if (!b) return;
-    if (b.dataset.m === 'statsOf') { const pid = b.dataset.pid; if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = pid; return render(); }
+    if (b.dataset.m === 'statsOf') { const pid = b.dataset.pid; if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = pid; modal.gid = null; modal.showAll = false; return render(); }
+    if (b.dataset.m === 'statsGame' && b.dataset.gid) { modal.gid = b.dataset.gid; render(); document.querySelector('.mbox')?.scrollTo?.(0, 0); return; } // v2.1.4
+    if (b.dataset.m === 'statsBack') { modal.gid = null; return render(); }
+    if (b.dataset.m === 'statsAll') { modal.showAll = true; return render(); }
     if (b.dataset.m === 'close' || b.dataset.m === 'giftOk') { if (modal?.kind === 'gift' && !DEMO) sb.rpc('shop_gifts_seen').then(() => {}, () => {}); modal = null; return render(); }
     if (b.dataset.m === 'go') return openModal(b.dataset.v);
     if (b.dataset.m === 'push') { await togglePush(); return render(); }
     if (b.dataset.m === 'logout') { modal = null; render(); return doLogout(); }
     if (b.dataset.m === 'doInstall' && installPrompt) { installPrompt.prompt(); installPrompt = null; modal = null; return render(); }
     if (b.dataset.m === 'animal') { if (shopMe.active || shopAvatars.get(me.id)) return setMyAvatar(null, b.dataset.v); return saveProfile({ animal: b.dataset.v }); }
-    if (b.dataset.m === 'themeShop') { modal = null; render(); return openShop(); }
+    if (b.dataset.m === 'themeShop') { modal = null; render(); return openShop('designs'); }
     if (b.dataset.m === 'theme' || b.dataset.m === 'themePreset' || b.dataset.m === 'themeReset') {
       if (b.dataset.m === 'theme') theme = { ...theme, [b.dataset.k]: b.dataset.v };
       if (b.dataset.m === 'themePreset') theme = { ...(PRESETS[b.dataset.v] || SPECIAL_PRESETS[b.dataset.v]).v, bigText: theme.bigText, fx: theme.fx, hand: theme.hand, dswap: theme.dswap };
@@ -2547,7 +2602,7 @@ function demo(kind) {
     ui.game = { id: 'g0', code: 'HOFX', host: 'u1', status: 'playing', version: 5, players: demoState.players, state: demoState };
   }
   if (params.get('modal')) { modal = { kind: params.get('modal'), gifts: [{ from: 'Nico', item: params.get('gift') || 'ding:egitarre' }], pin: '4821', stats: params.get('modal') === 'stats' ? DEMO_STATS : undefined }; }
-  if (params.get('modal') === 'mystats') { modal.all = DEMO_ALLSTATS(); if (params.get('pid')) modal.pid = params.get('pid'); }
+  if (params.get('modal') === 'mystats') { modal.all = DEMO_ALLSTATS(); if (params.get('pid')) modal.pid = params.get('pid'); if (params.get('gid')) modal.gid = params.get('gid'); }
   if (params.get('modal') === 'kasse') modal.kasse = DEMO_KASSE;
   if (params.get('modal') === 'admin') { modal.tab = params.get('tab') || 'users'; modal.adminData = { ...ADMIN_DEMO }; modal.pwFor = params.get('pwfor') || null; modal.confirm = params.get('confirm') || null; }
   render();

@@ -18,6 +18,11 @@ const PATTERNS = {
   zickzack: { name: 'Zickzack', css: `linear-gradient(135deg, ${W(0.07)} 25%, transparent 25%) -14px 0 / 28px 28px, linear-gradient(225deg, ${W(0.07)} 25%, transparent 25%) -14px 0 / 28px 28px` },
   kreise: { name: 'Kreise', css: `repeating-radial-gradient(circle at 50% 50%, transparent 0 10px, ${W(0.06)} 10px 12px) 0 0 / 44px 44px` },
   fischgraet: { name: 'Fischgrät', css: `repeating-linear-gradient(45deg, ${W(0.06)} 0 6px, transparent 6px 24px) 0 0 / 24px 48px, repeating-linear-gradient(-45deg, ${W(0.06)} 0 6px, transparent 6px 24px) 0 24px / 24px 48px` },
+  // v2.1.4 (Alp): Bild-Designs (eigene SVG-Illustrationen, als ganzes Spielfeld)
+  weide: { name: 'Abendweide', css: "url('/img/designs/weide.svg') center / cover no-repeat" },
+  heuboden: { name: 'Heuboden', css: "url('/img/designs/heuboden.svg') center / cover no-repeat" },
+  kuhfell: { name: 'Kuhfell', css: "url('/img/designs/kuhfell.svg') center / cover no-repeat" },
+  boerse: { name: 'Tierbörse', css: "url('/img/designs/boerse.svg') center / cover no-repeat" },
   schnee: { name: 'Schnee', css: `radial-gradient(${W(0.55)} 1.2px, transparent 1.8px) 0 0 / 22px 22px, radial-gradient(${W(0.35)} 1px, transparent 1.5px) 11px 13px / 22px 22px, radial-gradient(${W(0.22)} 1.4px, transparent 2px) 5px 7px / 31px 31px` },
 };
 
@@ -45,6 +50,10 @@ const TABLES = {
   lila: { name: 'Pflaume', c: ['#6A3F9E', '#553284', '#402566'] },
   oliv: { name: 'Oliv', c: ['#6F7F35', '#5B6A2B', '#465221'] },
   schoko: { name: 'Schoko', c: ['#6B4A3A', '#57392C', '#422A20'] },
+  abend: { name: 'Abendrot', c: ['#5A3A6E', '#3E2A55', '#2A1E3E'] },
+  heu: { name: 'Heu', c: ['#8A5A2E', '#6E4522', '#523318'] },
+  fell: { name: 'Fell', c: ['#5A514A', '#433C36', '#2C2723'] },
+  boerse: { name: 'Börse', c: ['#1D3B4F', '#152C3C', '#0E1F2B'] },
 };
 
 const BACKGROUNDS = {
@@ -91,7 +100,13 @@ export const SPECIAL_PRESETS = {
   ozean: { name: 'Ozean', rarity: 'episch', v: { table: 'ozean', tablePat: 'wellen', bg: 'ozean', bgPat: 'wellen', back: 'tuerkis', backPat: 'kreise' } },
   strand: { name: 'Strand', rarity: 'episch', v: { table: 'petrol', tablePat: 'wellen', bg: 'sand', bgPat: 'punkte', back: 'rosa', backPat: 'punkte' } },
   winter: { name: 'Winter', rarity: 'legendaer', v: { table: 'blau', tablePat: 'schnee', bg: 'nachtblau', bgPat: 'schnee', back: 'rot', backPat: 'streifen' } },
+  // v2.1.4 (Alp): Bild-Designs direkt im Shop kaufbar (Preis = shop_buy in supabase/v2.1.4-designs.sql)
+  kuhfell: { name: 'Kuhfell', price: 100, desc: 'Schwarz-weiß gefleckt wie die beste Milchkuh', v: { table: 'fell', tablePat: 'kuhfell', bg: 'anthrazit', bgPat: 'glatt', back: 'schwarz', backPat: 'punkte' } },
+  heuboden: { name: 'Heuboden', price: 120, desc: 'Alte Dielen, Heu, Hufeisen und Seil', v: { table: 'heu', tablePat: 'heuboden', bg: 'anthrazit', bgPat: 'glatt', back: 'rot', backPat: 'karo' } },
+  boerse: { name: 'Tierbörse', price: 150, desc: 'Kurse, Kerzen und Ticker – für echte Händler', v: { table: 'boerse', tablePat: 'boerse', bg: 'nachtblau', bgPat: 'glatt', back: 'gold', backPat: 'gitter' } },
+  weide: { name: 'Abendweide', price: 200, desc: 'Scheune, Windmühle und Kühe im Sonnenuntergang', v: { table: 'abend', tablePat: 'weide', bg: 'pflaume', bgPat: 'glatt', back: 'orange', backPat: 'streifen' } },
 };
+export const SHOP_DESIGNS = Object.entries(SPECIAL_PRESETS).map(([id, p]) => ({ id: `design-${id}`, design: id, name: p.name, price: p.price || null, rarity: p.rarity || null, desc: p.desc || '', pat: (PATTERNS[p.v.tablePat] || PATTERNS.glatt).css, color: TABLES[p.v.table].c[1], back: BACKS[p.v.back].c[0] }));
 // Zum Spielfeld passender Hintergrund (beim freien Mischen automatisch)
 const BG_FOR = { blau: 'nachtblau', dunkelgruen: 'wald', gruen: 'wald', bordeaux: 'anthrazit', petrol: 'ozean', ozean: 'ozean', lila: 'pflaume', anthrazit: 'anthrazit', holz: 'anthrazit', oliv: 'wald', schoko: 'anthrazit' };
 export function bgForTable(table) { return BG_FOR[table] || 'nachtblau'; }
@@ -171,7 +186,7 @@ export function themeModal(t, owned = []) {
     <div class="toptions">
     <h3>Vorlagen</h3>
     <div class="tpresets">${Object.entries(PRESETS).map(([id, p]) => tile(id, p, false)).join('')}</div>
-    <h3>Spezial-Designs <small class="th3note">aus dem Shop &amp; der Kuh-Kiste</small></h3>
+    <h3>Spezial-Designs <small class="th3note">im Shop (Reiter Designs) &amp; aus der Kuh-Kiste</small></h3>
     <div class="tpresets special">${Object.entries(SPECIAL_PRESETS).map(([id, p]) => tile(id, p, !owned.includes(`design-${id}`))).join('')}</div>
     <h3>Selbst mischen</h3>
     <div class="tmix"><span>Spielfeld</span>${swatches('table', pick(TABLES, FREE_TABLES), t.table, (o) => `background:${o.c[1]}`)}</div>
