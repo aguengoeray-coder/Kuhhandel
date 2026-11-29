@@ -1160,7 +1160,7 @@ html, body { touch-action: manipulation; } /* kein Doppeltipp-Zoom, schnellere R
 .stack.rat .slabel { visibility: visible; }
 
 /* Stapel: größer, mittig, zum Antippen wenn man dran ist */
-.tcenter:has(.deck-wrap) { justify-content: center; flex: 1 1 auto; }
+.tcenter.t-deck { justify-content: center; flex: 1 1 auto; }
 .deck { width: 74px; height: 102px; }
 .deck-wrap { margin-top: 2px; gap: 6px; }
 .deckcow { width: 50px; height: 50px; }
@@ -1388,7 +1388,7 @@ body, .stage { background: var(--bg-pat), var(--bg); }
 .overlay.endtable .confetti { z-index: 0; }
 
 /* Kleinigkeiten */
-.stage:has(.moneyreveal) .tlog { visibility: hidden; }
+.stage.h-mreveal .tlog { visibility: hidden; }
 .slabel { font-size: 11.5px; }
 .stack.near .slabel { font-weight: 900; font-size: 12px; }
 .slink.sm { padding: 6px 11px; font-size: 12.5px; background: #F3F1EA; box-shadow: 0 2px 0 rgba(0,0,0,.12); }
@@ -1448,7 +1448,7 @@ body, .stage { background: var(--bg-pat), var(--bg); }
 .rpsshow.v2 .rpsresult { font-size: 18px; }
 
 /* Geldschein aus dem Stapel: Stapel-Anzahl solange ausblenden */
-.stage:has(.moneyreveal) .deck-count { visibility: hidden; }
+.stage.h-mreveal .deck-count { visibility: hidden; }
 
 /* Startseite: Logo mit Kuh */
 .logorow { display: flex; align-items: center; gap: 14px; }
@@ -1632,7 +1632,7 @@ html.bigtext .fansum { font-size: 17px; }
 .bzp > span { display: flex; align-items: center; gap: 4px; background: #fff; border-radius: 999px; padding: 2px 10px 2px 2px; font-weight: 800; font-size: 12px; border: 2px solid var(--c); }
 .bzp > span .avatar { width: 22px; height: 22px; border-width: 2px; font-size: 10px; }
 @media (prefers-reduced-motion: reduce) { .batzenbtn, .batzen.in .bzp { animation: none; } }
-.stage:has(.batzen) .auslage { visibility: hidden; }
+.stage.h-batzen .auslage { visibility: hidden; }
 
 /* v0.29.1 */
 /* Reaktionsfenster: Tipp daneben schließt es */
@@ -1747,7 +1747,7 @@ html.bigtext .fansum { font-size: 17px; }
 .stage { background: var(--tbl-pat), radial-gradient(ellipse at 38% 42%, var(--tbl-1) 0%, var(--tbl-2) 58%, var(--tbl-3) 100%); }
 .stage .gtable { background: none; border-color: transparent; box-shadow: none; }
 .stage::after { content: ""; position: absolute; left: 628px; right: 0; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.2) 16px); border-left: 1.5px solid rgba(255,255,255,.08); z-index: 1; pointer-events: none; }
-body:has(.stage) { background: var(--tbl-pat), var(--tbl-3); }
+html.in-stage body { background: var(--tbl-pat), var(--tbl-3); }
 /* Vorschau unter „Aussehen“ wie im Spiel: ein Spielfeld, Leiste rechts */
 .tprev { background: var(--tbl-pat), radial-gradient(ellipse at 38% 42%, var(--tbl-1) 0%, var(--tbl-2) 58%, var(--tbl-3) 100%); overflow: hidden; }
 .tprev::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 64px; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.2) 10px); border-left: 1px solid rgba(255,255,255,.08); }
@@ -1759,7 +1759,7 @@ body:has(.stage) { background: var(--tbl-pat), var(--tbl-3); }
 .th3note { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 6px; }
 
 /* v0.32.1: Spielfeld als EIN Hintergrund über den ganzen Bildschirm (kein Versatz oben/unten am Rand) */
-body:has(.stage) {
+html.in-stage body {
   background:
     linear-gradient(90deg, transparent var(--sidex, 75%), rgba(255,255,255,.08) var(--sidex, 75%), rgba(255,255,255,.08) calc(var(--sidex, 75%) + 1.5px), rgba(0,0,0,0) calc(var(--sidex, 75%) + 1.5px), rgba(0,0,0,.2) calc(var(--sidex, 75%) + 16px)),
     var(--tbl-pat),
@@ -1776,11 +1776,11 @@ body:has(.stage) {
 
 /* ===== v0.33 Sitzordnung: Mitspieler links · oben · rechts, du unten ===== */
 /* Hintergrund ohne Seitenleiste */
-body:has(.stage) { background: var(--tbl-pat), radial-gradient(ellipse at 50% 55%, var(--tbl-1) 0%, var(--tbl-2) 58%, var(--tbl-3) 100%); background-attachment: fixed; }
+html.in-stage body { background: var(--tbl-pat), radial-gradient(ellipse at 50% 55%, var(--tbl-1) 0%, var(--tbl-2) 58%, var(--tbl-3) 100%); background-attachment: fixed; }
 /* Tisch: volle Breite, oben Platz für den oberen Sitz; Mitte kompakter */
 .stage .gtable { left: 8px; width: 828px; top: 6px; height: 378px; border-top-width: 0; padding-top: 62px; gap: 2px; }
 .stage .gtable .tlog { min-height: 0; }
-.stage .tcenter:has(.deck-wrap) { justify-content: flex-start; flex: 0 1 auto; gap: 6px; }
+.stage .tcenter.t-deck { justify-content: flex-start; flex: 0 1 auto; gap: 6px; }
 .stage .deck-wrap { position: relative; }
 .stage .deck-count { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); white-space: nowrap; background: rgba(0,0,0,.25); padding: 2px 8px; border-radius: 999px; }
 .stage .auslage, .stage .fan-wrap { right: 150px; }
@@ -2348,7 +2348,7 @@ html.bigtext .stage .prow .tag-s { font-size: 13px; }
 .tduel.pop { animation: tdpop .3s ease-out; }
 @keyframes tdpop { 0% { transform: scale(.94); opacity: .4; } 100% { transform: none; opacity: 1; } }
 /* v0.44: Kuhhandel Schritt 1 – ein Fenster: Gegner oben, große Tier-Kärtchen */
-.tcenter:has(.tpick) { max-height: none; }
+.tcenter.t-tpick { max-height: none; }
 .tpick { position: relative; background: rgba(10,18,38,.88); border: 2px solid rgba(255,255,255,.3); border-radius: 18px; padding: 9px 14px 10px; color: #fff; box-shadow: 0 10px 28px rgba(0,0,0,.35); max-width: calc(100% - 20px); }
 .tpick.pop { animation: tdpop .3s ease-out; }
 .tp-head { display: flex; align-items: baseline; gap: 10px; padding-right: 36px; }
@@ -2387,13 +2387,13 @@ html.bigtext .stage .prow .tag-s { font-size: 13px; }
 .tpick { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 20; width: max-content; max-width: calc(100% - 150px); }
 .tpick.pop { animation: tppop .3s ease-out both; }
 @keyframes tppop { from { opacity: .3; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%); } }
-.stage:has(.tpick) .fan-wrap, .stage:has(.tpick) .fansum { visibility: hidden; }
+.stage.h-tpick .fan-wrap, .stage.h-tpick .fansum { visibility: hidden; }
 .tp-kind { display: block; font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; opacity: .65; margin-bottom: 3px; }
 .tp-head { align-items: center; padding-right: 0; gap: 12px; }
 .tp-head .tp-opps { margin: 0; flex-wrap: nowrap; }
 .tp-x { position: static; flex: none; margin-left: auto; }
 .tp-grid { padding-top: 12px; }
-.stage:has(.tpick) .tbanner { visibility: hidden; }
+.stage.h-tpick .tbanner { visibility: hidden; }
 .tpick { bottom: 6px; padding-top: 7px; padding-bottom: 8px; }
 .tp-grid { padding-top: 11px; }
 .tp-grid.many .tp-nm { display: none; } /* viele Tiere: Bild + Wert reichen, Name steht im Vorlese-Text */
@@ -2606,7 +2606,7 @@ html.bigtext .stage .prow .tag-s { font-size: 13px; }
 .gtable > .tbanner, .gtable > .tbanner.mine { font-size: 16px; padding: 3px 18px; line-height: 1.3; }
 .turnhint { top: -2px; } /* v0.49: oben am Rand nicht abschneiden */
 .stage.p3 .owners .ebonus { white-space: normal; max-width: 130px; text-align: center; line-height: 1.15; }
-.stage.p3 .tcenter:has(.evstrip) { gap: 0; margin-top: -8px; } /* 3 Spieler: Stapel mit Ereigniszeile ragt sonst in die Restkarten-Reihe */
+.stage.p3 .tcenter.t-evstrip { gap: 0; margin-top: -8px; } /* 3 Spieler: Stapel mit Ereigniszeile ragt sonst in die Restkarten-Reihe */
 
 /* Dublone auch neben dem Namen auf der Startseite */
 .dub{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23FFF3B0'/%3E%3Cstop offset='.55' stop-color='%23F5C542'/%3E%3Cstop offset='1' stop-color='%23C98A12'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14.5' fill='url%28%23g%29' stroke='%238A5A00' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23B57D10' stroke-width='1.5' stroke-dasharray='2 1.6'/%3E%3Cpath d='M16 9.5l1.9 4.1 4.5.4-3.4 3 1 4.4L16 19.1l-4 2.3 1-4.4-3.4-3 4.5-.4z' fill='%23B57D10'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -2731,13 +2731,13 @@ html.bigtext .stage .prow .tag-s { font-size: 13px; }
 .rc-card .mcard { width: 34px; height: 46px; border-radius: 6px; }
 .rc-card.sp .mcard { box-shadow: 0 0 0 2px #E8B83F; }
 .rc-star { position: absolute; left: -6px; top: -6px; font-style: normal; color: #E8B83F; font-size: 14px; text-shadow: 0 1px 0 #7a5a00; }
-.stage:has(.evcard.receipt) .evstrip { visibility: hidden; } /* die Quittung sagt dasselbe – Zeile erst danach zeigen */
+.stage.h-receipt .evstrip { visibility: hidden; } /* die Quittung sagt dasselbe – Zeile erst danach zeigen */
 .evcard.receipt { width: 206px; left: calc(var(--cx) - 177px); gap: 3px; padding: 6px 9px 9px; }
 .evcard.receipt .ec-title { font-size: 13px; }
 .rc-p .avatar { width: 22px; height: 22px; }
 .rc-card .mcard { width: 30px; height: 40px; }
 .rc-amt { font-size: 14px; }
-.stage:has(.bidgrid) .evcard.receipt { display: none; } /* läuft schon die nächste Versteigerung: Bieten geht vor */
+.stage.h-bidgrid .evcard.receipt { display: none; } /* läuft schon die nächste Versteigerung: Bieten geht vor */
 /* v0.54.1: „Zuletzt passiert“ im 💬-Menü statt als Zeile auf dem Tisch */
 .rp-last { display: flex; flex-direction: column; align-items: center; gap: 3px; margin: 2px 0 8px; }
 .rp-last small { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; opacity: .7; }
@@ -2767,7 +2767,7 @@ html.bigtext .stage .prow .tag-s { font-size: 13px; }
 .stage .fan-wrap { right: 262px; }
 .stage .chatbtn.chat-br { bottom: 146px; right: 10px; }
 .stage.p3 .tduel, .stage.p3 .tduel.respond { margin-top: 0; } /* v0.54.1: Überschrift frei lassen */
-.stage:has(.endtable) .deck-count { visibility: hidden; } /* Spielende: das Treppchen liegt obenauf */
+.stage.h-endtable .deck-count { visibility: hidden; } /* Spielende: das Treppchen liegt obenauf */
 .stage.p3 .tduel { translate: 8px 0; } /* nicht an „Abbrechen“ stoßen */
 /* v0.54.1 (nach Alps Rückmeldung): das Ergebnis wieder mittig als Pop-up – aber kompakt und mit Bildern statt Text */
 .evcard.receipt { left: var(--cx); top: 104px; width: 300px; gap: 6px; padding: 10px 14px 14px; border-width: 4px; border-radius: 18px; box-shadow: 0 14px 30px rgba(0,0,0,.4); }
@@ -2787,7 +2787,7 @@ html.bigtext .stage .prow .tag-s { font-size: 13px; }
 .myglow { left: 184px; right: 6px; bottom: 4px; height: 86px; border-radius: 20px; background: linear-gradient(to top, rgba(255,211,78,.16), rgba(255,211,78,.03)); border: 2px solid rgba(255,211,78,.7); box-shadow: 0 0 16px 2px rgba(255,211,78,.28), inset 0 0 18px rgba(255,211,78,.15); }
 @keyframes myglowin { 0% { opacity: 0; transform: scale(.97); } 35% { opacity: 1; transform: scale(1.01); } 100% { opacity: .9; transform: scale(1); } }
 @keyframes myglow { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
-body:has(.stage) #appver { right: auto; left: max(6px, env(safe-area-inset-left)); } /* im Spiel unten links – rechts unten stehen jetzt deine Sets */
+html.in-stage body #appver { right: auto; left: max(6px, env(safe-area-inset-left)); } /* im Spiel unten links – rechts unten stehen jetzt deine Sets */
 /* v0.55: deine Dublonen dieser Partie am Siegertreppchen */
 .pdubs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; margin: 2px auto 0; padding: 4px 12px; border-radius: 999px; background: rgba(0,0,0,.35); color: #fff; font-size: 12.5px; font-weight: 700; max-width: 92%; }
 .pdubs span { background: rgba(255,255,255,.12); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
@@ -2822,8 +2822,8 @@ body:has(.stage) #appver { right: auto; left: max(6px, env(safe-area-inset-left)
 .stage .mebubble .rbubble { transform-origin: 85% 100%; }
 .stage .mebubble .rbubble::after { left: auto; right: 22px; }
 @media (prefers-reduced-motion: reduce) { .meplate.jub .mefig { animation: none; } }
-.stage:has(.tduel) .fan-wrap { bottom: -6px; } /* Kuhhandel-Feld braucht unten Platz */
-.stage:has(.batzen) .fan-wrap { bottom: -6px; }
+.stage.h-tduel .fan-wrap { bottom: -6px; } /* Kuhhandel-Feld braucht unten Platz */
+.stage.h-batzen .fan-wrap { bottom: -6px; }
 .meplate .mejubstar { position: absolute; top: -8px; right: -8px; font-style: normal; font-size: 26px; animation: cheerstar 1.6s ease-out both; }
 .meplate.jub .mefig { animation-iteration-count: var(--jubn, 1); }
 .meplate.jub.demo .mefig, .meplate.demo .mejubstar { animation-iteration-count: infinite; }
@@ -2845,14 +2845,14 @@ body:has(.stage) #appver { right: auto; left: max(6px, env(safe-area-inset-left)
 .stage .fan-wrap { padding-left: 0; justify-content: center; }
 .stage .fan-wrap .fansum, .stage .fan-wrap .fanempty { position: absolute; right: 6px; top: -24px; margin: 0; }
 /* Summe: über dem Fächer – außer wenn in der Mitte ein Kuhhandel/„Zeig Batzen“ liegt, dann links unten am Fächer */
-.stage:has(.tduel, .batzen) .fan-wrap .fansum { top: auto; bottom: 2px; right: auto; left: -4px; z-index: 4; }
+:is(.stage.h-tduel, .stage.h-batzen) .fan-wrap .fansum { top: auto; bottom: 2px; right: auto; left: -4px; z-index: 4; }
 .stage.p3 .meplate.full .mefig .shop-avatar-full { height: 88px; } .stage.p3 .tcenter > .deck-wrap { margin-top: 4px; }
 /* Summe deines Geldes steht jetzt im Namensschild „Du · 130“ (nicht mehr über dem Fächer – dort stieß sie an die Mitte) */
 .stage .fan-wrap .fansum { display: none; }
 .meplate .mename { display: flex; gap: 5px; align-items: center; white-space: nowrap; }
 .meplate .mesum { font: 700 12px var(--font-head); background: rgba(0,0,0,.35); border-radius: 999px; padding: 0 6px; }
 /* Kuhhandel-Auswahl liegt über deinem Platz: deine Figur tritt solange zurück */
-.stage:has(.tpick, .tduel, .batzen) .meplate { visibility: hidden; } /* große Felder in der Mitte (Kuhhandel, Zeig Batzen) reichen bis zu dir */
+:is(.stage.h-tpick, .stage.h-tduel, .stage.h-batzen) .meplate { visibility: hidden; } /* große Felder in der Mitte (Kuhhandel, Zeig Batzen) reichen bis zu dir */
 /* deine Figur steht direkt unter der Karte in der Mitte – nur so hoch, dass sie die Karte nicht berührt */
 .stage .meplate { height: 88px; }
 .stage .meplate.full .mefig .shop-avatar-full, .stage.p3 .meplate.full .mefig .shop-avatar-full { height: 78px; }
@@ -2894,14 +2894,14 @@ body:has(.stage) #appver { right: auto; left: max(6px, env(safe-area-inset-left)
 .stage .meplate, .stage .meplate.full { left: auto; right: 8px; width: 108px; height: 104px; bottom: 4px; }
 .stage .meplate.full .mefig .shop-avatar-full, .stage.p3 .meplate.full .mefig .shop-avatar-full { height: 92px; }
 .stage .meplate.round .mefig .avatar { width: 62px; height: 62px; }
-.stage:has(.tpick, .tduel, .batzen) .meplate { visibility: visible; }
+:is(.stage.h-tpick, .stage.h-tduel, .stage.h-batzen) .meplate { visibility: visible; }
 /* du bist dran: deine Figur leuchtet (statt eines großen Rahmens) */
 .stage .myglow { left: auto; right: 2px; bottom: 0; width: 120px; height: 112px; border-radius: 22px; }
 .stage .mebubble, .stage .mebubble.up { left: auto; right: 24px; top: auto; bottom: 118px; }
 .stage .mebubble .rbubble { transform-origin: 85% 100%; }
 .stage .mebubble .rbubble::after { left: auto; right: 22px; margin-left: 0; }
 /* Kuhhandel/Zeig Batzen: Regal tritt zurück, die Hand bleibt unten mittig */
-.stage:has(.tduel) .fan-wrap, .stage:has(.batzen) .fan-wrap { bottom: -14px; }
+.stage.h-tduel .fan-wrap, .stage.h-batzen .fan-wrap { bottom: -14px; }
 /* Regal flacher: Anzahl-Plakette liegt wie bei den Mitspielern unten auf der Karte */
 .stage .auslage.shelf .stack, .stage .auslage.shelf .amini { position: relative; padding-bottom: 6px; }
 .stage .auslage.shelf .slabel { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); margin: 0; z-index: 2; }
@@ -2936,7 +2936,7 @@ body:has(.stage) #appver { right: auto; left: max(6px, env(safe-area-inset-left)
 /* Summe deines Geldes direkt rechts neben der Hand (statt im Namensschild) */
 .stage .fan-wrap .fansum { display: inline-flex; align-items: center; gap: 4px; position: static; align-self: flex-start; margin: 12px 0 0 8px;
   padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,.42); color: #fff; font: 700 17px var(--font-head); white-space: nowrap; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
-.stage:has(.tduel, .batzen) .fan-wrap .fansum { position: static; left: auto; bottom: auto; }
+:is(.stage.h-tduel, .stage.h-batzen) .fan-wrap .fansum { position: static; left: auto; bottom: auto; }
 .stage .meplate .mename { padding: 1px 14px; font-size: 13px; }
 /* Kuhhandel-Auswahl (Schritt 1) etwas schmaler und leicht nach links, damit deine Figur rechts frei bleibt */
 .stage .tpick { left: calc(50% - 30px); scale: .92; transform-origin: 50% 100%; }
@@ -3045,7 +3045,7 @@ body:has(.stage) #appver { right: auto; left: max(6px, env(safe-area-inset-left)
   92% { transform: translate(calc(var(--tx) * .25), calc(var(--ty) * .25)) rotate(-4deg); }
   100% { transform: translate(0, 0); opacity: 1; }
 }
-.stage:has(.pwalk.mine) .meplate .mefig { visibility: hidden; } /* deine Figur ist gerade unterwegs */
+.stage.h-pwalkme .meplate .mefig { visibility: hidden; } /* deine Figur ist gerade unterwegs */
 .pcloud { position: absolute; z-index: 37; pointer-events: none; width: 120px; height: 100px; margin: -50px 0 0 -60px; opacity: 0; animation: pcloud 3.4s linear both; }
 @keyframes pcloud { 0%, 30% { opacity: 0; transform: scale(.3); } 34% { opacity: 1; transform: scale(1.15); } 38%, 72% { opacity: 1; transform: scale(1); } 78%, 100% { opacity: 0; transform: scale(.4); } }
 .pcloud .pc { position: absolute; border-radius: 50%; background: #F1EADB; border: 3px solid #3a2f25; box-shadow: inset -6px -6px 0 rgba(0,0,0,.1); animation: pchurn .28s linear infinite alternate; }
@@ -3127,7 +3127,7 @@ body:has(.stage) #appver { right: auto; left: max(6px, env(safe-area-inset-left)
 .eclimb { width: 170px; height: 219px; margin-top: -45px; }
 .eclimb .efig { left: 2px; top: 0; bottom: auto; width: 166px; height: 233px; transform: translateY(118px); animation-name: eclimb2; }
 .eclimb .mdonkey { width: 166px; height: 233px; }
-.stage:has(.eclimb) .aucard .art { visibility: hidden; } /* solange der Esel draußen ist, ist das Kartenbild leer */
+.stage.h-eclimb .aucard .art { visibility: hidden; } /* solange der Esel draußen ist, ist das Kartenbild leer */
 @keyframes eclimb2 {
   0% { transform: translateY(118px); }
   /* erst wackelt der Kopf im Bild, dann stemmt er sich raus */
@@ -3140,7 +3140,7 @@ body:has(.stage) #appver { right: auto; left: max(6px, env(safe-area-inset-left)
 }
 /* ===== v0.62 „Profilbild wird lebendig“ + Gags (Alps Wahl 14.11.) ===== */
 .prow.out .pid > .avatar { opacity: .18; filter: grayscale(1); transition: opacity .15s; } /* Figur ist gerade draußen */
-.stage:has(.alive.mine) .meplate .mefig { visibility: hidden; }
+.stage.h-aliveme .meplate .mefig { visibility: hidden; }
 .alive { position: absolute; z-index: 36; pointer-events: none; width: 72px; height: 120px; opacity: 0; animation: aliveout var(--dur, 2400ms) cubic-bezier(.3,.7,.3,1) both; transform-origin: 50% 20%; }
 @keyframes aliveout {
   0% { opacity: 0; transform: translate(0, 0) scale(.3); }
@@ -3191,7 +3191,7 @@ body:has(.stage) #appver { right: auto; left: max(6px, env(safe-area-inset-left)
 @keyframes rtail { from { transform: rotate(-30deg); } to { transform: rotate(20deg); } }
 .ratrun .beast { animation: rsniff .18s ease-in-out infinite alternate; }
 @keyframes rsniff { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-3px); } }
-.stage:has(.ratrun) .tcenter .bigcard .art { visibility: hidden; } /* die Ratte ist gerade aus ihrer Karte raus */
+.stage.h-ratrun .tcenter .bigcard .art { visibility: hidden; } /* die Ratte ist gerade aus ihrer Karte raus */
 .polo .beast { animation: pdance .3s ease-in-out infinite alternate; }
 @keyframes pdance { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-8px); } }
 .tripwalk .beast { animation: bwob .25s ease-in-out infinite alternate; }
@@ -4090,8 +4090,8 @@ button.stake-badge.ask { cursor: pointer; background: #FFD34E; color: #2B2B2B; b
 .msc i { width: 20px; height: 20px; display: block; } .msc i .art { width: 20px; height: 20px; }
 .msc b { font: 900 12px/1 var(--font-head); color: #2B2B2B; }
 .msc.done { background: #FFF3C4; border-color: #F2C230; } .msc.done b::after { content: ' ✓'; color: #1F8A3F; }
-.stage:has(.tduel.respond) .mysets { left: 8px; translate: 0 0; bottom: 64px; flex-wrap: wrap; max-width: 150px; border-radius: 14px; padding: 5px 7px; }
-.stage:has(.tduel.respond) .mysets small { width: 100%; margin-bottom: 1px; }
+.stage.h-respond .mysets { left: 8px; translate: 0 0; bottom: 64px; flex-wrap: wrap; max-width: 150px; border-radius: 14px; padding: 5px 7px; }
+.stage.h-respond .mysets small { width: 100%; margin-bottom: 1px; }
 /* v0.85 Sets eines Mitspielers (Antippen seiner Tiere) */
 .setspop { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(5,10,25,.55); animation: fadein .2s ease both; }
 .spbox { width: min(560px, 92vw); max-height: 92%; overflow: auto; background: #fff; color: #2B2B2B; border-radius: 18px; border: 3px solid #2B2B2B; box-shadow: 0 0 0 4px var(--c), 0 8px 0 rgba(0,0,0,.35); padding: 10px 14px 8px; display: flex; flex-direction: column; gap: 8px; animation: misspop .35s cubic-bezier(.3,1.5,.5,1) both; }
@@ -4148,7 +4148,7 @@ button.stake-badge.ask { cursor: pointer; background: #FFD34E; color: #2B2B2B; b
 @media (max-width: 700px) { .room-actions { gap: 8px; } .room-actions .pill-small { padding: 0 12px; } }
 /* v0.86 iPad: unter dem Spielfeld blitzte die weiße Seitenfarbe durch (z. B. wenn die Leiste verschwindet) */
 html { background: var(--bg, #1E2A44); }
-html:has(.stage) { background: var(--tbl-3, #1E2A44); }
+html.in-stage { background: var(--tbl-3, #1E2A44); }
 /* v0.87 (Alp): deine Figur und deine Knöpfe tauschen die Plätze – Figur unten links, Knöpfe unten rechts */
 .stage .meplate, .stage .meplate.full { left: 8px !important; right: auto !important; }
 .stage .dock { left: auto; right: 8px; }
@@ -4166,9 +4166,9 @@ html:has(.stage) { background: var(--tbl-3, #1E2A44); }
 /* Schnell-Emojis wandern nach links neben deine Figur (rechts sind jetzt deine Knöpfe) */
 .qemo { left: 5px; right: auto; top: 206px; }
 .stage .meplate, .stage .meplate.full { left: 50px !important; }
-.stage:has(.tduel.respond) .mysets { left: auto; right: 8px; }
+.stage.h-respond .mysets { left: auto; right: 8px; }
 .dock .bidgrid .bidbtn.main { height: 52px; }
-.stage:has(.tduel.respond) .mysets { bottom: 8px; }
+.stage.h-respond .mysets { bottom: 8px; }
 /* v0.87 Überboten: großer Auftritt, Klicks gehen durch */
 .outbidfx { position: absolute; inset: 0; z-index: 70; pointer-events: none; display: grid; place-items: center; }
 .outbidfx .obedge { position: absolute; inset: 0; box-shadow: inset 0 0 0 6px rgba(230,40,60,.85), inset 0 0 60px 20px rgba(230,40,60,.45); animation: obedge 1.5s ease-out both; }
@@ -4201,7 +4201,7 @@ html:has(.stage) { background: var(--tbl-3, #1E2A44); }
 .tp-opset .tpo .mcard, .tp-opset .tpo svg { width: 16px; height: 20px; }
 .tp-opset .tpo em { font-style: normal; font-weight: 800; font-size: 11px; }
 .tp-opset .tpo.q em { color: var(--gold); }
-.stage:has(.tpick) .meplate { visibility: hidden !important; }
+.stage.h-tpick .meplate { visibility: hidden !important; }
 .dock .autozero { text-transform: none; letter-spacing: 0; min-height: 34px; font-size: 13px; }
 /* v0.87 Balatro-Bieten: gewählte Scheine springen hoch, Zähler oben */
 .money.fan .msel { position: absolute; top: -9px; left: 50%; translate: -50% 0; background: var(--red); color: #fff; font: 800 10px/1 var(--font-head); padding: 2px 5px; border-radius: 999px; border: 2px solid #fff; white-space: nowrap; }
@@ -4213,7 +4213,7 @@ html:has(.stage) { background: var(--tbl-3, #1E2A44); }
 .lastround .evstrip { font-size: 11px; line-height: 1.25; gap: 2px 3px; padding: 4px 8px; white-space: normal; flex-wrap: wrap; justify-content: flex-start; max-width: 185px; border-radius: 12px; background: rgba(0,0,0,.35); }
 .lastround .evstrip .avatar { width: 20px; height: 20px; }
 .lastround .evstrip .mcard { width: 18px; height: 24px; }
-.stage:has(.evcard, .tpick, .tduel, .ending, .overlay) .lastround { visibility: hidden; }
+.stage.h-busy .lastround { visibility: hidden; }
 /* v0.87 Gebotsknöpfe kurz gesperrt, wenn gerade jemand anderes geboten hat */
 .bidbtn.locked:disabled { opacity: 1; animation: bidlock .27s steps(2, jump-none) 3; filter: saturate(.4) brightness(1.15); }
 @keyframes bidlock { 0% { outline: 3px solid #fff; outline-offset: 1px; } 100% { outline: 3px solid transparent; outline-offset: 1px; } }
@@ -4288,7 +4288,7 @@ html:has(.stage) { background: var(--tbl-3, #1E2A44); }
 .stage.p3 .lastround .evstrip { max-width: 260px; }
 .lastround { left: 160px; }
 /* v0.88.1: „Deine Sets“ beim Antworten im Kuhhandel nicht mehr über dem Geld-Fächer (bei vielen Scheinen ließen sich die rechten nicht antippen) */
-.stage:has(.tduel.respond) .mysets { bottom: 118px; right: 8px; }
+.stage.h-respond .mysets { bottom: 118px; right: 8px; }
 .lastround { width: 192px; }
 .lastround .evstrip { max-width: 192px; }
 .stage .dchips { top: 4px !important; bottom: auto !important; left: 112px !important; right: auto !important; z-index: 20; } /* v0.88.1: Debug-Knöpfe nicht mehr über dem Geld-Fächer (Figur steht jetzt unten links) */
@@ -4314,7 +4314,7 @@ html:has(.stage) { background: var(--tbl-3, #1E2A44); }
 .stage .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 400px; max-height: 310px; overflow-y: auto; }
 .stage .menu .menu-row { display: contents; }
 .stage .menu .pill { min-height: 36px; font-size: 12px; margin: 0; }
-.stage:has(.tpick) .prow .chips { zoom: .78; } /* Kuhhandel-Auswahl: die Tiere des Gegners stehen ohnehin im Fenster */
+.stage.h-tpick .prow .chips { zoom: .78; } /* Kuhhandel-Auswahl: die Tiere des Gegners stehen ohnehin im Fenster */
 /* v0.90 Warteraum-Einstellungen in Gruppen, alles auf einem Bild */
 .room-settings.v2 { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; padding: 8px 12px; }
 .room-settings.v2 .rs-grp { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -4470,8 +4470,8 @@ button.pf-big { position: relative; border: 0; background: none; padding: 0; cur
 @media (min-width: 780px) { .stage .gright .prow.seat-l .chip.card .mcard, .stage .gright .prow.seat-r .chip.card .mcard, .stage.small .gright .prow.seat-l .chip.card .mcard, .stage.small .gright .prow.seat-r .chip.card .mcard { width: 28px; height: 38px; border-radius: 6px; } }
 .stage .gright .prow .chip.card em { font-size: 10.5px; line-height: 14px; min-width: 16px; }
 @media (min-width: 780px) { .stage .gright .prow.seat-l .chips, .stage .gright .prow.seat-r .chips, .stage.small .gright .prow.seat-l .chips, .stage.small .gright .prow.seat-r .chips { max-width: 140px; gap: 6px; row-gap: 8px; } }
-.stage:has(.tpick) .gright .prow .chip.card .mcard { width: 24px; height: 33px; } /* Kuhhandel-Auswahl: wie bisher, das Fenster braucht den Platz */
-.stage:has(.tpick) .gright .prow.seat-l .chips, .stage:has(.tpick) .gright .prow.seat-r .chips { max-width: 124px; gap: 5px; }
+.stage.h-tpick .gright .prow .chip.card .mcard { width: 24px; height: 33px; } /* Kuhhandel-Auswahl: wie bisher, das Fenster braucht den Platz */
+.stage.h-tpick .gright .prow.seat-l .chips, .stage.h-tpick .gright .prow.seat-r .chips { max-width: 124px; gap: 5px; }
 .stage .gright .prow .chips.manych .chip.card .mcard { width: 24px; height: 33px; } /* viele Sets (3+ Reihen): bisherige Größe, damit der Platz nicht in die Knöpfe wächst */
 .stage .gright .prow.seat-l .chips.manych, .stage .gright .prow.seat-r .chips.manych { max-width: 124px; gap: 5px; row-gap: 7px; }
 
@@ -4497,7 +4497,7 @@ html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-si
 
 /* v0.97 Startseite & Tisch stehen fest: keine Seiten-Scrollbalken, kein Gummiband */
 html, body { overscroll-behavior: none; }
-html:has(.home), html:has(.home) body, html:has(.stage), html:has(.stage) body { overflow: hidden; height: 100%; }
+html.in-home, html.in-home body, html.in-stage, html.in-stage body { overflow: hidden; height: 100%; }
 
 /* v1.1 Admin: Schenken */
 .apw.agift { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -4784,14 +4784,25 @@ table.stats tr.tap:active td { background: #F3F1EA; }
 .reactpick.v3 .rp-emogrid { gap: 4px; }
 .reactpick.v3 .rp-lbl, .reactpick.v3 .rp-tip { margin: 2px 0; font-size: 11.5px; }
 /* v1.9 (Alp): eigene Sets auch beim Kuhhandel-Antworten wie immer mittig über der Hand (nicht rechts im Kasten) */
-.stage:has(.tduel.respond) .mysets { left: 50%; right: auto; translate: -50% 0; bottom: 55px; flex-wrap: nowrap; max-width: none; border-radius: 999px; padding: 3px 8px 3px 10px; }
-.stage:has(.tduel.respond) .mysets small { width: auto; margin-bottom: 0; }
-@media (max-height: 500px) { .stage:has(.tduel.respond) .tcenter > .tduel { zoom: calc(var(--bzt, 1) * .86); } }
-/* v1.9 Rest nach dem Bezahlen beim Bieten */
+.stage.h-respond .mysets { left: 50%; right: auto; translate: -50% 0; bottom: 55px; flex-wrap: nowrap; max-width: none; border-radius: 999px; padding: 3px 8px 3px 10px; }
+.stage.h-respond .mysets small { width: auto; margin-bottom: 0; }
+@media (max-height: 500px) { .stage.h-respond .tcenter > .tduel { zoom: calc(var(--bzt, 1) * .86); } }
+/* v1.9.1 Rest nach dem Bezahlen: gleich großes Kästchen direkt unter deiner Geldsumme */
 .stage .fan-wrap .fansum, .fansum { position: relative; }
-.stage .fan-wrap .fansum .fanrest, .fansum .fanrest { position: absolute; bottom: calc(100% + 4px); left: 0; translate: 0 0; z-index: 6; white-space: nowrap; font: 700 11px/1.2 var(--font-head); font-style: normal; color: #fff; background: rgba(43,47,54,.85); padding: 2px 7px; border-radius: 999px; }
-.fansum .fanrest.no { background: #C8243A; }
+.stage .fan-wrap .fansum .fanrest, .fansum .fanrest { position: absolute; top: calc(100% + 4px); left: 0; right: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font: inherit; font-style: normal; color: #fff; background: #2F6B4A; border-radius: 999px; padding: inherit; box-shadow: 0 2px 0 rgba(0,0,0,.25); z-index: 6; white-space: nowrap; }
+.fansum .fanrest::before { content: '→'; opacity: .8; font-size: .85em; }
 /* v1.9 (Alp): Spiel ruckelt – Standard „Ruhig“: Mitspieler-Figuren und ihre Effekte stehen still (bleiben sichtbar), nur deine Figur bewegt sich; Jubel/Gags laufen weiter */
 html[data-fx="ruhig"] .stage .prow .shop-avatar-full, html[data-fx="ruhig"] .stage .prow .shop-avatar-full *, html[data-fx="ruhig"] .stage .prow .seatfig::before, html[data-fx="ruhig"] .stage .prow .seatfig::after { animation-play-state: paused !important; }
 html[data-fx="ruhig"] .stage .prow .shop-avatar { animation-play-state: paused !important; }
 html[data-fx="ruhig"] .stage .prow .shop-avatar * { animation-play-state: paused !important; }
+html[data-fx="ruhig"] .stage .prow .afull, html[data-fx="ruhig"] .stage .prow .afull * { animation-play-state: paused !important; }
+/* v1.9.1 (Alp): Fenster-✕ bleibt beim Scrollen sichtbar und ist groß genug; Fenster halten Abstand zum oberen Rand (iPhone: oben antippen holt sonst die Safari-Leiste) */
+#modal .mbox { max-height: calc(100dvh - 16px); }
+#modal .mbox > .mclose { position: sticky; top: 0; float: right; margin: -8px -12px 0 6px; width: 44px; height: 44px; font-size: 22px; font-weight: 800; background: #F3F1EA; border-radius: 50%; z-index: 5; }
+/* Debug-Knöpfe: größer und weiter unten neben ☰/i (nicht am obersten Rand) */
+.stage .dchips { top: 18px !important; bottom: auto !important; left: 112px !important; right: auto !important; zoom: 1 !important; translate: none; z-index: 40; }
+.stage .dchips .dchip { min-height: 36px; padding: 6px 14px; font-size: 13px; max-width: 170px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.dback { position: absolute; inset: 0; z-index: 59; background: rgba(0,0,0,.35); border: 0; padding: 0; }
+.dpanel .dhead button { width: 44px; height: 44px; font-size: 20px; }
+.fansum .fanrest.no { background: #C8243A; }
+.stage .fan-wrap .fansum .fanrest.no { background: #C8243A; }

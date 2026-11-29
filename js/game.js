@@ -537,10 +537,18 @@ function aimFx(root) {
 }
 
 // Dauerschleifen (Wackeln, Leuchten, Sanduhr): an eine gemeinsame Uhr hängen, damit sie beim Neuzeichnen nicht auf Anfang springen
+// v1.9.1 Tempo: Zustände als Klassen am Tisch setzen (ersetzt .stage:has(...) im CSS)
+const HAS_STAGE = [['h-tpick', '.tpick'], ['h-respond', '.tduel.respond'], ['h-batzen', '.batzen'], ['h-tduel', '.tduel'], ['h-mreveal', '.moneyreveal'], ['h-ratrun', '.ratrun'], ['h-pwalkme', '.pwalk.mine'], ['h-receipt', '.evcard.receipt'], ['h-busy', '.evcard, .tpick, .tduel, .ending, .overlay'], ['h-endtable', '.endtable'], ['h-eclimb', '.eclimb'], ['h-bidgrid', '.bidgrid'], ['h-aliveme', '.alive.mine']];
+const HAS_CENTER = [['t-deck', '.deck-wrap'], ['t-tpick', '.tpick'], ['t-evstrip', '.evstrip']];
+function hasFlags(root) {
+  const st = root.querySelector('.stage'); if (!st) return;
+  HAS_STAGE.forEach(([c, sel]) => st.classList.toggle(c, !!st.querySelector(sel)));
+  root.querySelectorAll('.tcenter').forEach((tc) => HAS_CENTER.forEach(([c, sel]) => tc.classList.toggle(c, !!tc.querySelector(sel))));
+}
 function syncLoops() {
   if (!document.getAnimations) return;
   document.getAnimations().forEach((a) => {
-    try { if (a.effect && a.effect.getTiming().iterations === Infinity && a.startTime !== 0) a.startTime = 0; } catch { /* egal */ }
+    try { if (a.playState !== 'paused' && a.effect && a.effect.getTiming().iterations === Infinity && a.startTime !== 0) a.startTime = 0; } catch { /* egal */ } // v1.9.1: angehaltene (Ruhig-Modus) nicht wieder starten
   });
 }
 
@@ -1672,11 +1680,10 @@ export function renderGame(root, ctx) {
     <div class="auslage shelf ${local.tradeOpen || state.phase === 'trade' ? 'hide' : ''}" style="--sc:${Math.min(SHELF_MAX * 1.22, 470 / Math.max(1, myItems.length * 44)).toFixed(3)};--sg:${myItems.length > 8 ? 5 : 12}px" aria-label="Deine Karten">${myAnimals}</div>
     ${state.phase === 'trade' || (local.tradeOpen && local.tradePicked) ? mySetsStrip() : ''}
     ${leftActionsHtml ? `<div class="dock">${leftActionsHtml}</div>` : ''}
-    <div class="fan-wrap slots ${pickMode ? 'picking' : ''} ${iLead ? 'leading' : ''}" style="--ov:${fanOv}px" aria-label="Dein Geld: ${sum(me.money)} Taler">${fan}${handMoney.length ? `<span class="fansum" aria-hidden="true">${sum(handMoney)}<i class="taler"></i>${(() => { // v1.9 (Alp): beim Bieten sehen, was nach dem Bezahlen übrig bliebe (ohne Wechselgeld)
-      const au = state.phase === 'auction' ? auction : null; if (!au || !au.high || au.auctioneer === meId || !au.high.amount) return '';
-      const amt = au.high.player === meId ? au.high.amount : au.high.amount + BID_STEP; // führst du: dein Gebot, sonst das nächste (+10)
-      const pk = bestPay(me.money, amt); if (!pk.length || sum(me.money) < amt) return `<em class="fanrest no">${amt} reicht nicht</em>`;
-      const paid = pk.reduce((t, i) => t + me.money[i], 0); return `<em class="fanrest">bei ${amt}: ${sum(me.money) - paid} übrig</em>`; })()}</span>` : pickMode === 'sel' && me.money.length ? '<span class="fanempty">Alles im Feld</span>' : ''}</div>
+    <div class="fan-wrap slots ${pickMode ? 'picking' : ''} ${iLead ? 'leading' : ''}" style="--ov:${fanOv}px" aria-label="Dein Geld: ${sum(me.money)} Taler">${fan}${handMoney.length ? `<span class="fansum" aria-hidden="true">${sum(handMoney)}<i class="taler"></i>${(() => { // v1.9.1 (Alp): nachdem du geboten hast – darunter ein gleich großes Kästchen: so viel Geld hättest du nach dem Bezahlen (ohne Wechselgeld)
+      const au = state.phase === 'auction' ? auction : null; if (!au || !au.high || au.high.player !== meId || !au.high.amount) return '';
+      const pk = bestPay(me.money, au.high.amount); if (!pk.length || sum(me.money) < au.high.amount) return `<em class="fanrest no" title="Dein Gebot ist höher als dein Geld">−${au.high.amount - sum(me.money)}<i class="taler"></i></em>`;
+      const paid = pk.reduce((t, i) => t + me.money[i], 0); return `<em class="fanrest" title="Nach dem Bezahlen deines Gebots (${au.high.amount})">${sum(me.money) - paid}<i class="taler"></i></em>`; })()}</span>` : pickMode === 'sel' && me.money.length ? '<span class="fanempty">Alles im Feld</span>' : ''}</div>
   </div>`;
 
   // ----- Menü oben links in der Tischecke -----
@@ -2744,6 +2751,10 @@ export function renderGame(root, ctx) {
   };
   tapState.H = H;
   root.onclick = (e) => {
+    // v1.9.1 (Alp): offenes Menü / 💬-Fenster / Sets / Auftrag schließt, wenn man daneben aufs Spielfeld tippt
+    if ((local.menu || local.reactTo || local.setsOf || local.missOpen) && !e.target.closest('.menu, .reactpick, .setspop, .misspop, [data-a="menu"], [data-a="reactTo"], [data-a="setsOf"], [data-a="missOpen"], [data-dbg]')) {
+      local.menu = false; local.reactTo = null; local.setsOf = null; local.missOpen = false; ctx.rerender(); return;
+    }
     const b = e.target.closest('[data-a]');
     if (!b || b.disabled) return;
     const f = tapState.fired;
@@ -2758,6 +2769,7 @@ export function renderGame(root, ctx) {
     return;
   }
   local.justAdded = null;
+  hasFlags(root); // v1.9.1: statt teurer CSS-:has()-Regeln (ließen bei jeder Änderung den ganzen Tisch neu berechnen)
   fitStage();
   fitTop(root);
   fitAuslage(root);

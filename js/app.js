@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '1.9.0';
+export const APP_VERSION = '1.9.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -165,6 +165,7 @@ function render() {
     ui.keepModal = true; // Spiel/Startseite zeichnen weiter, nur das Fenster mit dem Textfeld bleibt stehen
   }
   try { renderInner(); } finally { ui.keepModal = false; }
+  { const de = document.documentElement; de.classList.toggle('in-stage', !!document.querySelector('.stage')); de.classList.toggle('in-home', !!document.querySelector('.home')); } // v1.9.1 statt html:has()
   KEEP.forEach((sel, i) => { const el = document.querySelector(sel); if (el && kept[i]) el.scrollTop = kept[i]; });
   if (snapAll) restoreScroll(app, snapAll);
 }
@@ -1051,7 +1052,8 @@ function injectDebug() {
   const stage = document.getElementById('stage');
   if (!stage) return;
   const d = debugInfo();
-  stage.insertAdjacentHTML('beforeend', debugChips(d) + (dbg.panel ? debugPanel(d) : ''));
+  stage.querySelectorAll(':scope > .dchips, :scope > .dpanel, :scope > .dback').forEach((x) => x.remove()); // v1.9.1: nicht bei jedem Neuzeichnen doppelt anhängen (Tisch wurde immer voller und langsamer)
+  stage.insertAdjacentHTML('beforeend', debugChips(d) + (dbg.panel ? '<button type="button" class="dback" data-dbg="panel" aria-label="Debug schließen"></button>' + debugPanel(d) : '')); // v1.9.1: daneben tippen schließt
   // v0.68: Das Spiel zeichnet sich ständig neu – Scroll-Stand und offene Abschnitte des Infofensters merken,
   // sonst springt es beim Scrollen immer wieder nach oben (Alp)
   const body = stage.querySelector('.dpanel .dbody');

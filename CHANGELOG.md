@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v1.9.1 – Tempo, Knöpfe, Fenster (Alp 28.11. 23:27–23:34)
+
+- [x] **Schneller:** Messung im gebremsten Browser zeigte: Nicht die Animationen, sondern CSS-Regeln mit `:has()` ließen bei jeder kleinen Änderung den ganzen Tisch neu berechnen. Ersetzt durch Klassen am Tisch → Stil-Berechnung etwa halbiert.
+- [x] „Ruhig“-Modus wirkt jetzt wirklich: angehaltene Figuren wurden bei jedem Neuzeichnen versehentlich wieder gestartet.
+- [x] **Debug:** Knöpfe „Sicht“/„Debug“ größer und neben ☰/i (nicht mehr am obersten Rand); Debug-Fenster schließt beim Danebentippen; Knöpfe wurden bei jedem Neuzeichnen doppelt angehängt (Tisch wurde voller und langsamer) – behoben.
+- [x] **Fenster:** ✕ bleibt beim Scrollen sichtbar, ist größer; Fenster halten Abstand zum oberen Rand (iPhone: oben tippen holt sonst die Safari-Leiste). Menü, 💬, Sets und Auftrag schließen beim Tippen aufs Spielfeld.
+- [x] **Bieten:** Nach deinem Gebot steht unter deiner Geldsumme ein gleich großes Kästchen mit dem Geld, das dir nach dem Bezahlen bleibt (rot, wenn das Gebot dein Geld übersteigt). Nichts mehr an den Gebotsknöpfen.
+- [x] **Neue Figuren anziehen:** Kopf/Brust/Beine von Mina, Linda und Nila ließen sich nicht anziehen (Server kannte sie nicht) – SQL `supabase/v1.9.1-outfit-neue-figuren.sql`.
+
 ## v1.9.0 – Drei neue Figuren (Alp 28.11. 21:33)
 
 - [x] **Klimmzug Mina** (Pferd, hängt an der Klimmzugstange, zieht sich hoch) – Effekt „Wiederholungen“: Kreidestaub, 12 … 13 … 14!
