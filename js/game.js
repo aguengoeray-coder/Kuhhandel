@@ -2632,7 +2632,7 @@ export function renderGame(root, ctx) {
       const bills = [...e.revealed].sort((x, y) => x - y);
       const sum = bills.reduce((t, m) => t + m, 0);
       const need = e.special ? `${e.count} Karte${e.count === 1 ? '' : 'n'}` : `${e.amount} Taler`;
-      const after = e.special ? `→ darf erst ab ${bills.length} buzzern` : `→ darf jetzt höchstens ${e.amount - BID_STEP} bieten`;
+      const after = e.special ? `→ darf erst ab ${bills.length} buzzern` : `→ darf jetzt höchstens ${Math.min(e.amount - BID_STEP, Math.floor(sum / BID_STEP) * BID_STEP)} bieten (so viel, wie ${mine ? 'du' : 'er'} hat)`;
       const w = Math.max(30, Math.min(58, Math.floor(400 / Math.max(1, bills.length)) - 6));
       // v0.62 „Pleite!“: die Figur springt aus ihrem Profilbild, stülpt die leeren Hosentaschen raus, Motten flattern
       if (el < 3400) effects += aliveGag(e.player, 'pleite', el, 3400);

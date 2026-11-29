@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.1.7', date: '30.11.', items: ['💸 Neue Regel: Wer bei der Versteigerung nicht zahlen kann, darf danach höchstens so viel bieten, wie er auf der Hand hat'] },
   { v: '2.1.6', date: '29.11.', items: ['🎲 Spiel-Rückblick: wichtige Momente als Zeitleiste und Endstand mit allen Tieren', '⚔️ Duell-Bilanz: Rivalen antippen → du gegen ihn über alle gemeinsamen Spiele', '📈 Form & Rekorde: letzte 10 Plätze, Trend, Rekorde, Lieblings-Spielart, beste Uhrzeit', '🏁 Am Spielende: Knopf „🎲 Rückblick“'] },
   { v: '2.1.5', date: '29.11.', items: ['🐭 Dein rundes Spielerbild zeigt jetzt immer den Kopf, den du gerade trägst', '✏️ 💬 Sprüche aufräumen: Sprüche ausblenden, die du nicht mehr sehen willst (und jederzeit zurückholen)', '🌿 Baum-Runde geht wieder (💬 → Aktionen → 🌳 Alle)'] },
   { v: '2.1.4', date: '29.11.', items: ['🎨 4 neue Spielfelder im Shop (Reiter „Designs“): Kuhfell, Heuboden, Tierbörse, Abendweide', '🎲 Statistik: jedes Spiel antippen → Ergebnis, Highlights und Vergleich aller Spieler', '📋 Neue Liste „Alle Spiele“ mit Platz, Mitspielern und Quartetten'] },

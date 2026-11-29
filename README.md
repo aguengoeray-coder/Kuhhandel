@@ -10,7 +10,7 @@ Online-Version des Kartenspiels Kuhhandel, um mit Freunden zu spielen. Querforma
 - **Esel-Bonus:** Wird ein Esel aufgedeckt, bekommen alle Geld von der Bank: 50 / 100 / 200 / 500.
 - **Versteigerung:** Wer am Zug ist, deckt ein Tier auf und versteigert es (Gebote in 10er-Schritten). Der Auktionator entscheidet: Zuschlag an den Höchstbietenden oder **Vorkaufsrecht** (er kauft selbst und zahlt das Höchstgebot an den Höchstbietenden). Bietet niemand, bekommt der Auktionator das Tier umsonst.
 - **Kein Wechselgeld:** Wer zahlt, wählt selbst Karten aus, die mindestens den Betrag ergeben. Überzahltes ist weg.
-- **Zahlungsunfähig:** Kann der Höchstbietende nicht zahlen, muss er alle Geldkarten offen zeigen. Die Versteigerung beginnt neu, er darf höchstens sein altes Gebot minus 10 bieten.
+- **Zahlungsunfähig:** Kann der Höchstbietende nicht zahlen, muss er alle Geldkarten offen zeigen. Die Versteigerung beginnt neu, er darf danach höchstens so viel bieten, wie er auf der Hand hat.
 - **Kuhhandel:** Statt zu versteigern kann man einen Spieler herausfordern, der dieselbe Tierart hat. Verdecktes Angebot (Kartenanzahl sichtbar). Haben beide 2 Karten der Art, geht es um 2, sonst um 1.
   - Annehmen: Der Herausgeforderte nimmt das Geld und gibt das Tier ab.
   - Gegenangebot: Beide Gebote werden aufgedeckt und **immer getauscht**. Das höhere Gebot gewinnt die Tiere, **bei Gleichstand gewinnt der Herausforderer**.

@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.1.7 – Gebotsgrenze nach „kann nicht zahlen“ (Alp 30.11. 00:32 „Go“)
+
+- [x] **Regel:** Wer bei einer Versteigerung nicht zahlen kann, darf in dieser Versteigerung danach höchstens so viel bieten, wie er auf der Hand hat (Summe seiner offen gezeigten Scheine) – vorher altes Gebot − 10, das oft immer noch zu viel war. Kein zweites „kann nicht zahlen“ mehr durch denselben Spieler.
+- [x] Knöpfe darüber sind gesperrt, am Platz steht „max. X“, im Fenster „darf jetzt höchstens X bieten (so viel, wie er hat)“. Regeln/README/CLAUDE.md angepasst.
+
 ## v2.1.6 – Rückblick ausgebaut (Alp 29.11. 23:25 „setze alles um“)
 
 - [x] **Wichtige Momente** je Spiel (teuerster Kauf, größter Kuhhandel, Rattentopf, Pfändung, Spezialkarte) als Zeitleiste „früh / Mitte / spät“. Die Spiellogik merkt sich dafür nur die größten Momente je Art (`state.moments`).

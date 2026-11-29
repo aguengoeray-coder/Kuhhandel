@@ -104,7 +104,7 @@ test('Vorkaufsrecht: Auktionator kauft selbst und zahlt den Höchstbietenden', (
   assert.equal(total(g.players[1].money), 150);
 });
 
-test('Zahlungsunfähig: Karten offen, Neustart, höchstens altes Gebot minus 10', () => {
+test('Zahlungsunfähig: Karten offen, Neustart, danach höchstens so viel wie auf der Hand (v2.1.7)', () => {
   let g = gameWithDeck(['schwein', 'hahn']);
   g = drawForAuction(g, 'a');
   g = bid(g, 'b', 200); // hat nur 100
@@ -113,11 +113,13 @@ test('Zahlungsunfähig: Karten offen, Neustart, höchstens altes Gebot minus 10'
   assert.equal(g.lastEvent.type, 'cant_pay');
   assert.deepEqual(g.lastEvent.revealed, [0, 0, 10, 10, 10, 20, 50]);
   assert.equal(g.auction.high, null);
-  assert.throws(() => bid(g, 'b', 200), GameError);
-  g = bid(g, 'c', 150);
-  g = bid(g, 'b', 190); // erlaubt (Bluff bleibt möglich)
-  g = bid(g, 'c', 195 + 5);
-  assert.throws(() => bid(g, 'b', 210), GameError); // über der Obergrenze von 190
+  assert.equal(g.auction.caps.b, 100); // Summe der Scheine statt 190
+  assert.throws(() => bid(g, 'b', 110), GameError);
+  g = bid(g, 'c', 50);
+  g = bid(g, 'b', 100); // genau sein Geld – das kann er sicher zahlen
+  assert.throws(() => bid(g, 'b', 110), GameError); // über seinem Geld
+  g = closeAuction(g, 'a', 'sell');
+  assert.equal(g.phase, 'payment'); // diesmal kann er zahlen
 });
 
 test('Zahlungsunfähig: alle schauen erst die Scheine an – 5 s bietet niemand, dann 10 s Versteigerung', () => {

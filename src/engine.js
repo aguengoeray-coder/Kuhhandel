@@ -992,7 +992,8 @@ export function closeAuction(prev, playerId, mode, now) {
   if (sum(bidder.money) < a.high.amount) {
     const failed = a.high.amount;
     state.lastEvent = { n: logNo(state), type: 'cant_pay', player: bidder.id, amount: failed, revealed: bidder.money.slice() };
-    a.caps[bidder.id] = failed - BID_STEP;
+    // v2.1.7 (Alp): danach höchstens so viel, wie er wirklich auf der Hand hat (Scheine liegen offen) – nie über altem Gebot − 10
+    a.caps[bidder.id] = Math.min(failed - BID_STEP, Math.floor(sum(bidder.money) / BID_STEP) * BID_STEP);
     a.cantPay = true; a.emptyRestarts = 0;
     a.openMoney = { ...(a.openMoney || {}), [bidder.id]: bidder.money.slice().sort((x, y) => x - y) }; // v0.87: Scheine bleiben bis zum Ende dieser Versteigerung offen
     a.high = null;
