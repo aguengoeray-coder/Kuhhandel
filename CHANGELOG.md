@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.0.3 – Einspruch einstellbar, Mitspieler antippen = Tiere, weniger Hühner (Alp 29.11. 11:17–11:21)
+
+- [x] **Einspruch einstellbar:** 🛡️-Handkarte antippen → „immer / ab 250 / ab 500 / ab 800“. Gepfändet wird ein billigeres Tier ganz normal, der Einspruch bleibt für teure Tiere (zählt der aktuelle Börsen-Kurs).
+- [x] **Mitspieler antippen zeigt nur seine Tiere** (sofort, daneben tippen schließt). Alle Emojis, Sprüche und Aktionen laufen über deine eigene Figur – unter „Aktionen“ wählst du, gegen wen.
+- [x] **Kuhhandel-VS:** Namen knallig gelb mit dunklem Rand (vorher weiß, ging unter).
+- [x] **Shop-Vorschaubilder:** Teile werden auf wechselnden Tieren gezeigt (Uhu, Ratte, Schwein, Fuchs, Kuh, Esel, Papagei, Hund, Pferd, Katze, Flamingo, Schildkröte …) statt immer auf deiner Figur.
+
 ## v2.0.2 – Goldrausch raus, Stapel immer sichtbar (Alp 29.11. 11:13)
 
 - [x] **Goldrausch entfernt** (goldene Aura/Blitze und Banner bei Siegesserien) – weniger Gewusel, Set-Effekte werden nicht mehr überdeckt.
