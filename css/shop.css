@@ -371,3 +371,39 @@
 .box-reveal.skip,.box-reveal.skip *{animation-delay:0s!important;animation-duration:.01s!important;animation-iteration-count:1!important}
 .box-reveal.skip .br-flash,.box-reveal.skip .br-confetti{display:none}
 .box-reveal.skip .br-rays{animation:brspin 6s linear infinite!important}
+/* v2.1.2 Shop übersichtlicher (Alp 29.11.) */
+.kiste-book{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;width:100%;margin-top:6px;padding:10px 12px;border:2px solid #F5C54266;border-radius:14px;background:#00000040;color:#fff;font:700 14px var(--font-head,Fredoka,sans-serif);text-align:left;cursor:pointer}
+.kiste-book b{color:#FFD34E}.kiste-book small,.kiste-book em{grid-column:1/-1;font:600 11px var(--font-body,inherit);opacity:.8;font-style:normal}
+.kiste-book em{color:#8EE0A8;opacity:1;font-weight:800}.kiste-book.ready{border-color:#8EE0A8;box-shadow:0 0 14px #8EE0A855}
+.kb-bar{grid-column:1/-1;display:block;height:7px;border-radius:9px;background:#ffffff22;overflow:hidden}.kb-bar i{display:block;height:100%;background:linear-gradient(90deg,#F5C542,#FFE98A)}
+.kiste-bookview{display:flex;flex-direction:column;gap:8px;min-height:0}
+.kb-back{align-self:flex-start;padding:6px 14px;border-radius:999px;border:0;background:#ffffff1f;color:#fff;font:700 13px var(--font-head,Fredoka,sans-serif);cursor:pointer}
+.sr-group{margin:6px 2px 0;color:#fff;font:800 13px var(--font-head,Fredoka,sans-serif);opacity:.9}.sr-group small{opacity:.6;font-weight:700}
+.sr-group:first-child{margin-top:0}
+.sr-new{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:#E5394F;color:#fff;font:800 10px var(--font-head,Fredoka,sans-serif);font-style:normal;vertical-align:2px}
+.wd-wearing{display:flex;align-items:center;justify-content:center;background:#2E7D4F33;color:#8EE0A8;border:2px solid #2E7D4F;cursor:default}
+.av-filter{margin-bottom:6px}
+/* Avatare kompakter: mehr auf einen Blick */
+.shop-rows .shop-avatar-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.shop-avatar-item.v2 .shop-art.full{height:84px}
+.shop-avatar-item.v2 .shop-item-name{font-size:11px;min-height:2.2em;line-height:1.1}
+.shop-avatar-item.v2 .shop-fxname{font-size:9.5px}
+.shop-avatar-item.v2 .shop-action,.shop-avatar-item.v2 .shop-active{min-height:26px;font-size:11px;padding:0 4px}
+.shop-avatar-item.v2 .shop-tier-tag{font-size:9px;padding:1px 6px}
+@media (min-width:1000px) and (min-height:700px){.shop-rows .shop-avatar-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.shop-avatar-item.v2 .shop-art.full{height:104px}}
+/* Sprüche als kompakte Liste */
+.shop-saying-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
+.shop-saying-list .shop-item{flex-direction:row;align-items:center;gap:10px;padding:6px 8px;min-height:0}
+.shop-saying-list .shop-bubble{flex:1;min-height:0;justify-content:flex-start;text-align:left;padding:6px 10px;font-size:13px;line-height:1.2}
+.shop-saying-list .shop-bubble::after{display:none}
+.shop-saying-list .shop-action,.shop-saying-list .shop-owned{width:auto;flex:none;min-height:30px;padding:0 12px;font-size:12px;white-space:nowrap}
+.shop-saying-list .shop-custom-item{grid-column:1/-1;text-align:left}
+.shop-saying-list .shop-custom-head{flex:none;white-space:nowrap}
+.shop-saying-list .shop-custom-item .shop-emote-text{flex:1;margin:0;font-size:12px}
+.shop-saying-list .shop-custom-form{flex:1;display:flex;gap:6px}.shop-saying-list .shop-custom-form input{flex:1;min-width:0}
+/* Dublonen-Info */
+button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
+.dub-i{align-self:center;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#FFD34E33;color:#FFD34E;font:800 11px/1 var(--font-head,Fredoka,sans-serif);font-style:normal}
+.dub-pop{position:absolute;top:58px;right:60px;z-index:90;width:min(300px,80vw);padding:12px 14px;border-radius:16px;background:#2B1D14;border:2px solid #FFD34E88;box-shadow:0 12px 30px #0009;color:#fff;font:600 13px/1.35 var(--font-body,inherit)}
+.dub-pop b{font-family:var(--font-head,Fredoka,sans-serif)}.dub-pop ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}.dub-pop li b{color:#FFD34E}
+.dub-pop .dub{width:16px;height:16px;vertical-align:-3px}
