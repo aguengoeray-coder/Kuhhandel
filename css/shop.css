@@ -357,3 +357,11 @@
 .wd-giftto button { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
 .wd-giftto .x { position: absolute; top: 4px; right: 4px; background: transparent; border: 0; padding: 2px 6px; }
 .wd-info:has(> .wd-gift) { padding-right: 40px; }
+/* v2.0 (Alp): Schmiede auf dem iPhone – kompakte Leiste, mehr Platz zum Auswählen */
+@media (max-height: 500px) {
+  .forge.on { padding: 4px 8px; gap: 6px; min-height: 0; }
+  .forge.on .fp { width: 34px; height: 34px; }
+  .forge.on .sr-btn { padding: 5px 10px; font-size: 12.5px; }
+  .forge-hint { margin: 2px 0 4px; font-size: 10.5px; line-height: 1.2; }
+  .wd-grid.forging { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); }
+}

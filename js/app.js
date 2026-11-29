@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '1.9.2';
+export const APP_VERSION = '2.0.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -983,7 +983,7 @@ setInterval(() => {
 
 function startLocalGame(n, modeSettings = null) {
   const players = [{ id: 'me', name: me.name || 'Ich' }, ...Array.from({ length: n - 1 }, (_, i) => ({ id: `t${i + 1}`, name: `Test ${i + 1}` }))];
-  let state = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), settings: modeSettings ? (Object.keys(modeSettings).length ? modeSettings : null) : (store.get('kh_dbg_money') || store.get('kh_dbg_boerse') || new URLSearchParams(location.search).has('boerse')) ? { ...(store.get('kh_dbg_money') ? { money: { ...DEFAULT_MONEY } } : {}), ...(store.get('kh_dbg_boerse') || new URLSearchParams(location.search).has('boerse') ? { boerse: true } : {}) } : null });
+  let state = createGame({ startRps: !new URLSearchParams(location.search).has('spaet'), now: now(), players, seed: Math.floor(Math.random() * 2 ** 31), settings: modeSettings ? (Object.keys(modeSettings).length ? modeSettings : null) : (store.get('kh_dbg_money') || store.get('kh_dbg_boerse') || new URLSearchParams(location.search).has('boerse')) ? { ...(store.get('kh_dbg_money') ? { money: { ...DEFAULT_MONEY } } : {}), ...(store.get('kh_dbg_boerse') || new URLSearchParams(location.search).has('boerse') ? { boerse: true } : {}) } : null });
   // Debug „?spaet=1“: Test-Spieler spielen bis kurz vor Schluss vor (viele Tiere, viel Geld) – zum Prüfen voller Plätze
   if (new URLSearchParams(location.search).has('spaet')) {
     let t = now(), k = 0;
@@ -1004,7 +1004,7 @@ function applyLocal(next) {
   if (dbg.fast && next.phase === 'auction' && next.auction.endsAt != null) {
     next.auction.endsAt = Math.min(next.auction.endsAt, now() + 5000);
   }
-  ui.game = { ...ui.game, state: next, version: (ui.game.version || 0) + 1, status: next.phase === 'ended' ? 'ended' : 'playing' };
+ui.game = { ...ui.game, state: next, version: (ui.game.version || 0) + 1, status: next.phase === 'ended' ? 'ended' : 'playing' };
   render();
 }
 
@@ -1415,7 +1415,7 @@ async function openShop(startTab, only) {
       shopMe.outfit = v; if (Object.keys(v).length) shopOutfits.set(me.id, v); else shopOutfits.delete(me.id);
       return v;
     },
-    useDesign(id) { if (SPECIAL_PRESETS[id]) { theme = { ...SPECIAL_PRESETS[id].v, bigText: theme.bigText, fx: theme.fx }; saveTheme(store, theme); applyTheme(theme); } },
+    useDesign(id) { if (SPECIAL_PRESETS[id]) { theme = { ...SPECIAL_PRESETS[id].v, bigText: theme.bigText, fx: theme.fx, hand: theme.hand }; saveTheme(store, theme); applyTheme(theme); } },
     async saveCustom(text) {
       let v = text;
       if (!DEMO) { const { data, error } = await sb.rpc('shop_set_custom_saying', { p_text: text }); if (error) throw err(error, 'Der Spruch konnte nicht gespeichert werden.'); v = data || text; }
@@ -1597,7 +1597,7 @@ function maybeRecordResults() {
   const rows = scores(g.state).map((r) => {
     const pl = g.players.find((x) => (x.seat || x.id) === r.id);
     const st = g.state.stats?.[r.id] || {};
-    const extras = { animals: r.quartets, maxBuy: st.maxBuy || null, tradesWon: st.tradesWon || 0, tradesLost: st.tradesLost || 0, ratsTaken: st.ratsTaken || 0, specialsWon: st.specialsWon || 0, buys: st.buys || 0, spent: st.spent || 0, bluffZeros: st.bluffZeros || 0, ratCards: st.ratCards || 0, overpaid: st.overpaid || 0, bestDeal: st.bestDeal || null, mode: isDuo(g.state) ? 'duo' : isBoerse(g.state) ? 'boerse' : isTurbo(g.state) ? 'turbo' : 'klassisch', money: (g.state.players.find((x) => x.id === r.id)?.money || []).reduce((x, y) => x + y, 0) }; // v0.91 money: für „Geldregen“
+    const extras = { animals: r.quartets, maxBuy: st.maxBuy || null, tradesWon: st.tradesWon || 0, tradesLost: st.tradesLost || 0, ratsTaken: st.ratsTaken || 0, specialsWon: st.specialsWon || 0, buys: st.buys || 0, spent: st.spent || 0, bluffZeros: st.bluffZeros || 0, ratCards: st.ratCards || 0, overpaid: st.overpaid || 0, bestDeal: st.bestDeal || null, tradePaid: st.tradePaid || 0, tradeN: st.tradeN || 0, freeTrades: st.freeTrades || 0, cheapBuys: st.cheapBuys || 0, freebies: st.freebies || 0, closeLosses: st.closeLosses || 0, overpaid: st.overpaid || 0, maxBid: st.maxBid || 0, bids: st.bids || 0, mode: isDuo(g.state) ? 'duo' : isBoerse(g.state) ? 'boerse' : isTurbo(g.state) ? 'turbo' : 'klassisch', money: (g.state.players.find((x) => x.id === r.id)?.money || []).reduce((x, y) => x + y, 0) }; // v0.91 money: für „Geldregen“
     return pl ? { player_id: pl.id, name: r.name, score: r.score, quartets: r.quartets.length, won: (g.state.winner || []).includes(r.id), extras } : null;
   }).filter(Boolean);
   if (g.state.settings?.stake) sb.rpc('kasse_settle', { p_game: g.id }).then(({ error }) => { if (error) logError(`Kasse: ${error.message}`); }); // v0.84 Einsatz abrechnen
@@ -1709,7 +1709,7 @@ async function loadMyStats() {
 }
 const DEMO_ALLSTATS = () => { const out = []; const ppl = [['u1', 'Alp'], ['u2', 'Nico'], ['u3', 'Mira'], ['u4', 'Tom']];
   DEMO_MYSTATS.forEach((r, k) => { const gid = 'g' + k; const t = new Date(Date.now() - k * 864e5).toISOString();
-    out.push({ ...r, game_id: gid, player_id: me?.id || 'u1', name: me?.name || 'Alp', created_at: t, extras: r.extras ? { ...r.extras, buys: 3, spent: 540, ratsTaken: k % 3, specialsWon: k % 2, bluffZeros: k % 4, mode: ['klassisch', 'turbo', 'boerse'][k % 3] } : null });
+    out.push({ ...r, game_id: gid, player_id: me?.id || 'u1', name: me?.name || 'Alp', created_at: t, extras: r.extras ? { ...r.extras, tradePaid: 120 + k * 10, tradeN: 2, freeTrades: k % 2, cheapBuys: 1 + (k % 3), freebies: k % 2, closeLosses: k % 3, bids: 9 + k, buys: 3, spent: 540, ratsTaken: k % 3, specialsWon: k % 2, bluffZeros: k % 4, mode: ['klassisch', 'turbo', 'boerse'][k % 3] } : null });
     ppl.slice(1, 2 + (k % 3)).forEach(([id, n], q) => out.push({ game_id: gid, player_id: id, name: n, score: Math.max(300, r.score + (q % 2 ? 900 : -700) - k * 40), quartets: 3, won: !r.won && q === 0, created_at: t, extras: { tradesWon: q + 1, tradesLost: 1, ratsTaken: q, mode: ['klassisch', 'turbo', 'boerse'][k % 3] } })); });
   return out; };
 const MODE_NAME = { klassisch: 'Klassisch', turbo: 'Turbo', boerse: 'Börsen-Chaos', duo: 'Zu zweit' };
@@ -1765,6 +1765,10 @@ function myStatsBody(all, pid) {
       ${buys ? fact(ico('🛍️'), 'Ø Preis pro Tier', Math.round(spent / buys), `${buys} Tiere ersteigert`) : ''}
       ${ex.length ? fact(ico('🐀'), 'Ratten', String(Math.round((sumX('ratsTaken') / ex.length) * 10) / 10).replace('.', ',') + ' pro Spiel', `${sumX('ratsTaken')} insgesamt`) : ''}
       ${ex.length ? fact(ico('⭐'), 'Spezialkarten', sumX('specialsWon'), sumX('bluffZeros') ? `${sumX('bluffZeros')} Bluff-Nullen im Kuhhandel` : '') : ''}
+      ${sumX('tradeN') ? fact(ico('⚖️'), 'Ø Kuhhandel-Differenz', `${Math.round(sumX('tradePaid') / sumX('tradeN'))} Taler`, `pro gewonnenem Kuhhandel · ${sumX('freeTrades')}× für 0`) : ''}
+      ${sumX('buys') || sumX('freebies') ? fact(ico('🏷️'), 'Günstig / umsonst', `${sumX('cheapBuys')}× unter Wert · ${sumX('freebies')}× umsonst`, sumX('overpaid') ? `${sumX('overpaid')} Taler zu viel bezahlt (kein Wechselgeld)` : '') : ''}
+      ${sumX('closeLosses') ? fact(ico('🌧️'), 'Knapp verloren', `${sumX('closeLosses')}×`, 'Kuhhandel mit höchstens 10 Unterschied') : ''}
+      ${sumX('bids') ? fact(ico('🔨'), 'Gebote', `${sumX('bids')} insgesamt`, `Ø ${Math.round(sumX('bids') / ex.length)} pro Spiel`) : ''}
       ${Object.keys(modes).length ? fact(ico('🎲'), 'Nach Spielart', Object.entries(modes).map(([m, x]) => `${MODE_NAME[m] || m} ${x.w}/${x.g}`).join(' · ')) : ''}
     </div>
     ${rivals.length ? `<h3>Rivalen <small>(wer hatte mehr Punkte)</small></h3><div class="mys-riv">${rivals.map((x) => `<div class="${x.w > x.l ? 'up' : x.w < x.l ? 'down' : ''}"><b>${esc(x.name)}</b><span>${x.w} : ${x.l}</span></div>`).join('')}
@@ -1978,7 +1982,7 @@ async function onLeave() {
 async function onStart() {
   const g = ui.game;
   ui.error = '';
-  const state = createGame({ players: g.players.map((p) => ({ id: p.seat || p.id, name: p.name })), seed: Math.floor(Math.random() * 2 ** 31), settings: g.state?.settings || null });
+  const state = createGame({ players: g.players.map((p) => ({ id: p.seat || p.id, name: p.name })), seed: Math.floor(Math.random() * 2 ** 31), settings: g.state?.settings || null, startRps: true, now: now() });
   state.minVersion = APP_VERSION;
   const { data, error } = await sb.from('games')
     .update({ status: 'playing', state, version: g.version + 1, updated_at: new Date().toISOString() })
@@ -2010,7 +2014,7 @@ async function onRematch() {
   const g = ui.game;
   if (g.local) {
     const players = g.state.players.map((p) => ({ id: p.id, name: p.name }));
-    const state = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), settings: g.state.settings || null });
+    const state = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), settings: g.state.settings || null, startRps: true, now: now() });
     loserStarts(state, g.state);
     Object.keys(gameLocal).forEach((k) => delete gameLocal[k]);
     ui.game = { ...g, version: 0, status: 'playing', state };
@@ -2037,7 +2041,7 @@ async function onRematch() {
     return toast('Hat nicht geklappt – bitte nochmal tippen.');
   }
   const players = g.players.map((p) => ({ id: p.id, name: p.name }));
-  const state = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), settings: g.state.settings || null });
+  const state = createGame({ players, seed: Math.floor(Math.random() * 2 ** 31), settings: g.state.settings || null, startRps: true, now: now() });
   loserStarts(state, g.state);
   state.minVersion = APP_VERSION;
   // v0.55: Revanche über die Server-Funktion (prüft: nur nach Spielende, nur dieselben Spieler).
@@ -2278,9 +2282,9 @@ function renderModal() {
     if (b.dataset.m === 'themeShop') { modal = null; render(); return openShop(); }
     if (b.dataset.m === 'theme' || b.dataset.m === 'themePreset' || b.dataset.m === 'themeReset') {
       if (b.dataset.m === 'theme') theme = { ...theme, [b.dataset.k]: b.dataset.v };
-      if (b.dataset.m === 'themePreset') theme = { ...(PRESETS[b.dataset.v] || SPECIAL_PRESETS[b.dataset.v]).v, bigText: theme.bigText, fx: theme.fx };
+      if (b.dataset.m === 'themePreset') theme = { ...(PRESETS[b.dataset.v] || SPECIAL_PRESETS[b.dataset.v]).v, bigText: theme.bigText, fx: theme.fx, hand: theme.hand };
       if (b.dataset.m === 'theme' && b.dataset.k === 'table') theme = { ...theme, bg: bgForTable(b.dataset.v), bgPat: theme.tablePat === 'glatt' ? 'glatt' : 'filz' }; // v0.90: Hintergrund passt automatisch
-      if (b.dataset.m === 'themeReset') theme = { ...DEFAULT_THEME, bigText: theme.bigText, fx: theme.fx };
+      if (b.dataset.m === 'themeReset') theme = { ...DEFAULT_THEME, bigText: theme.bigText, fx: theme.fx, hand: theme.hand };
       saveTheme(store, theme); applyTheme(theme); return render();
     }
     if (modal.kind === 'bugs') {
