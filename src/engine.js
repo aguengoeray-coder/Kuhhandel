@@ -280,6 +280,20 @@ function stat(state, id) {
   return state.stats[id];
 }
 
+// v2.1.6 (Alp): wichtige Momente für den Spiel-Rückblick (nur Zahlen/IDs, je Art nur die größten)
+const MOMENT_KEEP = { buy: 3, trade: 3, rat: 2, pfand: 3, special: 2 };
+function moment(state, m) {
+  const list = [...(state.moments || []), { n: logNo(state), ...m }];
+  const keep = [];
+  for (const t of Object.keys(MOMENT_KEEP)) keep.push(...list.filter((x) => x.t === t).sort((a, b) => b.v - a.v || a.n - b.n).slice(0, MOMENT_KEEP[t]));
+  state.moments = keep.sort((a, b) => a.n - b.n);
+}
+// v2.1.6: Kuhhandel-Bilanz gegen jeden einzelnen Gegner (für die Duell-Statistik)
+function vsStat(state, winId, loseId) {
+  const w = stat(state, winId); w.vs = { ...(w.vs || {}) }; w.vs[loseId] = { w: (w.vs[loseId]?.w || 0) + 1, l: w.vs[loseId]?.l || 0 };
+  const l = stat(state, loseId); l.vs = { ...(l.vs || {}) }; l.vs[winId] = { w: l.vs[winId]?.w || 0, l: (l.vs[winId]?.l || 0) + 1 };
+}
+
 // Nullen im eigenen, gewonnenen Kuhhandel-Gebot (für die Auszeichnung „Bluffer“)
 function bluff(state, id, cards) {
   const z = cards.filter((c) => c === 0).length;
@@ -840,6 +854,7 @@ export function playPfaendung(prev, playerId, targetId, animal, now) {
   stat(state, targetId).gepfaendet = (stat(state, targetId).gepfaendet || 0) + 1;
   state.lastEvent = { n: logNo(state), type: 'pfaendung', by: playerId, target: targetId, animal };
   log(state, `Zwangsversteigerung! ${me.name} lässt ${t.name}s ${animalName(animal)} versteigern.`);
+  moment(state, { t: 'pfand', p: playerId, o: targetId, a: animal, v: ANIMALS.find((x) => x.id === animal)?.value || 0 });
   const fast = (state.hektik || 0) > 0;
   if (fast) state.hektik -= 1;
   state.auction = { animal, auctioneer: targetId, forced: { by: playerId }, high: null, caps: {}, passed: [],
@@ -1012,6 +1027,7 @@ export function pay(prev, playerId, cardIndices) {
     buyer.specials.push(pm.special);
     stat(state, buyer.id).specialsWon += 1;
     log(state, `${payer.name} zahlt ${cards.length} Karte(n). ${buyer.name} bekommt die ${animalName(pm.special)}-Spezialkarte.`);
+    moment(state, { t: 'special', p: buyer.id, o: buyer.id === pm.payer ? pm.payee : pm.payer, a: pm.special, v: sum(cards), c: cards.length });
     state.lastEvent = { n: logNo(state), type: 'special_won', animal: pm.special, buyer: buyer.id, count: cards.length, cardCount: cards.length, payer: pm.payer, payee: pm.payee, self: !!pm.self };
     nextTurn(state);
     return state;
@@ -1029,6 +1045,7 @@ export function pay(prev, playerId, cardIndices) {
     if (pm.amount < av) st.cheapBuys = (st.cheapBuys || 0) + 1; // v2.0 unter Wert ersteigert
     if (av >= 250 && av - pm.amount > 0 && (!st.bestDeal || av - pm.amount > st.bestDeal.gain)) st.bestDeal = { animal: pm.animal, amount: pm.amount, gain: av - pm.amount }; }
   log(state, `${payer.name} zahlt mit ${cards.length} Karte(n). ${buyer.name} bekommt ${animalName(pm.animal)}.`);
+  if (pm.amount > 0) moment(state, { t: 'buy', p: buyer.id, o: pm.self ? null : pm.payee, a: pm.animal, v: pm.amount, ...(pm.forced ? { f: 1 } : {}) });
   state.lastEvent = { n: logNo(state), type: 'auction_won', animal: pm.animal, buyer: buyer.id, amount: pm.amount, cardCount: cards.length, payer: pm.payer, payee: pm.payee, self: !!pm.self, ...(pm.forced ? { forced: true } : {}) };
   { const av = ANIMALS.find((x) => x.id === pm.animal)?.value || 0; if (pm.amount <= av) bumpStreak(state, buyer.id, 1); } // v1.2 Schnäppchen
   nextTurn(state);
@@ -1076,6 +1093,8 @@ export function acceptTrade(prev, playerId) {
   }
   stat(state, ch.id).tradesWon += 1;
   stat(state, tg.id).tradesLost += 1;
+  vsStat(state, ch.id, tg.id);
+  moment(state, { t: 'trade', p: ch.id, o: tg.id, a: t.animal, k: t.count, v: sum(t.offer), x: 1 });
   if (t.animal !== RAT) tradeStat(state, ch.id, sum(t.offer));
   bluff(state, ch.id, t.offer);
   state.lastEvent = { n: logNo(state), type: 'trade', ...t, accepted: true, winner: ch.id, offerSum: sum(t.offer), paid: sum(t.offer) };
@@ -1113,6 +1132,8 @@ export function counterTrade(prev, playerId, cardIndices) {
   }
   stat(state, winner.id).tradesWon += 1;
   stat(state, loser.id).tradesLost += 1;
+  vsStat(state, winner.id, loser.id);
+  moment(state, { t: 'trade', p: winner.id, o: loser.id, a: t.animal, k: t.count, v: Math.max(offerSum, counterSum), d: Math.abs(offerSum - counterSum) });
   if (t.animal !== RAT) tradeStat(state, winner.id, Math.abs(offerSum - counterSum));
   bluff(state, winner.id, challengerWins ? t.offer : counter);
   if (Math.abs(offerSum - counterSum) <= 10) { const ls = stat(state, loser.id); ls.closeLosses = (ls.closeLosses || 0) + 1; }
@@ -1156,6 +1177,7 @@ export function ratTake(prev, playerId) {
   stat(state, playerId).ratsTaken += 1;
   stat(state, playerId).ratCards += pot.length;
   log(state, `${me.name} nimmt die Ratte und bekommt ${pot.length} Karte(n).`);
+  moment(state, { t: 'rat', p: playerId, v: sum(pot), c: pot.length });
   state.lastEvent = { n: logNo(state), type: 'rat_taken', player: playerId, count: pot.length, cards: pot.slice(), laid: { ...state.rat.laid } };
   afterRat(state);
   return state;

@@ -1860,6 +1860,7 @@ export function renderGame(root, ctx) {
   H.intros = () => ctx.toggleIntros && ctx.toggleIntros();
   H.push = () => ctx.togglePush && ctx.togglePush();
   H.modal = (kind) => ctx.openModal(kind);
+  H.gameRecap = () => ctx.openGameRecap?.(); // v2.1.6: Spiel-Rückblick direkt vom Endbildschirm
   H.auction = () => (showBusy() || calmLeft) ? undefined : ctx.act((s) => (isDuo(s) ? divideLook(s, meId, ctx.now()) : drawForAuction(s, meId, ctx.now())));
   H.duoPass = () => ctx.act((s) => duoPass(s, meId));
   H.tradeOpen = () => { if (showBusy() || calmLeft) return; local.tradeOpen = true; local.tradePicked = false; local.tradePreAnimal = null; local.sel = []; local.tradeTarget = null; local.tradeAnimal = null; ctx.rerender(); };
@@ -2004,9 +2005,10 @@ export function renderGame(root, ctx) {
       })() : ''}
       <div class="sform2">${openRow ? `${esc(teamsOn ? openRow.teamName : openRow.id === meId ? 'Du' : openRow.name)}: ${scoreFormula(teamsOn ? teamPool(state, openRow.team) : state.players[idxOf(openRow.id)], openRow.blocked, !!state.settings?.moneyCounts, openRow.mission)}${teamsOn ? ' (Team)' : ''}${openRow.blocked ? ` · ${esc(aname(openRow.blocked))} blockiert` : ''}${openRow.mission ? `<span class="sfmiss">🎯 ${esc(openRow.mission.text)} – ${openRow.mission.done ? `erfüllt, +${openRow.mission.bonus}` : `nicht geschafft${openRow.mission.need <= 4 ? ` (${openRow.mission.got}/${openRow.mission.need})` : ''}`}</span>` : ''}` : ''}</div>
       <div class="endbtns">
-        <button type="button" class="pill pill-white" data-a="recap">📈 Börsenbericht</button>
+        <button type="button" class="pill pill-white" data-a="recap">📈 ${ctx.openGameRecap ? 'Bericht' : 'Börsenbericht'}</button>
+        ${ctx.openGameRecap ? '<button type="button" class="pill pill-white" data-a="gameRecap">🎲 Rückblick</button>' : ''}
         <button type="button" class="pill pill-red ${ctx.rematchId ? 'pulse' : ''}" data-a="rematch">${ctx.rematchId ? 'Revanche läuft – mitmachen' : 'Revanche'}</button>
-        <button type="button" class="pill pill-white" data-a="exit">Zur Startseite</button>
+        <button type="button" class="pill pill-white" data-a="exit">${ctx.openGameRecap ? '🏠 Start' : 'Zur Startseite'}</button>
       </div>
     </div></div>`;
   }

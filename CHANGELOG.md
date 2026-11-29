@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## v2.1.6 – Rückblick ausgebaut (Alp 29.11. 23:25 „setze alles um“)
+
+- [x] **Wichtige Momente** je Spiel (teuerster Kauf, größter Kuhhandel, Rattentopf, Pfändung, Spezialkarte) als Zeitleiste „früh / Mitte / spät“. Die Spiellogik merkt sich dafür nur die größten Momente je Art (`state.moments`).
+- [x] **Endstand** je Spiel: alle Tiere (auch unvollständige), Spezialkarten, Geld am Ende.
+- [x] **Duell-Bilanz:** Rivalen antippen → mehr Punkte, Siege, Ø Punkte, Kuhhandel gegeneinander (neu gezählt: `stats.vs`), deutlichstes/knappstes Spiel, gemeinsame Spiele.
+- [x] **Form & Rekorde:** letzte 10 Plätze (antippbar), Trend, höchste Punktzahl, meiste Quartette, meistes Geld, Lieblings-Spielart, erfolgreichste Spielart, beste Tageszeit.
+- [x] **Endbildschirm:** Knopf „🎲 Rückblick“ öffnet direkt dieses Spiel (wartet kurz, bis das Ergebnis gespeichert ist).
+- [x] Fix: der Hinweis „Manche Werte … seit v1.8“ war unsichtbar und lag über den Rivalen (CSS-Klasse doppelt belegt).
+- Kein SQL nötig: die neuen Werte stecken in `game_results.extras`; ältere Spiele zeigen sie nicht.
+
 ## v2.1.5 – Kopf im Spielerbild + Sprüche aufräumen (Alp 29.11. 21:24 / 21:25)
 
 - [x] **Rundes Spielerbild = getragener Kopf** (Tisch, Startseite, Warteraum, Listen): trägt man einen Kisten-Kopf mit Tierkopf (z. B. Rennfahrer-Maus) oder den Kopf eines anderen Avatars, zeigt das Bild diesen Kopf (`headIdOf` in `js/shopavatars.js`, gleiche Logik wie die Ganzkörper-Figur).
