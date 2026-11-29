@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.1.1 – Shop-Preise geordnet (Alp 29.11. 15:01)
+
+- [x] **Jedes Kisten-Set kaufbar** (Anziehen → Sets): bezahlt werden nur die fehlenden Teile – gewöhnlich 50, selten 100, episch 200, legendär 350 je Teil.
+  Ganzes Set: Ritter/Bergziege 300, Samurai/Rennmaus 600, Astronaut 750, Pharao/DJ-Frosch 1050. Goldene Kuh bleibt Kisten-Trophäe, Weihnachtsmann nur im Dezember.
+- [x] **Avatare neu bepreist:** selten 60, episch 90, Kult 120, legendär 150 (vorher 30–60). Wer schon gekauft hat, behält alles.
+- [x] **Mehr gewöhnliche Kopf-/Brustteile:** Partyhut und Holzfäller-Hemd sind jetzt gewöhnlich (vorher selten).
+- [x] Kiste (40, täglich gratis), Sprüche und Emotes unverändert.
+
 ## v2.1.0 – Neue Figuren, Fahrzeuge, letzte 5 Karten (Alp 29.11. 13:52)
 
 - [x] **Drei neue Kisten-Sets** (Kopf + Brust + Beine, jedes Teil einzeln sichtbar und anziehbar):

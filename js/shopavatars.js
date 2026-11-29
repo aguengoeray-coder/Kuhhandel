@@ -9,7 +9,7 @@ const face = (color, ears = '') => `<path d="M31 48Q20 27 28 14Q43 17 47 36Q60 2
 const baseEyes = (y = 59) => eye(47, y, 5) + eye(73, y, 5);
 
 const AVATARS = [
-  { id:'noergler', name:'Der Nörgler', tier:'selten', price:30, animal:'Uhu', motion:'sigh', art: () => shell(`
+  { id:'noergler', name:'Der Nörgler', tier:'selten', price:60, animal:'Uhu', motion:'sigh', art: () => shell(`
     <path d="M25 49Q14 29 30 20Q42 21 45 42M95 49Q106 29 90 20Q78 21 75 42" fill="#A98B65"/>
     <ellipse cx="60" cy="66" rx="38" ry="43" fill="#B99B75"/>
     <ellipse cx="45" cy="57" rx="17" ry="19" fill="#F8E9C9"/><ellipse cx="75" cy="57" rx="17" ry="19" fill="#F8E9C9"/>
@@ -18,7 +18,7 @@ const AVATARS = [
     <path d="M17 92h25l-4 8H21z" fill="#D5D0C5"/><path d="M25 88v-8h9v8" fill="#B9C7CC"/>
     <path d="M17 76q-9-8-3-16M103 76q9-8 3-16" fill="none" stroke="#B8B8B8" stroke-width="4"/>
   `, '<g class="sa-steam" fill="none" stroke="#D5E0E0" stroke-width="3" stroke-linecap="round"><path d="M16 58q-8-8 0-15q8-7 0-14M104 58q8-8 0-15q-8-7 0-14"/></g>') },
-  { id:'opa-ratte', name:'Opa Ratte', tier:'selten', price:30, animal:'Ratte', motion:'rock', art: () => shell(`
+  { id:'opa-ratte', name:'Opa Ratte', tier:'selten', price:60, animal:'Ratte', motion:'rock', art: () => shell(`
     <path d="M29 52Q4 29 12 16Q32 9 43 43M91 52Q116 29 108 16Q88 9 77 43" fill="#E7A6B4"/>
     <ellipse cx="60" cy="67" rx="34" ry="40" fill="#9D98A8"/>
     <path d="M38 56q10-9 19 0M65 56q10-9 19 0" fill="none" stroke="#2A2420" stroke-width="4"/>
@@ -27,7 +27,7 @@ const AVATARS = [
     <path d="M83 65l19 4v16l-19-4z" fill="#E7C84C"/><path d="M88 70l8 2M88 75l8 2" stroke="#554C48" stroke-width="1.5"/>
     <g class="sa-low"><path d="M24 105l5-29 6 1-1 28M29 104h9" fill="none" stroke="#805B3D" stroke-width="5"/></g>
   `, '<g class="sa-hearing" fill="none" stroke="#F3D36A" stroke-width="2"><path d="M99 52q9-6 13 2M101 57q6-3 9 2"/></g>') },
-  { id:'business-huhn', name:'Gestresstes Business-Huhn', tier:'selten', price:30, animal:'Huhn', motion:'shake', art: () => shell(`
+  { id:'business-huhn', name:'Gestresstes Business-Huhn', tier:'selten', price:60, animal:'Huhn', motion:'shake', art: () => shell(`
     <path d="M42 30q-9-19 3-22q7 0 9 14q8-17 17-10q7 7-3 20" fill="#E64B3B"/>
     <ellipse cx="60" cy="65" rx="34" ry="39" fill="#FFF1D5"/>
     <path d="M39 56l17 4M81 56l-17 4" stroke="#2A2420" stroke-width="4"/>
@@ -38,7 +38,7 @@ const AVATARS = [
     <path d="M83 26q9-12 14 0q-8 2-8 10" fill="none" stroke="#73B9D9" stroke-width="3"/>
     <path d="M16 20l8 5M19 13l7 1M100 18l-5 7" stroke="#E6A13C" stroke-width="3"/>
   `, '<g class="sa-sweat" fill="#79C9E8"><path d="M99 39q-7 10 0 12q7-2 0-12z"/></g>') },
-  { id:'spar-schwein', name:'Spar-Schwein', tier:'selten', price:30, animal:'Schwein', motion:'coin', art: () => shell(`
+  { id:'spar-schwein', name:'Spar-Schwein', tier:'selten', price:60, animal:'Schwein', motion:'coin', art: () => shell(`
     <path d="M31 40L24 17 46 29M89 40l7-23-22 12" fill="#F4A7B8"/>
     <ellipse cx="60" cy="67" rx="38" ry="39" fill="#F6B7C5"/>
     <path d="M34 55h52" stroke="#2A2420" stroke-width="4"/>
@@ -49,7 +49,7 @@ const AVATARS = [
     <path d="M47 31h26" stroke="#2A2420" stroke-width="4"/>
     <path d="M60 23v-7" stroke="#D99B24" stroke-width="4"/>
   `, '<g class="sa-coins" fill="#F7C84B" stroke="#8C5A13" stroke-width="2"><circle cx="96" cy="23" r="8"/><path d="M93 23h6M96 20v6" stroke="#8C5A13"/></g>') },
-  { id:'boersen-gauner', name:'Börsen-Gauner', tier:'episch', price:40, animal:'Fuchs', motion:'grin', art: () => shell(`
+  { id:'boersen-gauner', name:'Börsen-Gauner', tier:'episch', price:90, animal:'Fuchs', motion:'grin', art: () => shell(`
     <path d="M28 46L18 13 47 31M92 46l10-33-29 18" fill="#C8793C"/>
     <path d="M30 46q30-29 60 0v34q-30 37-60 0z" fill="#D98A49"/>
     <path d="M39 59q8-10 16 0M65 59q8-10 16 0" fill="none" stroke="#2A2420" stroke-width="3"/>
@@ -60,7 +60,7 @@ const AVATARS = [
     <rect x="5" y="80" width="27" height="30" rx="4" fill="#70462D"/><path d="M10 88h17M10 95h17" stroke="#E9C15D" stroke-width="3"/>
     <path d="M15 74l-7-9M103 74l7-9" stroke="#5FA86B" stroke-width="3"/>
   `, '<g class="sa-notes" fill="#76B96E" stroke="#326A3C" stroke-width="1.5"><path d="M7 29l15-5 4 13-15 5zM91 15l16 3-2 13-16-3z"/></g>') },
-  { id:'disco-kuh', name:'Disco-Kuh', tier:'episch', price:40, animal:'Kuh', motion:'dance', art: () => shell(`
+  { id:'disco-kuh', name:'Disco-Kuh', tier:'episch', price:90, animal:'Kuh', motion:'dance', art: () => shell(`
     <path d="M30 45q-16-18-8-27q15-5 28 17M90 45q16-18 8-27q-15-5-28 17" fill="#FFFDF5"/>
     <path d="M30 47q30-26 60 0v37q-30 32-60 0z" fill="#FFFDF5"/>
     <path d="M35 49q-4-18 14-16q11 10-1 20zM76 66q17-8 14 11q-12 14-20 2z" fill="#302D2C"/>
@@ -70,7 +70,7 @@ const AVATARS = [
     <circle cx="60" cy="20" r="17" fill="#5C3D84"/><path d="M45 15q15-12 30 0M45 23q15 12 30 0" fill="none" stroke="#DFA7FF" stroke-width="3"/>
     <path d="M18 38l-8-7M102 38l8-7" stroke="#F5D75B" stroke-width="3"/>
   `, '<g class="sa-lights"><path d="M18 13l5 9M101 12l-5 10M10 70l10-2M110 70l-10-2" stroke="#F4D34E" stroke-width="3" stroke-linecap="round"/></g>') },
-  { id:'raketen-esel', name:'Raketen-Esel', tier:'episch', price:40, animal:'Esel', motion:'rocket', art: () => shell(`
+  { id:'raketen-esel', name:'Raketen-Esel', tier:'episch', price:90, animal:'Esel', motion:'rocket', art: () => shell(`
     <path d="M36 43L24 5Q18 0 15 10L27 54M84 43L96 5Q102 0 105 10L93 54" fill="#9AA3AD"/>
     <path d="M31 48q29-26 58 0v36q-29 32-58 0z" fill="#AEB7C0"/>
     <path d="M35 18q25-22 50 0l-5 32H40z" fill="#80B8D8" fill-opacity=".35" stroke="#DCEBF4" stroke-width="5"/>
@@ -80,7 +80,7 @@ const AVATARS = [
     <path d="M38 94l-8 16 16-5M82 94l8 16-16-5" fill="#E65D32"/>
     <path d="M60 4v-5M12 56l-7-4M108 56l7-4" stroke="#F6D35C" stroke-width="3"/>
   `, '<g class="sa-flame"><path d="M44 106q-5 10 1 13q5-5 4-13M72 106q5 10-1 13q-5-5-4-13" fill="#F18A2D" stroke="#B74A27" stroke-width="2"/></g>') },
-  { id:'piraten-papagei', name:'Piraten-Papagei', tier:'episch', price:40, animal:'Papagei', motion:'sway', art: () => shell(`
+  { id:'piraten-papagei', name:'Piraten-Papagei', tier:'episch', price:90, animal:'Papagei', motion:'sway', art: () => shell(`
     <path d="M30 43Q15 18 36 10Q52 9 52 39M90 43Q105 18 84 10Q68 9 68 39" fill="#2E9B69"/>
     <path d="M30 43q30-25 60 0v41q-30 31-60 0z" fill="#35A978"/>
     <path d="M35 49q25-23 50 0" fill="none" stroke="#F4D44F" stroke-width="8"/>
@@ -92,7 +92,7 @@ const AVATARS = [
     <path d="M37 28q23-12 46 0" stroke="#E9C65A" stroke-width="4" fill="none"/>
     <path d="M20 96q40 20 80 0" fill="none" stroke="#7A5131" stroke-width="5"/>
   `, '<g class="sa-doubloon"><circle cx="96" cy="22" r="10" fill="#F5C84B" stroke="#8A5A12" stroke-width="2"/><path d="M93 17v10m-3-7h9" stroke="#8A5A12" stroke-width="2"/></g>') },
-  { id:'daemonenritter', name:'Dämonenritter', tier:'legendaer', price:60, animal:'Fabelwesen', motion:'flame', art: () => shell(`
+  { id:'daemonenritter', name:'Dämonenritter', tier:'legendaer', price:150, animal:'Fabelwesen', motion:'flame', art: () => shell(`
     <path d="M33 42Q7 20 23 3Q41 8 48 33M87 42Q113 20 97 3Q79 8 72 33" fill="#642D39"/>
     <path d="M30 47q30-25 60 0v41q-30 29-60 0z" fill="#4A3B49"/>
     <path d="M34 48l-8-13 17 5M86 48l8-13-17 5" fill="#A83B3B"/>
@@ -103,7 +103,7 @@ const AVATARS = [
     <path d="M60 27v-9M48 31l-9-10M72 31l9-10" stroke="#D9B45A" stroke-width="4"/>
     <path d="M17 70l10-9M103 70l-10-9" stroke="#B84536" stroke-width="4"/>
   `, '<g class="sa-embers" fill="#FF9A3C"><circle cx="17" cy="38" r="3"/><circle cx="103" cy="45" r="4"/><circle cx="22" cy="88" r="2.5"/><circle cx="98" cy="91" r="2.5"/></g>') },
-  { id:'cyborg-hahn', name:'Cyborg-Hahn', tier:'legendaer', price:60, animal:'Hahn', motion:'spark', art: () => shell(`
+  { id:'cyborg-hahn', name:'Cyborg-Hahn', tier:'legendaer', price:150, animal:'Hahn', motion:'spark', art: () => shell(`
     <path d="M40 33q-10-25 3-28q10 3 9 20q12-24 22-14q6 9-8 25" fill="#D9443C"/>
     <path d="M30 47q30-23 60 0v42q-30 29-60 0z" fill="#D9E0E6"/>
     <path d="M31 52l25 8-19 18zM89 52l-25 8 19 18z" fill="#687A8C"/>
@@ -114,7 +114,7 @@ const AVATARS = [
     <path d="M25 46l-7-8M95 46l7-8M24 80l-8 7M96 80l8 7" stroke="#42DCE8" stroke-width="3"/>
     <path d="M60 18v-9" stroke="#34E8EF" stroke-width="3"/>
   `, '<g class="sa-electric" stroke="#57F5F1" stroke-width="2.5" fill="none"><path d="M14 28l8 5-4 7M106 61l-8 5 5 6M14 91l7-5"/></g>') },
-  { id:'kuh-kaiser', name:'Kuh-Kaiser', tier:'legendaer', price:60, animal:'Kuh', motion:'royal', art: () => shell(`
+  { id:'kuh-kaiser', name:'Kuh-Kaiser', tier:'legendaer', price:150, animal:'Kuh', motion:'royal', art: () => shell(`
     <path d="M30 45q-15-20-8-29q16-3 27 23M90 45q15-20 8-29q-16-3-27 23" fill="#FFFDF5"/>
     <path d="M30 48q30-25 60 0v38q-30 32-60 0z" fill="#FFFDF5"/>
     <path d="M34 50q-5-14 11-15q12 7 2 19zM79 68q15-9 15 8q-10 13-20 3z" fill="#302D2C"/>
@@ -125,7 +125,7 @@ const AVATARS = [
     <path d="M18 105h84" stroke="#C58B25" stroke-width="5"/>
   `, '<g class="sa-crown-glint" fill="#FFF5B5"><path d="M17 16l3-8 3 8-3 8zM101 48l3-8 3 8-3 8zM13 78l3-6 3 6-3 6z"/></g>') },
   // Kult: unsere eigenen Leute (eigene Comic-Tiere)
-  { id:'bennet-verletzt', name:'Der verletzte Bennet', tier:'kult', price:50, animal:'Esel', motion:'limp', art: () => shell(`
+  { id:'bennet-verletzt', name:'Der verletzte Bennet', tier:'kult', price:120, animal:'Esel', motion:'limp', art: () => shell(`
     <path d="M38 44L26 8Q40 6 48 38M82 44l12-36q-14-2-22 30" fill="#A9A6B0"/><path d="M33 16l9 24M87 16l-9 24" stroke="#E7A6B4" stroke-width="5"/>
     <ellipse cx="60" cy="66" rx="33" ry="40" fill="#B7B4BE"/>
     <path d="M40 54q7-5 14 0M66 54q7-5 14 0" fill="none" stroke-width="3.5"/>
@@ -136,7 +136,7 @@ const AVATARS = [
     <g class="sa-low"><path d="M96 114l6-62" stroke="#8A6340" stroke-width="5"/><path d="M94 56h14" stroke="#8A6340" stroke-width="6"/>
     <path d="M12 116l8-22 12 0 6 22" fill="#B7B4BE"/><rect x="15" y="98" width="22" height="9" rx="3" fill="#FFFFFF"/><path d="M18 100l16 5M18 105l16-5" stroke="#E46A6A" stroke-width="2"/></g>
   `, '<g class="sa-ouch" fill="#FFD34E" stroke="#8A5A00" stroke-width="1.5"><path d="M30 86l3-6 3 6-3 6zM8 82l2-4 2 4-2 4z"/></g>') },
-  { id:'nico-schreit', name:'Der schreiende Nico', tier:'kult', price:50, animal:'Schwein', motion:'shout', art: () => shell(`
+  { id:'nico-schreit', name:'Der schreiende Nico', tier:'kult', price:120, animal:'Schwein', motion:'shout', art: () => shell(`
     <path d="M31 42L22 17 46 30M89 42l9-25-24 13" fill="#F09AAE"/>
     <ellipse cx="60" cy="64" rx="38" ry="40" fill="#F5A3B6"/>
     <path d="M36 44l15 7M84 44l-15 7" stroke-width="4.5"/>
@@ -145,7 +145,7 @@ const AVATARS = [
     <path d="M42 82q18-6 36 0q-2 22-18 22q-16 0-18-22z" fill="#7A1F33"/><path d="M47 98q13 7 26 0" fill="#F27C94" stroke="none"/>
     <path d="M45 83h30" stroke="#FFFFFF" stroke-width="4"/>
   `, '<g class="sa-shout" fill="none" stroke="#FF5A5A" stroke-width="4" stroke-linecap="round"><path d="M100 70q8 10 0 22M108 64q12 16 0 34M20 70q-8 10 0 22M12 64q-12 16 0 34"/></g>') },
-  { id:'alp-quasselt', name:'Der quasselnde Alp', tier:'kult', price:50, animal:'Pferd', motion:'chatter', art: () => shell(`
+  { id:'alp-quasselt', name:'Der quasselnde Alp', tier:'kult', price:120, animal:'Pferd', motion:'chatter', art: () => shell(`
     <path d="M40 40L34 14 52 32M80 40l6-26-18 18" fill="#8E5A34"/>
     <path d="M44 18q16-10 32 0q-8 10-16 8q-8 2-16-8z" fill="#3B2A22"/>
     <path d="M36 50q24-26 48 0v30q-2 26-24 26q-22 0-24-26z" fill="#A86D42"/>
@@ -155,7 +155,7 @@ const AVATARS = [
     <ellipse cx="60" cy="94" rx="11" ry="8" fill="#7A2A2A"/><path d="M52 98q8-5 16 0q-8 5-16 0z" fill="#E87A8C" stroke="none"/><path d="M50 89h20" stroke="#FFFFFF" stroke-width="3"/>
   `, '<g class="sa-chatter"><path d="M86 18h28v16h-18l-6 6v-6h-4z" fill="#FFFFFF" stroke="#2A2420" stroke-width="2"/><text x="100" y="30" font-size="9" font-weight="800" text-anchor="middle" fill="#2A2420" font-family="sans-serif">bla</text><path d="M4 30h26v14h-6v6l-6-6H4z" fill="#FFFFFF" stroke="#2A2420" stroke-width="2"/><text x="17" y="41" font-size="8" font-weight="800" text-anchor="middle" fill="#2A2420" font-family="sans-serif">bla</text></g>') },
   // v0.58: neue Charaktere (Wunschliste Alp)
-  { id:'mr-passt-schon', name:'Mr. Passt Schon', tier:'kult', price:50, animal:'Hund', motion:'grin', art: () => shell(`
+  { id:'mr-passt-schon', name:'Mr. Passt Schon', tier:'kult', price:120, animal:'Hund', motion:'grin', art: () => shell(`
     <path d="M30 44Q12 40 14 72Q26 78 34 62M90 44Q108 40 106 72Q94 78 86 62" fill="#8C5A34"/>
     <ellipse cx="60" cy="64" rx="32" ry="38" fill="#C98E58"/>
     <rect x="34" y="28" width="52" height="12" rx="6" fill="#2A2420"/><rect x="38" y="30" width="18" height="8" rx="4" fill="#6FB6E8" stroke="none"/><rect x="64" y="30" width="18" height="8" rx="4" fill="#6FB6E8" stroke="none"/>
@@ -163,7 +163,7 @@ const AVATARS = [
     <ellipse cx="60" cy="80" rx="17" ry="12" fill="#E8C49A"/><ellipse cx="60" cy="74" rx="6" ry="4.5" fill="#2A2420"/>
     <path d="M48 87q12 9 24 0" fill="none"/>
   `, '<g class="sa-notes"><path d="M84 6h32v18H96l-6 6v-6h-6z" fill="#fff" stroke="#2A2420" stroke-width="2"/><text x="100" y="19" font-size="9" font-weight="800" text-anchor="middle" fill="#2A2420" font-family="sans-serif">passt!</text></g>') },
-  { id:'mama-sports', name:'Mama Sports', tier:'selten', price:30, animal:'Pferd', motion:'dance', art: () => shell(`
+  { id:'mama-sports', name:'Mama Sports', tier:'selten', price:60, animal:'Pferd', motion:'dance', art: () => shell(`
     <path d="M40 40L34 14 52 32M80 40l6-26-18 18" fill="#B07A4E"/>
     <path d="M36 50q24-26 48 0v30q-2 26-24 26q-22 0-24-26z" fill="#C98E62"/>
     <path d="M34 36q26-12 52 0l-2 10q-24-10-48 0z" fill="#FF5C8A"/><path d="M40 38h40" stroke="#fff" stroke-width="2"/>
@@ -172,7 +172,7 @@ const AVATARS = [
     <ellipse cx="60" cy="86" rx="18" ry="14" fill="#E2B790"/><circle cx="53" cy="82" r="2.5" fill="#5A3520"/><circle cx="67" cy="82" r="2.5" fill="#5A3520"/>
     <path d="M52 92q8 6 16 0" fill="none"/>
   `, '<g class="sa-notes"><circle cx="102" cy="78" r="7" fill="#C9D3DB" stroke="#2A2420" stroke-width="2"/><path d="M95 78l-12-14" stroke="#2A2420" stroke-width="2"/><path d="M12 22l6 6M18 22l-6 6" stroke="#FF5C8A" stroke-width="3"/></g>') },
-  { id:'dumme-kuh', name:'Die dumme Kuh', tier:'legendaer', price:60, animal:'Kuh', motion:'rock', art: () => shell(`
+  { id:'dumme-kuh', name:'Die dumme Kuh', tier:'legendaer', price:150, animal:'Kuh', motion:'rock', art: () => shell(`
     <path d="M30 42q-16-22-6-30q14 4 22 26M90 42q16-22 6-30q-14 4-22 26" fill="url(#gold-glow)"/>
     <path d="M30 47q30-26 60 0v37q-30 32-60 0z" fill="#FFFDF5"/>
     <path d="M36 48q-4-16 12-15q10 9-1 18zM74 66q16-8 15 10q-12 12-20 1z" fill="#302D2C"/>
@@ -181,7 +181,7 @@ const AVATARS = [
     <path d="M52 90q8 4 16 0" fill="none"/><path d="M60 91q4 10 10 6q2-4-3-7" fill="#F27C94"/>
     <path d="M44 104h32l-4 10H48z" fill="url(#gold-glow)" stroke="#8B5B12"/>
   `, '<g class="sa-crown-glint" font-family="sans-serif" font-weight="800" fill="#FFD34E" stroke="#8B5B12" stroke-width="1"><text x="10" y="30" font-size="20">?</text><text x="100" y="24" font-size="16">?</text><text x="104" y="60" font-size="12">?</text></g>') },
-  { id:'dickes-huhn', name:'Dickes Huhn', tier:'selten', price:30, animal:'Huhn', motion:'sway', art: () => shell(`
+  { id:'dickes-huhn', name:'Dickes Huhn', tier:'selten', price:60, animal:'Huhn', motion:'sway', art: () => shell(`
     <path d="M44 26q-8-18 4-20q7 2 8 14q8-16 17-9q6 7-4 18" fill="#E64B3B"/>
     <ellipse cx="60" cy="68" rx="42" ry="40" fill="#FFF4DE"/>
     <path d="M28 52q16-8 28 0M64 52q16-8 28 0" fill="none" stroke="#4CA5D8" stroke-width="5"/>
@@ -190,7 +190,7 @@ const AVATARS = [
     <path d="M52 72l8-6 8 6-8 8z" fill="#F0A52E"/><path d="M56 86q4 5 8 0" fill="#E64B3B"/>
     <ellipse cx="60" cy="104" rx="38" ry="10" fill="#FF8A3D"/><ellipse cx="60" cy="104" rx="24" ry="5" fill="#FFF4DE"/>
   `, '<g class="sa-notes" fill="#79C9E8"><circle cx="102" cy="30" r="4"/><circle cx="110" cy="18" r="3"/><circle cx="16" cy="34" r="3"/></g>') },
-  { id:'bontje-lebkuchen', name:'Bontje Lebkuchen', tier:'selten', price:30, animal:'Lebkuchen', motion:'dance', art: () => shell(`
+  { id:'bontje-lebkuchen', name:'Bontje Lebkuchen', tier:'selten', price:60, animal:'Lebkuchen', motion:'dance', art: () => shell(`
     <circle cx="60" cy="60" r="44" fill="#B5703A"/>
     <path d="M24 60q4-30 36-36q32 6 36 36" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4 5"/>
     ${eye(46,56,5)}${eye(74,56,5)}
@@ -198,7 +198,7 @@ const AVATARS = [
     <path d="M44 78q16 14 32 0" fill="none" stroke="#fff" stroke-width="4"/>
     <circle cx="60" cy="96" r="4" fill="#E64B3B"/><circle cx="48" cy="34" r="3" fill="#5BC0EB" stroke="none"/><circle cx="74" cy="32" r="3" fill="#8BD448" stroke="none"/>
   `, '<g class="sa-notes"><path d="M100 18l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#FFD34E" stroke="#8B5B12" stroke-width="1"/></g>') },
-  { id:'schmatz-zwillinge', name:'Die schmatzenden Zwillinge', tier:'selten', price:30, animal:'Schwein', motion:'grin', art: () => shell(`
+  { id:'schmatz-zwillinge', name:'Die schmatzenden Zwillinge', tier:'selten', price:60, animal:'Schwein', motion:'grin', art: () => shell(`
     <path d="M14 46l-4-18 14 8M48 46l4-18-14 8M72 46l-4-18 14 8M106 46l4-18-14 8" fill="#F4A7B8"/>
     <ellipse cx="31" cy="66" rx="25" ry="28" fill="#F6B7C5"/><ellipse cx="89" cy="66" rx="25" ry="28" fill="#F6B7C5"/>
     ${eye(23,58,4)}${eye(39,58,4)}${eye(81,58,4)}${eye(97,58,4)}
@@ -207,7 +207,7 @@ const AVATARS = [
     <path d="M22 84q9 6 18 0q-9 4-18 0zM80 84q9 6 18 0q-9 4-18 0z" fill="#7A1F33"/>
     <circle cx="44" cy="84" r="3" fill="#E8B84F" stroke="none"/><circle cx="76" cy="86" r="2.5" fill="#E8B84F" stroke="none"/>
   `, '<g class="sa-notes" fill="#E8B84F" stroke="#8B5B12" stroke-width="1"><circle cx="10" cy="98" r="3"/><circle cx="18" cy="106" r="2"/><circle cx="108" cy="100" r="3"/><circle cx="102" cy="108" r="2"/></g>') },
-  { id:'nacht-gohan', name:'Nacht-Gohan', tier:'selten', price:30, animal:'Katze', motion:'sigh', art: () => shell(`
+  { id:'nacht-gohan', name:'Nacht-Gohan', tier:'selten', price:60, animal:'Katze', motion:'sigh', art: () => shell(`
     <path d="M28 52L24 16 50 34M92 52l4-36-26 18" fill="#4A4E57"/><path d="M30 44l-2-20 14 12M90 44l2-20-14 12" fill="#7A6F8A" stroke="none"/>
     <ellipse cx="60" cy="66" rx="36" ry="36" fill="#565B66"/>
     <ellipse cx="46" cy="60" rx="7" ry="8" fill="#FFD34E" stroke="#2A2420" stroke-width="2"/><ellipse cx="74" cy="60" rx="7" ry="8" fill="#FFD34E" stroke="#2A2420" stroke-width="2"/>
@@ -215,7 +215,7 @@ const AVATARS = [
     <path d="M56 74l4 4 4-4z" fill="#F4A7B8"/><path d="M50 82q10 6 20 0" fill="none"/>
     <path d="M22 76h18M22 82h16M80 76h18M82 82h16" stroke="#C9CCD3" stroke-width="2"/>
   `, '<g class="sa-notes"><path d="M100 14a10 10 0 1 0 8 16a8 8 0 1 1-8-16z" fill="#FFE98A" stroke="#8B5B12" stroke-width="1.5"/><path d="M14 20l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#FFF5B5"/></g>') },
-  { id:'mogli-schielt', name:'Der schielende Mogli', tier:'selten', price:30, animal:'Katze', motion:'rock', art: () => shell(`
+  { id:'mogli-schielt', name:'Der schielende Mogli', tier:'selten', price:60, animal:'Katze', motion:'rock', art: () => shell(`
     <path d="M28 52L24 16 50 34M92 52l4-36-26 18" fill="#FFFFFF"/><path d="M30 44l-2-20 14 12M90 44l2-20-14 12" fill="#F4C6D0" stroke="none"/>
     <ellipse cx="60" cy="66" rx="36" ry="36" fill="#FAFAF7"/>
     <ellipse cx="46" cy="60" rx="8" ry="9" fill="#BFE6FF" stroke="#2A2420" stroke-width="2"/><ellipse cx="74" cy="60" rx="8" ry="9" fill="#BFE6FF" stroke="#2A2420" stroke-width="2"/>
@@ -223,7 +223,7 @@ const AVATARS = [
     <path d="M56 74l4 4 4-4z" fill="#F4A7B8"/><path d="M52 82q4 4 8 0q4 4 8 0" fill="none"/>
     <path d="M22 76h18M22 82h16M80 76h18M82 82h16" stroke="#C9CCD3" stroke-width="2"/>
   `, '<g class="sa-notes" fill="none" stroke="#6FB6E8" stroke-width="2.5"><path d="M98 30q8-8 0-14q-8 6 0 14M14 30q-6-6 2-12"/></g>') },
-  { id:'dicker-gojo', name:'Der dicke Gojo', tier:'selten', price:30, animal:'Katze', motion:'grin', art: () => shell(`
+  { id:'dicker-gojo', name:'Der dicke Gojo', tier:'selten', price:60, animal:'Katze', motion:'grin', art: () => shell(`
     <path d="M26 50L24 22 46 36M94 50l2-28-22 14" fill="#E8B07A"/>
     <ellipse cx="60" cy="70" rx="46" ry="38" fill="#F0BE88"/>
     <path d="M44 34q6 8 0 14M60 32v14M76 34q-6 8 0 14" stroke="#C98A4E" stroke-width="4"/>
@@ -234,7 +234,7 @@ const AVATARS = [
     <path d="M14 76h20M16 84h18M86 76h20M86 84h18" stroke="#8A6340" stroke-width="2"/>
   `, '<g class="sa-notes"><path d="M96 12q10 0 10 8t-10 8q4-8 0-16z" fill="#F7C34D" stroke="#8B5B12" stroke-width="1.5"/><circle cx="18" cy="22" r="3" fill="#E8B84F"/><circle cx="24" cy="14" r="2" fill="#E8B84F"/></g>') },
   // v1.9 (Alp 28.11.): Klimmzug Mina, turnende Linda, quengelnde Nila
-  { id:'klimmzug-mina', name:'Klimmzug Mina', tier:'kult', price:50, animal:'Pferd', motion:'pullup', art: () => shell(`
+  { id:'klimmzug-mina', name:'Klimmzug Mina', tier:'kult', price:120, animal:'Pferd', motion:'pullup', art: () => shell(`
     <path d="M40 40L34 12 54 32M80 40l6-28-20 20" fill="#7A4A2A"/>
     <path d="M44 26q8-18 16-14q8-4 16 14q-8-6-16-4q-8-2-16 4z" fill="#2A2420"/>
     <path d="M36 50q24-28 48 0v30q-2 28-24 28q-22 0-24-28z" fill="#9A5E36"/>
@@ -243,7 +243,7 @@ const AVATARS = [
     <ellipse cx="60" cy="88" rx="19" ry="15" fill="#C48A5E"/><circle cx="53" cy="84" r="2.6" fill="#4A2A18"/><circle cx="67" cy="84" r="2.6" fill="#4A2A18"/>
     <path d="M50 94q10 5 20 0" fill="none"/><path d="M52 94l3 3M68 94l-3 3" stroke-width="2"/>
   `, '<g class="sa-notes"><path d="M100 16q4 8 0 12q-4-4 0-12z" fill="#7FD3F0" stroke="#2A2420" stroke-width="1.5"/><path d="M14 30q3 6 0 9q-3-3 0-9z" fill="#7FD3F0" stroke="#2A2420" stroke-width="1.5"/></g>') },
-  { id:'turn-linda', name:'Die turnende Linda', tier:'kult', price:50, animal:'Flamingo', motion:'dance', art: () => shell(`
+  { id:'turn-linda', name:'Die turnende Linda', tier:'kult', price:120, animal:'Flamingo', motion:'dance', art: () => shell(`
     <path d="M60 104q-20 0-20-26q0-34 26-40q22-4 26 18" fill="none" stroke="#F58AB0" stroke-width="16"/>
     <path d="M60 104q-20 0-20-26q0-34 26-40q22-4 26 18" fill="none" stroke-width="3" opacity="0"/>
     <ellipse cx="72" cy="44" rx="22" ry="20" fill="#F7A1C1"/>
@@ -252,7 +252,7 @@ const AVATARS = [
     <path d="M52 30q4-14 14-10q-6 2-6 10" fill="#FF5C8A"/><circle cx="60" cy="26" r="4" fill="#F5E642"/>
     <ellipse cx="62" cy="52" rx="5" ry="3" fill="#FF7AA8" stroke="none"/>
   `, '<g class="sa-notes"><path d="M12 30q10-14 20 0t20 0" fill="none" stroke="#FF5C8A" stroke-width="3" stroke-linecap="round"/></g>') },
-  { id:'quengel-nila', name:'Die quengelnde Nila', tier:'kult', price:50, animal:'Schildkröte', motion:'whine', art: () => shell(`
+  { id:'quengel-nila', name:'Die quengelnde Nila', tier:'kult', price:120, animal:'Schildkröte', motion:'whine', art: () => shell(`
     <ellipse cx="60" cy="68" rx="38" ry="36" fill="#8FCB6B"/>
     <path d="M30 46q30-26 60 0" fill="none" stroke="#5E9A44" stroke-width="3"/>
     <path d="M40 30q8-10 14-2M80 30q-8-10-14-2" fill="none" stroke-width="2.5"/>

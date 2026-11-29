@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.1.1', date: '29.11.', items: ['🛒 Jedes Kisten-Set ist jetzt kaufbar – du zahlst nur die Teile, die dir noch fehlen', '💰 Neue Preise: Avatare 60–150, Set-Teile 50–350 je nach Seltenheit', '🎉 Partyhut und Holzfäller-Hemd kommen jetzt öfter aus der Kiste'] },
   { v: '2.1.0', date: '29.11.', items: ['🏁 Drei neue Figuren in der Kuh-Kiste: Rennfahrer-Maus, Ziege Bergsteigerin, Frosch-DJ – mit eigenem Set-Effekt, auch als ganzes Set kaufbar', '🛴 Neue Beine: Rennauto, Bobbycar, Einrad', '🃏 „Nur noch 5 Karten!“ – danach zählt der Stapel sichtbar runter', '👆 Kuh-Kiste antippen überspringt die Animation'] },
   { v: '2.0.4', date: '29.11.', items: ['😇 Jeder Kopf aus der Kuh-Kiste ist jetzt ein eigenes Tier – z. B. Papagei mit Heiligenschein, Fuchs mit Teufelshörnern'] },
   { v: '2.0.3', date: '29.11.', items: ['🛡️ Einspruch: antippen und einstellen, ab welchem Tierwert er genutzt wird', '👆 Mitspieler antippen zeigt sofort seine Tiere – Aktionen jetzt über deine eigene Figur', '🐮 Shop: Teile auf vielen verschiedenen Tieren statt nur auf deiner Figur'] },

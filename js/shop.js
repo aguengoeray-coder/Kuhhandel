@@ -1,4 +1,4 @@
-import { SLOTS, RARITIES, BOX_ITEMS, BOX_PRICE, PITY_LEGEND, PITY_EPIC, itemInfo, ownedParts, fullOutfit, setOf, SET_FX, partName, BOX_SETS, boxSetOf, boxSetProgress, boxSetParts, dingArt } from './outfits.js';
+import { SLOTS, RARITIES, BOX_ITEMS, BOX_PRICE, PITY_LEGEND, PITY_EPIC, itemInfo, ownedParts, fullOutfit, setOf, SET_FX, partName, BOX_SETS, setPrice, boxSetOf, boxSetProgress, boxSetParts, dingArt } from './outfits.js';
 import { snapScroll, restoreScroll } from './keepscroll.js';
 import { SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS, shopAvatarFull } from './shopavatars.js';
 
@@ -197,7 +197,7 @@ export function renderShop(root, ctx) {
       return '<div class="wd-setrow' + (full ? ' full' : '') + (wearing(x) ? ' on' : '') + '"><span class="sr-fig">' + shopAvatarFull(base, 'still', o) + '</span>' +
         '<span class="sr-txt"><b>' + esc(x.name) + '</b><small><span class="sr-dots">' + x.parts.map((p) => '<i class="' + (x.have.includes(p) ? 'ok' : '') + '"></i>').join('') + '</span>' + (full ? 'Komplett · ✨ ' + esc(SET_FX[x.id].name) : x.have.length + ' von 3 · ' + (x.kind === 'avatar' ? '🛒 Shop' : '📦 Kiste')) + '</small></span>' +
         '<span class="sr-acts">' + (full ? '<button class="sr-btn fxb' + (draft.fx === x.id ? ' on' : '') + '" data-setfx="' + esc(x.id) + '" title="Nur den Hintergrund-Effekt – zu jedem Outfit tragen">' + (draft.fx === x.id ? '✨ Effekt an' : '✨ Nur Effekt') + '</button>' : '') +
-        (!full && x.kind === 'kiste' && BOX_SETS[x.id]?.price ? '<button class="sr-btn buy" data-buyset="' + esc(x.id) + '" ' + (busy ? 'disabled' : '') + ' title="Alle fehlenden Teile sofort">🛒 ' + BOX_SETS[x.id].price + ' ' + DUB + '</button>' : '') + // v2.1: neue Sets komplett kaufbar
+        (!full && x.kind === 'kiste' && setPrice(x.id, inventory) ? '<button class="sr-btn buy" data-buyset="' + esc(x.id) + '" ' + (busy ? 'disabled' : '') + ' title="Nur die fehlenden Teile sofort kaufen">🛒 ' + setPrice(x.id, inventory) + ' ' + DUB + '</button>' : '') + // v2.1.1: jedes Set kaufbar, man zahlt nur, was fehlt
         '<button class="sr-btn' + (full ? ' go' : '') + '" data-wearset="' + esc(x.id) + '">' + (wearing(x) ? '✓ Trägst du' : full ? 'Anziehen' : 'Anprobieren') + '</button></span></div>'; }).join('') + '</div>';
   };
   // v1.0 Schmiede-Leiste: 2 Gegenstände gleicher Seltenheit → 1 Gegenstand der nächsten Seltenheit
@@ -378,10 +378,10 @@ export function renderShop(root, ctx) {
       try { await ctx.giftItem(b.dataset.giftto, id); const c = ctx.invCount || (ctx.invCount = {}); c[id] = Math.max(1, (c[id] || 2) - 1); notice = '🎁 ' + (BOX_ITEMS[id]?.name || '') + ' verschenkt an ' + b.textContent + '!'; noticeKind = 'success'; giftPick = null; }
       catch (e) { notice = (e && e.message) || 'Verschenken hat nicht geklappt.'; noticeKind = 'error'; }
       busy = false; render(); }));
-    root.querySelectorAll('[data-buyset]').forEach((b) => b.addEventListener('click', async () => { if (busy) return; const id = b.dataset.buyset; const set = BOX_SETS[id];
-      if (balance < set.price) { notice = 'Dafür brauchst du ' + set.price + ' ' + DUB + '.'; noticeKind = 'error'; return render(); }
+    root.querySelectorAll('[data-buyset]').forEach((b) => b.addEventListener('click', async () => { if (busy) return; const id = b.dataset.buyset; const set = BOX_SETS[id]; const pr = setPrice(id, inventory) || 0;
+      if (balance < pr) { notice = 'Dafür brauchst du ' + pr + ' ' + DUB + '.'; noticeKind = 'error'; return render(); }
       busy = true; render();
-      try { const r = await ctx.buySet(id); balance = r && r.balance != null ? r.balance : balance - set.price; boxSetParts(id).forEach((p) => inventory.add(p)); notice = set.icon + ' ' + set.name + ' komplett gekauft!'; noticeKind = 'success'; }
+      try { const r = await ctx.buySet(id); balance = r && r.balance != null ? r.balance : balance - pr; boxSetParts(id).forEach((p) => inventory.add(p)); notice = set.icon + ' ' + set.name + ' komplett gekauft!'; noticeKind = 'success'; }
       catch (e) { notice = (e && e.message) || 'Kaufen hat nicht geklappt.'; noticeKind = 'error'; }
       busy = false; render(); }));
     root.querySelectorAll('[data-book]').forEach((b) => b.addEventListener('click', async () => { if (busy) return; busy = true; render();

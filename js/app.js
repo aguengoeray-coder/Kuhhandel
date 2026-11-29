@@ -13,13 +13,13 @@ import { haptic } from './haptics.js';
 import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES } from './shop.js';
 import { WHATS_NEW } from './whatsnew.js';
 import { shopAvatar, shopAvatarFull, SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS } from './shopavatars.js';
-import { BOX_ITEMS, RARITIES, BOX_PRICE, BOX_SETS, boxSetParts, setOf, fullOutfit } from './outfits.js';
+import { BOX_ITEMS, RARITIES, BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit } from './outfits.js';
 // v1.3 Startseite: Set-Name nur, wenn man das Set komplett trägt – sonst der eigene Name
 function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {})); return st ? (BOX_SETS[st]?.name || SHOP_AVATARS.find((x) => x.id === st)?.name || me?.name || '') : (me?.name || a.name); }
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.1.0';
+export const APP_VERSION = '2.1.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1404,7 +1404,7 @@ async function openShop(startTab, only) {
     async buySet(id) {
       let res = null;
       if (!DEMO) { const { data, error } = await sb.rpc('shop_buy_set', { p_set: id }); if (error) throw err(error, 'Kaufen hat nicht geklappt.'); res = data; }
-      else { const pr = BOX_SETS[id]?.price || 0; if (shopMe.balance < pr) throw new Error('Dafür reichen deine Dublonen noch nicht.'); shopMe.balance -= pr; res = { set: id, price: pr, balance: shopMe.balance }; }
+      else { const pr = setPrice(id, shopMe.inventory) || 0; if (shopMe.balance < pr) throw new Error('Dafür reichen deine Dublonen noch nicht.'); shopMe.balance -= pr; res = { set: id, price: pr, balance: shopMe.balance }; }
       const parts = boxSetParts(id); const cnt = (shopMe.invCount = shopMe.invCount || {}); parts.forEach((p) => { cnt[p] = Math.max(1, cnt[p] || 0); });
       if (res && res.balance != null) shopMe.balance = res.balance;
       return res;
