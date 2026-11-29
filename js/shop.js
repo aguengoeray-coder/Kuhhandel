@@ -1,5 +1,6 @@
 import { SLOTS, RARITIES, BOX_ITEMS, BOX_PRICE, PITY_LEGEND, PITY_EPIC, itemInfo, ownedParts, fullOutfit, setOf, SET_FX, partName, BOX_SETS, setPrice, boxSetOf, boxSetProgress, boxSetParts, dingArt } from './outfits.js';
 import { snapScroll, restoreScroll } from './keepscroll.js';
+import { SHOP_DESIGNS } from './theme.js';
 import { SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS, shopAvatarFull } from './shopavatars.js';
 
 export const SHOP_SAYINGS = [
@@ -162,6 +163,21 @@ export function renderShop(root, ctx) {
   const bookStat = () => { const all = Object.keys(BOX_ITEMS).filter((id) => !BOX_ITEMS[id].forge); const have = all.filter((id) => inventory.has(id)).length; return { have, all: all.length, pct: Math.floor(have * 100 / all.length) }; };
   const bookBtn = () => { const b = bookStat(); const got = new Set(typeof ctx.bookClaimed === 'function' ? ctx.bookClaimed() : []); const ready = BOOK.some(([l]) => b.pct >= l && !got.has(l));
     return '<button class="kiste-book' + (ready ? ' ready' : '') + '" data-kview="book"><span>📖 Sammelbuch</span><b>' + b.have + ' / ' + b.all + '</b><i class="kb-bar"><i style="width:' + b.pct + '%"></i></i>' + (ready ? '<em>🎁 Belohnung bereit!</em>' : '<small>Alle Teile ansehen · Belohnungen</small>') + '</button>'; };
+  // v2.1.4 (Alp): Spielfeld-Designs im Shop – Bild-Designs kaufen, eigene direkt benutzen
+  const hasDesign = (d) => owned.has(d.id) || inventory.has(d.id);
+  const designCard = (d) => { const mine = hasDesign(d); const on = typeof ctx.activeDesign === 'function' && ctx.activeDesign() === d.design;
+    return '<div class="dz-card' + (on ? ' on' : '') + (d.rarity ? ' r-' + d.rarity : '') + '">' +
+      '<div class="dz-prev" style="background:' + (d.pat === 'none' ? '' : esc(d.pat) + ',') + ' ' + d.color + '"><i class="dz-back" style="background:' + d.back + '"></i><i class="dz-back b2" style="background:' + d.back + '"></i><b class="dz-card-face">' + itemThumbAnimal() + '</b>' + (d.price ? '' : '<em class="dz-tag">' + esc(RARITIES[d.rarity]?.name || 'Kiste') + '</em>') + '</div>' +
+      '<div class="dz-txt"><b>' + esc(d.name) + '</b>' + (d.desc ? '<small>' + esc(d.desc) + '</small>' : '') + '</div>' +
+      (on ? '<span class="shop-action shop-active">✓ Dein Spielfeld</span>'
+        : mine ? '<button class="shop-action shop-select" data-usedesign="' + esc(d.design) + '">Benutzen</button>'
+        : d.price ? '<button class="shop-action shop-buy" data-buy="' + esc(d.id) + '" ' + (balance < d.price || busy ? 'disabled' : '') + '>Kaufen · ' + d.price + ' ' + DUB + '</button>'
+        : '<span class="shop-action dz-kiste">📦 Nur aus der Kuh-Kiste</span>') + '</div>'; };
+  const itemThumbAnimal = () => '<svg viewBox="0 0 20 28"><rect width="20" height="28" rx="3" fill="#FBF6EA"/><text x="10" y="19" text-anchor="middle" font-size="13">🐄</text></svg>';
+  const designsTab = () => { const buy = SHOP_DESIGNS.filter((d) => d.price), box = SHOP_DESIGNS.filter((d) => !d.price);
+    return '<div class="dz-wrap"><h3 class="shop-row-h">🎨 Neue Spielfelder <small>' + buy.filter(hasDesign).length + '/' + buy.length + '</small></h3><div class="dz-grid">' + buy.map(designCard).join('') + '</div>' +
+      '<h3 class="shop-row-h">📦 Aus der Kuh-Kiste <small>' + box.filter(hasDesign).length + '/' + box.length + '</small></h3><div class="dz-grid">' + box.map(designCard).join('') + '</div>' +
+      '<p class="shop-hint">Designs gelten nur auf deinem Gerät – jeder sieht sein eigenes Spielfeld. Wechseln jederzeit unter ☰ → Aussehen.</p></div>'; };
   const kisteTab = () => {
     if (kView === 'book') return '<div class="kiste-bookview"><button class="kb-back" data-kview="box">← Zur Kiste</button>' + bookHtml() + '</div>';
     const r = box.res; const info = r ? itemInfo(r.item) : null;
@@ -354,13 +370,14 @@ export function renderShop(root, ctx) {
           '<button role="tab" data-tab="avatare" class="' + (tab === 'avatare' ? 'on' : '') + '">🐮 Avatare <small>' + nAv + '/' + AVATARS.length + '</small></button>' +
           '<button role="tab" data-tab="garderobe" class="' + (tab === 'garderobe' ? 'on' : '') + '">👕 Anziehen</button>' +
           '<button role="tab" data-tab="sprueche" class="' + (tab === 'sprueche' || tab === 'emotes' ? 'on' : '') + '">💬 Sprüche & Emotes</button>' +
+          '<button role="tab" data-tab="designs" class="' + (tab === 'designs' ? 'on' : '') + '">🎨 Designs</button>' +
         '</nav>') +
         '<button class="shop-balance" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<strong>' + new Intl.NumberFormat('de-DE').format(balance) + '</strong><i class="dub-i">i</i></button>' +
         '<button class="shop-close" data-close aria-label="Shop schließen">×</button></header>' +
         (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+2</b></li><li>🐄 Jedes Quartett <b>+5</b> (bis +25)</li><li>🏆 Sieg <b>+10</b></li><li>🎁 Jeden Tag 1 Kuh-Kiste gratis</li><li>📖 Sammelbuch: Belohnungen bei 25/50/75/100 %</li><li>♻️ Doppelte aus der Kiste: 5–50 zurück</li></ul></div>' : '') +
         (notice?'<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>':'') +
         '<div class="shop-content">' +
-          (only ? garderobeTab() : tab === 'kiste' ? kisteTab() : tab === 'garderobe' ? garderobeTab() : tab === 'emotes'
+          (only ? garderobeTab() : tab === 'kiste' ? kisteTab() : tab === 'garderobe' ? garderobeTab() : tab === 'designs' ? designsTab() : tab === 'emotes'
             ? subTabs() + '<div class="shop-grid shop-emote-grid">' + SHOP_EMOTES.map(emoteCard).join('') + '</div>' +
               '<p class="shop-hint">Im Spiel: auf deine Figur tippen → 💬 → Emote auswählen.</p>'
             : tab === 'avatare'
@@ -379,6 +396,7 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('.thumb-fig.slot-ding svg').forEach((svg) => { try { const g = svg.querySelector('.sa-ding'); const b = g && g.getBBox(); if (!b || !b.width) return; const m = Math.max(b.width, b.height) * 0.12 + 3; const w = Math.max(b.width, b.height * 0.75) + 2 * m; const h = Math.max(b.height, b.width / 1.1) + 2 * m; svg.setAttribute('viewBox', [b.x + b.width / 2 - w / 2, b.y + b.height / 2 - h / 2, w, h].map((x) => x.toFixed(1)).join(' ')); } catch { /* ohne Layout (Test) egal */ } });
     root.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; notice = ''; if (tab === 'kiste') kView = 'box'; render(); }));
     root.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => buy(b.dataset.buy)));
+    root.querySelectorAll('[data-usedesign]').forEach((b) => b.addEventListener('click', () => { if (typeof ctx.useDesign === 'function') ctx.useDesign(b.dataset.usedesign.replace(/^design-/, '')); notice = 'Spielfeld gewechselt ✓'; noticeKind = 'success'; render(); }));
     root.querySelectorAll('[data-free]').forEach(b => b.addEventListener('click', () => claim(b.dataset.free)));
     root.querySelectorAll('[data-select]').forEach(b => b.addEventListener('click', () => select(b.dataset.select)));
     root.querySelectorAll('[data-openbox]').forEach((b) => b.addEventListener('click', openBox));
@@ -424,13 +442,12 @@ export function renderShop(root, ctx) {
       if (it.slot === 'design') { tab = 'garderobe'; return render(); } tab = 'garderobe'; slot = it.slot; draft = { ...draft, [it.slot]: id }; infoId = id; render(); }));
     root.querySelector('[data-fullshop]')?.addEventListener('click', () => { only = null; tab = 'kiste'; render(); });
     root.querySelectorAll('[data-wear]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.wear; const sl = itemInfo(id).slot; draft = { ...outfit, [sl]: id }; slot = sl; box = { st: 'idle', res: null }; saveOutfit().then(() => { if (noticeKind !== 'success') return; notice = '✅ ' + (itemInfo(id)?.name || 'Teil') + ' angezogen – weiter geht’s!'; noticeKind = 'success'; render(); }); })); // v1.9.2 (Alp): im Hintergrund anziehen, im Shop bleiben
-    root.querySelectorAll('[data-usedesign]').forEach((b) => b.addEventListener('click', () => { if (typeof ctx.useDesign === 'function') ctx.useDesign(b.dataset.usedesign.replace(/^design-/, '')); notice = 'Spielfeld gewechselt.'; noticeKind = 'success'; render(); }));
     root.querySelector('[data-customform]')?.addEventListener('submit', (e) => { e.preventDefault(); saveCustom(e.target.querySelector('input').value); });
   }
 
   async function buy(id) {
     if (busy || owned.has(id)) return;
-    const item = [...AVATARS,...SHOP_SAYINGS,...SHOP_EMOTES,SHOP_CUSTOM].find(x => x.id === id);
+    const item = [...AVATARS,...SHOP_SAYINGS,...SHOP_EMOTES,SHOP_CUSTOM,...SHOP_DESIGNS.filter((d) => d.price)].find(x => x.id === id);
     if (!item) return;
     if (balance < item.price) { notice='Dafür reichen deine Dublonen noch nicht.'; noticeKind='error'; render(); return; }
     busy=true; notice=''; render();
@@ -439,6 +456,7 @@ export function renderShop(root, ctx) {
       owned.add(id);
       balance = Number.isFinite(Number(result?.balance)) ? Number(result.balance) : balance-item.price;
       notice = 'Gekauft! 🎉'; noticeKind='success';
+      const dz = SHOP_DESIGNS.find((d) => d.id === id); if (dz && typeof ctx.useDesign === 'function') { ctx.useDesign(dz.design); notice = 'Gekauft – „' + dz.name + '“ ist jetzt dein Spielfeld! 🎉'; } // v2.1.4
     } catch (e) { notice=e?.message || 'Der Kauf konnte nicht abgeschlossen werden.'; noticeKind='error'; }
     finally { busy=false; render(); }
   }
