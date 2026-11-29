@@ -3,7 +3,7 @@ import {
   ANIMAL_BY_ID, possibleTrades, drawForAuction, bid, passAuction, closeAuction, buyPrice,
   pay, startTrade, acceptTrade, counterTrade, ANIMALS, RAT, scoreFor, kursValue,
   ratCurrent, ratLay, ratTake, isTeams, teamPool, teamOf, buzz, rpsPick, RPS, specialDecide, specialStage, specialNumber, specialResult, chooseBlock,
-  isDuo, divideLook, divideChoose, divideTimeout, duoPass, isMoneyCard, isSpecialCard, specialAnimal, moneyValue,
+  isDuo, startPick, startTimeout, divideLook, divideChoose, divideTimeout, duoPass, isMoneyCard, isSpecialCard, specialAnimal, moneyValue,
 } from '../src/engine.js';
 
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -18,6 +18,12 @@ const randomCards = (money, n, rand) => {
 export function botStep(s, bots, now, rand = Math.random) {
   const isBot = (id) => bots.includes(id);
   const P = (id) => s.players.find((p) => p.id === id);
+  // v2.0 Start-Schnick-Schnack-Schnuck: Test-Spieler wählen nach kurzer Bedenkzeit; Zeit um → automatisch
+  if (s.phase === 'start' && s.start) {
+    if (now >= s.start.until) return startTimeout(s, now);
+    const b = s.start.players.find((id) => isBot(id) && !s.start.picks[id]);
+    return b && now >= s.start.until - 8000 ? startPick(s, b, pick(RPS, rand), now) : null;
+  }
 
   // v0.77 Zu zweit: Aufteilen – behalten, was zur eigenen Sammlung passt (oder viel Geld ist), sonst abgeben
   if (s.phase === 'divide') {
@@ -148,6 +154,7 @@ export function botStep(s, bots, now, rand = Math.random) {
 
 // Wer muss gerade etwas tun? (für den automatischen Sichtwechsel)
 export function whoMustAct(s, now) {
+  if (s.phase === 'start' && s.start) return s.start.players.find((id) => !s.start.picks[id]) || null;
   if (s.phase === 'turn') return s.players[s.turn].id;
   if (s.phase === 'payment') return s.payment.payer;
   if (s.phase === 'trade') return s.trade.target;

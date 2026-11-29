@@ -248,8 +248,9 @@ export function renderShop(root, ctx) {
       '<div class="wd-right"><nav class="wd-slots">' + [{ id: 'sets', name: 'Sets', icon: '✨' }, ...SLOTS, { id: 'book', name: 'Sammelbuch', icon: '📖' }].map((x) => '<button class="' + (slot === x.id ? 'on' : '') + '" data-slot="' + x.id + '">' + x.icon + ' ' + x.name + '</button>').join('') + '</nav>' +
       (slot === 'sets' ? setsListHtml(mine) : slot === 'book' ? bookHtml() :
       (slot === 'ding' && forge ? forgeBar() : '') +
-      '<div class="wd-filter"><button class="' + (onlyMine ? 'on' : '') + '" data-onlymine="1">Nur meine</button><button class="' + (!onlyMine ? 'on' : '') + '" data-onlymine="0">Alle' + (nLocked ? ' (+' + nLocked + ' 🔒)' : '') + '</button>' + (slot === 'ding' && !forge ? '<button class="wd-forge" data-forge="on">⚒️ Schmieden</button>' : '') + '</div>' +
-      '<div class="wd-grid">' + (slot === 'ding' || draft[slot] ? '<button class="wd-cell none' + (!draft[slot] ? ' on' : '') + '" data-part="">' + (slot === 'ding' ? '✋ Nichts' : '↺ Vom Avatar') + '</button>' : '') +
+      (slot === 'ding' && forge ? '' : '<div class="wd-filter"><button class="' + (onlyMine ? 'on' : '') + '" data-onlymine="1">Nur meine</button><button class="' + (!onlyMine ? 'on' : '') + '" data-onlymine="0">Alle' + (nLocked ? ' (+' + nLocked + ' 🔒)' : '') + '</button>' + (slot === 'ding' && !forge ? '<button class="wd-forge" data-forge="on">⚒️ Schmieden</button>' : '') + '</div>') + // v2.0: beim Schmieden ohne Filterzeile – mehr Platz für die Auswahl
+
+      '<div class="wd-grid' + (forge ? ' forging' : '') + '">' + (!forge && (slot === 'ding' || draft[slot]) ? '<button class="wd-cell none' + (!draft[slot] ? ' on' : '') + '" data-part="">' + (slot === 'ding' ? '✋ Nichts' : '↺ Vom Avatar') + '</button>' : '') +
       list.map((id) => cell(id, false)).join('') + locked.map((id) => cell(id, true)).join('') + '</div>' +
       '') + '</div></div>';
   };

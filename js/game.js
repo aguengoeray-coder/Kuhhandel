@@ -8,7 +8,7 @@ import {
   RAT, RAT_COUNT, SPECIAL_VALUE, awards, SPECIAL_TICK_MS, SPECIAL_FROM, BATZEN_SHOW_MS, scoreFor,
   isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets,
   ratCurrent, ratLay, ratTake, buzz, rpsPick, specialDecide, specialStage, specialNumber, specialResult, specialDecideAt, chooseBlock, waitAuction, waitExtraMs, tradeWait, divideWait, batzenStage, showBatzen,
-  isDuo, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
+  isDuo, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
   streakLevel,
 } from '../src/engine.js';
 import { art, STAR } from './animals.js';
@@ -1154,6 +1154,22 @@ export function renderGame(root, ctx) {
     H.ratTake = () => ctx.act((s) => ratTake(s, meId));
   }
 
+  // ----- v2.0 Spielstart: Schnick-Schnack-Schnuck, wer anfängt -----
+  if (state.phase === 'start' && v.start) {
+    const r = v.start; const tnow = ctx.now(); const left = Math.max(0, Math.ceil((r.until - tnow) / 1000));
+    if (tnow >= r.until) { if (!local.startTo || local.startTo !== r.until) { local.startTo = r.until; setTimeout(() => ctx.act((s) => startTimeout(s, ctx.now())), 50); } }
+    else wakeLocal(Date.now() + Math.min(1000, r.until - tnow + 30));
+    const inIt = r.players.includes(meId); const picked = r.picks[meId];
+    const last = r.last ? `<div class="rpslast">Runde ${r.last.round}: ${Object.entries(r.last.picks).map(([id, c]) => `${esc(id === meId ? 'Du' : nameOf(id))} ${RPS_ICON[c]}`).join(' · ')} → nochmal!</div>` : '';
+    aucBanner = 'Wer fängt an?';
+    aucCenter = `<div class="auc startrps"><div class="srps-h">✊✌️✋ Schnick-Schnack-Schnuck</div><div class="srps-sub">Der Sieger fängt an${r.round > 1 ? ` · Runde ${r.round}` : ''} · noch <b>${left}</b> s</div>
+      <div class="srps-ppl">${r.players.map((id) => `<span class="${r.picks[id] ? 'done' : ''}">${esc(id === meId ? 'Du' : nameOf(id))} ${r.picks[id] ? '✓' : '…'}</span>`).join('')}</div>${last}</div>`;
+    if (inIt && !picked) aucLeft = `<div class="lhead">Wähle!</div><div class="rpsgrid">${RPS.map((c) => `<button type="button" class="rpsbtn" data-a="startRps" data-v="${c}"><b>${RPS_ICON[c]}</b><small>${RPS_NAME[c]}</small></button>`).join('')}</div>`;
+    else if (inIt) aucLeft = `<div class="ldecide">Du hast ${RPS_ICON[picked]} gewählt.<br>Warte auf die anderen …</div>`;
+    else aucLeft = `<div class="ldecide">${r.players.map((id) => esc(nameOf(id))).join(' und ')} spielen noch …</div>`;
+    H.startRps = (c) => { haptic('tap', ctx.vibe !== false); ctx.act((s) => startPick(s, meId, c, ctx.now())); };
+  }
+
   // ----- Spezialkarte: Buzzer-Countdown, Schnick-Schnack-Schnuck, Entscheidung -----
   if (state.phase === 'special') {
     const sp = v.special;
@@ -2272,13 +2288,15 @@ export function renderGame(root, ctx) {
 
   // Schnick-Schnack-Schnuck: 1,5 s Hände schütteln, dann 4 s Ergebnis – auch wenn es schon weitergeht
   const RPS_MS = 5500;
+  { const le3 = v.lastEvent; const sig3 = le3?.type === 'startrps' ? JSON.stringify(le3) : null; // v2.0 Start-Schnick-Schnack-Schnuck zeigen
+    if (sig3 && local.rpsSig !== sig3) { local.rpsSig = sig3; if (fresh) { local.rpsShow = { ev: JSON.parse(sig3), at: Date.now() }; sounds.push('rps'); } } }
   if (local.rpsShow) {
     const el = Date.now() - local.rpsShow.at;
     if (el < RPS_MS) {
       const le2 = local.rpsShow.ev;
       const names = Object.keys(le2.picks);
       const nm = (id) => esc(id === meId ? 'Du' : nameOf(id));
-      const result = le2.winners ? (le2.winners.length === 1 ? `${nm(le2.winners[0])} ${le2.winners[0] === meId ? 'gewinnst' : 'gewinnt'}!` : 'Weiter geht’s!') : 'Unentschieden – nochmal!';
+      const result = le2.type === 'startrps' && le2.winner ? `${nm(le2.winner)} ${le2.winner === meId ? 'fängst' : 'fängt'} an!` : le2.winners ? (le2.winners.length === 1 ? `${nm(le2.winners[0])} ${le2.winners[0] === meId ? 'gewinnst' : 'gewinnt'}!` : 'Weiter geht’s!') : 'Unentschieden – nochmal!';
       effects += `<div class="rpsshow v2" data-a="rpsClose" role="button" aria-live="polite" style="--el:-${el}ms">
         <div class="rpswords"><span>Schnick</span><span>Schnack</span><span>Schnuck!</span></div>
         <div class="rpshands">${names.map((id) => `<div class="rh"><div class="hand"><b class="shake">✊</b><b class="real">${RPS_ICON[le2.picks[id]]}</b></div><small>${nm(id)}</small></div>`).join('')}</div>
@@ -2347,7 +2365,7 @@ export function renderGame(root, ctx) {
     if (who.length > 1) playIntro(`rps|${v.special.revealer}|${v.special.startsAt}|${who.join(',')}`, { parts: who.map(partOf), title: 'GLEICHSTAND!', vs: 'SCHNICK! SCHNACK! SCHNUCK!', ms: 1500, fixed: true, center: `<span class="eium">bei ${mx}</span>` });
   }
   // Spielstart: alle Spieler, „Die Börse ist eröffnet!“
-  if (state.phase === 'turn' && !v.lastEvent && logNo(state) <= 2 && v.players.length >= 2) {
+  if (((state.phase === 'start' && v.start?.round === 1 && !v.start.last) || (state.phase === 'turn' && !v.lastEvent)) && logNo(state) <= 2 && v.players.length >= 2) {
     playIntro(`start|${v.players.map((p) => p.id).join(',')}|${state.log[0] || ''}`, {
       parts: v.players.map((p) => partOf(p.id)), title: isDuo(state) ? 'DUELL ZU ZWEIT!' : 'DIE BÖRSE IST ERÖFFNET!', vs: isDuo(state) ? 'VS' : 'LOS!', ms: INTRO_START_MS,
       badge: isTurbo(state) ? '⚡ Turbo' : isBoerse(state) ? '📈 Börsen-Chaos' : '',

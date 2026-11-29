@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.0.0 – Wer fängt an?, Knöpfe links/rechts, größere Knöpfe, mehr Statistik (Alp 29.11. 02:44)
+
+- [x] **Schnick-Schnack-Schnuck zu Spielbeginn** (immer, alle Spielarten): alle wählen gleichzeitig, 10 s Zeit (sonst automatisch), Gleichstand → nur die Gleichen nochmal; der Sieger fängt an.
+- [x] **Knöpfe links oder rechts** (Aussehen → „Knöpfe am Tisch“): Bieten, Buzzer, Aufdecken, Kuhhandel auf deiner Lieblingsseite, deine Figur wechselt auf die andere – geprüft in allen Phasen ohne Überlappung.
+- [x] **Größere Gebotsknöpfe**, auf dem iPad deutlich höher (mehr Platz).
+- [x] **Schmiede auf dem iPhone:** kompakte Leiste, keine Filterzeile – mehr Platz zum Auswählen.
+- [x] **Mehr Statistik:** Ø Kuhhandel-Differenz (pro gewonnenem Kuhhandel, wie oft für 0), wie oft unter Wert/umsonst bekommen, zu viel bezahlt (kein Wechselgeld), knapp verloren, Gebote.
+
 ## v1.9.2 – Spezialkarte ruhiger, Kartenzahl immer sichtbar (Alp 29.11. 02:09)
 
 - [x] **Spezialkarte startet langsamer:** „Zeig Batzen!“ 3 → 4,5 s, „Achtung“ vor dem Countdown 2 → 3 s.

@@ -147,6 +147,7 @@ export const BATZEN_WAIT_MS = 4500;           // „Zeig Batzen!“: so lange ka
 export const BATZEN_SHOW_MS = 3000;           // so lange liegen die Stapel auf dem Tisch
 export const CANTPAY_HOLD_MS = 5000;          // „Kann nicht zahlen“: so lange sehen alle die Scheine, erst danach geht es weiter
 export const RPS = ['stein', 'schere', 'papier'];
+export const START_RPS_MS = 10000; // v2.0 Bedenkzeit beim Start-Schnick-Schnack-Schnuck
 const BEATS = { stein: 'schere', schere: 'papier', papier: 'stein' };
 
 // Geldscheine im Stapel (Einstellung im Warteraum)
@@ -292,7 +293,7 @@ function moveAnimals(from, to, animal, count) {
 
 // ---------- Spielstart ----------
 
-export function createGame({ players, seed = Date.now(), settings = null }) {
+export function createGame({ players, seed = Date.now(), settings = null, startRps = false, now = 0 }) {
   if (isDuo(settings)) {
     if (!Array.isArray(players) || players.length !== DUO_PLAYERS) fail('Zu zweit heißt: genau 2 Spieler.');
     // nur Klassisch; Geldscheine ohne 0er gehören dazu (aus „Geld im Stapel“, sonst der Standard-Satz)
@@ -355,6 +356,8 @@ export function createGame({ players, seed = Date.now(), settings = null }) {
     state.hands = Object.fromEntries(state.players.map((p) => [p.id, [...Array(sh.pfaendung).fill('pfaendung'), ...Array(sh.einspruch).fill('einspruch')]]));
   }
   log(state, 'Das Spiel beginnt.');
+  // v2.0 (Alp): Schnick-Schnack-Schnuck entscheidet, wer anfängt (alle wählen gleichzeitig, 10 s, sonst zufällig)
+  if (startRps && state.players.length >= 2) { state.phase = 'start'; state.start = { players: state.players.map((p) => p.id), picks: {}, round: 1, until: now + START_RPS_MS, last: null }; }
   return state;
 }
 
@@ -942,6 +945,7 @@ export function closeAuction(prev, playerId, mode, now) {
   }
   if (!a.high) {
     auctioneer.animals[a.animal] += 1;
+    if (!a.forced) { const fs = stat(state, auctioneer.id); fs.freebies = (fs.freebies || 0) + 1; } // v2.0 umsonst bekommen
     state.lastEvent = { n: logNo(state), type: 'auction_won', animal: a.animal, buyer: auctioneer.id, amount: 0, ...(a.forced ? { forced: true } : {}) };
     log(state, a.forced ? `Niemand bietet – ${auctioneer.name} behält ${animalName(a.animal)}.` : `Niemand bietet – ${auctioneer.name} bekommt ${animalName(a.animal)} umsonst.`);
     nextTurn(state);
@@ -1012,6 +1016,7 @@ export function pay(prev, playerId, cardIndices) {
   st.buys += 1;
   if (!st.maxBuy || pm.amount > st.maxBuy.amount) st.maxBuy = { amount: pm.amount, animal: pm.animal };
   { const av = ANIMALS.find((x) => x.id === pm.animal)?.value || 0; st.spent = (st.spent || 0) + pm.amount; // v1.8 Statistik
+    if (pm.amount < av) st.cheapBuys = (st.cheapBuys || 0) + 1; // v2.0 unter Wert ersteigert
     if (av >= 250 && av - pm.amount > 0 && (!st.bestDeal || av - pm.amount > st.bestDeal.gain)) st.bestDeal = { animal: pm.animal, amount: pm.amount, gain: av - pm.amount }; }
   log(state, `${payer.name} zahlt mit ${cards.length} Karte(n). ${buyer.name} bekommt ${animalName(pm.animal)}.`);
   state.lastEvent = { n: logNo(state), type: 'auction_won', animal: pm.animal, buyer: buyer.id, amount: pm.amount, cardCount: cards.length, payer: pm.payer, payee: pm.payee, self: !!pm.self, ...(pm.forced ? { forced: true } : {}) };
@@ -1061,6 +1066,7 @@ export function acceptTrade(prev, playerId) {
   }
   stat(state, ch.id).tradesWon += 1;
   stat(state, tg.id).tradesLost += 1;
+  if (t.animal !== RAT) tradeStat(state, ch.id, sum(t.offer));
   bluff(state, ch.id, t.offer);
   state.lastEvent = { n: logNo(state), type: 'trade', ...t, accepted: true, winner: ch.id, offerSum: sum(t.offer), paid: sum(t.offer) };
   bumpStreak(state, ch.id, 2); bumpStreak(state, t.target, -3); // v0.89 paid: effektiv bezahlt – sehen alle
@@ -1097,6 +1103,7 @@ export function counterTrade(prev, playerId, cardIndices) {
   }
   stat(state, winner.id).tradesWon += 1;
   stat(state, loser.id).tradesLost += 1;
+  if (t.animal !== RAT) tradeStat(state, winner.id, Math.abs(offerSum - counterSum));
   bluff(state, winner.id, challengerWins ? t.offer : counter);
   if (Math.abs(offerSum - counterSum) <= 10) { const ls = stat(state, loser.id); ls.closeLosses = (ls.closeLosses || 0) + 1; }
   state.lastEvent = { n: logNo(state), type: 'trade', ...t, accepted: false, counter, offerSum, counterSum, diff: Math.abs(offerSum - counterSum), paid: Math.abs(offerSum - counterSum), winner: winner.id };
@@ -1274,6 +1281,7 @@ export function specialDecide(prev, playerId, mode, now) {
   if (!res) {
     rev.specials.push(sp.animal);
     stat(state, rev.id).specialsWon += 1;
+    { const fs = stat(state, rev.id); fs.freebies = (fs.freebies || 0) + 1; } // v2.0 umsonst bekommen
     state.lastEvent = { n: logNo(state), type: 'special_won', animal: sp.animal, buyer: rev.id, count: 0 };
     log(state, `Niemand buzzert – ${rev.name} bekommt die ${animalName(sp.animal)}-Spezialkarte umsonst.`);
     nextTurn(state);
@@ -1359,6 +1367,8 @@ export function awards(state) {
 }
 
 // Scheine finden, mit denen man am wenigsten überzahlt (bei Gleichstand: möglichst wenige Scheine)
+// v2.0 Statistik: Kuhhandel – was der Gewinner effektiv bezahlt hat
+function tradeStat(state, winnerId, paid) { const st = stat(state, winnerId); st.tradePaid = (st.tradePaid || 0) + paid; st.tradeN = (st.tradeN || 0) + 1; if (!paid) st.freeTrades = (st.freeTrades || 0) + 1; }
 export function bestPay(money, amount) {
   let best = new Map([[0, []]]); // Summe → Indizes
   money.forEach((v, i) => {
@@ -1379,6 +1389,49 @@ export function bestPay(money, amount) {
   return pick ? pick.idx : [];
 }
 
+// ---------- v2.0 Start: Schnick-Schnack-Schnuck, wer anfängt ----------
+function startResolve(state, now) {
+  const r = state.start; const ids = r.players;
+  if (ids.some((id) => !r.picks[id])) return;
+  const used = [...new Set(ids.map((id) => r.picks[id]))];
+  r.last = { picks: { ...r.picks }, round: r.round };
+  if (used.length === 2) {
+    const win = BEATS[used[0]] === used[1] ? used[0] : used[1];
+    const winners = ids.filter((id) => r.picks[id] === win);
+    r.last.winners = winners;
+    if (winners.length === 1) {
+      state.turn = state.players.findIndex((p) => p.id === winners[0]);
+      state.phase = 'turn';
+      log(state, `Schnick-Schnack-Schnuck: ${player(state, winners[0]).name} fängt an.`);
+      state.lastEvent = { n: logNo(state), type: 'startrps', ...r.last, winner: winners[0] };
+      state.start = null;
+      return;
+    }
+    r.players = winners;
+  }
+  r.round += 1; r.picks = {}; r.until = now + START_RPS_MS;
+  log(state, 'Schnick-Schnack-Schnuck: Gleichstand – nochmal!');
+  state.lastEvent = { n: logNo(state), type: 'startrps', ...r.last };
+}
+export function startPick(prev, playerId, choice, now) {
+  const state = clone(prev);
+  if (state.phase !== 'start' || !state.start) fail('Der Start ist schon entschieden.');
+  if (!RPS.includes(choice)) fail('Stein, Schere oder Papier?');
+  if (!state.start.players.includes(playerId)) fail('Du bist in dieser Runde nicht mehr dabei.');
+  if (state.start.picks[playerId]) fail('Du hast schon gewählt.');
+  state.start.picks[playerId] = choice;
+  startResolve(state, now);
+  return state;
+}
+// Zeit abgelaufen: wer nicht gewählt hat, bekommt eine zufällige (aber für alle Geräte gleiche) Wahl
+export function startTimeout(prev, now) {
+  if (prev.phase !== 'start' || !prev.start || now < prev.start.until) return prev;
+  const state = clone(prev); const r = state.start;
+  r.players.forEach((id) => { if (!r.picks[id]) { let h = (r.until ^ (r.round * 2654435761)) >>> 0; for (const c of id) { h = Math.imul(h ^ c.charCodeAt(0), 2246822519) >>> 0; h ^= h >>> 13; } h = Math.imul(h ^ (h >>> 16), 3266489917) >>> 0; r.picks[id] = RPS[((h ^ (h >>> 15)) >>> 0) % 3]; } });
+  startResolve(state, now);
+  return state;
+}
+
 // ---------- Sicht eines Spielers (verdeckte Infos ausblenden) ----------
 
 export function viewFor(state, playerId) {
@@ -1389,6 +1442,7 @@ export function viewFor(state, playerId) {
   }
   if (v.trade && v.trade.challenger !== playerId) v.trade.offer = v.trade.offer.length;
   if (v.rat) v.rat.pot = v.rat.pot.length; // gelegte Karten liegen verdeckt
+  if (v.start) v.start.picks = Object.fromEntries(Object.keys(v.start.picks).map((id) => [id, id === playerId ? v.start.picks[id] : true])); // v2.0 fremde Wahl verdeckt
   if (v.divide && v.divide.by !== playerId) v.divide.card = null; // nur wer aufteilt, sieht die Karte
   if (v.phase === 'auction' && v.auction && v.auction.blind) v.auction.animal = null;
   if (v.missions && v.phase !== 'ended') v.missions = v.missions[playerId] ? { [playerId]: v.missions[playerId] } : {}; // v0.82: fremde Aufträge erst am Ende // v0.81 Blindmarkt: auch der Auktionator sieht nichts

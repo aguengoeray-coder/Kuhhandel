@@ -1252,3 +1252,21 @@ test('v1.2 Goldrausch: Strähne steigt mit gewonnenen Kuhhandeln, fällt bei Nie
   st.streak.b = 7; assert.equal(E.streakLevel(st, 'b'), 2); assert.equal(E.streakLevel(st, 'a'), 0);
   assert.ok(E.STREAK_LV1 < E.STREAK_LV2 && E.STREAK_LV2 <= E.STREAK_MAX);
 });
+
+test('v2.0 Start: Schnick-Schnack-Schnuck entscheidet, wer anfängt (auch per Zeitablauf)', async () => {
+  const { createGame, startPick, startTimeout, viewFor, drawForAuction } = await import('../src/engine.js');
+  const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  let s = createGame({ players: P, seed: 3, startRps: true, now: 1000 });
+  assert.equal(s.phase, 'start');
+  assert.throws(() => drawForAuction(s, 'a', 1500));
+  s = startPick(s, 'a', 'stein', 1200); s = startPick(s, 'b', 'schere', 1200);
+  assert.deepEqual(viewFor(s, 'b').start.picks, { a: true, b: 'schere' });
+  s = startPick(s, 'c', 'schere', 1300);
+  assert.equal(s.phase, 'turn'); assert.equal(s.players[s.turn].id, 'a');
+  for (let seed = 0; seed < 40; seed++) {
+    let t = createGame({ players: P, seed, startRps: true, now: seed * 777 });
+    for (let i = 0; i < 60 && t.phase === 'start'; i++) t = startTimeout(t, t.start.until);
+    assert.equal(t.phase, 'turn', `Seed ${seed} entscheidet sich nicht`);
+  }
+  assert.equal(createGame({ players: P, seed: 1 }).phase, 'turn');
+});
