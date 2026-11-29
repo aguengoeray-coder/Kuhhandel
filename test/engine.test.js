@@ -1209,7 +1209,7 @@ test('v0.90: Börsen-Chaos – jeder startet mit 1 Pfändung + 1 Einspruch (eins
 test('v0.91: Kuh-Kiste – Katalog in der App passt zur Datenbank-Liste, Chancen 100 %, Set-Erkennung', async () => {
   const fs = await import('node:fs');
   const O = await import('../js/outfits.js');
-  const sql = fs.readdirSync(new URL('../supabase/', import.meta.url)).filter((f) => /^v0\.9\d-kiste|^v0\.91-kuhkiste|^v1\.[\d.]+-kiste/.test(f)).sort().map((f) => fs.readFileSync(new URL(`../supabase/${f}`, import.meta.url), 'utf8')).join('\n');
+  const sql = fs.readdirSync(new URL('../supabase/', import.meta.url)).filter((f) => /^v0\.9\d-kiste|^v0\.91-kuhkiste|^v[12]\.[\d.]+-kiste/.test(f)).sort().map((f) => fs.readFileSync(new URL(`../supabase/${f}`, import.meta.url), 'utf8')).join('\n');
   const inSql = [...new Set([...sql.matchAll(/\('([a-z:-]+)', '(gewoehnlich|selten|episch|legendaer)'\)/g)].map((m) => `${m[1]}=${m[2]}`))].sort();
   const inApp = Object.entries(O.BOX_ITEMS).filter(([, it]) => !it.forge).map(([id, it]) => `${id}=${it.rarity}`).sort(); // v1.4: Mythisch nur aus der Schmiede
   assert.deepEqual(inSql, inApp);
@@ -1230,7 +1230,7 @@ test('v0.91: Kuh-Kiste – Katalog in der App passt zur Datenbank-Liste, Chancen
   assert.deepEqual(O.boxSetProgress('ritter', ['kopf:ritter', 'beine:ritter', 'ding:lanze']).have, ['kopf:ritter', 'beine:ritter']);
   { const fs2 = await import('node:fs'); const sm = fs2.readFileSync(new URL('../supabase/v1.0-schmiede.sql', import.meta.url), 'utf8');
     assert.match(sm, /revoke all on function public\.shop_combine\(text, text\) from public, anon/); assert.match(sm, /'gewoehnlich' then 'selten' when 'selten' then 'episch' when 'episch' then 'legendaer'/); }
-  { const fs3 = await import('node:fs'); const sq = fs3.readFileSync(new URL('../supabase/v1.1-geschenke-setjackpot.sql', import.meta.url), 'utf8');
+  { const fs3 = await import('node:fs'); const sq = fs3.readFileSync(new URL('../supabase/v1.1-geschenke-setjackpot.sql', import.meta.url), 'utf8') + fs3.readFileSync(new URL('../supabase/v2.1-kiste-neue-sets.sql', import.meta.url), 'utf8');
     const rows = [...sq.matchAll(/\('([a-z]+)', array\[([^\]]+)\], (null|\d+)\)/g)].map((m) => [m[1], m[2].replace(/'/g, '').split(',')]);
     assert.deepEqual(Object.fromEntries(rows), Object.fromEntries(Object.keys(O.BOX_SETS).map((k) => [k, O.boxSetParts(k)])), 'shop_box_sets = BOX_SETS');
     assert.match(sq, /revoke all on function public\.admin_gift\(uuid, int, int\) from public, anon/); assert.match(sq, /perform public\.require_admin\(\)/); }

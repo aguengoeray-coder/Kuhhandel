@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.0.4';
+export const APP_VERSION = '2.1.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1399,6 +1399,15 @@ async function openShop(startTab, only) {
     async giftItem(to, id) {
       if (!DEMO) { const { error } = await sb.rpc('shop_gift_item', { p_to: to, p_item: id }); if (error) throw err(error, 'Verschenken hat nicht geklappt.'); }
       const cnt = (shopMe.invCount = shopMe.invCount || {}); cnt[id] = Math.max(1, (cnt[id] || 2) - 1);
+    },
+    // v2.1 Kisten-Set komplett kaufen
+    async buySet(id) {
+      let res = null;
+      if (!DEMO) { const { data, error } = await sb.rpc('shop_buy_set', { p_set: id }); if (error) throw err(error, 'Kaufen hat nicht geklappt.'); res = data; }
+      else { const pr = BOX_SETS[id]?.price || 0; if (shopMe.balance < pr) throw new Error('Dafür reichen deine Dublonen noch nicht.'); shopMe.balance -= pr; res = { set: id, price: pr, balance: shopMe.balance }; }
+      const parts = boxSetParts(id); const cnt = (shopMe.invCount = shopMe.invCount || {}); parts.forEach((p) => { cnt[p] = Math.max(1, cnt[p] || 0); });
+      if (res && res.balance != null) shopMe.balance = res.balance;
+      return res;
     },
     async combine(a, b) {
       const cnt = (shopMe.invCount = shopMe.invCount || {}); const inv = (shopMe.inventory = shopMe.inventory || new Set());

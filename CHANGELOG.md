@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## v2.1.0 – Neue Figuren, Fahrzeuge, letzte 5 Karten (Alp 29.11. 13:52)
+
+- [x] **Drei neue Kisten-Sets** (Kopf + Brust + Beine, jedes Teil einzeln sichtbar und anziehbar):
+  🏁 Rennfahrer-Maus (Helm mit Visier, Rennanzug mit Startnummer, Rennauto als Beine; Effekt Zielflagge + Reifenspuren, episch),
+  🏔️ Ziege Bergsteigerin (Wollmütze, Kletterweste mit Seil, Bergschuhe; Effekt Schneeflocken + Gipfelkreuz, selten),
+  🎧 Frosch-DJ (Kopfhörer, Hawaiihemd, Plateauschuhe; Effekt Equalizer + Noten, legendär).
+- [x] **Set kaufen:** unter Anziehen → Sets fehlende Teile direkt kaufen – Bergziege 250, Rennmaus 400, DJ-Frosch 600 Dublonen (Server-Funktion `shop_buy_set`).
+- [x] **Neue Fahrzeuge als Beine:** Bobbycar (selten), Einrad (gewöhnlich).
+- [x] **„Nur noch 5 Karten!“** für alle, sobald der Stapel auf 5 fällt; danach springt die Stapel-Zahl bei jeder Karte sichtbar runter.
+- [x] **Kuh-Kiste überspringen:** Antippen während des Wackelns oder der Enthüllung zeigt sofort das Ergebnis.
+
 ## v2.0.4 – Köpfe sind eigene Tiere (Alp 29.11. 12:15)
 
 - [x] Start-Schnick-Schnack-Schnuck: spätestens nach 3 Gleichstand-Runden entscheidet das Los.

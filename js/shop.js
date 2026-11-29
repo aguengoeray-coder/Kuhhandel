@@ -127,6 +127,7 @@ export function renderShop(root, ctx) {
   const NEXT_RAR = { gewoehnlich: 'selten', selten: 'episch', episch: 'legendaer', legendaer: 'mythisch' }; // v1.4: 2× DASSELBE Legendäre → Mythisch
   const cntOf = (id) => (ctx.invCount || {})[id] || (inventory.has(id) ? 1 : 0); // v0.98 Einzelteile: nur meine / alle
   let tryOn = null; // v0.92 Anprobieren: Avatar-Vorschau links, gekauft wird erst mit dem Knopf
+  let boxSkip = null, boxSkipReq = false; // v2.1: Kiste antippen = Animation überspringen
   let box = { st: 'idle', res: null }; // idle | shake | open
   let boxState = ctx.boxState || { since_legend: 0, since_epic: 0 };
   const avName = (id) => (AVATARS.find((a) => a.id === id) || {}).name || id;
@@ -157,7 +158,7 @@ export function renderShop(root, ctx) {
     const r = box.res; const info = r ? itemInfo(r.item) : null;
     const left = PITY_LEGEND - (boxState.since_legend || 0);
     const stage = box.st === 'open' && r
-      ? '<div class="box-reveal r-' + r.rarity + '" style="--rc:' + RARITIES[r.rarity].color + ';--rg:' + RARITIES[r.rarity].glow + '">' +
+      ? '<div class="box-reveal r-' + r.rarity + (box.skip ? ' skip' : '') + '" style="--rc:' + RARITIES[r.rarity].color + ';--rg:' + RARITIES[r.rarity].glow + '">' +
           '<div class="br-rays" aria-hidden="true"></div><i class="br-flash" aria-hidden="true"></i>' + (r.rarity === 'episch' || r.rarity === 'legendaer' ? '<span class="br-confetti" aria-hidden="true">' + Array.from({ length: r.rarity === 'legendaer' ? 26 : 14 }, (_, k) => '<i style="--x:' + ((k * 37) % 100) + '%;--d:' + ((k * 53) % 700) + 'ms;--h:' + ((k * 67) % 360) + '"></i>').join('') + '</span>' : '') + '<div class="br-item">' + (r.set ? shopAvatarFull(activeAvatar || 'noergler', 'reveal-fig', { ...outfit, kopf: r.parts[0], brust: r.parts[1], beine: r.parts[2] }) : itemThumb(r.item, true)) + '</div>' +
           (r.set ? '<div class="br-text">' + rarTag('legendaer') + '<span class="br-jackpot">🎰 SET-JACKPOT!</span><b>' + BOX_SETS[r.set].icon + ' Ganzes ' + esc(BOX_SETS[r.set].name) + '-Set</b><small>Alle 3 Teile auf einmal · ✨ ' + esc(SET_FX[r.set].name) + '</small>' :
           '<div class="br-text">' + rarTag(r.rarity) + '<b>' + esc(info ? info.name : r.item) + '</b>' + setLine(r.item)) +
@@ -196,6 +197,7 @@ export function renderShop(root, ctx) {
       return '<div class="wd-setrow' + (full ? ' full' : '') + (wearing(x) ? ' on' : '') + '"><span class="sr-fig">' + shopAvatarFull(base, 'still', o) + '</span>' +
         '<span class="sr-txt"><b>' + esc(x.name) + '</b><small><span class="sr-dots">' + x.parts.map((p) => '<i class="' + (x.have.includes(p) ? 'ok' : '') + '"></i>').join('') + '</span>' + (full ? 'Komplett · ✨ ' + esc(SET_FX[x.id].name) : x.have.length + ' von 3 · ' + (x.kind === 'avatar' ? '🛒 Shop' : '📦 Kiste')) + '</small></span>' +
         '<span class="sr-acts">' + (full ? '<button class="sr-btn fxb' + (draft.fx === x.id ? ' on' : '') + '" data-setfx="' + esc(x.id) + '" title="Nur den Hintergrund-Effekt – zu jedem Outfit tragen">' + (draft.fx === x.id ? '✨ Effekt an' : '✨ Nur Effekt') + '</button>' : '') +
+        (!full && x.kind === 'kiste' && BOX_SETS[x.id]?.price ? '<button class="sr-btn buy" data-buyset="' + esc(x.id) + '" ' + (busy ? 'disabled' : '') + ' title="Alle fehlenden Teile sofort">🛒 ' + BOX_SETS[x.id].price + ' ' + DUB + '</button>' : '') + // v2.1: neue Sets komplett kaufbar
         '<button class="sr-btn' + (full ? ' go' : '') + '" data-wearset="' + esc(x.id) + '">' + (wearing(x) ? '✓ Trägst du' : full ? 'Anziehen' : 'Anprobieren') + '</button></span></div>'; }).join('') + '</div>';
   };
   // v1.0 Schmiede-Leiste: 2 Gegenstände gleicher Seltenheit → 1 Gegenstand der nächsten Seltenheit
@@ -367,12 +369,20 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-free]').forEach(b => b.addEventListener('click', () => claim(b.dataset.free)));
     root.querySelectorAll('[data-select]').forEach(b => b.addEventListener('click', () => select(b.dataset.select)));
     root.querySelectorAll('[data-openbox]').forEach((b) => b.addEventListener('click', openBox));
+    root.querySelector('.box-stage.shake')?.addEventListener('click', () => { boxSkipReq = true; if (boxSkip) boxSkip(); });
+    root.querySelectorAll('.box-reveal').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; el.classList.add('skip'); box.skip = true; }));
     root.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => { tryOn = b.dataset.try || null; render(); }));
     root.querySelectorAll('[data-slot]').forEach((b) => b.addEventListener('click', () => { slot = b.dataset.slot; infoId = null; forge = null; giftPick = null; render(); }));
     root.querySelectorAll('[data-gift]').forEach((b) => b.addEventListener('click', () => { giftPick = b.dataset.gift || null; render(); }));
     root.querySelectorAll('[data-giftto]').forEach((b) => b.addEventListener('click', async () => { if (busy || !giftPick) return; const id = giftPick; busy = true; render();
       try { await ctx.giftItem(b.dataset.giftto, id); const c = ctx.invCount || (ctx.invCount = {}); c[id] = Math.max(1, (c[id] || 2) - 1); notice = '🎁 ' + (BOX_ITEMS[id]?.name || '') + ' verschenkt an ' + b.textContent + '!'; noticeKind = 'success'; giftPick = null; }
       catch (e) { notice = (e && e.message) || 'Verschenken hat nicht geklappt.'; noticeKind = 'error'; }
+      busy = false; render(); }));
+    root.querySelectorAll('[data-buyset]').forEach((b) => b.addEventListener('click', async () => { if (busy) return; const id = b.dataset.buyset; const set = BOX_SETS[id];
+      if (balance < set.price) { notice = 'Dafür brauchst du ' + set.price + ' ' + DUB + '.'; noticeKind = 'error'; return render(); }
+      busy = true; render();
+      try { const r = await ctx.buySet(id); balance = r && r.balance != null ? r.balance : balance - set.price; boxSetParts(id).forEach((p) => inventory.add(p)); notice = set.icon + ' ' + set.name + ' komplett gekauft!'; noticeKind = 'success'; }
+      catch (e) { notice = (e && e.message) || 'Kaufen hat nicht geklappt.'; noticeKind = 'error'; }
       busy = false; render(); }));
     root.querySelectorAll('[data-book]').forEach((b) => b.addEventListener('click', async () => { if (busy) return; busy = true; render();
       try { const r = await ctx.claimBook(Number(b.dataset.book)); if (r && r.dublonen) balance += r.dublonen; notice = '📖 Belohnung abgeholt: ' + (r && r.boxes ? r.boxes + ' Gratis-Kisten' : (r && r.dublonen) + ' ' + DUB) + '!'; noticeKind = 'success'; }
@@ -419,14 +429,15 @@ export function renderShop(root, ctx) {
   async function openBox() {
     if (busy || typeof ctx.openBox !== 'function') return;
     if (!boxFree() && balance < BOX_PRICE) { notice = 'Dafür reichen deine Dublonen noch nicht.'; noticeKind = 'error'; render(); return; }
-    busy = true; notice = ''; box = { st: 'shake', res: null }; render();
+    busy = true; notice = ''; boxSkipReq = false; box = { st: 'shake', res: null }; render();
     const t0 = Date.now();
     try {
       const r = await ctx.openBox();
-      await new Promise((ok) => setTimeout(ok, Math.max(0, 1400 - (Date.now() - t0))));
+      await new Promise((ok) => { const t = setTimeout(ok, boxSkipReq ? 0 : Math.max(0, 1400 - (Date.now() - t0))); boxSkip = () => { clearTimeout(t); ok(); }; }); // v2.1: Antippen überspringt
+      boxSkip = null;
       for (const p of r.parts || [r.item]) inventory.add(p); balance = Number(r.balance);
       boxState = { since_legend: r.rarity === 'legendaer' ? 0 : (boxState.since_legend || 0) + 1, since_epic: ['episch', 'legendaer'].includes(r.rarity) ? 0 : (boxState.since_epic || 0) + 1 };
-      box = { st: 'open', res: r };
+      box = { st: 'open', res: r, skip: boxSkipReq };
       if (typeof ctx.onBox === 'function') ctx.onBox(r);
     } catch (e) { box = { st: 'idle', res: null }; notice = e?.message || 'Die Kiste klemmt – nochmal versuchen.'; noticeKind = 'error'; }
     finally { busy = false; render(); }

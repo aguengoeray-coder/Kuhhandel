@@ -264,9 +264,41 @@ const AVATARS = [
     <path d="M38 74q-2 8 2 12q4-4 2-12z" fill="#7FD3F0" stroke-width="1.5"/><path d="M82 74q2 8-2 12q-4-4-2-12z" fill="#7FD3F0" stroke-width="1.5"/>
     <ellipse cx="38" cy="80" rx="6" ry="3.5" fill="#F4A7B8" stroke="none" opacity=".7"/><ellipse cx="82" cy="80" rx="6" ry="3.5" fill="#F4A7B8" stroke="none" opacity=".7"/>
   `, '<g class="sa-notes" font-family="var(--font-head), sans-serif" font-weight="900" font-size="11" fill="#2A2420"><text x="88" y="20">Nööö!</text></g>') },
+  // v2.1 (Alp): Köpfe der neuen Kisten-Sets (nicht einzeln kaufbar, nur über die Kuh-Kiste)
+  { id:'rennmaus', hidden:true, name:'Rennfahrer-Maus', tier:'kult', animal:'Maus', motion:'bob', art: () => shell(`
+    <circle cx="26" cy="44" r="17" fill="#B8B4C2"/><circle cx="26" cy="44" r="10" fill="#F4A7B8" stroke="none"/>
+    <circle cx="94" cy="44" r="17" fill="#B8B4C2"/><circle cx="94" cy="44" r="10" fill="#F4A7B8" stroke="none"/>
+    <ellipse cx="60" cy="70" rx="32" ry="34" fill="#C9C5D3"/>
+    <path d="M28 58Q28 22 60 22Q92 22 92 58z" fill="#E23B3B"/><path d="M40 26q20-8 40 0" fill="none" stroke="#FFFFFF" stroke-width="4"/><path d="M60 22v36" stroke="#FFFFFF" stroke-width="5"/>
+    <path d="M30 56h60l-4 12H34z" fill="#7FD3F0" fill-opacity=".85"/><path d="M36 59h18" stroke="#FFFFFF" stroke-width="2.5"/>
+    ${eye(48,76,4.5)}${eye(72,76,4.5)}
+    <ellipse cx="60" cy="90" rx="5" ry="4" fill="#E77E91"/><path d="M50 97q10 6 20 0" fill="none"/>
+    <path d="M36 90l-14-3M36 94l-14 3M84 90l14-3M84 94l14 3" stroke-width="1.5"/>
+    <circle cx="82" cy="36" r="8" fill="#FFFFFF"/><text x="82" y="40" text-anchor="middle" font-size="11" font-weight="900" fill="#2A2420" stroke="none" font-family="sans-serif">7</text>
+  `, '<g class="sa-notes" stroke="#9AA3AA" stroke-width="3" stroke-linecap="round" fill="none"><path d="M2 40h12M0 50h10M4 60h8"/></g>') },
+  { id:'bergziege', hidden:true, name:'Bergziege', tier:'kult', animal:'Ziege', motion:'bob', art: () => shell(`
+    <path d="M38 40Q22 22 32 6Q36 22 46 32M82 40Q98 22 88 6Q84 22 74 32" fill="#CDBBA0"/>
+    <path d="M30 56l-18-6q4 12 18 14M90 56l18-6q-4 12-18 14" fill="#EDE6DA"/>
+    <path d="M36 50Q36 28 60 28Q84 28 84 50v30q0 22-24 26q-24-4-24-26z" fill="#F4EFE6"/>
+    <path d="M34 46Q34 18 60 18Q86 18 86 46z" fill="#C8243A"/><path d="M34 44h52" stroke="#FFFFFF" stroke-width="6"/><circle cx="60" cy="14" r="7" fill="#FFFFFF"/>
+    <g><ellipse cx="48" cy="60" rx="6" ry="5" fill="#F5D27A"/><rect x="44" y="58.5" width="8" height="3" rx="1.5" fill="#2A2420" stroke="none"/></g>
+    <g><ellipse cx="72" cy="60" rx="6" ry="5" fill="#F5D27A"/><rect x="68" y="58.5" width="8" height="3" rx="1.5" fill="#2A2420" stroke="none"/></g>
+    <ellipse cx="60" cy="82" rx="12" ry="9" fill="#E8D9C4"/><path d="M55 80l2 2M65 80l-2 2" stroke-width="2"/><path d="M54 88q6 4 12 0" fill="none"/>
+    <path d="M52 100q8 18 16 0" fill="#EDE6DA"/>
+  `, '<g class="sa-notes" fill="#FFFFFF" stroke="#9AA3AA" stroke-width="1"><path d="M100 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M14 30l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>') },
+  { id:'dj-frosch', hidden:true, name:'DJ-Frosch', tier:'kult', animal:'Frosch', motion:'dance', art: () => shell(`
+    <ellipse cx="60" cy="72" rx="40" ry="32" fill="#6CC04A"/>
+    <circle cx="40" cy="42" r="15" fill="#6CC04A"/><circle cx="80" cy="42" r="15" fill="#6CC04A"/>
+    <circle cx="40" cy="42" r="9" fill="#FFFFFF"/><circle cx="80" cy="42" r="9" fill="#FFFFFF"/><circle cx="42" cy="44" r="4.5" fill="#2A2420" stroke="none"/><circle cx="82" cy="44" r="4.5" fill="#2A2420" stroke="none"/>
+    <path d="M26 66Q60 0 94 66" fill="none" stroke="#2A2420" stroke-width="6"/>
+    <rect x="12" y="58" width="16" height="24" rx="7" fill="#F5E642"/><rect x="92" y="58" width="16" height="24" rx="7" fill="#F5E642"/>
+    <path d="M36 84q24 20 48 0" fill="#C8243A"/><path d="M40 86q20 10 40 0" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <circle cx="44" cy="70" r="2" fill="#2E7D3A" stroke="none"/><circle cx="76" cy="70" r="2" fill="#2E7D3A" stroke="none"/>
+    <ellipse cx="34" cy="80" rx="6" ry="3.5" fill="#FF9AC2" stroke="none" opacity=".7"/><ellipse cx="86" cy="80" rx="6" ry="3.5" fill="#FF9AC2" stroke="none" opacity=".7"/>
+  `, '<g class="sa-notes" fill="#2A2420"><path d="M104 14v14a4 4 0 1 1-2-3.5V16l8-2v10a4 4 0 1 1-2-3.5V12z"/></g>') },
 ];
 
-export const SHOP_AVATARS = AVATARS.map(({ art, ...meta }) => ({ ...meta, render: art }));
+export const SHOP_AVATARS = AVATARS.filter((a) => !a.hidden).map(({ art, ...meta }) => ({ ...meta, render: art }));
 export const SHOP_AVATAR_CSS = `
 .shop-avatar-art{display:block;width:100%;height:100%;overflow:visible}
 .shop-avatar{--ring:#9B8A72;position:relative;display:grid;place-items:center;isolation:isolate;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff8e8,#d8c7a5 72%,#8d7655);border:3px solid var(--ring);box-shadow:0 5px 0 #0002,inset 0 2px 7px #fff9;overflow:visible}
@@ -328,7 +360,7 @@ export function shopAvatarCard(id) {
 }
 
 export function shopAvatarGallery() {
-  return `<div class="shop-avatar-gallery">${AVATARS.map((a) => shopAvatarCard(a.id)).join('')}</div>`;
+  return `<div class="shop-avatar-gallery">${AVATARS.filter((a) => !a.hidden).map((a) => shopAvatarCard(a.id)).join('')}</div>`;
 }
 
 // ---------- Ganzkörper (v0.52): Kopf wie oben + Körper mit Kleidung und Requisite ----------
@@ -370,6 +402,10 @@ function feetArt(kind, c, legL, legR, fur) {
 }
 // Untergründe aus der Kuh-Kiste: die Figur steht/fährt auf etwas
 const RIDE_ART = { // v1.6: mit Bewegung (Räder drehen, Rauch, Blinklicht, Federn, Regenbogen)
+  // v2.1 neue Fahrzeuge
+  rennauto: `<g class="ride racecar"><path d="M6 200q0-14 18-16h22l8-10h22l6 10h18q16 2 16 16z" fill="#E23B3B" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 184h28" stroke="#FFFFFF" stroke-width="4"/><rect x="100" y="182" width="14" height="6" rx="2" fill="#2A2420"/><circle cx="64" cy="192" r="6" fill="#FFFFFF" stroke="${INK}" stroke-width="1.5"/><text x="64" y="195" text-anchor="middle" font-size="8" font-weight="900" fill="#2A2420" font-family="sans-serif">7</text>${[[26, 0], [96, 1]].map(([x]) => `<g transform="translate(${x} 204)"><g class="wheel"><circle r="10" fill="#2A2420"/><circle r="4" fill="#9AA3AA"/><path d="M0 -8v16M-8 0h16" stroke="#5B6168" stroke-width="2"/></g></g>`).join('')}<g class="puffs" fill="#D9DEE4" stroke="${INK}" stroke-width="1"><circle class="pf" cx="-2" cy="196" r="4"/><circle class="pf p2" cx="-8" cy="192" r="3"/></g></g>`,
+  bobbycar: `<g class="ride bobby"><path d="M16 198q0-12 14-14h40q6-12 18-12q12 0 14 12q8 2 8 14z" fill="#E23B3B" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M88 172l-4-10M80 162h10" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="96" cy="190" r="3" fill="#F5E642"/>${[[30, 0], [94, 1]].map(([x]) => `<g transform="translate(${x} 204)"><g class="wheel"><circle r="9" fill="#2A2420"/><circle r="4" fill="#FFFFFF"/></g></g>`).join('')}</g>`,
+  einrad: `<g class="ride unicycle"><path d="M60 176v24" stroke="#9AA3AA" stroke-width="4"/><rect x="48" y="170" width="24" height="7" rx="3" fill="#2A2420"/><g transform="translate(60 204)"><g class="wheel"><circle r="13" fill="none" stroke="#2A2420" stroke-width="5"/><path d="M0 -11v22M-11 0h22M-8 -8l16 16M8 -8l-16 16" stroke="#9AA3AA" stroke-width="1.5"/></g></g></g>`,
   skateboard: `<g class="ride sk"><rect x="18" y="195" width="84" height="8" rx="4" fill="#2A2440" stroke="${INK}" stroke-width="2.5"/><path d="M24 199q8-6 12 0q6-7 12 0q6-7 12 0" fill="none" stroke="#FF6A1C" stroke-width="3"/><path d="M26 199q8-4 10 0q6-5 10 0" fill="none" stroke="#FFC23A" stroke-width="1.5"/><g class="whl"><circle cx="34" cy="207" r="5" fill="#7CF0FF" stroke="${INK}" stroke-width="2"/><path d="M31 207h6" stroke="${INK}" stroke-width="1.2"/></g><g class="whl"><circle cx="86" cy="207" r="5" fill="#7CF0FF" stroke="${INK}" stroke-width="2"/><path d="M83 207h6" stroke="${INK}" stroke-width="1.2"/></g></g>`,
   rollschuhe: `<g class="ride"><g fill="#FF5C8A" stroke="${INK}" stroke-width="2"><rect x="32" y="192" width="30" height="7" rx="2"/><rect x="58" y="192" width="30" height="7" rx="2"/></g><path d="M34 195h26M60 195h26" stroke="#FFFFFF" stroke-width="1.5"/>${[37, 56, 63, 83].map((cx) => `<g class="whl"><circle cx="${cx}" cy="203" r="4" fill="#7FD3F0" stroke="${INK}" stroke-width="1.8"/><path d="M${cx - 2.5} 203h5" stroke="${INK}" stroke-width="1.2"/></g>`).join('')}</g>`,
   stelzen: `<g class="ride pogo"><path d="M44 170v40M76 170v40" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round"/><path d="M40 200l8 2-8 2 8 2-8 2M72 200l8 2-8 2 8 2-8 2" fill="none" stroke="#9AA3AA" stroke-width="2"/><path d="M36 196h16M68 196h16" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></g>`,
@@ -377,8 +413,8 @@ const RIDE_ART = { // v1.6: mit Bewegung (Räder drehen, Rauch, Blinklicht, Fede
   wolke: `<g class="ride cloud"><path d="M24 214q14-10 36-10t36 10" fill="none" stroke="#FF5C5C" stroke-width="2.5" opacity=".8"/><path d="M27 217q13-9 33-9t33 9" fill="none" stroke="#F5E642" stroke-width="2.5" opacity=".8"/><path d="M30 220q12-8 30-8t30 8" fill="none" stroke="#4FA8FF" stroke-width="2.5" opacity=".8"/><path d="M14 204q-10-14 8-16q0-14 18-10q8-12 24-3q16-9 24 5q16-2 16 12q8 12-6 14H20q-10 0-6-2z" fill="#FFFFFF" stroke="#BFD3E6" stroke-width="2.5"/><path d="M28 194q7-5 14 0M66 191q7-5 14 0M46 198q6-4 12 0" stroke="#D6E4F0" stroke-width="2" fill="none"/><g class="drops" fill="#BFE6FF"><circle cx="38" cy="210" r="1.6"/><circle cx="74" cy="212" r="1.6"/></g></g>`,
   hoverboard: `<g class="ride hover-b"><ellipse cx="60" cy="211" rx="34" ry="3" fill="#7CF0FF" opacity=".45"/><rect x="18" y="194" width="84" height="9" rx="4.5" fill="#E9EEF2" stroke="${INK}" stroke-width="2.5"/><path d="M26 198h68" stroke="#7CF0FF" stroke-width="2.5" class="glowline"/><circle cx="30" cy="205" r="3" fill="#7CF0FF"/><circle cx="90" cy="205" r="3" fill="#7CF0FF"/></g>`,
 };
-const RIDE_OFF = { skateboard: -11, rollschuhe: -9, stelzen: -18, traktor: -22, wolke: -12, hoverboard: -16 };
-const RIDE_SC = { skateboard: 1.35, rollschuhe: 1.25, stelzen: 1.1, traktor: 1.5, wolke: 1.4, hoverboard: 1.35 };
+const RIDE_OFF = { rennauto: -22, bobbycar: -20, einrad: -26, skateboard: -11, rollschuhe: -9, stelzen: -18, traktor: -22, wolke: -12, hoverboard: -16 };
+const RIDE_SC = { rennauto: 1.2, bobbycar: 1.4, einrad: 1.15, skateboard: 1.35, rollschuhe: 1.25, stelzen: 1.1, traktor: 1.5, wolke: 1.4, hoverboard: 1.35 };
 function figureBody(b) {
   const [aL, , hL] = [ARM[b.armL || 'down'][0], 0, ARM[b.armL || 'down'][2]];
   const aR = ARM[b.armR || 'down'][1], hR = ARM[b.armR || 'down'][3];
