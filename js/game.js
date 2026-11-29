@@ -59,6 +59,9 @@ const valHtml = (id) => { const d = kursDiff(id); return d ? `<s>${d.base}</s><b
 const specialsOf = (p) => p.specials || [];
 const ratsOf = (p) => p.animals[RAT] || 0;
 const karten = (n) => (n === 1 ? '1 Karte' : `${n} Karten`);
+// v1.9.2: kurzer Zustand neben der Kartenzahl am Platz (Langform im title)
+const shortStat = (s) => ({ versteigert: '📣', 'gepfändet': '⚖️', gepasst: '✋', Aufdecker: '⭐', 'kein Buzz': '🚫', offline: '📴', '🤖 Bot': '🤖' })[s]
+  || String(s).replace(/^Buzz (\d+)/, '⚡ $1').replace(/^erst ab (\d+)/, 'ab $1').replace(/^max\. (\d+)/, '≤ $1');
 const initial = (n) => esc((n || '?').trim().charAt(0).toUpperCase());
 
 // ---------- kleine Bausteine ----------
@@ -954,7 +957,7 @@ export function renderGame(root, ctx) {
       ${bubble}${nudge}${pickTargets.includes(p.id) ? `<button type="button" class="seatpick ${local.tradeTarget === p.id ? 'on' : ''}" data-a="tTarget" data-v="${esc(p.id)}" aria-label="Kuhhandel mit ${esc(p.name)}"><span>${local.tradeTarget === p.id ? '✓ gewählt' : 'antippen'}</span></button>` : ''}
       <div class="pid" data-a="reactTo" data-v="${esc(p.id)}" role="button" aria-label="${esc(isMe ? 'Reaktion senden' : `Reaktion an ${p.name}`)}">
         ${turnMark ? '<span class="turnhint" aria-label="ist dran">⏳</span>' : ''}<div class="avatar seatfig" style="--c:${SEAT_COLORS[i]};--bd:-${(i * 0.9).toFixed(1)}s" aria-hidden="true">${aliveFig(p, i, avatarLookup(p.id)?.shop)}${kingHat(p.id)}${moodHtml(p.id)}</div>${ouchOn(p.id) ? `<span class="ouchwrap">${OUCH}</span>` : ''}
-        <div class="pname"><span class="ribbon-s" style="--c:${SEAT_COLORS[i]}">${myPartner === p.id ? '<b class="teamb" title="Dein Partner">🤝</b>' : ''}${esc(isMe ? 'Du' : p.name)}</span><span class="tag-s ${isLeader && fresh ? 'pop' : ''}">${status === karten(count) ? `<span class="mcnt" title="${karten(count)} Geld">${isMe ? '<i></i>' : `<span class="mfan" aria-hidden="true" style="--n:${Math.min(count, 8)}">${Array.from({ length: Math.min(count, 8) }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</span>`}${count}${myPartner === p.id && Array.isArray(p.money) ? `<b class="psum">${p.money.reduce((a, b) => a + b, 0)}</b>` : ''}</span>` : status}</span></div>
+        <div class="pname"><span class="ribbon-s" style="--c:${SEAT_COLORS[i]}">${myPartner === p.id ? '<b class="teamb" title="Dein Partner">🤝</b>' : ''}${esc(isMe ? 'Du' : p.name)}</span><span class="tag-s ${isLeader && fresh ? 'pop' : ''}${status !== karten(count) ? ' withstat' : ''}">${`<span class="mcnt" title="${karten(count)} Geld">${isMe ? '<i></i>' : `<span class="mfan" aria-hidden="true" style="--n:${Math.min(count, 8)}">${Array.from({ length: Math.min(count, 8) }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</span>`}${count}${myPartner === p.id && Array.isArray(p.money) ? `<b class="psum">${p.money.reduce((a, b) => a + b, 0)}</b>` : ''}</span>`}${status !== karten(count) ? `<em class="tstat" title="${esc(status)}">${esc(shortStat(status))}</em>` : ''}</span></div>
       </div>
       <div class="chips ${(() => { const n = (chips.match(/class="chip /g) || []).length; return n > 10 ? 'manych c3' : n > 5 ? 'c2' : ''; })()}" data-a="setsOf" data-v="${esc(p.id)}" style="--nchip:${(chips.match(/class="chip /g) || []).length}" role="button" aria-label="Alle Sets von ${esc(p.name)} ansehen">${chips}</div>
     </div>`;

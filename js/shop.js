@@ -392,7 +392,7 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-tryitem]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.tryitem; const it = BOX_ITEMS[id]; if (!it) return;
       if (it.slot === 'design') { tab = 'garderobe'; return render(); } tab = 'garderobe'; slot = it.slot; draft = { ...draft, [it.slot]: id }; infoId = id; render(); }));
     root.querySelector('[data-fullshop]')?.addEventListener('click', () => { only = null; tab = 'kiste'; render(); });
-    root.querySelectorAll('[data-wear]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.wear; const sl = itemInfo(id).slot; draft = { ...outfit, [sl]: id }; slot = sl; tab = 'garderobe'; box = { st: 'idle', res: null }; saveOutfit(); }));
+    root.querySelectorAll('[data-wear]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.wear; const sl = itemInfo(id).slot; draft = { ...outfit, [sl]: id }; slot = sl; box = { st: 'idle', res: null }; saveOutfit().then(() => { if (noticeKind !== 'success') return; notice = '✅ ' + (itemInfo(id)?.name || 'Teil') + ' angezogen – weiter geht’s!'; noticeKind = 'success'; render(); }); })); // v1.9.2 (Alp): im Hintergrund anziehen, im Shop bleiben
     root.querySelectorAll('[data-usedesign]').forEach((b) => b.addEventListener('click', () => { if (typeof ctx.useDesign === 'function') ctx.useDesign(b.dataset.usedesign.replace(/^design-/, '')); notice = 'Spielfeld gewechselt.'; noticeKind = 'success'; render(); }));
     root.querySelector('[data-customform]')?.addEventListener('submit', (e) => { e.preventDefault(); saveCustom(e.target.querySelector('input').value); });
   }

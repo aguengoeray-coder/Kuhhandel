@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '1.9.2', date: '29.11.', items: ['⭐ Spezialkarte: mehr Zeit, bevor der Countdown startet', '🃏 Die Kartenzahl der Mitspieler ist jetzt immer zu sehen'] },
   { v: '1.9.1', date: '28.11.', items: ['⚡ Tisch deutlich flüssiger', '✕ Fenster schließen zuverlässig – auch durch Tippen daneben', '💰 Nach deinem Gebot: unter deinem Geld steht, was dir bleibt', '👕 Mina, Linda und Nila lassen sich jetzt auch einzeln anziehen'] },
   { v: '1.9.0', date: '28.11.', items: ['🐴 Neu im Shop: Klimmzug Mina', '🦩 Neu im Shop: Die turnende Linda', '🐢 Neu im Shop: Die quengelnde Nila', '✨ Jede mit eigenem Hintergrund-Effekt', '🧘 Flüssiger: Mitspieler-Figuren stehen am Tisch still (Aussehen → Effekte)', '💰 Beim Bieten siehst du, was dir nach dem Bezahlen bleibt', '🐞 Fehler melden, Treppchen, Kuhhandel-Sets und 💬-Fenster repariert'] },
   { v: '1.8.0', date: '28.11.', items: ['📊 Statistik für alle: Namen in der Bestenliste antippen – mit Siegesserie, Rivalen, Angstgegner und mehr', '🏅 Mehr Highlights am Spielende (Schnäppchenjäger, Großeinkäufer …)', '✨ 12 Figuren haben jetzt ihren eigenen Hintergrund-Effekt', '👑 Rekord-Titel stehen jetzt in der Statistik statt am Tisch'] },

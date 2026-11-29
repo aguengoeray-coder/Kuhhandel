@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v1.9.2 – Spezialkarte ruhiger, Kartenzahl immer sichtbar (Alp 29.11. 02:09)
+
+- [x] **Spezialkarte startet langsamer:** „Zeig Batzen!“ 3 → 4,5 s, „Achtung“ vor dem Countdown 2 → 3 s.
+- [x] **Kiste: „Gleich anziehen“** zieht das Teil im Hintergrund an – du bleibst in der Kuh-Kiste und kannst weiter öffnen.
+- [x] **Kartenzahl am Platz immer sichtbar:** Zustand (📣 versteigert, ⭐ Aufdecker, ⚡ Buzz, 🔨 Gebot, ✋ gepasst …) steht klein daneben statt an ihrer Stelle.
+
 ## v1.9.1 – Tempo, Knöpfe, Fenster (Alp 28.11. 23:27–23:34)
 
 - [x] **Schneller:** Messung im gebremsten Browser zeigte: Nicht die Animationen, sondern CSS-Regeln mit `:has()` ließen bei jeder kleinen Änderung den ganzen Tisch neu berechnen. Ersetzt durch Klassen am Tisch → Stil-Berechnung etwa halbiert.
