@@ -327,7 +327,7 @@ function fitSeats(root) {
   const tops = (sel) => [...stage.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0);
   for (const [seat, sel] of [['seat-l', '.mefig'], ['seat-r', '.lastin, .dock, .bidpad, .waitbtn.mine, .buzzer']]) {
     const row = stage.querySelector(`.prow.${seat}`); const chips = row?.querySelector('.chips'); if (!chips) continue;
-    chips.style.zoom = '';
+    chips.style.zoom = ''; chips.style.maxHeight = ''; chips.style.overflow = '';
     const c = chips.getBoundingClientRect(); if (!c.height) continue;
     const rb = row.getBoundingClientRect(); const obs = tops(sel).filter((r) => r.right > rb.left && r.left < rb.right && r.top > c.top);
     if (!obs.length) continue;
@@ -337,6 +337,7 @@ function fitSeats(root) {
     chips.style.zoom = String(Math.max(0.4, z0 * (c.height - over) / Math.max(1, c.height)).toFixed(3));
     // v2.0.1: nachmessen – reicht eine Runde nicht (Umbruch der Chips), nochmal kleiner
     for (let k = 0; k < 3; k++) { const o2 = row.getBoundingClientRect().bottom - limit; const z = Number(chips.style.zoom); if (o2 <= 0 || z <= 0.4) break; chips.style.zoom = String(Math.max(0.4, z * 0.88).toFixed(3)); }
+    { const o3 = row.getBoundingClientRect().bottom - limit; if (o3 > 0) { const ch = chips.getBoundingClientRect(); const zz = Number(chips.style.zoom) || 1; chips.style.maxHeight = Math.max(0, (ch.height - o3) / zz) + 'px'; chips.style.overflow = 'hidden'; } } // letzter Ausweg: unten abschneiden statt überdecken
   }
 }
 function fitAuslage(root) {
