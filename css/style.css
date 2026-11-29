@@ -4872,3 +4872,8 @@ html[data-hand="l"] .stage .fan-wrap .fansum { order: -1; }
 .rc-verdict { margin: 0 0 4px; }
 @media (max-height: 500px) { .du-verdict { padding: 3px 10px; margin-bottom: 3px; } .du-verdict b { font-size: 18px; } .du-verdict span { font-size: 13px; } }
 .du-verdict.sold { background: #2B5FA8; } .du-verdict.sold b, .du-verdict.sold span { color: #fff; }
+/* v2.0.2 (Alp): Stapel-Anzahl immer sichtbar – kleiner Stapel oben neben der Überschrift, wenn die Mitte belegt ist */
+.stage .deckpill { position: absolute; top: 10px; left: calc(50% + 135px); z-index: 7; display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 6px; border-radius: 999px; background: rgba(0,0,0,.45); color: #fff; font: 800 14px var(--font-head); pointer-events: none; }
+.stage .deckpill i { width: 13px; height: 17px; border-radius: 3px; background: var(--back, #C8243A); box-shadow: 2px -2px 0 rgba(255,255,255,.85), 4px -4px 0 var(--back, #C8243A); margin: 3px 4px 0 0; }
+.stage .deckpill.low { background: #C8243A; }
+.stage .deckpill small { font: 700 11px var(--font-body); opacity: .85; }

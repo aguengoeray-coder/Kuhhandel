@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.0.2', date: '29.11.', items: ['🃏 Wie viele Karten noch im Stapel sind, siehst du jetzt immer', '✨ Goldrausch entfernt – ruhigerer Tisch'] },
   { v: '2.0.1', date: '29.11.', items: ['💰 Versteigern: „Geld nehmen“ und „Tier behalten“ jetzt eindeutig (Farbe, Bild, Text) – Platz einstellbar', '🐮 Kuhhandel: deine Tiere bleiben wie gewohnt über der Hand', '🏆 Kuhhandel-Ergebnis: groß GEWONNEN / VERLOREN und für wie viel'] },
   { v: '2.0.0', date: '29.11.', items: ['✊✌️✋ Zu Beginn entscheidet Schnick-Schnack-Schnuck, wer anfängt', '👆 Knöpfe links oder rechts – unter Aussehen einstellbar', '🔨 Größere Gebotsknöpfe (auf dem iPad noch größer)', '📊 Mehr Statistik: Kuhhandel-Differenz, Schnäppchen, umsonst bekommen …'] },
   { v: '1.9.2', date: '29.11.', items: ['⭐ Spezialkarte: mehr Zeit, bevor der Countdown startet', '🃏 Die Kartenzahl der Mitspieler ist jetzt immer zu sehen'] },

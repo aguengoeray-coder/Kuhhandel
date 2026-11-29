@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.0.2 – Goldrausch raus, Stapel immer sichtbar (Alp 29.11. 11:13)
+
+- [x] **Goldrausch entfernt** (goldene Aura/Blitze und Banner bei Siegesserien) – weniger Gewusel, Set-Effekte werden nicht mehr überdeckt.
+- [x] **Stapel-Anzahl immer sichtbar:** Ist die Mitte belegt (Versteigerung, Spezialkarte, Kuhhandel …), steht oben „🂠 22 im Stapel“ (rot ab 5).
+
 ## v2.0.1 – Kuhhandel klarer, Geld oder Tier eindeutig (Alp 29.11. 03:16–03:35)
 
 - [x] **Geld nehmen ↔ Tier behalten** (Auktionator, Spezialkarte): grün „💰 GELD NEHMEN · +130 · Pferd geht an Nico“ und orange „PFERD BEHALTEN · du zahlst 130“ – mit Tierbild, nichts mehr verwechselbar. Unter Aussehen tauschbar, wo „Geld nehmen“ steht.
