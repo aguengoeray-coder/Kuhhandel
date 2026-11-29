@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.1.5';
+export const APP_VERSION = '2.1.6';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -755,6 +755,7 @@ function renderPlaying() {
     online: local ? null : onlineForDisplay(),
     standalone: isStandalone(),
     openModal,
+    openGameRecap: ui.game.local ? null : () => { openModal('mystats'); modal.gid = ui.game.id; modal.gidWait = true; }, // v2.1.6
     onRematch,
     rematchId: ui.game.state?.rematchId || null,
     avatarFor: (seat) => {
@@ -1606,10 +1607,16 @@ function maybeRecordResults() {
   const g = ui.game;
   if (!g || g.local || DEMO || g.state?.phase !== 'ended' || recorded.has(g.id)) return;
   recorded.add(g.id);
+  const acct = (sid) => g.players.find((x) => (x.seat || x.id) === sid)?.id || null; // v2.1.6 Sitz → Konto
+  const nm = (sid) => g.state.players.find((x) => x.id === sid)?.name || '?';
+  const moments = (g.state.moments || []).map((m) => ({ ...m, p: m.p ? nm(m.p) : undefined, o: m.o ? nm(m.o) : undefined }));
   const rows = scores(g.state).map((r) => {
     const pl = g.players.find((x) => (x.seat || x.id) === r.id);
     const st = g.state.stats?.[r.id] || {};
-    const extras = { animals: r.quartets, maxBuy: st.maxBuy || null, tradesWon: st.tradesWon || 0, tradesLost: st.tradesLost || 0, ratsTaken: st.ratsTaken || 0, specialsWon: st.specialsWon || 0, buys: st.buys || 0, spent: st.spent || 0, bluffZeros: st.bluffZeros || 0, ratCards: st.ratCards || 0, overpaid: st.overpaid || 0, bestDeal: st.bestDeal || null, tradePaid: st.tradePaid || 0, tradeN: st.tradeN || 0, freeTrades: st.freeTrades || 0, cheapBuys: st.cheapBuys || 0, freebies: st.freebies || 0, closeLosses: st.closeLosses || 0, overpaid: st.overpaid || 0, maxBid: st.maxBid || 0, bids: st.bids || 0, mode: isDuo(g.state) ? 'duo' : isBoerse(g.state) ? 'boerse' : isTurbo(g.state) ? 'turbo' : 'klassisch', money: (g.state.players.find((x) => x.id === r.id)?.money || []).reduce((x, y) => x + y, 0) }; // v0.91 money: für „Geldregen“
+    const extras = { animals: r.quartets, maxBuy: st.maxBuy || null, tradesWon: st.tradesWon || 0, tradesLost: st.tradesLost || 0, ratsTaken: st.ratsTaken || 0, specialsWon: st.specialsWon || 0, buys: st.buys || 0, spent: st.spent || 0, bluffZeros: st.bluffZeros || 0, ratCards: st.ratCards || 0, overpaid: st.overpaid || 0, bestDeal: st.bestDeal || null, tradePaid: st.tradePaid || 0, tradeN: st.tradeN || 0, freeTrades: st.freeTrades || 0, cheapBuys: st.cheapBuys || 0, freebies: st.freebies || 0, closeLosses: st.closeLosses || 0, overpaid: st.overpaid || 0, maxBid: st.maxBid || 0, bids: st.bids || 0, mode: isDuo(g.state) ? 'duo' : isBoerse(g.state) ? 'boerse' : isTurbo(g.state) ? 'turbo' : 'klassisch', money: (g.state.players.find((x) => x.id === r.id)?.money || []).reduce((x, y) => x + y, 0), // v0.91 money: für „Geldregen“
+      // v2.1.6 Rückblick: Endstand (alle Tiere + Spezialkarten), Kuhhandel-Bilanz je Gegner (Konto-ID), wichtige Momente (Namen statt Sitz-IDs), Spiellänge
+      hand: Object.fromEntries(Object.entries(g.state.players.find((x) => x.id === r.id)?.animals || {}).filter(([, n]) => n > 0)), specials: g.state.players.find((x) => x.id === r.id)?.specials || [],
+      vs: Object.fromEntries(Object.entries(st.vs || {}).map(([sid, x]) => [acct(sid), x]).filter(([k]) => k)), moments: moments, len: g.state.logTotal ?? g.state.log.length };
     return pl ? { player_id: pl.id, name: r.name, score: r.score, quartets: r.quartets.length, won: (g.state.winner || []).includes(r.id), extras } : null;
   }).filter(Boolean);
   if (g.state.settings?.stake) sb.rpc('kasse_settle', { p_game: g.id }).then(({ error }) => { if (error) logError(`Kasse: ${error.message}`); }); // v0.84 Einsatz abrechnen
@@ -1717,12 +1724,17 @@ async function loadMyStats() {
   let res = await sb.from('game_results').select('game_id, player_id, name, score, quartets, won, created_at, extras').order('created_at', { ascending: false }).limit(2000);
   if (res.error) { modal.error = 'Statistik konnte nicht geladen werden.'; return render(); }
   modal.all = res.data || []; modal.mine = modal.all.filter((r) => r.player_id === me?.id);
+  // v2.1.6: Rückblick direkt nach Spielende – Ergebnis evtl. noch nicht gespeichert → kurz danach nochmal laden (höchstens 4×)
+  if (modal.gid && modal.gidWait && !modal.all.some((r) => r.game_id === modal.gid)) { modal.gidTries = (modal.gidTries || 0) + 1; if (modal.gidTries < 5) setTimeout(() => { if (modal?.kind === 'mystats' && modal.gid) loadMyStats(); }, 1500); else modal.gidWait = false; }
   render();
 }
 const DEMO_ALLSTATS = () => { const out = []; const ppl = [['u1', 'Alp'], ['u2', 'Nico'], ['u3', 'Mira'], ['u4', 'Tom']];
   DEMO_MYSTATS.forEach((r, k) => { const gid = 'g' + k; const t = new Date(Date.now() - k * 864e5).toISOString();
     out.push({ ...r, game_id: gid, player_id: me?.id || 'u1', name: me?.name || 'Alp', created_at: t, extras: r.extras ? { ...r.extras, tradePaid: 120 + k * 10, tradeN: 2, freeTrades: k % 2, cheapBuys: 1 + (k % 3), freebies: k % 2, closeLosses: k % 3, bids: 9 + k, buys: 3, spent: 540, ratsTaken: k % 3, specialsWon: k % 2, bluffZeros: k % 4, mode: ['klassisch', 'turbo', 'boerse'][k % 3] } : null });
     ppl.slice(1, 2 + (k % 3)).forEach(([id, n], q) => out.push({ game_id: gid, player_id: id, name: n, score: Math.max(300, r.score + (q % 2 ? 900 : -700) - k * 40), quartets: 3, won: !r.won && q === 0, created_at: t, extras: { tradesWon: q + 1, tradesLost: 1, ratsTaken: q, mode: ['klassisch', 'turbo', 'boerse'][k % 3] } })); });
+  // v2.1.6 Demo: Endstand, Momente, Duell-Bilanz
+  out.forEach((r, k) => { if (!r.extras) return; Object.assign(r.extras, { hand: [{ kuh: 4, hund: 4, katze: 2, schaf: 1 }, { pferd: 4, esel: 3, ratte: 4, gans: 1 }, { ziege: 4, schwein: 2, hahn: 3 }][k % 3], specials: k % 2 ? ['kuh'] : [], len: 180, vs: { u1: { w: 1, l: 2 }, u2: { w: 2, l: 1 }, u3: { w: 1, l: 0 } },
+    moments: [{ t: 'buy', n: 22, p: 'Nico', a: 'pferd', v: 620 }, { t: 'rat', n: 61, p: 'Alp', v: 230, c: 9 }, { t: 'trade', n: 98, p: 'Alp', o: 'Mira', a: 'kuh', k: 2, v: 410, d: 10 }, { t: 'special', n: 120, p: 'Mira', o: 'Alp', a: 'schwein', v: 160, c: 4 }, { t: 'pfand', n: 150, p: 'Nico', o: 'Alp', a: 'esel', v: 500 }] }); });
   return out; };
 const MODE_NAME = { klassisch: 'Klassisch', turbo: 'Turbo', boerse: 'Börsen-Chaos', duo: 'Zu zweit' };
 const TITLE_NAME = { krone: ['👑', 'Kuhhandel-König'], rattenschwanz: ['🐀', 'Ratten-Sammler'], geldregen: ['💸', 'Geldregen'] };
@@ -1731,7 +1743,7 @@ const fmtDay = (iso) => { const d = new Date(iso); const t = new Date(); const y
   return d.toDateString() === t.toDateString() ? `Heute, ${hm}` : d.toDateString() === y.toDateString() ? `Gestern, ${hm}` : `${d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' })}, ${hm}`; };
 function gameDetailBody(all, gid, pid) {
   const g = all.filter((r) => r.game_id === gid).sort((a, b) => (b.won - a.won) || b.score - a.score);
-  if (!g.length) return '<p class="mtext">Dieses Spiel gibt es nicht mehr.</p>';
+  if (!g.length) return modal.gidWait ? '<p class="mtext">Das Ergebnis wird gerade gespeichert … einen Moment.</p>' : '<p class="mtext">Dieses Spiel gibt es nicht mehr.</p>';
   const aname = (id) => ANIMALS.find((a) => a.id === id)?.name || id;
   const mineRows = all.filter((r) => r.player_id === pid); const idx = mineRows.findIndex((r) => r.game_id === gid);
   const prev = mineRows[idx + 1]; const next = mineRows[idx - 1];
@@ -1760,19 +1772,88 @@ function gameDetailBody(all, gid, pid) {
     mine = `<div class="gd-me"><b>${place(me1)}. Platz</b> von ${g.length}${me1.score === rec && mineRows.length > 1 ? ' · <em>🏅 Rekord!</em>' : ''}${d != null ? ` · <span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '+' : '−'}${Math.abs(d).toLocaleString('de-DE')} zum Schnitt</span>` : ''}</div>`; }
   const cols = [['Quartette', (r) => r.quartets], ['Ersteigert', (r) => ex(r).buys], ['Ø Preis', (r) => (ex(r).buys ? Math.round((ex(r).spent || 0) / ex(r).buys) : null)], ['Kuhhandel', (r) => (ex(r).tradesWon != null ? `${ex(r).tradesWon}:${ex(r).tradesLost || 0}` : null)], ['Spezial', (r) => ex(r).specialsWon], ['Ratten', (r) => ex(r).ratsTaken], ['Geld am Ende', (r) => ex(r).money]];
   const usedCols = cols.filter(([, f]) => g.some((r) => f(r) != null));
+  // v2.1.6: wichtige Momente (je Art der größte zuerst, dann die übrigen nach Größe; max. 5, in Spielreihenfolge)
+  const mom = (g.find((r) => Array.isArray(ex(r).moments))?.extras.moments) || [];
+  const len = Math.max(1, ...g.map((r) => ex(r).len || 0), ...mom.map((m) => m.n));
+  const firsts = [...new Set(mom.map((m) => m.t))].map((t) => mom.filter((m) => m.t === t).sort((a, b) => b.v - a.v)[0]);
+  const pickM = [...firsts, ...mom.filter((m) => !firsts.includes(m)).sort((a, b) => b.v - a.v)].slice(0, 5).sort((a, b) => a.n - b.n);
+  const an = (a) => (a === 'ratte' ? 'Ratte' : aname(a));
+  const momTxt = (m) => m.t === 'buy' ? (m.f ? `<b>${esc(m.p)}</b> ersteigert bei der Zwangsversteigerung ${esc(an(m.a))} für <b>${m.v}</b>` : `<b>${esc(m.p)}</b> ersteigert ${esc(an(m.a))} für <b>${m.v}</b>`)
+    : m.t === 'trade' ? (m.x ? `<b>${esc(m.o)}</b> nimmt <b>${m.v}</b> Taler an – <b>${esc(m.p)}</b> bekommt ${m.k}× ${esc(an(m.a))}` : `<b>${esc(m.p)}</b> gewinnt den Kuhhandel gegen <b>${esc(m.o)}</b> um ${m.k}× ${esc(an(m.a))} (${m.v} geboten${m.d <= 10 ? ', hauchdünn!' : ''})`)
+    : m.t === 'rat' ? `<b>${esc(m.p)}</b> nimmt die Ratte und kassiert <b>${m.c} Scheine</b> (${m.v} Taler)`
+    : m.t === 'pfand' ? `<b>${esc(m.p)}</b> lässt <b>${esc(m.o)}</b>s ${esc(an(m.a))} pfänden`
+    : m.t === 'special' ? `<b>${esc(m.p)}</b> holt die ${esc(an(m.a))}-Spezialkarte für ${m.c} Scheine (${m.v} Taler)` : '';
+  const momIco = { buy: '🔨', trade: '⇄', rat: '🐀', pfand: '⚖️', special: '⭐' };
+  const when = (n) => { const q = n / len; return q < 0.34 ? 'früh' : q < 0.67 ? 'Mitte' : 'spät'; };
+  const momHtml = pickM.length ? `<h3>Wichtige Momente</h3><div class="gd-tl"><div class="gd-tlbar">${pickM.map((m) => `<i style="left:${Math.round((m.n / len) * 100)}%"></i>`).join('')}</div>${pickM.map((m) => `<div class="gd-mo"><span class="gd-mi">${m.a && m.t !== 'rat' ? miniCard(m.a) : momIco[m.t]}</span><span class="gd-mt"><span>${momTxt(m)}</span><small>${momIco[m.t]} ${when(m.n)}</small></span></div>`).join('')}</div>` : '';
+  // v2.1.6: Endstand – alle Tiere (auch ohne Quartett), Spezialkarten, Geld
+  const handOf = (r) => ex(r).hand;
+  const endHtml = g.some(handOf) ? `<h3>Endstand</h3><div class="gd-end">${g.map((r) => `<div class="gd-er ${r.player_id === pid ? 'me' : ''}"><b>${esc(r.name)}</b><span class="gd-eh">${Object.entries(handOf(r) || {}).sort((a, b) => b[1] - a[1]).map(([a, k]) => `<span class="gd-ec ${k >= 4 ? 'full' : ''}">${miniCard(a)}<em>${k}</em></span>`).join('')}${(ex(r).specials || []).map((a) => `<span class="gd-ec sp" title="Spezialkarte">${miniCard(a)}<em>★</em></span>`).join('')}</span><small>💰 ${(ex(r).money ?? 0).toLocaleString('de-DE')}</small></div>`).join('')}</div>` : '';
   return `<div class="gd">
     <div class="gd-nav"><button type="button" class="abtn" data-m="statsBack">← Statistik</button><span><b>${fmtDay(head.created_at)}</b><small>${MODE_NAME[ex(head).mode] || 'Spiel'} · ${g.length} Spieler</small></span>
       <span class="gd-pn"><button type="button" class="abtn" data-m="statsGame" data-gid="${esc(prev?.game_id || '')}" ${prev ? '' : 'disabled'} aria-label="Älteres Spiel">‹</button><button type="button" class="abtn" data-m="statsGame" data-gid="${esc(next?.game_id || '')}" ${next ? '' : 'disabled'} aria-label="Neueres Spiel">›</button></span></div>
     ${mine}
     <div class="gd-pod">${g.map((r) => `<div class="gd-p ${r.won ? 'w' : ''} ${r.player_id === pid ? 'me' : ''}"><span class="gd-rank">${r.won ? '🏆' : place(r) + '.'}</span><span class="gd-name"><b>${esc(r.name)}</b><small>${r.quartets} Quartett${r.quartets === 1 ? '' : 'e'}</small></span><span class="gd-an">${(ex(r).animals || []).map((a) => miniCard(a)).join('')}</span><b class="gd-score">${r.score.toLocaleString('de-DE')}</b></div>`).join('')}</div>
+    ${momHtml}
     ${hl.length ? `<h3>Highlights</h3><div class="mysfacts gd-hl">${hl.map(([i, l, v]) => `<div>${String(i).startsWith('<') ? i : `<span class="mysvs">${i}</span>`}<span><small>${l}</small><b>${v}</b></span></div>`).join('')}</div>` : ''}
     ${usedCols.length > 1 ? `<h3>Im Vergleich</h3><div class="gd-tw"><table class="stats gd-tab"><thead><tr><th></th>${usedCols.map(([n]) => `<th>${n}</th>`).join('')}</tr></thead><tbody>${g.map((r) => `<tr class="${r.player_id === pid ? 'me' : ''}"><td><b>${esc(r.name)}</b></td>${usedCols.map(([n, f]) => { const v = f(r); const vals = g.map(f).filter((x) => typeof x === 'number'); return `<td class="${typeof v === 'number' && vals.length > 1 && v === Math.max(...vals) && v > 0 ? 'best' : ''}">${v == null ? '–' : typeof v === 'number' ? v.toLocaleString('de-DE') : v}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+    ${endHtml}
     ${!Object.keys(ex(head)).length ? '<p class="tnote">Für dieses ältere Spiel gibt es nur Punkte und Quartette – Highlights werden seit v1.8 gezählt.</p>' : ''}
+  </div>`;
+}
+// v2.1.6 (Alp): Form, Rekorde, Spielart, Tageszeit
+function trendHtml(rows, all) {
+  if (rows.length < 3) return '';
+  const byGame = new Map(); all.forEach((r) => { if (!byGame.has(r.game_id)) byGame.set(r.game_id, []); byGame.get(r.game_id).push(r); });
+  const placeOf = (r) => { const g = byGame.get(r.game_id) || [r]; return r.won ? 1 : 1 + g.filter((o) => o.won || o.score > r.score).length; };
+  const last = rows.slice(0, 10);
+  const avg = (xs) => xs.reduce((a, r) => a + r.score, 0) / Math.max(1, xs.length);
+  const a5 = avg(rows.slice(0, 5)), b5 = avg(rows.slice(5, 10));
+  const trend = rows.length < 8 ? '' : a5 > b5 * 1.1 ? '<b class="up">📈 im Aufwind</b>' : a5 < b5 * 0.9 ? '<b class="down">📉 etwas schwächer</b>' : '<b>➡️ stabil</b>';
+  const modes = {}; rows.forEach((r) => { const m = r.extras?.mode; if (!m) return; const x = modes[m] || (modes[m] = { g: 0, w: 0 }); x.g += 1; x.w += r.won ? 1 : 0; });
+  const favMode = Object.entries(modes).sort((a, b) => b[1].g - a[1].g)[0];
+  const bestMode = Object.entries(modes).filter(([, x]) => x.g >= 2).sort((a, b) => b[1].w / b[1].g - a[1].w / a[1].g)[0];
+  const slot = (iso) => { const h = new Date(iso).getHours(); return h < 6 ? 'Nachts' : h < 12 ? 'Morgens' : h < 18 ? 'Nachmittags' : 'Abends'; };
+  const tod = {}; rows.forEach((r) => { const s = slot(r.created_at); const x = tod[s] || (tod[s] = { g: 0, w: 0, p: 0 }); x.g += 1; x.w += r.won ? 1 : 0; x.p += r.score; });
+  const bestTod = Object.entries(tod).filter(([, x]) => x.g >= 2).sort((a, b) => b[1].w / b[1].g - a[1].w / a[1].g || b[1].p / b[1].g - a[1].p / a[1].g)[0];
+  const maxQ = rows.reduce((m, r) => (r.quartets > (m?.quartets ?? -1) ? r : m), null);
+  const maxS = rows.reduce((m, r) => (r.score > (m?.score ?? -1) ? r : m), null);
+  const maxMoney = rows.filter((r) => r.extras?.money != null).reduce((m, r) => (r.extras.money > (m?.extras.money ?? -1) ? r : m), null);
+  const rec = (ico, label, r, val) => (r ? `<button type="button" class="mys-rec" data-m="statsGame" data-gid="${esc(r.game_id)}"><i>${ico}</i><span><small>${label}</small><b>${val}</b><em>${fmtDay(r.created_at)}</em></span></button>` : '');
+  return `<h3>Form &amp; Rekorde</h3>
+    <div class="mys-form"><span class="mys-fl">Letzte ${last.length}:</span>${[...last].reverse().map((r) => { const p = placeOf(r); return `<button type="button" class="mys-fp p${Math.min(p, 4)}" data-m="statsGame" data-gid="${esc(r.game_id)}" title="${p}. Platz · ${r.score} Punkte">${p === 1 ? '🏆' : p + '.'}</button>`; }).join('')}${trend ? `<span class="mys-tr">${trend}</span>` : ''}</div>
+    <div class="mys-recs">${rec('🥇', 'Höchste Punktzahl', maxS, maxS ? maxS.score.toLocaleString('de-DE') : '')}${rec('🐄', 'Meiste Quartette', maxQ, maxQ ? `${maxQ.quartets} in einem Spiel` : '')}${maxMoney ? rec('💰', 'Meistes Geld am Ende', maxMoney, `${maxMoney.extras.money.toLocaleString('de-DE')} Taler`) : ''}</div>
+    <div class="mys-chips">${favMode ? `<span>🎲 Lieblings-Spielart: <b>${MODE_NAME[favMode[0]] || favMode[0]}</b> (${favMode[1].g}×)</span>` : ''}${bestMode && bestMode[0] !== favMode?.[0] ? `<span>🏅 Am erfolgreichsten: <b>${MODE_NAME[bestMode[0]] || bestMode[0]}</b> (${Math.round((bestMode[1].w / bestMode[1].g) * 100)} %)</span>` : ''}${bestTod ? `<span>🕗 Beste Zeit: <b>${bestTod[0]}</b> (${bestTod[1].w}/${bestTod[1].g} Siege)</span>` : ''}</div>`;
+}
+// v2.1.6 (Alp): Duell-Bilanz – du gegen einen Mitspieler über alle gemeinsamen Spiele
+function duelBody(all, pid, oid) {
+  const mine = all.filter((r) => r.player_id === pid); const theirs = new Map(all.filter((r) => r.player_id === oid).map((r) => [r.game_id, r]));
+  const both = mine.filter((r) => theirs.has(r.game_id)).map((r) => [r, theirs.get(r.game_id)]);
+  const myName = mine[0]?.name || 'Du', oName = all.find((r) => r.player_id === oid)?.name || '?';
+  if (!both.length) return `<div class="gd"><div class="gd-nav"><button type="button" class="abtn" data-m="statsBack">← Statistik</button></div><p class="mtext">Noch keine gemeinsamen Spiele.</p></div>`;
+  const ahead = both.filter(([a, b]) => a.score > b.score).length, behind = both.filter(([a, b]) => a.score < b.score).length;
+  const winsA = both.filter(([a]) => a.won).length, winsB = both.filter(([, b]) => b.won).length;
+  const avgA = Math.round(both.reduce((n, [a]) => n + a.score, 0) / both.length), avgB = Math.round(both.reduce((n, [, b]) => n + b.score, 0) / both.length);
+  const tv = both.reduce((acc, [a]) => { const x = a.extras?.vs?.[oid]; if (x) { acc.w += x.w; acc.l += x.l; acc.n += 1; } return acc; }, { w: 0, l: 0, n: 0 });
+  const big = both.reduce((m, [a, b]) => (Math.abs(a.score - b.score) > Math.abs((m?.[0].score ?? 0) - (m?.[1].score ?? 0)) ? [a, b] : m), null);
+  const close = both.filter(([a, b]) => a.score !== b.score).reduce((m, [a, b]) => (!m || Math.abs(a.score - b.score) < Math.abs(m[0].score - m[1].score) ? [a, b] : m), null);
+  const bar = (l, a, b, fmt = (x) => x) => { const t = Math.max(1, a + b); return `<div class="du-row"><b class="${a > b ? 'win' : ''}">${fmt(a)}</b><span class="du-bar"><i style="width:${Math.round((a / t) * 100)}%"></i></span><small>${l}</small><span class="du-bar r"><i style="width:${Math.round((b / t) * 100)}%"></i></span><b class="${b > a ? 'win' : ''}">${fmt(b)}</b></div>`; };
+  const fmtN = (x) => x.toLocaleString('de-DE');
+  const gameBtn = (pair, label) => (pair ? `<button type="button" class="mys-rec" data-m="statsGame" data-gid="${esc(pair[0].game_id)}"><i>${label[0]}</i><span><small>${label[1]}</small><b>${fmtN(pair[0].score)} : ${fmtN(pair[1].score)}</b><em>${fmtDay(pair[0].created_at)}</em></span></button>` : '');
+  return `<div class="gd du">
+    <div class="gd-nav"><button type="button" class="abtn" data-m="statsBack">← Statistik</button><span><b>${esc(myName)} ⚔️ ${esc(oName)}</b><small>${both.length} gemeinsame Spiel${both.length === 1 ? '' : 'e'}</small></span></div>
+    <div class="du-head"><span>${esc(myName)}</span><span>${esc(oName)}</span></div>
+    ${bar('Mehr Punkte', ahead, behind)}${bar('Siege', winsA, winsB)}${bar('Ø Punkte', avgA, avgB, fmtN)}${tv.n ? bar('Kuhhandel gegeneinander', tv.w, tv.l) : ''}
+    ${!tv.n ? '<p class="tnote">Kuhhandel gegeneinander wird ab v2.1.6 gezählt.</p>' : ''}
+    <div class="mys-recs">${gameBtn(big, ['💥', 'Deutlichstes Spiel'])}${gameBtn(close, ['🤏', 'Knappstes Spiel'])}</div>
+    <h3>Gemeinsame Spiele</h3>
+    <div class="mysgames">${both.slice(0, 12).map(([a, b]) => `<button type="button" class="mysg ${a.score > b.score ? 'w' : ''}" data-m="statsGame" data-gid="${esc(a.game_id)}"><span class="mysg-pl">${a.score > b.score ? '✅' : a.score < b.score ? '❌' : '='}</span><span class="mysg-t"><b>${fmtDay(a.created_at)}</b><small>${MODE_NAME[a.extras?.mode] || 'Spiel'}${a.won ? ' · 🏆 ' + esc(myName) : b.won ? ' · 🏆 ' + esc(oName) : ''}</small></span><span class="mysg-s"><b>${fmtN(a.score)} : ${fmtN(b.score)}</b><small>Punkte</small></span><i>›</i></button>`).join('')}</div>
   </div>`;
 }
 function myStatsBody(all, pid) {
   if (!all) return '<p class="mtext">Lädt …</p>';
   if (modal.gid) return gameDetailBody(all, modal.gid, pid);
+  if (modal.duel) return duelBody(all, pid, modal.duel);
   const rows = all.filter((r) => r.player_id === pid);
   const people = new Map(); all.forEach((r) => { if (!people.has(r.player_id)) people.set(r.player_id, r.name); });
   const pick = `<div class="mys-who">${[...people.entries()].sort((a, b) => (a[0] === me?.id ? -1 : b[0] === me?.id ? 1 : a[1].localeCompare(b[1]))).map(([id, n]) => `<button type="button" class="${id === pid ? 'on' : ''}" data-m="statsOf" data-pid="${esc(id)}">${id === me?.id ? 'Ich' : esc(n)}</button>`).join('')}</div>`;
@@ -1794,7 +1875,7 @@ function myStatsBody(all, pid) {
   // Rivalen: in gemeinsamen Spielen – wer hatte mehr Punkte?
   const byGame = new Map(); all.forEach((r) => { if (!byGame.has(r.game_id)) byGame.set(r.game_id, []); byGame.get(r.game_id).push(r); });
   const riv = new Map();
-  rows.forEach((mine) => (byGame.get(mine.game_id) || []).forEach((o) => { if (o.player_id === pid) return; const x = riv.get(o.player_id) || { name: o.name, w: 0, l: 0 }; if (mine.score > o.score) x.w += 1; else if (mine.score < o.score) x.l += 1; riv.set(o.player_id, x); }));
+  rows.forEach((mine) => (byGame.get(mine.game_id) || []).forEach((o) => { if (o.player_id === pid) return; const x = riv.get(o.player_id) || { id: o.player_id, name: o.name, w: 0, l: 0 }; if (mine.score > o.score) x.w += 1; else if (mine.score < o.score) x.l += 1; riv.set(o.player_id, x); }));
   const rivals = [...riv.values()].sort((a, b) => (b.w + b.l) - (a.w + a.l)).slice(0, 4);
   const fear = [...riv.values()].filter((x) => x.w + x.l >= 2 && x.l > x.w).sort((a, b) => (b.l - b.w) - (a.l - a.w))[0];
   const prey = [...riv.values()].filter((x) => x.w + x.l >= 2 && x.w > x.l).sort((a, b) => (b.w - b.l) - (a.w - a.l))[0];
@@ -1832,7 +1913,8 @@ function myStatsBody(all, pid) {
     <div class="mysgames">${rows.slice(0, modal.showAll ? 500 : 15).map((r) => { const g = byGame.get(r.game_id) || [r]; const place = 1 + g.filter((o) => o.score > r.score).length;
       return `<button type="button" class="mysg ${r.won ? 'w' : ''}" data-m="statsGame" data-gid="${esc(r.game_id)}"><span class="mysg-pl">${r.won ? '🏆' : `${place}.`}</span><span class="mysg-t"><b>${fmtDay(r.created_at)}</b><small>${MODE_NAME[r.extras?.mode] || 'Spiel'} · ${g.length} Spieler · ${g.filter((o) => o.player_id !== pid).map((o) => esc(o.name)).join(', ')}</small></span><span class="mysg-an">${(r.extras?.animals || []).slice(0, 5).map((a) => miniCard(a)).join('')}</span><span class="mysg-s"><b>${r.score.toLocaleString('de-DE')}</b><small>Punkte</small></span><i>›</i></button>`; }).join('')}</div>
     ${rows.length > 15 && !modal.showAll ? `<button type="button" class="abtn mysmore" data-m="statsAll">Alle ${rows.length} Spiele zeigen</button>` : ''}
-    ${rivals.length ? `<h3>Rivalen <small>(wer hatte mehr Punkte)</small></h3><div class="mys-riv">${rivals.map((x) => `<div class="${x.w > x.l ? 'up' : x.w < x.l ? 'down' : ''}"><b>${esc(x.name)}</b><span>${x.w} : ${x.l}</span></div>`).join('')}
+    ${trendHtml(rows, all)}
+    ${rivals.length ? `<h3>Rivalen <small>(wer hatte mehr Punkte · antippen für das Duell)</small></h3><div class="mys-riv">${rivals.map((x) => `<button type="button" class="${x.w > x.l ? 'up' : x.w < x.l ? 'down' : ''}" data-m="statsDuel" data-pid="${esc(x.id)}" title="Duell-Bilanz ansehen"><b>${esc(x.name)}</b><span>${x.w} : ${x.l}</span><i>›</i></button>`).join('')}
       ${fear ? `<div class="tag">😱 Angstgegner: <b>${esc(fear.name)}</b></div>` : ''}${prey ? `<div class="tag">😈 Lieblingsopfer: <b>${esc(prey.name)}</b></div>` : ''}</div>` : ''}
     ${ex.length < n || !rows.some((r) => r.extras?.buys !== undefined) ? `<p class="tnote">Manche Werte (Schnäppchen, Ø Preis, Spielart) werden erst seit v1.8 gezählt.</p>` : ''}
   </div>`;
@@ -2277,6 +2359,7 @@ function renderModal() {
   if (modal.kind === 'bugs') body = bugsBody();
   if (modal.kind === 'gift') body = giftBody();
   if (modal.kind === 'mystats' && modal.gid) { body = `<h2>🎲 Spiel-Rückblick</h2>${myStatsBody(modal.all, modal.pid || me?.id)}`; }
+  else if (modal.kind === 'mystats' && modal.duel) { body = `<h2>⚔️ Duell-Bilanz</h2>${myStatsBody(modal.all, modal.pid || me?.id)}`; }
   else if (modal.kind === 'mystats') { const pid = modal.pid || me?.id; const nm = pid === me?.id ? 'Meine Statistik' : `Statistik: ${esc((modal.all || []).find((r) => r.player_id === pid)?.name || '')}`; body = `<h2>📊 ${nm}</h2>${myStatsBody(modal.all, pid)}`; }
   if (modal.kind === 'stats') {
     const rows = modal.stats;
@@ -2334,9 +2417,10 @@ function renderModal() {
   el.onclick = async (e) => {
     const b = e.target.closest('[data-m]');
     if (!b) return;
-    if (b.dataset.m === 'statsOf') { const pid = b.dataset.pid; if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = pid; modal.gid = null; modal.showAll = false; return render(); }
+    if (b.dataset.m === 'statsOf') { const pid = b.dataset.pid; if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = pid; modal.gid = null; modal.duel = null; modal.showAll = false; return render(); }
     if (b.dataset.m === 'statsGame' && b.dataset.gid) { modal.gid = b.dataset.gid; render(); document.querySelector('.mbox')?.scrollTo?.(0, 0); return; } // v2.1.4
-    if (b.dataset.m === 'statsBack') { modal.gid = null; return render(); }
+    if (b.dataset.m === 'statsBack') { if (modal.gid && modal.duel) modal.gid = null; else { modal.gid = null; modal.duel = null; } return render(); }
+    if (b.dataset.m === 'statsDuel') { modal.duel = b.dataset.pid; modal.gid = null; render(); document.querySelector('.mbox')?.scrollTo?.(0, 0); return; } // v2.1.6
     if (b.dataset.m === 'statsAll') { modal.showAll = true; return render(); }
     if (b.dataset.m === 'close' || b.dataset.m === 'giftOk') { if (modal?.kind === 'gift' && !DEMO) sb.rpc('shop_gifts_seen').then(() => {}, () => {}); modal = null; return render(); }
     if (b.dataset.m === 'go') return openModal(b.dataset.v);

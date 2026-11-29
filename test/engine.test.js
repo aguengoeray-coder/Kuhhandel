@@ -328,6 +328,10 @@ test('200 zufällige Komplettspiele enden mit allen Quartetten, allen Ratten bei
       assert.equal(owners[0].animals[a.id], 4);
     }
     assert.ok(g.winner.length >= 1);
+    // v2.1.6 Rückblick: wenige, sortierte Momente; Kuhhandel-Bilanz je Gegner passt zu den Summen
+    assert.ok(Array.isArray(g.moments) && g.moments.length > 0 && g.moments.length <= 13, `Momente (Seed ${seed})`);
+    assert.ok(g.moments.every((m, i) => i === 0 || g.moments[i - 1].n <= m.n));
+    for (const p of g.players) { const st = g.stats[p.id]; const vs = Object.values(st.vs || {}); assert.equal(vs.reduce((n, x) => n + x.w, 0), st.tradesWon); assert.equal(vs.reduce((n, x) => n + x.l, 0), st.tradesLost); }
   }
 });
 

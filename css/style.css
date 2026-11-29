@@ -3376,7 +3376,7 @@ html.in-stage body #appver { right: auto; left: max(6px, env(safe-area-inset-lef
 .tdrop::before { content: ''; position: absolute; width: 7px; height: 9px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #FFF8EC; border: 1px solid #c9b79a; animation: tdrop var(--d) ease-in var(--t0) both; }
 @keyframes tdrop { 0% { transform: translate(0, 0); } 100% { transform: translate(var(--hx), 46px); } }
 .tsweat { font-size: 20px; animation-name: tpshow, tpulse; animation-duration: var(--d), .4s; animation-delay: var(--t0), var(--t0); animation-iteration-count: 1, 6; animation-direction: normal, alternate; animation-fill-mode: both, both; }
-.tnote { font: 900 20px var(--font-head); color: #9fe0ff; text-shadow: 0 2px 0 #1b4a66; animation-name: tpshow, thaup; animation-duration: var(--d), var(--d); animation-delay: var(--t0), var(--t0); animation-fill-mode: both, both; }
+.tnote[data-tpos] {  font: 900 20px var(--font-head); color: #9fe0ff; text-shadow: 0 2px 0 #1b4a66; animation-name: tpshow, thaup; animation-duration: var(--d), var(--d); animation-delay: var(--t0), var(--t0); animation-fill-mode: both, both; }
 /* v0.64 Bühne: Tisch kurz abdunkeln, Requisiten etwas größer */
 @keyframes tdim { 0% { opacity: 0; } 10% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; } }
 .tprop { scale: 1.35; }
@@ -4991,3 +4991,36 @@ html[data-fx="ruhig"] .stage .prow .afull *, html[data-fx="ruhig"] .stage .prow 
 .stage .dchips:hover, .stage .dchips:focus-within { opacity: 1; }
 .stage .dchips .dchip { min-height: 24px; padding: 2px 8px; font-size: 10.5px; max-width: 64px; box-shadow: none; overflow: hidden; text-overflow: ellipsis; }
 .stage .dchips .dchip.red { width: 28px; height: 28px; min-height: 0; padding: 0; display: grid; place-items: center; font-size: 14px; letter-spacing: 0; }
+/* v2.1.6 Rückblick: Momente, Endstand, Form & Rekorde, Duell */
+.gd-tl { display: flex; flex-direction: column; gap: 6px; }
+.gd-tlbar { position: relative; height: 8px; margin: 2px 8px 4px; border-radius: 9px; background: linear-gradient(90deg, #E4DFD3, #CFC8B8); }
+.gd-tlbar i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #2F6FD0; border: 2px solid #fff; box-shadow: 0 1px 3px #0004; }
+.gd-mo { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; background: #F3F1EA; font-size: 13.5px; line-height: 1.3; }
+.gd-mt { display: flex; flex-direction: column; } .gd-mo small { opacity: .6; font-size: 11px; }
+.gd-mi { flex: none; width: 30px; display: grid; place-items: center; font-size: 20px; } .gd-mi .mcard { width: 24px; height: 32px; }
+.gd-end { display: flex; flex-direction: column; gap: 6px; }
+.gd-er { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: #F3F1EA; }
+.gd-er.me { outline: 2px solid #2F6FD0; } .gd-er b { font: 800 14px var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gd-er small { font-weight: 700; white-space: nowrap; }
+.gd-eh { display: flex; flex-wrap: wrap; gap: 4px; }
+.gd-ec { position: relative; } .gd-ec .mcard { width: 22px; height: 29px; opacity: .55; } .gd-ec.full .mcard, .gd-ec.sp .mcard { opacity: 1; }
+.gd-ec em { position: absolute; right: -4px; bottom: -4px; min-width: 14px; height: 14px; padding: 0 2px; border-radius: 7px; background: #2B2F36; color: #fff; font: 800 9px/14px var(--font-head); font-style: normal; text-align: center; }
+.gd-ec.full em { background: #2E7D4F; } .gd-ec.sp em { background: #D99A1E; }
+.mys-form { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.mys-fl { font: 700 12px var(--font-body); opacity: .7; margin-right: 2px; }
+.mys-fp { min-width: 30px; height: 30px; border-radius: 9px; border: 0; font: 800 13px var(--font-head); cursor: pointer; background: #E4DFD3; }
+.mys-fp.p1 { background: #FFE08A; } .mys-fp.p2 { background: #DDE6F2; } .mys-fp.p4 { background: #F1D6D2; }
+.mys-tr { margin-left: 8px; font-size: 13px; } .mys-tr .up { color: #2E7D4F; } .mys-tr .down { color: #C0392B; }
+.mys-recs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 8px; }
+.mys-rec { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 2px solid #E4DFD3; background: #FBFAF6; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.mys-rec i { font-style: normal; font-size: 22px; } .mys-rec span { display: flex; flex-direction: column; } .mys-rec small { opacity: .65; font-size: 11px; } .mys-rec b { font: 800 15px var(--font-head); } .mys-rec em { font-style: normal; font-size: 11px; opacity: .55; }
+.mys-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .mys-chips span { padding: 4px 10px; border-radius: 999px; background: #EEF3FB; font-size: 12.5px; }
+.mys-riv button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.mys-riv button i { margin-left: auto; font-style: normal; opacity: .4; }
+.du-head { display: grid; grid-template-columns: 1fr 1fr; font: 800 15px var(--font-head); } .du-head span:last-child { text-align: right; }
+.du-row { display: grid; grid-template-columns: 56px 1fr auto 1fr 56px; align-items: center; gap: 8px; }
+.du-row b { font: 800 16px var(--font-head); text-align: center; opacity: .75; } .du-row b.win { opacity: 1; color: #2E7D4F; }
+.du-row small { font-size: 11.5px; opacity: .7; white-space: nowrap; }
+.du-bar { height: 12px; border-radius: 9px; background: #EEE9DD; overflow: hidden; display: flex; justify-content: flex-end; } .du-bar i { display: block; height: 100%; background: #2F6FD0; border-radius: 9px; }
+.du-bar.r { justify-content: flex-start; } .du-bar.r i { background: #E07A1F; }
+.mys-riv > button { width: auto; background: #F3F1EA; border-radius: 10px; padding: 6px 10px; } .mys-riv > button span { font: 800 15px var(--font-head); font-variant-numeric: tabular-nums; }
+.mys-riv > button.up span { color: #2E7D4F; } .mys-riv > button.down span { color: #C0392B; }
