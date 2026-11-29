@@ -134,6 +134,7 @@ export function renderShop(root, ctx) {
   const rarOf = (id) => { const it = itemInfo(id); if (it) return it.rarity; const av = String(id).split(':')[1]; const t = (AVATARS.find((a) => a.id === av) || {}).tier; return t === 'kult' ? 'episch' : t || 'gewoehnlich'; };
   const rarTag = (r) => '<span class="rar r-' + r + '">' + RARITIES[r].name + '</span>';
   const previewFor = (o) => shopAvatarFull(activeAvatar || (String(o.kopf || '').split(':')[1]) || 'noergler', 'wardrobe-fig', o);
+  const THUMB_MODELS = ['noergler', 'opa-ratte', 'spar-schwein', 'boersen-gauner', 'disco-kuh', 'raketen-esel', 'piraten-papagei', 'mr-passt-schon', 'mama-sports', 'nacht-gohan', 'turn-linda', 'quengel-nila', 'klimmzug-mina', 'mogli-schielt'];
   const itemThumb = (id, full) => {
     const it = itemInfo(id);
     if (it && it.slot === 'design') return '<span class="it-design" data-design="' + esc(id) + '">🎨</span>';
@@ -141,7 +142,9 @@ export function renderShop(root, ctx) {
     const sl = it ? it.slot : String(id).split(':')[0];
     const o = { kopf: null, brust: null, beine: null, ding: null };
     o[sl] = id;
-    return shopAvatarFull(activeAvatar || 'noergler', full ? 'reveal-fig' : 'thumb-fig slot-' + sl, o);
+    // v2.0.3 (Alp): Vorschaubilder nicht alle mit der eigenen Figur (zu viele Hühner) – jedes Teil auf einem festen, wechselnden Tier
+    const model = full ? (activeAvatar || 'noergler') : THUMB_MODELS[[...String(id)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % THUMB_MODELS.length];
+    return shopAvatarFull(model, full ? 'reveal-fig' : 'thumb-fig slot-' + sl, o);
   };
   // v0.93: zu welchem Sammel-Set gehört ein Teil? „🛡️ Ritter-Set · Teil 2 von 3“ / „Set komplett!“
   const setLine = (id) => { const st = boxSetOf(id); if (!st) return ''; const pr = boxSetProgress(st, inventory); const full = pr.have.length === 3;

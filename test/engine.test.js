@@ -1270,3 +1270,19 @@ test('v2.0 Start: Schnick-Schnack-Schnuck entscheidet, wer anfängt (auch per Ze
   }
   assert.equal(createGame({ players: P, seed: 1 }).phase, 'turn');
 });
+
+test('v2.0.3 Einspruch nur ab eigener Schwelle', async () => {
+  const E = await import('../src/engine.js');
+  const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  let s = E.createGame({ players: P, seed: 5, settings: { mode: 'boerse', boerse: true, startHand: { pfaendung: 1, einspruch: 1 } } });
+  if (!s.hands) return; // Börsen-Chaos-Hände nicht aktiv in dieser Fassung
+  s.turn = 0; s.phase = 'turn'; s.mustDraw = false;
+  s.players[1].animals.hahn = 1; s.players[1].money = [10];
+  s = E.setVetoMin(s, 'b', 500);
+  const t = E.playPfaendung(s, 'a', 'b', 'hahn', 1000);
+  assert.equal(t.phase, 'auction'); assert.ok(t.hands.b.includes('einspruch'));
+  s.players[1].animals.pferd = 1;
+  const u = E.playPfaendung(s, 'a', 'b', 'pferd', 1000);
+  assert.ok(!u.hands.b.includes('einspruch'));
+  assert.throws(() => E.setVetoMin(s, 'b', 123));
+});

@@ -8,8 +8,7 @@ import {
   RAT, RAT_COUNT, SPECIAL_VALUE, awards, SPECIAL_TICK_MS, SPECIAL_FROM, BATZEN_SHOW_MS, scoreFor,
   isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets,
   ratCurrent, ratLay, ratTake, buzz, rpsPick, specialDecide, specialStage, specialNumber, specialResult, specialDecideAt, chooseBlock, waitAuction, waitExtraMs, tradeWait, divideWait, batzenStage, showBatzen,
-  isDuo, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
-  streakLevel,
+  isDuo, setVetoMin, vetoMinOf, VETO_STEPS, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
 } from '../src/engine.js';
 import { art, STAR } from './animals.js';
 import { quartetShow, qshowMs, quartetSound, ratKingShow, kingMs, ratHat } from './quartets.js';
@@ -328,7 +327,7 @@ function fitSeats(root) {
   const tops = (sel) => [...stage.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0);
   for (const [seat, sel] of [['seat-l', '.mefig'], ['seat-r', '.lastin, .dock, .bidpad, .waitbtn.mine, .buzzer']]) {
     const row = stage.querySelector(`.prow.${seat}`); const chips = row?.querySelector('.chips'); if (!chips) continue;
-    chips.style.zoom = '';
+    chips.style.zoom = ''; chips.style.maxHeight = ''; chips.style.overflow = '';
     const c = chips.getBoundingClientRect(); if (!c.height) continue;
     const rb = row.getBoundingClientRect(); const obs = tops(sel).filter((r) => r.right > rb.left && r.left < rb.right && r.top > c.top);
     if (!obs.length) continue;
@@ -338,6 +337,7 @@ function fitSeats(root) {
     chips.style.zoom = String(Math.max(0.4, z0 * (c.height - over) / Math.max(1, c.height)).toFixed(3));
     // v2.0.1: nachmessen – reicht eine Runde nicht (Umbruch der Chips), nochmal kleiner
     for (let k = 0; k < 3; k++) { const o2 = row.getBoundingClientRect().bottom - limit; const z = Number(chips.style.zoom); if (o2 <= 0 || z <= 0.4) break; chips.style.zoom = String(Math.max(0.4, z * 0.88).toFixed(3)); }
+    { const o3 = row.getBoundingClientRect().bottom - limit; if (o3 > 0) { const ch = chips.getBoundingClientRect(); const zz = Number(chips.style.zoom) || 1; chips.style.maxHeight = Math.max(0, (ch.height - o3) / zz) + 'px'; chips.style.overflow = 'hidden'; } } // letzter Ausweg: unten abschneiden statt überdecken
   }
 }
 function fitAuslage(root) {
@@ -955,9 +955,9 @@ export function renderGame(root, ctx) {
     const om = state.phase === 'auction' && v.auction?.openMoney?.[p.id];
     const openMoney = om ? `<div class="openmoney" title="${esc(p.name)} hat offen gezeigt" aria-label="Offene Scheine: ${om.join(', ') || 'keine'}">${om.length ? om.map((m) => `<i style="--m:${MONEY_COLORS[m]}">${m}</i>`).join('') : '<em>keine Scheine</em>'}<b>= ${om.reduce((x, y) => x + y, 0)}</b></div>` : '';
     const ratPile = laidN ? `<div class="ratpile" aria-label="${laidN} gelegt">${Array.from({ length: Math.min(laidN, 6) }, () => '<i></i>').join('')}<b>${laidN}</b></div>` : '';
-    return `<div class="prow seat-${seatOf(p.id)}${turnMark}${dim}${isLeader ? ' leader' : ''}${streakLevel(v, p.id) ? ` gr${streakLevel(v, p.id)}` : ''}${topRarity(avatarLookup(p.id)?.outfit) ? ` rar-${topRarity(avatarLookup(p.id)?.outfit)}` : ''}${local.out && local.out[p.id] && local.out[p.id].from <= Date.now() && Date.now() < local.out[p.id].until ? ' out' : ''}${ouchOn(p.id) ? ' ouch' : ''}" data-pid="${esc(p.id)}" style="--c:${SEAT_COLORS[i]}${flashing ? `;--fl:-${flashEl}ms` : ''}">${coin}${ratPile}${openMoney}${(() => { const hn = Array.isArray(state.hands?.[p.id]) ? state.hands[p.id].length : 0; return hn ? `<span class="handchip" title="${hn} Börsen-Karte${hn > 1 ? 'n' : ''} auf der Hand" aria-label="${hn} Karte${hn > 1 ? 'n' : ''} auf der Hand"><i></i>${hn > 1 ? `×${hn}` : ''}</span>` : ''; })()}
+    return `<div class="prow seat-${seatOf(p.id)}${turnMark}${dim}${isLeader ? ' leader' : ''}${topRarity(avatarLookup(p.id)?.outfit) ? ` rar-${topRarity(avatarLookup(p.id)?.outfit)}` : ''}${local.out && local.out[p.id] && local.out[p.id].from <= Date.now() && Date.now() < local.out[p.id].until ? ' out' : ''}${ouchOn(p.id) ? ' ouch' : ''}" data-pid="${esc(p.id)}" style="--c:${SEAT_COLORS[i]}${flashing ? `;--fl:-${flashEl}ms` : ''}">${coin}${ratPile}${openMoney}${(() => { const hn = Array.isArray(state.hands?.[p.id]) ? state.hands[p.id].length : 0; return hn ? `<span class="handchip" title="${hn} Börsen-Karte${hn > 1 ? 'n' : ''} auf der Hand" aria-label="${hn} Karte${hn > 1 ? 'n' : ''} auf der Hand"><i></i>${hn > 1 ? `×${hn}` : ''}</span>` : ''; })()}
       ${bubble}${nudge}${pickTargets.includes(p.id) ? `<button type="button" class="seatpick ${local.tradeTarget === p.id ? 'on' : ''}" data-a="tTarget" data-v="${esc(p.id)}" aria-label="Kuhhandel mit ${esc(p.name)}"><span>${local.tradeTarget === p.id ? '✓ gewählt' : 'antippen'}</span></button>` : ''}
-      <div class="pid" data-a="reactTo" data-v="${esc(p.id)}" role="button" aria-label="${esc(isMe ? 'Reaktion senden' : `Reaktion an ${p.name}`)}">
+      <div class="pid" data-a="${isMe ? 'reactTo' : 'setsOf'}" data-v="${esc(p.id)}" role="button" aria-label="${esc(isMe ? 'Reaktion senden' : `Tiere von ${p.name} ansehen`)}">
         ${turnMark ? '<span class="turnhint" aria-label="ist dran">⏳</span>' : ''}<div class="avatar seatfig" style="--c:${SEAT_COLORS[i]};--bd:-${(i * 0.9).toFixed(1)}s" aria-hidden="true">${aliveFig(p, i, avatarLookup(p.id)?.shop)}${kingHat(p.id)}${moodHtml(p.id)}</div>${ouchOn(p.id) ? `<span class="ouchwrap">${OUCH}</span>` : ''}
         <div class="pname"><span class="ribbon-s" style="--c:${SEAT_COLORS[i]}">${myPartner === p.id ? '<b class="teamb" title="Dein Partner">🤝</b>' : ''}${esc(isMe ? 'Du' : p.name)}</span><span class="tag-s ${isLeader && fresh ? 'pop' : ''}${status !== karten(count) ? ' withstat' : ''}">${`<span class="mcnt" title="${karten(count)} Geld">${isMe ? '<i></i>' : `<span class="mfan" aria-hidden="true" style="--n:${Math.min(count, 8)}">${Array.from({ length: Math.min(count, 8) }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</span>`}${count}${myPartner === p.id && Array.isArray(p.money) ? `<b class="psum">${p.money.reduce((a, b) => a + b, 0)}</b>` : ''}</span>`}${status !== karten(count) ? `<em class="tstat" title="${esc(status)}">${esc(shortStat(status))}</em>` : ''}</span></div>
       </div>
@@ -1702,6 +1702,7 @@ export function renderGame(root, ctx) {
   const banFlip = flashing && state.phase === 'turn' && !aucBanner;
   const table = `<div class="gtable">
     <div class="tbanner ${askMe || banIdx >= 0 ? 'mine' : ''} ${banFlip ? 'flip' : ''} ${local.urgeNow ? 'pulse' : ''}" ${banIdx >= 0 || banFlip ? `style="${banIdx >= 0 ? `--c:${SEAT_COLORS[banIdx]};` : ''}--fl:-${flashEl}ms"` : ''}>${banner}</div>
+    ${aucCenter && state.phase !== 'ended' ? `<div class="deckpill ${v.deck <= 5 ? 'low' : ''}" title="Karten im Stapel" aria-label="${v.deck} Karten im Stapel"><i></i><b>${v.deck}</b><small>im Stapel</small></div>` : ''}
     ${shownHolder === meId && realHolder === meId && state.phase === 'turn' ? `<div class="myglow ${flashing ? 'in' : ''}" style="--fl:-${Math.min(flashEl, 99999)}ms" aria-hidden="true"></div>` : ''}
     <div class="tcenter">${aucCenter || `
     <div class="deck-wrap">
@@ -1994,7 +1995,7 @@ export function renderGame(root, ctx) {
   const keepFx = (html, dur, tag = null) => { if (html) local.fx.push({ html, at: Date.now(), until: Date.now() + dur, tag }); if (local.fx.length > 14) local.fx.splice(0, local.fx.length - 14); };
   if (local.waitQ) { keepFx(local.waitQ, WAITPOP_MS, 'waitpop'); local.waitQ = null; }
   // v1.2 Goldrausch: Verwandlung (hoch/runter) groß zeigen – Blitz an der Figur + Banner
-  { const le0 = v.lastEvent; if (evFresh && le0 && le0.power) { const pw = le0.power; const up = pw.to > pw.from; const who = pw.id === meId ? 'Du' : (v.players.find((p) => p.id === pw.id)?.name || '');
+  { const le0 = v.lastEvent; if (false && evFresh && le0 && le0.power) { // v2.0.2 (Alp): Goldrausch entfernt const pw = le0.power; const up = pw.to > pw.from; const who = pw.id === meId ? 'Du' : (v.players.find((p) => p.id === pw.id)?.name || '');
     keepFx(`<div class="powerfx lv${pw.to} ${up ? 'up' : 'down'}" data-aim-to="${pw.id === meId ? '@me' : esc(pw.id)}" data-aim-anchor="center" aria-hidden="true"><i></i><b></b></div>` +
       `<div class="powerbanner lv${pw.to} ${up ? 'up' : 'down'}" role="status">${up ? (pw.to === 2 ? '⚡⚡ ' : '⚡ ') + esc(who) + (pw.id === meId ? ' bist' : ' ist') + ' im GOLDRAUSCH ' + (pw.to === 2 ? 'II' : 'I') + '!' : '💨 ' + esc(who) + (pw.to ? ' fällt auf Goldrausch I zurück' : (pw.id === meId ? ' verlierst' : ' verliert') + ' den Goldrausch')}</div>`, up ? 2600 : 1800, 'power'); } }
   if (local.kingQ) { keepFx(local.kingQ.html, local.kingQ.dur, 'qshow'); local.kingQ = null; }
@@ -2356,7 +2357,7 @@ export function renderGame(root, ctx) {
       const dur = playIntro(key, {
         parts: [partOf(t.challenger), partOf(t.target)],
         title: rat ? 'RATTENHANDEL!' : 'KUHHANDEL!', dark: rat,
-        center: `<span class="eistake"><span class="eicards">${Array.from({ length: Math.max(1, t.count) }, (_, k) => `<span class="eicard" style="--a:${ANIMAL_COLORS[t.animal] || '#888'};--k:${k}">${art(t.animal)}</span>`).join('')}</span><b class="eicount">${t.count}×</b><b class="einame">${esc(rat ? 'Ratte' : (ANIMAL_BY_ID[t.animal]?.name || ''))}</b></span><span class="eium">${esc(wantText(v.players[idxOf(t.challenger)]?.name || '?', v.players[idxOf(t.target)]?.name || '?', t.animal, t.count, t.challenger === meId, t.target === meId))}</span>`,
+        center: `<span class="eistake"><span class="eicards">${Array.from({ length: Math.max(1, t.count) }, (_, k) => `<span class="eicard" style="--a:${ANIMAL_COLORS[t.animal] || '#888'};--k:${k}">${art(t.animal)}</span>`).join('')}</span><b class="eicount">${t.count}×</b><b class="eianimal">${esc(rat ? 'Ratte' : (ANIMAL_BY_ID[t.animal]?.name || ''))}</b></span><span class="eium">${esc(wantText(v.players[idxOf(t.challenger)]?.name || '?', v.players[idxOf(t.target)]?.name || '?', t.animal, t.count, t.challenger === meId, t.target === meId))}</span>`,
         sub: nth > 1 ? `${nth}. Duell heute · ${w[t.challenger] || 0}:${w[t.target] || 0}` : '',
         short: nth >= 3, rival: nth >= 3 && nth === maxPair,
       });
@@ -2702,7 +2703,10 @@ export function renderGame(root, ctx) {
     const tile = (kind, act, val, owned) => { const it = SHOP_EMOTES.find((x) => (kind === 'punch' ? x.id === 'emote-pruegel' : x.scene === kind)); if (!it) return '';
       return owned ? `<button type="button" class="rp-tile" data-a="${act}" data-v="${esc(val)}"><i>${it.icon}</i><b>${esc(it.name)}</b></button>`
         : `<button type="button" class="rp-tile locked" disabled title="Im Shop unter „Emotes“"><i>${it.icon}</i><b>${esc(it.name)}</b><small>🔒 ${it.price}</small></button>`; };
-    if (self) return `<div class="rp-lbl">Für alle</div><div class="rp-tiles">${tile('baum', 'scene', 'baum|', ok.includes('baum'))}</div><p class="rp-tip">Tipp: Tippe einen Mitspieler an für Aktionen gegen ihn.</p>`;
+    // v2.0.3 (Alp): alles über die eigene Figur – Ziel hier wählen (Mitspieler antippen zeigt nur seine Tiere)
+    if (self) { const opp = v.players.filter((p) => p.id !== meId); if (!opp.some((p) => p.id === local.actTo)) local.actTo = opp[0]?.id;
+      return `<div class="rp-targets"><span>Gegen:</span>${opp.map((p) => `<button type="button" class="${p.id === local.actTo ? 'on' : ''}" data-a="actTo" data-v="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button type="button" class="${local.actTo === '*' ? 'on' : ''}" data-a="actTo" data-v="*">🌳 Alle</button></div>`
+        + (local.actTo === '*' ? `<div class="rp-tiles">${tile('baum', 'scene', 'baum|', ok.includes('baum'))}</div>` : emoteTiles(local.actTo, false).replace(/^<div class="rp-lbl">[^<]*<\/div>/, '')); }
     const kinds = ['punch', 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
     return `<div class="rp-lbl">Aktion mit ${esc(nameOf(to))}</div><div class="rp-tiles">${kinds.map((k) => k === 'punch' ? tile('punch', 'punch', to, !!ctx.canPunch) : tile(k, 'scene', `${k}|${to}`, ok.includes(k))).join('')}</div>${kinds.some((k) => k === 'punch' ? !ctx.canPunch : !ok.includes(k)) ? '<p class="rp-tip">🔒 Gesperrte Aktionen gibt’s im Shop unter „Emotes“.</p>' : ''}`;
   }
@@ -2727,6 +2731,9 @@ export function renderGame(root, ctx) {
     </div>`;
   }
   H.rpTab = (k) => { local.rpTab = k; ctx.rerender(); };
+  H.vetoOpen = () => { local.vetoOpen = !local.vetoOpen; ctx.rerender(); };
+  H.vetoSet = (val) => { local.vetoOpen = false; const m = Number(val); ctx.act((s) => setVetoMin(s, meId, m)); };
+  H.actTo = (id) => { local.actTo = id; ctx.rerender(); };
   H.emoji = (i) => { const e = (ctx.emojiList || [])[Number(i)]; const to = local.reactTo; local.reactTo = null; if (e) ctx.react(e, to === meId ? null : to); else ctx.rerender(); };
   // v0.68: Scroll-Stand offener Fenster (💬-Menü, Menü, Pfänden-Auswahl, Abrechnung) beim Neuzeichnen behalten
   const KEEP_SCROLL = ['.reactpick', '.menu', '.pfpick', '.ending.recap ul'];
@@ -2740,11 +2747,12 @@ export function renderGame(root, ctx) {
       const pr = avatarLookup(meId); const now = Date.now(); const jub = DEMO_JUB || (local.meJubAt && now >= local.meJubAt && now < local.meJubAt + 1700);
       if (local.meJubAt && now < local.meJubAt + 1700) wakeLocal(now < local.meJubAt ? local.meJubAt : local.meJubAt + 1710);
       const meOut = local.out && local.out[meId] && local.out[meId].from <= now && now < local.out[meId].until;
-      return `<div class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => `<i class="hcard ${k}" title="${k === 'pfaendung' ? 'Zwangsversteigerung: statt eines Zuges ein Tier pfänden' : 'Einspruch: wehrt eine Pfändung gegen dich ab'}">${k === 'pfaendung' ? '⚖️' : '🛡️'}</i>`).join('')}</span>` : ''}
-        <span class="mefig ${jub ? 'swing' : ''} ${streakLevel(v, meId) ? 'gr' + streakLevel(v, meId) : ''}" ${ctx.reactionList ? `data-a="reactTo" data-v="${esc(meId)}" role="button" aria-label="Reaktion an alle (💬)"` : ''}>${pr?.shop ? shopAvatarFull(pr.shop, '', pr.outfit) : aliveFig(me, meIdx, null)}${kingHat(meId)}${ouchOn(meId) ? OUCH : ''}${moodHtml(meId)}${titleBits(pr)}</span><span class="mename">Du</span>${jub ? '<i class="mejubstar" aria-hidden="true">🎉</i>' : ''}</div>`;
+      return `<div class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<button type="button" class="hcard ${k}" data-a="vetoOpen" title="Einspruch: wann wird er genutzt?">🛡️${vetoMinOf(state, meId) ? `<small>≥${vetoMinOf(state, meId)}</small>` : ''}</button>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
+        <span class="mefig ${jub ? 'swing' : ''} " ${ctx.reactionList ? `data-a="reactTo" data-v="${esc(meId)}" role="button" aria-label="Reaktion an alle (💬)"` : ''}>${pr?.shop ? shopAvatarFull(pr.shop, '', pr.outfit) : aliveFig(me, meIdx, null)}${kingHat(meId)}${ouchOn(meId) ? OUCH : ''}${moodHtml(meId)}${titleBits(pr)}</span><span class="mename">Du</span>${jub ? '<i class="mejubstar" aria-hidden="true">🎉</i>' : ''}</div>`;
     })()}
     <div class="gright">${playersCol}</div>
     ${overlay}
+    ${local.vetoOpen && myHand.includes('einspruch') ? `<div class="vetopop" role="dialog" aria-label="Einspruch einstellen"><b>🛡️ Einspruch nutzen …</b><small>Wird eins deiner Tiere gepfändet, wehrt der Einspruch das automatisch ab – aber nur ab diesem Wert. Billigere Tiere werden versteigert, dein Einspruch bleibt für später.</small><div>${VETO_STEPS.map((m) => `<button type="button" class="${vetoMinOf(state, meId) === m ? 'on' : ''}" data-a="vetoSet" data-v="${m}">${m ? `ab ${m}` : 'immer'}</button>`).join('')}</div></div>` : ''}
     ${standingsHtml}${setsPop}${quickHtml}${rpsHtml}${evStrip && state.phase === 'turn' && !local.tradeOpen && !local.reactTo ? `<div class="lastround" role="status"><small>Letzte Runde</small><div class="evstrip">${evStrip}</div></div>` : ''}
     ${effects}
     ${wake ? `<i hidden data-wake="${wake}"></i>` : ''}
@@ -2795,8 +2803,8 @@ export function renderGame(root, ctx) {
   tapState.H = H;
   root.onclick = (e) => {
     // v1.9.1 (Alp): offenes Menü / 💬-Fenster / Sets / Auftrag schließt, wenn man daneben aufs Spielfeld tippt
-    if ((local.menu || local.reactTo || local.setsOf || local.missOpen) && !e.target.closest('.menu, .reactpick, .setspop, .misspop, [data-a="menu"], [data-a="reactTo"], [data-a="setsOf"], [data-a="missOpen"], [data-dbg]')) {
-      local.menu = false; local.reactTo = null; local.setsOf = null; local.missOpen = false; ctx.rerender(); return;
+    if ((local.menu || local.reactTo || local.setsOf || local.missOpen || local.vetoOpen) && !e.target.closest('.menu, .reactpick, .setspop, .misspop, .vetopop, [data-a="vetoOpen"], [data-a="menu"], [data-a="reactTo"], [data-a="setsOf"], [data-a="missOpen"], [data-dbg]')) {
+      local.menu = false; local.reactTo = null; local.setsOf = null; local.missOpen = false; local.vetoOpen = false; ctx.rerender(); return;
     }
     const b = e.target.closest('[data-a]');
     if (!b || b.disabled) return;

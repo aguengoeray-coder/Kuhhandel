@@ -810,6 +810,16 @@ function duoEnd(state) {
   finishGame(state);
 }
 
+// v2.0.3 (Alp): Einspruch nur für wertvolle Tiere – jeder stellt seine Schwelle selbst ein (0 = immer)
+export const VETO_STEPS = [0, 250, 500, 800];
+export function vetoMinOf(state, id) { return (state.vetoMin && state.vetoMin[id]) || 0; }
+export function setVetoMin(prev, playerId, min) {
+  if (!VETO_STEPS.includes(min)) fail('Unbekannte Schwelle.');
+  if (!prev.players.some((p) => p.id === playerId)) fail('Du spielst hier nicht mit.');
+  const state = clone(prev);
+  state.vetoMin = { ...(state.vetoMin || {}), [playerId]: min };
+  return state;
+}
 export function playPfaendung(prev, playerId, targetId, animal, now) {
   const state = clone(prev);
   requireTurn(state, playerId);
@@ -819,7 +829,7 @@ export function playPfaendung(prev, playerId, targetId, animal, now) {
   const hand = state.hands[playerId]; hand.splice(hand.indexOf('pfaendung'), 1);
   const th = (state.hands && state.hands[targetId]) || [];
   stat(state, playerId).pfaendungen = (stat(state, playerId).pfaendungen || 0) + 1;
-  if (th.includes('einspruch')) {
+  if (th.includes('einspruch') && kursValue(animal, state.kurse) >= vetoMinOf(state, targetId)) { // v2.0.3: nur ab der eigenen Schwelle
     th.splice(th.indexOf('einspruch'), 1);
     state.lastEvent = { n: logNo(state), type: 'einspruch', by: playerId, target: targetId, animal };
     log(state, `${me.name} will ${t.name} ${animalName(animal)} pfänden – aber ${t.name} legt Einspruch ein!`);
