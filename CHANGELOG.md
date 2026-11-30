@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.1.9 – Fenster ohne Flackern (Alp 30.11. 12:47)
+
+- [x] Offene Fenster auf dem Tisch (Tier-Sets der Gegner, 💬, Einspruch, Pfändung samt Hintergrund) bleiben beim Neuzeichnen im Dokument stehen; nur Geändertes wird darin ausgetauscht (`renderStage` + `patchNode` in `js/game.js`). Vorher: 11× neu aufgebaut und 44 Animationen neu gestartet in 10 s → jetzt 0.
+- [x] Menü und Geheimauftrag werden wie bisher umgesetzt (keine Einblend-Animation, Scrollposition bleibt).
+
 ## v2.1.8 – Tisch aufgeräumt (Alp 30.11. 11:56 „Alle“)
 
 - [x] **Eigenes Geld:** Summe + „N Scheine“ fest links vom Geld-Fächer (zwischen Figur und Scheinen) statt rechts neben den Tieren, wo sie bei vielen Tieren verdeckt wurde. Linkshänder-Modus: rechts.

@@ -327,6 +327,42 @@ export const CALM_TYPES = ['auction_won', 'trade', 'special_won', 'rat_taken', '
 // v1.3: Tier-Sets der Mitspieler links/rechts dürfen nie in deine Figur (links) oder deine Knöpfe (rechts) wachsen → nach dem Zeichnen messen und verkleinern
 // v1.7 Gag des Gegenstands (3 Emojis fliegen auf) – ohne Gegenstand das bekannte 🎉
 function gagHtml(o) { const g = itemGag(o?.ding); return g ? `<span class="gag">${g.map((e, k) => `<i style="--k:${k}">${e}</i>`).join('')}</span>` : '<i class="cheerstar">🎉</i>'; }
+// v2.1.9: Tisch neu zeichnen, ohne direkt auf dem Tisch liegende Fenster (Sets, 💬, Einspruch, Pfändung + ihr Hintergrund) aus dem Dokument zu nehmen –
+// sonst startet der Browser ihre Animationen neu (Flackern). Alles andere wird wie bisher frisch eingesetzt.
+const STAGE_KEEP = ['.setspop', '.reactpick', '.vetopop', '.pfpick', '.rpback'];
+function renderStage(root, html) {
+  const old = root.querySelector('#stage');
+  if (!old) { root.innerHTML = html; return; }
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  const nst = tpl.content.querySelector('#stage'); if (!nst) { root.innerHTML = html; return; }
+  const newKids = [...nst.children];
+  const pairs = new Map();
+  for (const sel of STAGE_KEEP) { const o = [...old.children].find((c) => c.matches(sel) && ![...pairs.values()].includes(c)); const n = newKids.find((c) => c.matches(sel) && !pairs.has(c)); if (o && n) pairs.set(n, o); }
+  const kept = new Set(pairs.values());
+  [...old.children].forEach((c) => { if (!kept.has(c)) c.remove(); });
+  for (const a of [...old.attributes]) if (!nst.hasAttribute(a.name)) old.removeAttribute(a.name);
+  for (const a of [...nst.attributes]) if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
+  let cursor = old.firstElementChild;
+  for (const n of newKids) {
+    const o = pairs.get(n);
+    if (o) { patchNode(o, n); cursor = o.nextElementSibling; } else old.insertBefore(n, cursor);
+  }
+  const wrapNew = tpl.content.firstElementChild; const wrapOld = root.firstElementChild;
+  if (wrapOld && wrapNew) for (const a of [...wrapNew.attributes]) if (wrapOld.getAttribute(a.name) !== a.value) wrapOld.setAttribute(a.name, a.value);
+}
+// v2.1.9: Fenster auf dem Tisch, die beim Neuzeichnen erhalten bleiben (statt abgerissen und neu eingeblendet zu werden)
+const KEEP_POPS = ['.menu', '.misspop']; // tiefer liegende Fenster: werden umgesetzt (keine Einblend-Animation)
+// alten Knoten an den neuen angleichen: gleiche Teile bleiben (laufende Animationen, Scroll), nur Geändertes wird ersetzt
+function patchNode(o, n) {
+  if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { o.replaceWith(n.cloneNode(true)); return; }
+  if (o.nodeType === 3) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+  if (o.nodeType !== 1 || o.isEqualNode(n)) return;
+  for (const a of [...o.attributes]) if (!n.hasAttribute(a.name)) o.removeAttribute(a.name);
+  for (const a of [...n.attributes]) if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
+  const oc = [...o.childNodes], nc = [...n.childNodes];
+  if (oc.length !== nc.length) { o.innerHTML = n.innerHTML; return; }
+  oc.forEach((ch, i) => patchNode(ch, nc[i]));
+}
 function fitSeats(root) {
   const stage = root.querySelector('.stage'); if (!stage) return;
   const tops = (sel) => [...stage.querySelectorAll(sel)].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0);
@@ -2835,13 +2871,13 @@ export function renderGame(root, ctx) {
   const wakeAttr = /data-wake="([^"]*)"/.exec(stageHtml);
   const normHtml = stageHtml.replace(/(--[a-z]+|animation-delay)\s*:\s*-?\d+(?:\.\d+)?m?s/g, '$1').replace(/<i hidden data-wake="[^"]*"><\/i>/, '');
   const unchanged = local.lastNorm === normHtml && root.dataset.me === meId && !!root.querySelector('#stage');
-  let oldPick = null;
+  let oldPops = [];
   if (!unchanged) {
     local.lastNorm = normHtml;
-    oldPick = root.querySelector('.reactpick');
-    if (oldPick) oldPick.remove();
+    // v2.1.9 (Alp): offene Fenster bleiben beim Neuzeichnen stehen (kein Flackern, Einblenden nur einmal) – nur Geändertes wird darin ausgetauscht
+    oldPops = KEEP_POPS.map((sel) => { const el = root.querySelector(`#stage :not(#stage) ${sel}`); if (el) el.remove(); return el; }); // tiefer liegende (Menü, Auftrag)
     root.dataset.me = meId;
-    root.innerHTML = stageHtml;
+    renderStage(root, stageHtml);
   } else {
     const st = root.querySelector('#stage'); let w = st.querySelector(':scope > [data-wake]');
     if (wakeAttr) { if (!w) { w = document.createElement('i'); w.hidden = true; st.appendChild(w); } w.dataset.wake = wakeAttr[1]; } else if (w) w.remove();
@@ -2894,11 +2930,7 @@ export function renderGame(root, ctx) {
   aimFly(root);
   aimFx(root);
   routeFx(root);
-  { const np = root.querySelector('.reactpick');
-    if (np && oldPick && np.className === oldPick.className && np.children.length === oldPick.children.length) {
-      [...np.children].forEach((c, i) => { const o = oldPick.children[i]; if (o.outerHTML !== c.outerHTML) o.replaceWith(c.cloneNode(true)); });
-      np.replaceWith(oldPick);
-    } else if (np && oldPick && np.className === oldPick.className) { np.replaceWith(oldPick); oldPick.innerHTML = np.innerHTML; } }
+  KEEP_POPS.forEach((sel, k) => { const old = oldPops[k]; const np = old && root.querySelector(`#stage :not(#stage) ${sel}`); if (!np) return; patchNode(old, np); np.replaceWith(old); });
   KEEP_SCROLL.forEach((sel, i) => { const el = root.querySelector(sel); if (el && keptScroll[i]) el.scrollTop = keptScroll[i]; });
   // v0.69 Kurssprung-Blinken (nach der News-Karte, 2,4 s; negative Verzögerung, damit Neuzeichnen es nicht neu startet)
   { const kf = local.kursFx; const el = kf ? Date.now() - kf.at : -1;
