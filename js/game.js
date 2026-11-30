@@ -349,6 +349,8 @@ function renderStage(root, html) {
   }
   const wrapNew = tpl.content.firstElementChild; const wrapOld = root.firstElementChild;
   if (wrapOld && wrapNew) for (const a of [...wrapNew.attributes]) if (wrapOld.getAttribute(a.name) !== a.value) wrapOld.setAttribute(a.name, a.value);
+  // vorher wurde alles neu erzeugt (Scrollstand 0) – jetzt bleiben Hülle und Tisch stehen: verrutschten Scrollstand zurücksetzen
+  for (const el of [root, wrapOld, old]) if (el && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; }
 }
 // v2.1.9: Fenster auf dem Tisch, die beim Neuzeichnen erhalten bleiben (statt abgerissen und neu eingeblendet zu werden)
 const KEEP_POPS = ['.menu', '.misspop']; // tiefer liegende Fenster: werden umgesetzt (keine Einblend-Animation)
