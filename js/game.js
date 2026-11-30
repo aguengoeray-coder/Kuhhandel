@@ -345,6 +345,22 @@ function fitSeats(root) {
     { const o3 = row.getBoundingClientRect().bottom - limit; if (o3 > 0) { const ch = chips.getBoundingClientRect(); const zz = Number(chips.style.zoom) || 1; chips.style.maxHeight = Math.max(0, (ch.height - o3) / zz) + 'px'; chips.style.overflow = 'hidden'; } } // letzter Ausweg: unten abschneiden statt überdecken
   }
 }
+// v2.1.8: viele Scheine – Fächer so weit zusammenschieben, dass er nie unter die Knöpfe (rechts) oder die Geld-Summe (links) ragt
+function fitFan(root) {
+  const fw = root.querySelector('.stage .fan-wrap.slots'); if (!fw || fw.classList.contains('picking')) return; // beim Auswählen bleiben die Scheine einzeln antippbar
+  const bills = [...fw.querySelectorAll(':scope > .money.fan')]; if (bills.length < 2) return;
+  // rechte Knöpfe (Aufdecken/Kuhhandel/Bieten) ragen in den Fächer-Bereich? → rechts so viel Platz freihalten
+  { const fr = fw.getBoundingClientRect(); const sc = fr.width / Math.max(1, fw.offsetWidth); const right = fw.closest('html')?.dataset.hand === 'l' ? null : [...root.querySelectorAll('.stage .dock, .stage .bidpad, .stage .waitbtn.mine, .stage .buzzer')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.bottom > fr.top + 20 && r.left < fr.right);
+    if (right && right.length) { const need = (fr.right - Math.min(...right.map((r) => r.left)) + 8) / sc; if (need > 0) fw.style.paddingRight = Math.round(need) + 'px'; } }
+  const cs = getComputedStyle(fw); const avail = fw.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+  const first = bills[0].getBoundingClientRect(), last = bills[bills.length - 1].getBoundingClientRect();
+  const used = last.right - first.left;
+  const ov = parseFloat(fw.style.getPropertyValue('--ov')) || 0;
+  const zf = first.width / Math.max(1, bills[0].offsetWidth); // Bildschirm-Pixel je CSS-Pixel (iPad-Zoom, Drehung)
+  const avW = avail * (fw.getBoundingClientRect().width / Math.max(1, fw.offsetWidth));
+  if (used <= avW) return;
+  fw.style.setProperty('--ov', Math.min(bills[0].offsetWidth - 10, ov + Math.ceil((used - avW) / zf / (bills.length - 1))) + 'px');
+}
 function fitAuslage(root) {
   const a = root.querySelector('.auslage');
   if (!a || !a.children.length) return;
@@ -1742,7 +1758,7 @@ export function renderGame(root, ctx) {
     <div class="auslage shelf ${local.tradeOpen && !local.tradePicked && state.phase !== 'trade' ? 'hide' : ''}${state.phase === 'trade' || (local.tradeOpen && local.tradePicked) ? ' intrade' : ''}" style="--sc:${Math.min(SHELF_MAX * 1.22, 470 / Math.max(1, myItems.length * 44)).toFixed(3)};--sg:${myItems.length > 8 ? 5 : 12}px" aria-label="Deine Karten">${myAnimals}</div>
     ${'' /* v2.0.1 (Alp): beim Kuhhandel dieselbe Auslage wie immer statt eigener Leiste */}
     ${leftActionsHtml ? `<div class="dock">${leftActionsHtml}</div>` : ''}
-    <div class="fan-wrap slots ${pickMode ? 'picking' : ''} ${iLead ? 'leading' : ''}" style="--ov:${fanOv}px" aria-label="Dein Geld: ${sum(me.money)} Taler">${fan}${handMoney.length ? `<span class="fansum" aria-hidden="true">${sum(handMoney)}<i class="taler"></i>${(() => { // v1.9.1 (Alp): nachdem du geboten hast – darunter ein gleich großes Kästchen: so viel Geld hättest du nach dem Bezahlen (ohne Wechselgeld)
+    <div class="fan-wrap slots ${pickMode ? 'picking' : ''} ${iLead ? 'leading' : ''}" style="--ov:${fanOv}px" aria-label="Dein Geld: ${sum(me.money)} Taler">${fan}${handMoney.length ? `<span class="fansum wallet" aria-hidden="true"><b>${sum(handMoney)}<i class="taler"></i></b><small>${handMoney.length} Schein${handMoney.length === 1 ? '' : 'e'}</small>${(() => { // v2.1.8 (Alp): fester Platz links vom Fächer (nie mehr von Tieren/Knöpfen verdeckt) + Anzahl Scheine // v1.9.1 (Alp): nachdem du geboten hast – darunter ein gleich großes Kästchen: so viel Geld hättest du nach dem Bezahlen (ohne Wechselgeld)
       const au = state.phase === 'auction' ? auction : null; if (!au || !au.high || au.high.player !== meId || !au.high.amount) return '';
       const pk = bestPay(me.money, au.high.amount); if (!pk.length || sum(me.money) < au.high.amount) return `<em class="fanrest no" title="Dein Gebot ist höher als dein Geld">−${au.high.amount - sum(me.money)}<i class="taler"></i></em>`;
       const paid = pk.reduce((t, i) => t + me.money[i], 0); return `<em class="fanrest" title="Nach dem Bezahlen deines Gebots (${au.high.amount})">${sum(me.money) - paid}<i class="taler"></i></em>`; })()}</span>` : pickMode === 'sel' && me.money.length ? '<span class="fanempty">Alles im Feld</span>' : ''}</div>
@@ -2873,6 +2889,7 @@ export function renderGame(root, ctx) {
   fitStage();
   fitTop(root);
   fitAuslage(root);
+  fitFan(root);
   fitSeats(root);
   aimFly(root);
   aimFx(root);

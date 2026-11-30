@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.1.8 – Tisch aufgeräumt (Alp 30.11. 11:56 „Alle“)
+
+- [x] **Eigenes Geld:** Summe + „N Scheine“ fest links vom Geld-Fächer (zwischen Figur und Scheinen) statt rechts neben den Tieren, wo sie bei vielen Tieren verdeckt wurde. Linkshänder-Modus: rechts.
+- [x] **Viele Scheine:** der Fächer wird nach dem Zeichnen nachgemessen und rückt zusammen, damit er nie unter „Karte aufdecken / Kuhhandel“ rutscht (beim Auswählen bleiben die Scheine einzeln antippbar).
+- [x] **Gegner:** fast fertiges Quartett (3 von 4) orange statt gold; ⇄-Marke an Sets, um die du gerade handeln kannst; Name und Scheine-Anzahl etwas größer.
+- [x] **iPad:** Gegner-Sets ~15–20 % größer, eigene Tiere und die Karte in der Mitte größer. iPhone: Karte in der Mitte etwas kleiner (mehr Luft).
+- [x] Debug-Knopf: seit v2.1.5 dezent unten links (bestätigt).
+
 ## v2.1.7 – Gebotsgrenze nach „kann nicht zahlen“ (Alp 30.11. 00:32 „Go“)
 
 - [x] **Regel:** Wer bei einer Versteigerung nicht zahlen kann, darf in dieser Versteigerung danach höchstens so viel bieten, wie er auf der Hand hat (Summe seiner offen gezeigten Scheine) – vorher altes Gebot − 10, das oft immer noch zu viel war. Kein zweites „kann nicht zahlen“ mehr durch denselben Spieler.
