@@ -5027,3 +5027,33 @@ html[data-fx="ruhig"] .stage .prow .afull *, html[data-fx="ruhig"] .stage .prow 
 /* v2.1.6: vier Knöpfe am Spielende (mit „Rückblick“) passen in eine Zeile */
 .ending .endbtns { gap: 8px; justify-content: center; flex-wrap: nowrap; }
 .ending .endbtns .pill { padding-inline: 14px; min-width: 0 !important; }
+/* v2.1.8 (Alp): eigenes Geld – Summe + Anzahl Scheine fest links vom Fächer (zwischen Figur und Scheinen), wird nie von Tieren oder Knöpfen verdeckt */
+.stage .fan-wrap { padding-left: 74px !important; }
+.stage .fan-wrap .fansum.wallet, :is(.stage.h-tduel, .stage.h-batzen) .fan-wrap .fansum.wallet { position: absolute !important; left: 0 !important; right: auto !important; top: auto !important; bottom: 22px !important; margin: 0 !important; display: flex !important; flex-direction: column; align-items: center; gap: 1px; min-width: 64px; padding: 5px 8px 4px; border-radius: 14px; background: #2B2F36; box-shadow: 0 2px 0 rgba(0,0,0,.3), 0 0 0 2px rgba(255,255,255,.12); z-index: 5; }
+.stage .fan-wrap .fansum.wallet > b { display: inline-flex; align-items: center; gap: 3px; font: 800 18px var(--font-head); line-height: 1; color: #fff; }
+.stage .fan-wrap .fansum.wallet > small { font: 700 10.5px var(--font-body); color: #fff; opacity: .7; white-space: nowrap; line-height: 1.1; }
+.stage .fan-wrap .fansum.wallet .fanrest { top: auto !important; bottom: calc(100% + 4px) !important; }
+html[data-hand="l"] .stage .fan-wrap { padding-left: 0 !important; padding-right: 74px !important; }
+html[data-hand="l"] .stage .fan-wrap .fansum.wallet { left: auto !important; right: 0 !important; }
+/* v2.1.8 (Alp) Spielfeld: Gegner größer & lesbarer */
+/* (b) fast ein Quartett (3 von 4): orange – hier muss man dazwischengehen */
+.stage .prow .chip.card.near3 { box-shadow: none; }
+.stage .prow .chip.card.near3 .mcard { box-shadow: 0 0 0 2.5px #F08A24, 0 0 10px rgba(240,138,36,.85); }
+.stage .prow .chip.card.near3 em { background: #E8741E !important; color: #fff !important; }
+/* (c) um dieses Tier kannst du gerade handeln: kleines ⇄ oben links */
+.stage .prow .chip.card.tradechip::before { content: "⇄"; position: absolute; left: -5px; top: -6px; z-index: 3; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 50%; background: var(--gold, #F5C542); color: #2B2F36; font: 900 10px/1 var(--font-head); box-shadow: 0 1px 2px rgba(0,0,0,.4); pointer-events: none; }
+/* (d) Name und Scheine-Anzahl der Gegner etwas größer */
+.stage .gright .prow .pname .ribbon-s { font-size: 1.08em; }
+.stage .gright .prow .tag-s .mcnt { font-size: 1.12em; }
+/* (a) Gegner-Sets größer auf dem iPad (viel Platz); auf dem iPhone regelt fitSeats die Größe */
+@media (min-height: 700px) {
+  .stage .gright .prow.seat-l .chips, .stage .gright .prow.seat-r .chips { zoom: 1.18; }
+  .stage .gright .prow.seat-l .chips.c2, .stage .gright .prow.seat-r .chips.c2 { zoom: 1.05; }
+  .stage .gright .prow.seat-l .chips.c3, .stage .gright .prow.seat-r .chips.c3 { zoom: .92; }
+  .stage .prow.seat-t .chips, .stage .prow.seat-tl .chips, .stage .prow.seat-tr .chips { zoom: clamp(.75, calc(9 / max(9, var(--nchip, 1))), 1.15); }
+  /* (e) iPad: eigene Tiere und Karte in der Mitte größer (der Platz dazwischen war leer) */
+  .stage .auslage { zoom: 1.14; }
+  .stage .gtable .deck, .stage .gtable .deckbtn { zoom: 1.1; }
+}
+/* (f) iPhone: Karte in der Mitte etwas kleiner – mehr Luft für die Plätze */
+@media (max-height: 500px) { .stage .gtable .deck, .stage .gtable .deckbtn { zoom: .92; } }
