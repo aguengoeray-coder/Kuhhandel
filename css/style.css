@@ -5072,3 +5072,11 @@ html[data-hand="l"] .stage .fan-wrap .fansum.wallet { left: auto !important; rig
 /* v2.2.2 offener Schein im Kuhhandel (Börsen-Chaos) */
 .tshow.on { background: var(--tbl-gold, #f5c542); color: #1b1b1b; }
 .money.shown { box-shadow: 0 0 0 2px var(--tbl-gold, #f5c542), 0 0 10px var(--tbl-gold, #f5c542); }
+/* v2.3 Plus-Leuchten (Figur leuchtet nach ihrem stärksten Teil – Shop, Startseite, Tisch) */
+.plus-glow { --pg: rgba(255,255,255,.55); animation: plusGlow 2.4s ease-in-out infinite; }
+.plus-glow.pl-1 { --pg: rgba(255,255,255,.5); } .plus-glow.pl-2 { --pg: rgba(34,197,94,.7); } .plus-glow.pl-3 { --pg: rgba(59,130,246,.8); }
+.plus-glow.pl-4 { --pg: rgba(168,85,247,.9); animation-duration: 1.4s; } .plus-glow.pl-5 { --pg: rgba(251,191,36,.95); animation-duration: 1.1s; }
+.plus-glow.pl-6 { animation: plusRainbow 2s linear infinite; }
+@keyframes plusGlow { 0%,100% { filter: drop-shadow(0 0 3px var(--pg)); } 50% { filter: drop-shadow(0 0 10px var(--pg)) drop-shadow(0 0 4px var(--pg)); } }
+@keyframes plusRainbow { 0% { filter: drop-shadow(0 0 8px #ff4d4d) drop-shadow(0 -4px 6px #ffb347); } 33% { filter: drop-shadow(0 0 10px #4dff88) drop-shadow(0 -4px 6px #fff35c); } 66% { filter: drop-shadow(0 0 10px #4dc3ff) drop-shadow(0 -4px 6px #b84dff); } 100% { filter: drop-shadow(0 0 8px #ff4d4d) drop-shadow(0 -4px 6px #ffb347); } }
+@media (prefers-reduced-motion: reduce) { .plus-glow { animation: none; filter: drop-shadow(0 0 6px var(--pg)); } }
