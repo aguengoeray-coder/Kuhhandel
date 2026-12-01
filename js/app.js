@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.1.9';
+export const APP_VERSION = '2.2.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1303,7 +1303,7 @@ async function loadGifts() {
   if (need.length) { const pr = await sb.from('profiles').select('id, name, animal, color').in('id', need).then((x) => x, () => null); for (const p of pr?.data || []) profiles.set(p.id, p); }
   showGifts(list.map((g) => ({ from: profiles.get(g.from_user)?.name || 'Jemand', item: g.item_id })));
 }
-function showGifts(gifts) { if (!gifts.length || modal || ui.screen !== 'home') return; modal = { kind: 'gift', gifts }; render(); }
+function showGifts(gifts) { if (!gifts.length || modal || ui.screen !== 'start') return; modal = { kind: 'gift', gifts }; render(); }
 function giftBody() {
   const g = modal.gifts; const it = (id) => BOX_ITEMS[id] || { name: id, rarity: 'gewoehnlich', slot: 'ding' };
   const first = g[0]; const o = { ...(shopMe.outfit || {}) }; o[it(first.item).slot] = first.item; delete o.fx;
@@ -1311,6 +1311,30 @@ function giftBody() {
     <h2>🎁 Geschenk!</h2>${g.map((x) => `<p class="mtext"><b>${esc(x.from)}</b> hat dir <b class="gp-it">${esc(it(x.item).name)}</b> geschenkt.</p>`).join('')}
     <button type="button" class="abtn primary gp-ok" data-m="giftOk">Danke! 🙌</button></div>`;
 }
+// v2.2 (Alp): beim Öffnen der App einmal am Tag „Deine Gratis-Kiste ist bereit“ – mit Serie und fast fertigen Sets
+function kistePopMaybe() {
+  if (DEMO || !me.id || ui.game || modal || ui.screen !== 'start') return;
+  const today = new Date().toLocaleDateString('de-DE');
+  if (!shopMe.daily || store.get('kh_kistepop') === today) return;
+  store.set('kh_kistepop', today); openModal('kistepop'); render();
+}
+function nearSets() { // Sets, bei denen genau 1 Teil fehlt
+  const inv = shopMe.inventory || new Set();
+  return Object.entries(BOX_SETS).map(([id, s]) => ({ id, s, miss: boxSetParts(id).filter((p) => !inv.has(p)) })).filter((x) => x.miss.length === 1);
+}
+// v2.2: Benachrichtigungen standardmäßig an – beim ersten Tippen einmal fragen (das Handy verlangt einen Tipp), danach still eintragen
+async function autoPush() {
+  if (!PUSH_PUBLIC_KEY || DEMO || !me.id || !pushSupported() || store.get('kh_push') === 'off') return;
+  try {
+    if (Notification.permission === 'default') { if (store.get('kh_pushasked')) return; store.set('kh_pushasked', '1'); if (await Notification.requestPermission() !== 'granted') return; }
+    if (Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUSH_PUBLIC_KEY) });
+    const { error } = await sb.rpc('save_push', { p_sub: sub.toJSON() });
+    if (!error && store.get('kh_push') !== 'on') { store.set('kh_push', 'on'); render(); }
+  } catch (e) { logError(`AutoPush: ${e.message}`); }
+}
+document.addEventListener('pointerup', () => { autoPush(); }, { once: true, capture: true });
 async function loadShop(force = false) {
   if (!me?.id || (!force && shopMe.state !== 'idle')) return;
   shopMe.state = 'loading';
@@ -1337,7 +1361,7 @@ async function loadShop(force = false) {
     const inv = await sb.from('shop_inventory').select('item_id, n').eq('user_id', me.id).then((r) => r, () => ({ data: null }));
     const wo = await sb.from('shop_wallets').select('outfit').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ data: null }));
     const bs = await sb.from('shop_box_state').select('since_legend, since_epic').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ data: null }));
-    shopMe.inventory = new Set((inv?.data || []).map((x) => x.item_id)); shopMe.invCount = Object.fromEntries((inv?.data || []).map((x) => [x.item_id, x.n || 1])); shopMe.outfit = wo?.data?.outfit || {}; sb.rpc('shop_box_status').then((r) => { if (r?.data) { shopMe.daily = !!r.data.daily; shopMe.freeBoxes = Number(r.data.free_boxes) || 0; } }, () => {}); sb.from('shop_wallets').select('outfit_presets').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.outfit_presets)) shopMe.presets = r.data.outfit_presets; }, () => {}); // v0.95 Outfits im Konto (ohne Spalte: Gerät)
+    shopMe.inventory = new Set((inv?.data || []).map((x) => x.item_id)); shopMe.invCount = Object.fromEntries((inv?.data || []).map((x) => [x.item_id, x.n || 1])); shopMe.outfit = wo?.data?.outfit || {}; sb.rpc('shop_box_status').then((r) => { if (r?.data) { shopMe.daily = !!r.data.daily; shopMe.freeBoxes = Number(r.data.free_boxes) || 0; shopMe.streak = Number(r.data.streak) || 0; kistePopMaybe(); } }, () => {}); sb.from('shop_wallets').select('outfit_presets').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.outfit_presets)) shopMe.presets = r.data.outfit_presets; }, () => {}); // v0.95 Outfits im Konto (ohne Spalte: Gerät)
     sb.from('shop_box_state').select('book_claimed').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.book_claimed)) shopMe.bookClaimed = r.data.book_claimed; }, () => {}); // v1.7
     loadGifts(); // v1.7.1
     sb.from('profiles').select('id, name').neq('id', me.id).order('name').limit(60).then((r) => { if (Array.isArray(r?.data)) shopMe.friends = r.data.filter((x) => x.name); }, () => {});
@@ -2358,7 +2382,13 @@ function renderModal() {
   if (modal.kind === 'admin') body = adminBody();
   if (modal.kind === 'bugs') body = bugsBody();
   if (modal.kind === 'gift') body = giftBody();
-  if (modal.kind === 'mystats' && modal.gid) { body = `<h2>🎲 Spiel-Rückblick</h2>${myStatsBody(modal.all, modal.pid || me?.id)}`; }
+  if (modal.kind === 'kistepop') { const st = shopMe.streak || 0; const nx = 7 - (st % 7); const near = nearSets().slice(0, 3);
+    body = `<div class="kpop"><div class="kpop-box" aria-hidden="true">🎁</div><h2>Deine Gratis-Kiste ist bereit!</h2>
+      <p class="kpop-streak">🔥 ${st ? `Serie: <b>${st} Tag${st === 1 ? '' : 'e'}</b> · ` : ''}${nx === 7 && st ? '<b>Heute gibt’s eine Bonus-Kiste dazu!</b>' : `noch <b>${nx}</b> Tag${nx === 1 ? '' : 'e'} bis zur Bonus-Kiste`}</p>
+      <div class="kpop-days">${[1, 2, 3, 4, 5, 6, 7].map((d) => `<i class="${d <= (st % 7 || (st ? 7 : 0)) ? 'on' : ''}">${d === 7 ? '🎁' : d}</i>`).join('')}</div>
+      ${near.length ? `<div class="kpop-near">${near.map((x) => `<span>🧩 Nur noch 1 Teil zum <b>${esc(x.s.name)}</b>-Set!</span>`).join('')}</div>` : ''}
+      <button type="button" class="abtn primary kpop-go" data-m="kisteGo">Jetzt öffnen</button><button type="button" class="abtn kpop-later" data-m="close">Später</button></div>`; }
+  else if (modal.kind === 'mystats' && modal.gid) { body = `<h2>🎲 Spiel-Rückblick</h2>${myStatsBody(modal.all, modal.pid || me?.id)}`; }
   else if (modal.kind === 'mystats' && modal.duel) { body = `<h2>⚔️ Duell-Bilanz</h2>${myStatsBody(modal.all, modal.pid || me?.id)}`; }
   else if (modal.kind === 'mystats') { const pid = modal.pid || me?.id; const nm = pid === me?.id ? 'Meine Statistik' : `Statistik: ${esc((modal.all || []).find((r) => r.player_id === pid)?.name || '')}`; body = `<h2>📊 ${nm}</h2>${myStatsBody(modal.all, pid)}`; }
   if (modal.kind === 'stats') {
@@ -2429,6 +2459,7 @@ function renderModal() {
     if (b.dataset.m === 'doInstall' && installPrompt) { installPrompt.prompt(); installPrompt = null; modal = null; return render(); }
     if (b.dataset.m === 'animal') { if (shopMe.active || shopAvatars.get(me.id)) return setMyAvatar(null, b.dataset.v); return saveProfile({ animal: b.dataset.v }); }
     if (b.dataset.m === 'themeShop') { modal = null; render(); return openShop('designs'); }
+    if (b.dataset.m === 'kisteGo') { modal = null; render(); return openShop('kiste'); } // v2.2
     if (b.dataset.m === 'theme' || b.dataset.m === 'themePreset' || b.dataset.m === 'themeReset') {
       if (b.dataset.m === 'theme') theme = { ...theme, [b.dataset.k]: b.dataset.v };
       if (b.dataset.m === 'themePreset') theme = { ...(PRESETS[b.dataset.v] || SPECIAL_PRESETS[b.dataset.v]).v, bigText: theme.bigText, fx: theme.fx, hand: theme.hand, dswap: theme.dswap };
@@ -2712,3 +2743,4 @@ async function main() {
 }
 
 main();
+if (DEMO && params.get('kpop')) setTimeout(() => { shopMe.streak = 3; openModal('kistepop'); render(); }, 400); // Screenshot: ?demo=start&kpop=1

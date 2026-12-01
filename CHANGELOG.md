@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.2.0 – Kuh-Kiste: Erinnerung, Serie, Pop-up (Alp 01.12.)
+
+- [x] Täglich 18:03 (Winter) Push „Deine Gratis-Kuh-Kiste wartet!“ an alle mit Benachrichtigungen, die ihre Kiste heute noch nicht geöffnet haben (Worker-Zeitplan `3 17 * * *` → `kh_daily_push`).
+- [x] Beim Öffnen der App einmal am Tag Fenster „Deine Gratis-Kiste ist bereit!“ mit „Jetzt öffnen“.
+- [x] 🔥 Serie: jeden Tag Kiste öffnen zählt hoch, an jedem 7. Tag eine Bonus-Kiste (`shop_box_state.streak`, Trigger `kh_box_streak`).
+- [x] „Nur noch 1 Teil zum …-Set“ im Fenster.
+- [x] Benachrichtigungen standardmäßig an: beim ersten Tippen fragt das Handy einmal (iPhone nur als Home-Bildschirm-App); ausschalten wie bisher im Menü.
+- [x] SQL `supabase/v2.2-kiste-push.sql`.
+
 ## v2.1.9 – Fenster ohne Flackern (Alp 30.11. 12:47)
 
 - [x] Offene Fenster auf dem Tisch (Tier-Sets der Gegner, 💬, Einspruch, Pfändung samt Hintergrund) bleiben beim Neuzeichnen im Dokument stehen; nur Geändertes wird darin ausgetauscht (`renderStage` + `patchNode` in `js/game.js`). Vorher: 11× neu aufgebaut und 44 Animationen neu gestartet in 10 s → jetzt 0.
