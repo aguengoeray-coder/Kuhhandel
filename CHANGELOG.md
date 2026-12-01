@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.2.1 – Kiste: Morgens-Erinnerung, 5 Bonus-Kisten, 5× öffnen (Alp 01.12.)
+
+- [x] Erinnerung kommt morgens um 8:33 (Sommer 9:33): „☀️ Guten Morgen! Vergiss nicht, deine kostenlose Kuh-Kiste zu öffnen“.
+- [x] 7 Tage am Stück → 5 Bonus-Kisten statt 1 (SQL `supabase/v2.2.1-kiste-bonus5.sql`).
+- [x] „🎁 5× öffnen“ im Kiste-Reiter, sobald man mindestens 5 Gratis-Kisten hat; alle 5 Funde nebeneinander, der seltenste leuchtet.
+- [x] Kiste-Fenster nennt keine Sets mehr, die man nicht bekommen kann (Goldene Kuh).
+
 ## v2.2.0 – Kuh-Kiste: Erinnerung, Serie, Pop-up (Alp 01.12.)
 
 - [x] Täglich 18:03 (Winter) Push „Deine Gratis-Kuh-Kiste wartet!“ an alle mit Benachrichtigungen, die ihre Kiste heute noch nicht geöffnet haben (Worker-Zeitplan `3 17 * * *` → `kh_daily_push`).

@@ -158,7 +158,15 @@ export function renderShop(root, ctx) {
   // v1.1 tägliche Gratis-Kiste / geschenkte Kisten
   const boxFree = () => { const b = typeof ctx.boxStatus === 'function' ? ctx.boxStatus() : { daily: false, free: 0 }; return b.daily ? 'daily' : b.free > 0 ? b.free : 0; };
   const boxBtn = (cls, again) => { const f = boxFree(); const lbl = f === 'daily' ? '🎁 Tägliche Gratis-Kiste' : f ? '🎁 Gratis-Kiste öffnen (' + f + ')' : (again ? 'Nochmal · ' : '📦 Kuh-Kiste öffnen · ') + BOX_PRICE + ' ' + DUB;
-    return '<button class="shop-action shop-buy ' + cls + (f ? ' free' : '') + '" data-openbox ' + ((!f && balance < BOX_PRICE) || busy ? 'disabled' : '') + '>' + lbl + '</button>'; };
+    return '<button class="shop-action shop-buy ' + cls + (f ? ' free' : '') + '" data-openbox ' + ((!f && balance < BOX_PRICE) || busy ? 'disabled' : '') + '>' + lbl + '</button>' + (freeCount() >= 5 ? '<button class="shop-action shop-buy free five" data-openbox5 ' + (busy ? 'disabled' : '') + '>🎁 5× öffnen</button>' : ''); };
+  // v2.2.1 (Alp): 5 Gratis-Kisten auf einmal
+  const freeCount = () => { const b = typeof ctx.boxStatus === 'function' ? ctx.boxStatus() : { daily: false, free: 0 }; return (b.daily ? 1 : 0) + (b.free || 0); };
+  const RANK = { gewoehnlich: 0, selten: 1, episch: 2, legendaer: 3, mythisch: 4 };
+  const multiHtml = (list) => { const best = Math.max(...list.map((r) => RANK[r.rarity] || 0));
+    return '<div class="box-multi"><h3>🎁 ' + list.length + ' Kisten geöffnet!</h3><div class="bm-grid">' + list.map((r, k) => { const info = itemInfo(r.item);
+      return '<div class="bm-card r-' + r.rarity + ((RANK[r.rarity] || 0) === best && best > 0 ? ' best' : '') + '" style="--rc:' + RARITIES[r.rarity].color + ';--rg:' + RARITIES[r.rarity].glow + ';--d:' + (k * 260) + 'ms">' + rarTag(r.set ? 'legendaer' : r.rarity) +
+        '<b>' + (r.set ? BOX_SETS[r.set].icon + ' ' + esc(BOX_SETS[r.set].name) + '-Set' : esc(info ? info.name : r.item)) + '</b><small>' + (r.set ? '🎰 Jackpot!' : r.dupe ? 'Doppelt · +' + r.refund + ' ' + DUB : '✨ Neu') + '</small></div>'; }).join('') +
+      '</div><div class="br-actions">' + boxBtn('', true) + '</div></div>'; };
   // v2.1.2 (Alp): Sammelbuch lebt jetzt im Kiste-Reiter (vorher unter Anziehen + extra Raster)
   const bookStat = () => { const all = Object.keys(BOX_ITEMS).filter((id) => !BOX_ITEMS[id].forge); const have = all.filter((id) => inventory.has(id)).length; return { have, all: all.length, pct: Math.floor(have * 100 / all.length) }; };
   const bookBtn = () => { const b = bookStat(); const got = new Set(typeof ctx.bookClaimed === 'function' ? ctx.bookClaimed() : []); const ready = BOOK.some(([l]) => b.pct >= l && !got.has(l));
@@ -181,8 +189,8 @@ export function renderShop(root, ctx) {
   const kisteTab = () => {
     if (kView === 'book') return '<div class="kiste-bookview"><button class="kb-back" data-kview="box">← Zur Kiste</button>' + bookHtml() + '</div>';
     const r = box.res; const info = r ? itemInfo(r.item) : null;
-    const left = PITY_LEGEND - (boxState.since_legend || 0);
-    const stage = box.st === 'open' && r
+    const left = Math.max(1, PITY_LEGEND - (boxState.since_legend || 0));
+    const stage = box.st === 'multi' ? multiHtml(box.list) : box.st === 'open' && r
       ? '<div class="box-reveal r-' + r.rarity + (box.skip ? ' skip' : '') + '" style="--rc:' + RARITIES[r.rarity].color + ';--rg:' + RARITIES[r.rarity].glow + '">' +
           '<div class="br-rays" aria-hidden="true"></div><i class="br-flash" aria-hidden="true"></i>' + (r.rarity === 'episch' || r.rarity === 'legendaer' ? '<span class="br-confetti" aria-hidden="true">' + Array.from({ length: r.rarity === 'legendaer' ? 26 : 14 }, (_, k) => '<i style="--x:' + ((k * 37) % 100) + '%;--d:' + ((k * 53) % 700) + 'ms;--h:' + ((k * 67) % 360) + '"></i>').join('') + '</span>' : '') + '<div class="br-item">' + (r.set ? shopAvatarFull(activeAvatar || 'noergler', 'reveal-fig', { ...outfit, kopf: r.parts[0], brust: r.parts[1], beine: r.parts[2] }) : itemThumb(r.item, true)) + '</div>' +
           (r.set ? '<div class="br-text">' + rarTag('legendaer') + '<span class="br-jackpot">🎰 SET-JACKPOT!</span><b>' + BOX_SETS[r.set].icon + ' Ganzes ' + esc(BOX_SETS[r.set].name) + '-Set</b><small>Alle 3 Teile auf einmal · ✨ ' + esc(SET_FX[r.set].name) + '</small>' :
@@ -400,6 +408,7 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-free]').forEach(b => b.addEventListener('click', () => claim(b.dataset.free)));
     root.querySelectorAll('[data-select]').forEach(b => b.addEventListener('click', () => select(b.dataset.select)));
     root.querySelectorAll('[data-openbox]').forEach((b) => b.addEventListener('click', openBox));
+    root.querySelectorAll('[data-openbox5]').forEach((b) => b.addEventListener('click', openBox5));
     root.querySelectorAll('[data-kview]').forEach((b) => b.addEventListener('click', () => { kView = b.dataset.kview; render(); }));
     root.querySelectorAll('[data-avf]').forEach((b) => b.addEventListener('click', () => { avFilter = b.dataset.avf; render(); }));
     root.querySelector('[data-dubinfo]')?.addEventListener('click', (e) => { e.stopPropagation(); dubInfo = !dubInfo; render(); });
@@ -476,6 +485,19 @@ export function renderShop(root, ctx) {
       if (typeof ctx.onBox === 'function') ctx.onBox(r);
     } catch (e) { box = { st: 'idle', res: null }; notice = e?.message || 'Die Kiste klemmt – nochmal versuchen.'; noticeKind = 'error'; }
     finally { busy = false; render(); }
+  }
+
+  async function openBox5() {
+    if (busy || typeof ctx.openBox !== 'function' || freeCount() < 5) return;
+    busy = true; notice = ''; box = { st: 'shake', res: null }; render();
+    const t0 = Date.now(); const list = [];
+    try {
+      for (let k = 0; k < 5; k++) { const r = await ctx.openBox(); list.push(r); for (const p of r.parts || [r.item]) inventory.add(p); balance = Number(r.balance);
+        boxState = { since_legend: r.rarity === 'legendaer' ? 0 : (boxState.since_legend || 0) + 1, since_epic: ['episch', 'legendaer'].includes(r.rarity) ? 0 : (boxState.since_epic || 0) + 1 };
+        if (typeof ctx.onBox === 'function') ctx.onBox(r); }
+      await new Promise((ok) => setTimeout(ok, Math.max(0, 1200 - (Date.now() - t0))));
+    } catch (e) { notice = e?.message || 'Die Kiste klemmt – nochmal versuchen.'; noticeKind = 'error'; }
+    finally { box = list.length ? { st: 'multi', list } : { st: 'idle', res: null }; busy = false; render(); }
   }
 
   async function saveOutfit() {

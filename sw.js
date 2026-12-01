@@ -7,9 +7,9 @@ self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = {}; }
   // v2.2: Pushes kommen ohne Inhalt – die tägliche Kisten-Erinnerung läuft immer um 17:03 UTC (siehe worker/index.js)
-  const now = new Date(); const kiste = !data.body && now.getUTCHours() === 17 && now.getUTCMinutes() < 25;
+  const now = new Date(); const kiste = !data.body && now.getUTCHours() === 7 && now.getUTCMinutes() >= 30;
   event.waitUntil(self.registration.showNotification(data.title || 'Kuhhandel', {
-    body: data.body || (kiste ? '🎁 Deine Gratis-Kuh-Kiste wartet! Öffne sie, bevor der Tag vorbei ist.' : 'Du bist dran! 🐮'),
+    body: data.body || (kiste ? '☀️ Guten Morgen! Vergiss nicht, deine kostenlose Kuh-Kiste zu öffnen 🎁' : 'Du bist dran! 🐮'),
     icon: 'icons/icon-192.png',
     badge: 'icons/icon-192.png',
     tag: kiste ? 'kuhhandel-kiste' : 'kuhhandel-dran',
