@@ -7,6 +7,7 @@
 - [x] 🍀 **Glückstrank** (50 Dublonen): +20 % und beim Fehlschlag passiert nichts.
 - [x] 🔥 **Schmiedeglut:** jeder Fehlschlag am selben Teil +5 % für den nächsten Versuch.
 - [x] Leuchten je Stufe (weiß, grün, blau, lila, gold, Regenbogen) – die Figur leuchtet nach ihrem stärksten Teil, auch am Tisch; „+N“-Abzeichen im Kleiderschrank; Hammer-Animation, Zerbrechen mit Rissen.
+- [x] Fix: Kuhhandel-Ergebnis-Fenster war in die Länge gezogen (Stil der Statistik-Balken überschrieb die Ergebnis-Zeile) – wieder korrekt.
 - [x] SQL `supabase/v2.3-schmiede.sql` (`shop_enhance`, `shop_buy_luck`, `shop_staub_log`, Staub in `shop_open_box`/`shop_credit_game`, Plus in `shop_public_outfits`).
 
 ## v2.2.2 – Börsen-Chaos: offener Schein im Kuhhandel (Alp 01.12.)

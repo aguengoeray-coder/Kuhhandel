@@ -1894,7 +1894,7 @@ function duelBody(all, pid, oid) {
   const tv = both.reduce((acc, [a]) => { const x = a.extras?.vs?.[oid]; if (x) { acc.w += x.w; acc.l += x.l; acc.n += 1; } return acc; }, { w: 0, l: 0, n: 0 });
   const big = both.reduce((m, [a, b]) => (Math.abs(a.score - b.score) > Math.abs((m?.[0].score ?? 0) - (m?.[1].score ?? 0)) ? [a, b] : m), null);
   const close = both.filter(([a, b]) => a.score !== b.score).reduce((m, [a, b]) => (!m || Math.abs(a.score - b.score) < Math.abs(m[0].score - m[1].score) ? [a, b] : m), null);
-  const bar = (l, a, b, fmt = (x) => x) => { const t = Math.max(1, a + b); return `<div class="du-row"><b class="${a > b ? 'win' : ''}">${fmt(a)}</b><span class="du-bar"><i style="width:${Math.round((a / t) * 100)}%"></i></span><small>${l}</small><span class="du-bar r"><i style="width:${Math.round((b / t) * 100)}%"></i></span><b class="${b > a ? 'win' : ''}">${fmt(b)}</b></div>`; };
+  const bar = (l, a, b, fmt = (x) => x) => { const t = Math.max(1, a + b); return `<div class="dstat-row"><b class="${a > b ? 'win' : ''}">${fmt(a)}</b><span class="du-bar"><i style="width:${Math.round((a / t) * 100)}%"></i></span><small>${l}</small><span class="du-bar r"><i style="width:${Math.round((b / t) * 100)}%"></i></span><b class="${b > a ? 'win' : ''}">${fmt(b)}</b></div>`; };
   const fmtN = (x) => x.toLocaleString('de-DE');
   const gameBtn = (pair, label) => (pair ? `<button type="button" class="mys-rec" data-m="statsGame" data-gid="${esc(pair[0].game_id)}"><i>${label[0]}</i><span><small>${label[1]}</small><b>${fmtN(pair[0].score)} : ${fmtN(pair[1].score)}</b><em>${fmtDay(pair[0].created_at)}</em></span></button>` : '');
   return `<div class="gd du">
