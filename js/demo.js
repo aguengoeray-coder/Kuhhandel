@@ -204,7 +204,8 @@ function buildDemoState0(kind, local) {
       g = base(); g.turn = 1;
       if (new URLSearchParams(location.search).get('rich')) g.players[0].money = [0, 0, 0, 0, 0, 10, 10, 10, 10, 10, 10, 10, 20, 20, 20, 50, 50, 50, 50, 100, 200, 200, 500]; // v0.88.1: viele Scheine
       if (new URLSearchParams(location.search).get('tt')) g.settings = { ...(g.settings || {}), tradeTimer: 20 }; // v0.79: mit Kuhhandel-Zeit (Warte-Knopf)
-      g = startTrade(g, 'u2', 'u1', 'hund', [0, 2, 6]);
+      if (new URLSearchParams(location.search).get('shown')) g.settings = { ...(g.settings || {}), boerse: true }; // v2.2.2: offener Schein
+      g = startTrade(g, 'u2', 'u1', 'hund', [0, 2, 6], new URLSearchParams(location.search).get('shown') ? 6 : null);
       local.key = `${g.phase}|${g.turn}|${g.log.length}`; local.sel = [5];
       if (new URLSearchParams(location.search).get('pop') === '1') local.prev = { logLen: g.log.length - 1, phase: 'turn' }; // v0.70: VS + Tiere laufen in die Mitte
       return g;

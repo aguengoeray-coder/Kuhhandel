@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.2.2 – Börsen-Chaos: offener Schein im Kuhhandel (Alp 01.12.)
+
+- [x] Im Börsen-Chaos darf der Herausforderer beim Kuhhandel freiwillig **einen** Schein offen zeigen (Knopf „👁 Schein zeigen“, antippen = nächster Wert, dann aus). Alle sehen ihn golden umrandet, der Rest bleibt verdeckt.
+- [x] Test in `test/engine.test.js`, Demo `?demo=traderespond&shown=1`.
+
 ## v2.2.1 – Kiste: Morgens-Erinnerung, 5 Bonus-Kisten, 5× öffnen (Alp 01.12.)
 
 - [x] Erinnerung kommt morgens um 8:33 (Sommer 9:33): „☀️ Guten Morgen! Vergiss nicht, deine kostenlose Kuh-Kiste zu öffnen“.

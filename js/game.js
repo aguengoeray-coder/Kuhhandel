@@ -1508,6 +1508,10 @@ export function renderGame(root, ctx) {
     </div>`;
       local.pickedNow = false;
       const moneyDone = local.sel.length > 0;
+      // v2.2.2 Börsen-Chaos: freiwillig einen Schein offen zeigen (antippen = nächster Wert, dann aus)
+      const showOpts = isBoerse(state) ? [...new Set(local.sel.map((i) => me.money[i]))].sort((a, b) => b - a) : [];
+      if (!showOpts.includes(local.showV)) local.showV = null;
+      H.tradeShow = () => { const k = local.showV == null ? 0 : showOpts.indexOf(local.showV) + 1; local.showV = k < showOpts.length ? showOpts[k] : null; ctx.rerender(); };
       const step = (n, label, val, state0) => `<div class="tstep ${state0}"><i>${state0 === 'done' ? '✓' : n}</i><span>${label}</span><b>${val}</b></div>`;
       aucCenter = `<div class="tsteps">
           ${step(1, 'Gegner + Tier', `${esc(target.name)} · ${chosen ? `${chosen.count}× ${esc(aname(chosen.animal))}` : '–'}`, 'done')}
@@ -1515,6 +1519,7 @@ export function renderGame(root, ctx) {
         </div>` + aucCenter;
       aucLeft = `
       <button type="button" class="pill pill-white pill-small" data-a="tradeClose">Abbrechen</button>
+      ${showOpts.length ? `<button type="button" class="pill pill-white pill-small tshow ${local.showV != null ? 'on' : ''}" data-a="tradeShow" title="Börsen-Chaos: einen Schein offen zeigen (antippen = nächster)">👁 ${local.showV != null ? `Offen: ${local.showV}` : 'Schein zeigen'}</button>` : ''}
       <button type="button" class="pill pill-red" data-a="tradeGo" ${canOffer ? '' : 'disabled'}><small>ANGEBOT AN ${esc(String(target.name).toUpperCase())}</small>${karten(local.sel.length)}</button>`;
       pickMode = 'sel';
     }
@@ -1522,7 +1527,7 @@ export function renderGame(root, ctx) {
     H.tAnimal = (id) => { local.tradeAnimal = id; local.tradePicked = true; local.pickedNow = true; ctx.rerender(); };
     H.tradeRepick = () => { local.tradePicked = false; ctx.rerender(); };
     H.tradeClose = () => { local.tradeOpen = false; local.tradePicked = false; local.tradePreAnimal = null; local.sel = []; ctx.rerender(); };
-    H.tradeGo = () => { if (showBusy() || calmLeft) return; ctx.act((s) => startTrade(s, meId, local.tradeTarget, local.tradeAnimal, local.sel)); }; // v0.77: nicht während Ruhe/Quartett-Show
+    H.tradeGo = () => { if (showBusy() || calmLeft) return; const si = local.showV != null ? local.sel.find((i) => me.money[i] === local.showV) : null; local.showV = null; ctx.act((s) => startTrade(s, meId, local.tradeTarget, local.tradeAnimal, local.sel, si ?? null)); }; // v0.77: nicht während Ruhe/Quartett-Show
   }
 
   if (state.phase === 'trade') {
@@ -1540,7 +1545,7 @@ export function renderGame(root, ctx) {
       else if (!local.ttBuzzed) { local.ttBuzzed = true; sounds.push('nudge'); if (t.target === meId) haptic('heavy', ctx.vibe !== false); }
     }
     const offerCount = Array.isArray(t.offer) ? t.offer.length : t.offer;
-    const offerCards = Array.isArray(t.offer) ? t.offer.map((m) => moneyCard(m, { size: 'xs' })).join('') : Array.from({ length: offerCount }, () => '<div class="money xs back"></div>').join('');
+    const offerCards = Array.isArray(t.offer) ? t.offer.map((m) => moneyCard(m, { size: 'xs' })).join('') : (t.shown != null && offerCount ? moneyCard(t.shown, { size: 'xs' }).replace('class="money', 'class="money shown') : '') + Array.from({ length: Math.max(0, offerCount - (t.shown != null ? 1 : 0)) }, () => '<div class="money xs back"></div>').join('');
     const isRat = t.animal === RAT;
     // v0.52.1: das Angebot fliegt nach dem „KUHHANDEL!“-Auftritt vom Platz in die Mitte – erst dann liegen die Scheine dort
     const okey = `${logNo(state)}|${t.challenger}|${t.target}|${t.animal}`;
@@ -1552,7 +1557,7 @@ export function renderGame(root, ctx) {
     const challengerPanel = (extra = '') => `<div class="tpanel">
         ${who(t.challenger, t.challenger === meId ? 'Du' : null)}
         <div class="kslots${offerCount > 5 ? ' many' : ''}${arr}">${offerCards || '<span class="tnone">keine Karten</span>'}</div>
-        <div class="tline big"><b>${karten(offerCount)}${Array.isArray(t.offer) ? ` · ${sum(t.offer)}` : ''}</b><small>${Array.isArray(t.offer) ? 'dein Angebot' : 'verdeckt geboten'}</small></div>
+        <div class="tline big"><b>${karten(offerCount)}${Array.isArray(t.offer) ? ` · ${sum(t.offer)}` : ''}</b><small>${Array.isArray(t.offer) ? 'dein Angebot' : 'verdeckt geboten'}${t.shown != null ? ` · 👁 ${t.shown} offen` : ''}</small></div>
         ${stakeOf(t.challenger, t.animal, t.count, t.target)}
         ${extra}
       </div>`;
