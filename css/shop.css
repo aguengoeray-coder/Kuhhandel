@@ -422,3 +422,13 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .dz-txt{display:flex;flex-direction:column;gap:1px;min-height:2.6em}.dz-txt b{font:800 15px var(--font-head,Fredoka,sans-serif)}.dz-txt small{font-size:11px;opacity:.75;line-height:1.2}
 .dz-kiste{display:flex;align-items:center;justify-content:center;font-size:12px;opacity:.75;background:#ffffff12;border-radius:10px}
 @media (max-height:450px){.dz-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.dz-txt small{display:none}.dz-txt{min-height:0}}
+/* v2.2.1 5 Kisten auf einmal */
+.shop-action.five { margin-left: 8px; }
+.box-multi { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.box-multi h3 { margin: 0; }
+.bm-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.bm-card { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 10px 6px; border-radius: 12px; border: 2px solid var(--rc); background: color-mix(in srgb, var(--rc) 14%, transparent); opacity: 0; animation: bmIn .45s cubic-bezier(.2,1.4,.4,1) var(--d) forwards; min-width: 0; }
+.bm-card b { font-size: 13px; line-height: 1.15; overflow-wrap: anywhere; }
+.bm-card small { font-size: 11px; opacity: .8; }
+.bm-card.best { box-shadow: 0 0 18px var(--rg); transform-origin: center; }
+@keyframes bmIn { from { opacity: 0; transform: translateY(14px) scale(.8); } to { opacity: 1; transform: none; } }

@@ -9,7 +9,7 @@
     "binding": "ASSETS"
   },
   "triggers": {
-    "crons": ["23 5 * * *", "3 17 * * *"]
+    "crons": ["23 5 * * *", "33 7 * * *"]
   },
   "previews": {}
 }
