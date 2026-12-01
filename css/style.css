@@ -5057,3 +5057,15 @@ html[data-hand="l"] .stage .fan-wrap .fansum.wallet { left: auto !important; rig
 }
 /* (f) iPhone: Karte in der Mitte etwas kleiner – mehr Luft für die Plätze */
 @media (max-height: 500px) { .stage .gtable .deck, .stage .gtable .deckbtn { zoom: .92; } }
+/* v2.2 Kiste-bereit-Fenster */
+.kpop { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 4px 6px 2px; }
+.kpop-box { font-size: 54px; animation: kpopBob 1.2s ease-in-out infinite; filter: drop-shadow(0 4px 10px rgba(0,0,0,.4)); }
+@keyframes kpopBob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
+.kpop h2 { margin: 0; font-size: 20px; }
+.kpop-streak { margin: 0; font-size: 14px; opacity: .9; }
+.kpop-days { display: flex; gap: 5px; }
+.kpop-days i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: rgba(0,0,0,.07); border: 1px solid rgba(0,0,0,.15); }
+.kpop-days i.on { background: #ff8a1f; border-color: #ffb066; color: #fff; }
+.kpop-near { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.kpop-go { min-width: 200px; font-size: 17px; }
+.kpop-later { background: none; border: 0; opacity: .7; }

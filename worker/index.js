@@ -43,6 +43,16 @@ export default {
   },
   // Täglicher Zeitplan: eine kleine Anfrage an Supabase
   async scheduled(event, env, ctx) {
+    // v2.2: 17:03 UTC (18:03 Winter / 19:03 Sommer) – Erinnerung „Gratis-Kiste wartet“ (Supabase schickt an alle mit ungeöffneter Kiste)
+    if (event.cron === '3 17 * * *') {
+      if (!env.PUSH_SECRET) return;
+      ctx.waitUntil(fetch(`${SUPABASE_URL}/rest/v1/rpc/kh_daily_push`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_secret: env.PUSH_SECRET }),
+      }));
+      return;
+    }
     ctx.waitUntil(fetch(`${SUPABASE_URL}/rest/v1/games?select=id&limit=1`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
     }));
