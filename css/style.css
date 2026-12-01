@@ -5069,3 +5069,6 @@ html[data-hand="l"] .stage .fan-wrap .fansum.wallet { left: auto !important; rig
 .kpop-near { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
 .kpop-go { min-width: 200px; font-size: 17px; }
 .kpop-later { background: none; border: 0; opacity: .7; }
+/* v2.2.2 offener Schein im Kuhhandel (Börsen-Chaos) */
+.tshow.on { background: var(--tbl-gold, #f5c542); color: #1b1b1b; }
+.money.shown { box-shadow: 0 0 0 2px var(--tbl-gold, #f5c542), 0 0 10px var(--tbl-gold, #f5c542); }

@@ -1055,7 +1055,7 @@ export function pay(prev, playerId, cardIndices) {
 
 // ---------- Kuhhandel ----------
 
-export function startTrade(prev, playerId, targetId, animal, cardIndices) {
+export function startTrade(prev, playerId, targetId, animal, cardIndices, showIdx = null) {
   const state = clone(prev);
   requireTurn(state, playerId);
   if (state.mustDraw) fail('Nach der Ratte musst du noch eine Karte aufdecken.');
@@ -1067,11 +1067,18 @@ export function startTrade(prev, playerId, targetId, animal, cardIndices) {
   if (!(me.animals[animal] > 0 && target.animals[animal] > 0)) fail('Ihr müsst beide dieses Tier haben.');
   if (cardIndices.length === 0 && me.money.length > 0) fail('Lege mindestens eine Karte ins Angebot.');
   const count = me.animals[animal] === 2 && target.animals[animal] === 2 ? 2 : 1;
+  // v2.2.2 (Alp): im Börsen-Chaos darf der Herausforderer freiwillig einen seiner Scheine offen zeigen
+  let shown = null;
+  if (showIdx !== null && showIdx !== undefined) {
+    if (!isBoerse(state)) fail('Einen Schein offen zeigen geht nur im Börsen-Chaos.');
+    if (!cardIndices.includes(showIdx)) fail('Der offene Schein muss im Angebot liegen.');
+    shown = me.money[showIdx];
+  }
   const offer = takeCards(me, cardIndices);
-  state.trade = { challenger: me.id, target: target.id, animal, count, offer };
+  state.trade = { challenger: me.id, target: target.id, animal, count, offer, ...(shown !== null ? { shown } : {}) };
   if (state.duoPasses) state.duoPasses = 0; // zu zweit: ein Kuhhandel setzt das Verzichten zurück
   state.phase = 'trade';
-  log(state, `${me.name} fordert ${target.name} zum Kuhhandel um ${count}× ${animalName(animal)} heraus (${offer.length} Karte(n)).`);
+  log(state, `${me.name} fordert ${target.name} zum Kuhhandel um ${count}× ${animalName(animal)} heraus (${offer.length} Karte(n)${shown !== null ? `, offen: ${shown}` : ''}).`);
   return state;
 }
 

@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.2.2', date: '01.12.', items: ['👁 Börsen-Chaos: Beim Kuhhandel darf der Herausforderer einen Schein offen zeigen – Druck machen oder bluffen!'] },
   { v: '2.2.1', date: '01.12.', items: ['☀️ Kisten-Erinnerung jetzt morgens', '🔥 7 Tage am Stück → 5 Bonus-Kisten', '🎁 5 Kisten auf einmal öffnen'] },
   { v: '2.2.0', date: '01.12.', items: ['🎁 Erinnerung aufs Handy, wenn deine Gratis-Kiste wartet', '🔥 Kisten-Serie: 7 Tage am Stück → Bonus-Kiste', '🧩 Hinweis, wenn dir nur noch 1 Teil zu einem Set fehlt'] },
   { v: '2.1.9', date: '30.11.', items: ['🪟 Fenster flackern nicht mehr, wenn im Hintergrund gespielt wird (Tier-Sets der Gegner, 💬, Einspruch, Pfändung, Menü)'] },

@@ -1295,3 +1295,16 @@ test('v2.0.3 Einspruch nur ab eigener Schwelle', async () => {
   assert.ok(!u.hands.b.includes('einspruch'));
   assert.throws(() => E.setVetoMin(s, 'b', 123));
 });
+
+test('v2.2.2 Börsen-Chaos: Herausforderer zeigt einen Schein offen, nur dort erlaubt', () => {
+  let g = gameWithDeck(['hahn']);
+  g.players[0].animals.kuh = 1; g.players[1].animals.kuh = 1;
+  assert.throws(() => startTrade(g, 'a', 'b', 'kuh', [5, 6], 6), /Börsen-Chaos/);
+  g.settings = { ...(g.settings || {}), boerse: true };
+  assert.throws(() => startTrade(g, 'a', 'b', 'kuh', [5], 6), /im Angebot/);
+  const v50 = g.players[0].money[6];
+  g = startTrade(g, 'a', 'b', 'kuh', [5, 6], 6);
+  assert.equal(g.trade.shown, v50);
+  const vb = viewFor(g, 'b');
+  assert.equal(vb.trade.offer, 2); assert.equal(vb.trade.shown, v50);
+});
