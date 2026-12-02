@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.3.5 – Waffen-Aura direkt an der Waffe (Alp 02.12., Vorbild 4Story)
+
+- [x] Waffen-Stufen +1 … +6: Aura folgt dem Umriss der Waffe, zerrissene Kanten wie Blitze/Flammen/Frost, kräftiger Glühsaum; keine Blitz-Emojis mehr daneben.
+
 ## v2.3.4 – Shop: Start-Seite & Schmiede (Alp 02.12.)
 
 - [x] Shop startet auf einer **Start-Seite** mit großen Kacheln (Kiste, Anziehen, Schmiede, Avatare, Sprüche, Designs) und deiner Figur.

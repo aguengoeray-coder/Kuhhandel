@@ -461,11 +461,31 @@ const WFL = (x, y, s, cls, a, b) => `<g transform="translate(${x} ${y}) scale(${
 export function weaponFx(level) {
   const L = Number(level) || 0; if (L < 1) return '';
   const cx = 92, cy = 122; let body = '';
-  if (L === 1) body = WB(70, 96, 1.1, 'f1', '#FFF6A8', '#fff') + WB(116, 132, 1, 'f2', '#FFE45C', '#fff') + WB(96, 78, .8, 'f3', '#FFFFFF');
+  if (L === 1) body = [[70, 96], [116, 132], [96, 78], [84, 150], [120, 100]].map(([x, y], k) => WD(x, y, k % 2 ? 1.4 : 2, 'spk s' + (k % 3), '#FFF6A8')).join('');
   else if (L === 2) body = [[72, 84], [112, 98], [118, 140], [68, 128], [92, 70], [100, 160]].map(([x, y], k) => `<path class="wd ice t${k % 3}" transform="translate(${x} ${y}) scale(${k % 2 ? 1.1 : 1.6})" d="M0 -6L3 0L0 6L-3 0z" fill="#CFF3FF" stroke="#fff" stroke-width=".6"/>`).join('');
   else if (L === 3) body = [[74, 150], [92, 158], [110, 150], [84, 140], [102, 142]].map(([x, y], k) => WD(x, y, k % 2 ? 2.2 : 3, 'ember e' + k, k % 2 ? '#FFD23F' : '#FF5A1F')).join('') + '<ellipse class="wdrip" cx="76" cy="112" rx="2" ry="3.2" fill="#FF7A1F"/><ellipse class="wdrip d2" cx="110" cy="118" rx="2" ry="3.2" fill="#FF4A1C"/>';
   else if (L === 4) body = `<g class="worb"><circle cx="${cx + 30}" cy="${cy}" r="4" fill="#FF4DE0"/><circle cx="${cx - 30}" cy="${cy}" r="3.4" fill="#4DF0FF"/><circle cx="${cx}" cy="${cy - 34}" r="3" fill="#B57BFF"/><circle cx="${cx}" cy="${cy + 34}" r="3.4" fill="#4DFFB0"/></g><circle class="wpulse" cx="${cx}" cy="${cy}" r="26" fill="none" stroke="#C86BFF" stroke-width="2"/>`;
-  else if (L === 5) body = WFL(72, 152, 1.1, 'a', '#2E7BFF', '#BFE3FF') + WFL(92, 160, 1.5, 'b', '#2E7BFF', '#DFF1FF') + WFL(112, 152, 1.1, 'c', '#2E7BFF', '#BFE3FF') + WB(66, 100, 1, 'f1', '#9AD0FF', '#fff') + WB(120, 112, 1, 'f2', '#FFFFFF', '#3B82F6');
-  else body = WB(68, 96, 1.3, 'f1', '#0B0B14', '#fff') + WB(118, 118, 1.2, 'f2', '#0B0B14', '#fff') + WB(92, 76, 1, 'f3', '#0B0B14', '#fff') + [[78, 140], [108, 148], [60, 120], [124, 100], [96, 168]].map(([x, y], k) => WD(x, y, 1.8, 'spk s' + (k % 3), '#FFF3B0')).join('');
+  else if (L === 5) body = WFL(72, 152, 1.1, 'a', '#2E7BFF', '#BFE3FF') + WFL(92, 160, 1.5, 'b', '#2E7BFF', '#DFF1FF') + WFL(112, 152, 1.1, 'c', '#2E7BFF', '#BFE3FF');
+  else body = [[78, 140], [108, 148], [60, 120], [124, 100], [96, 168]].map(([x, y], k) => WD(x, y, 1.8, 'spk s' + (k % 3), '#FFF3B0')).join('');
   return `<g class="wfx wf-${L}" transform="translate(114 84) scale(1.5) translate(-92 -122)">${body}</g>`;
+}
+
+// v2.3.5 (Alp, Vorbild 4Story): Aura direkt an der Waffen-Silhouette – Umriss wird aufgeweitet, mit bewegtem Rauschen zerrissen (Blitze/Flammen/Frost), darüber Glühsaum
+const AURA = {
+  1: { c: '#FFF3A0', core: '#FFFFFF', r: 2.6, sc: 9, f: .11, dur: .35, glow: '#FFE45C' },
+  2: { c: '#7FE0FF', core: '#EAFBFF', r: 3, sc: 6, f: .05, dur: 1.1, glow: '#38BDF8' },
+  3: { c: '#FF5A1F', core: '#FFD23F', r: 3, sc: 8, f: .035, dur: .7, glow: '#FF7A1F' },
+  4: { c: '#E040FB', core: '#7DF9FF', r: 3.2, sc: 9, f: .06, dur: .5, glow: '#B57BFF' },
+  5: { c: '#2E7BFF', core: '#CFE6FF', r: 3.4, sc: 11, f: .045, dur: .4, glow: '#3B82F6' },
+  6: { c: '#0B0B14', core: '#FFFFFF', r: 3.4, sc: 10, f: .07, dur: .3, glow: '#FFFFFF' },
+};
+const wfilter = (id, col, r, sc, f, dur, seeds, blur) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="ring"/><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="1" result="n"><animate attributeName="seed" values="${seeds}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="ring" in2="n" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="arc"/><feFlood flood-color="${col}"/><feComposite in2="arc" operator="in" result="col"/><feGaussianBlur in="col" stdDeviation="${blur}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="col"/></feMerge></filter>`;
+const wglow = (id, col, r, b) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}"/><feGaussianBlur stdDeviation="${b}"/><feFlood flood-color="${col}"/><feComposite in2="SourceAlpha" operator="in" result="x"/><feFlood flood-color="${col}" flood-opacity=".85"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
+export function weaponAura(level, art) {
+  const L = Number(level) || 0; const A = AURA[L]; if (!A) return { defs: '', back: '', front: '' };
+  const S1 = '1;4;8;2;6;3;9;5', S2 = '7;2;5;9;1;6;3;8';
+  const defs = wfilter('wa' + L, A.c, A.r + 1, A.sc * 1.5, A.f, A.dur, S1, .7) + wfilter('wb' + L, A.core, Math.max(1.4, A.r - 1.2), A.sc * .7, A.f * 1.4, A.dur * 1.3, S2, .35) +
+    `<filter id="wg${L}" x="-60%" y="-60%" width="220%" height="220%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.6"/><feGaussianBlur stdDeviation="3.2"/><feFlood flood-color="${A.glow}" flood-opacity="1"/><feComposite in2="SourceAlpha" operator="in"/></filter>`;
+  const back = `<g class="wfa"><g filter="url(#wg${L})" opacity=".9">${art}</g><g filter="url(#wa${L})">${art}</g>` + (L === 6 ? `<g filter="url(#wb${L})" transform="translate(0 0)">${art}</g>` : `<g filter="url(#wb${L})">${art}</g>`) + '</g>';
+  return { defs, back, front: '' };
 }
