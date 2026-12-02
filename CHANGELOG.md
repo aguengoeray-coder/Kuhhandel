@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.3.3 – Waffenstufen mit eigenem Effekt (Alp 02.12.)
+
+- [x] Waffe leuchtet je Stufe: +1 Blitz, +2 Eis, +3 Lava, +4 Plasma, +5 blaues Feuer mit Blitzen, +6 schwarze Blitze und Funken, Leuchten wechselt durch alle Designs.
+- [x] Plus-Abzeichen in den Farben der Stufen.
+- [x] Glückstrank wird als 🧪 gezeigt.
+
 ## v2.3.2 – Leuchtende Waffe, ruhigere Effekte, Design bis zum Rand (Alp 02.12.)
 
 - [x] Plus-Leuchten nur noch an der Waffe – Set-Effekte bleiben sichtbar.

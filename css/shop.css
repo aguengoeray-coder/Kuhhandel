@@ -463,3 +463,7 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .er-crack { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 46%, #fff 47%, transparent 49%), linear-gradient(60deg, transparent 52%, #fff 53%, transparent 55%); opacity: .85; pointer-events: none; }
 @keyframes erIn { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes erShake { 0%,100% { transform: none; } 25% { transform: translateX(-6px) rotate(-3deg); } 75% { transform: translateX(6px) rotate(3deg); } }
+/* v2.3.3 Abzeichen passend zu den Waffen-Effekten */
+.plus-badge.pl-1 { background: #ffe45c; color: #2a2200; } .plus-badge.pl-2 { background: #38bdf8; color: #06283a; } .plus-badge.pl-3 { background: #ff5a1f; color: #fff; }
+.plus-badge.pl-4 { background: linear-gradient(135deg,#ff4de0,#b57bff); color: #fff; } .plus-badge.pl-5 { background: #2e7bff; color: #fff; box-shadow: 0 0 6px #7fb5ff; }
+.plus-badge.pl-6 { background: #0b0b14; color: #fff; border: 1.5px solid #fff; box-shadow: 0 0 8px #fff; }

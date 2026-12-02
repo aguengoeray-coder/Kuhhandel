@@ -453,3 +453,19 @@ export function itemGag(dingId) { const k = String(dingId || '').split(':')[1]; 
 // höchste Seltenheit, die jemand trägt (für den Rahmen am Tisch)
 const RANK = { gewoehnlich: 1, selten: 2, episch: 3, legendaer: 4, mythisch: 5 };
 export function topRarity(o) { let best = null; for (const id of Object.values(o || {})) { const r = BOX_ITEMS[id]?.rarity; if (r && (!best || RANK[r] > RANK[best])) best = r; } return best && RANK[best] >= 3 ? best : null; }
+
+// v2.3.3 (Alp): Waffen-Effekt je Plus-Stufe (+1 Blitz, +2 Eis, +3 Lava, +4 Plasma, +5 blaues Feuer mit Blitzen, +6 schwarze Blitze, Leuchten wechselt)
+const WB = (x, y, s, cls, f, st = 'none') => `<path class="wb ${cls}" transform="translate(${x} ${y}) scale(${s})" d="M1 -14L6 -3L1 -1L5 12L-8 -2L-2 -4z" fill="${f}" stroke="${st}" stroke-width=".7" stroke-linejoin="round"/>`;
+const WD = (x, y, r, cls, f) => `<circle class="wd ${cls}" cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const WFL = (x, y, s, cls, a, b) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="wfl ${cls}" d="M0 0C-7 -8 -3 -15 0 -24C5 -15 7 -8 0 0z" fill="${a}"/><path class="wfl ${cls}" d="M0 0C-3 -5 -1 -9 0 -13C2 -9 3 -5 0 0z" fill="${b}"/></g>`;
+export function weaponFx(level) {
+  const L = Number(level) || 0; if (L < 1) return '';
+  const cx = 92, cy = 122; let body = '';
+  if (L === 1) body = WB(70, 96, 1.1, 'f1', '#FFF6A8', '#fff') + WB(116, 132, 1, 'f2', '#FFE45C', '#fff') + WB(96, 78, .8, 'f3', '#FFFFFF');
+  else if (L === 2) body = [[72, 84], [112, 98], [118, 140], [68, 128], [92, 70], [100, 160]].map(([x, y], k) => `<path class="wd ice t${k % 3}" transform="translate(${x} ${y}) scale(${k % 2 ? 1.1 : 1.6})" d="M0 -6L3 0L0 6L-3 0z" fill="#CFF3FF" stroke="#fff" stroke-width=".6"/>`).join('');
+  else if (L === 3) body = [[74, 150], [92, 158], [110, 150], [84, 140], [102, 142]].map(([x, y], k) => WD(x, y, k % 2 ? 2.2 : 3, 'ember e' + k, k % 2 ? '#FFD23F' : '#FF5A1F')).join('') + '<ellipse class="wdrip" cx="76" cy="112" rx="2" ry="3.2" fill="#FF7A1F"/><ellipse class="wdrip d2" cx="110" cy="118" rx="2" ry="3.2" fill="#FF4A1C"/>';
+  else if (L === 4) body = `<g class="worb"><circle cx="${cx + 30}" cy="${cy}" r="4" fill="#FF4DE0"/><circle cx="${cx - 30}" cy="${cy}" r="3.4" fill="#4DF0FF"/><circle cx="${cx}" cy="${cy - 34}" r="3" fill="#B57BFF"/><circle cx="${cx}" cy="${cy + 34}" r="3.4" fill="#4DFFB0"/></g><circle class="wpulse" cx="${cx}" cy="${cy}" r="26" fill="none" stroke="#C86BFF" stroke-width="2"/>`;
+  else if (L === 5) body = WFL(72, 152, 1.1, 'a', '#2E7BFF', '#BFE3FF') + WFL(92, 160, 1.5, 'b', '#2E7BFF', '#DFF1FF') + WFL(112, 152, 1.1, 'c', '#2E7BFF', '#BFE3FF') + WB(66, 100, 1, 'f1', '#9AD0FF', '#fff') + WB(120, 112, 1, 'f2', '#FFFFFF', '#3B82F6');
+  else body = WB(68, 96, 1.3, 'f1', '#0B0B14', '#fff') + WB(118, 118, 1.2, 'f2', '#0B0B14', '#fff') + WB(92, 76, 1, 'f3', '#0B0B14', '#fff') + [[78, 140], [108, 148], [60, 120], [124, 100], [96, 168]].map(([x, y], k) => WD(x, y, 1.8, 'spk s' + (k % 3), '#FFF3B0')).join('');
+  return `<g class="wfx wf-${L}" transform="translate(114 84) scale(1.5) translate(-92 -122)">${body}</g>`;
+}

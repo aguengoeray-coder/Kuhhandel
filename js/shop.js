@@ -117,14 +117,14 @@ export function renderShop(root, ctx) {
     if (!has || !BOX_ITEMS[id] || typeof ctx.enhance !== 'function') return '';
     const p = plusMap[id] || 0; if (p >= 6) return '<div class="enh max"><b class="plus-badge pl-6">+6</b> 🌈 Maximum erreicht – Schmiedemeister!</div>';
     const g = glutMap[id] || 0; const cost = PLUS_COST[p]; const ch = Math.min(100, PLUS_CH[p] + g * 5 + (useLuck ? 20 : 0));
-    const risk = useLuck ? '🍀 Geschützt – beim Fehlschlag passiert nichts' : p >= 5 ? '💥 Fehlschlag: zerbricht auf +0' : p >= 3 ? '⬇ Fehlschlag: eine Stufe zurück' : p >= 1 ? 'Fehlschlag: bleibt auf +' + p : 'Kein Risiko';
+    const risk = useLuck ? '🧪 Geschützt – beim Fehlschlag passiert nichts' : p >= 5 ? '💥 Fehlschlag: zerbricht auf +0' : p >= 3 ? '⬇ Fehlschlag: eine Stufe zurück' : p >= 1 ? 'Fehlschlag: bleibt auf +' + p : 'Kein Risiko';
     return '<div class="enh"><div class="enh-top">' + (p ? '<b class="plus-badge pl-' + p + '">+' + p + '</b>' : '<b class="plus-badge">+0</b>') + '<span>→</span><b class="plus-badge pl-' + (p + 1) + '">+' + (p + 1) + '</b><strong class="enh-ch">' + ch + ' %</strong>' + (g ? '<small class="enh-glut">🔥 Glut +' + g * 5 + ' %</small>' : '') + '</div>' +
       '<small class="enh-risk' + (p >= 5 && !useLuck ? ' bad' : '') + '">' + risk + '</small>' +
-      '<div class="enh-row"><button class="enh-luck' + (useLuck ? ' on' : '') + '" data-useluck ' + (!luck && !useLuck ? 'disabled' : '') + ' title="Glückstrank: +20 % und kein Risiko">🍀 ' + (useLuck ? 'Trank an' : 'Trank (' + luck + ')') + '</button>' +
-      '<button class="enh-buy" data-buyluck ' + (balance < 50 || busy ? 'disabled' : '') + '>+🍀 50 ' + DUB + '</button>' +
+      '<div class="enh-row"><button class="enh-luck' + (useLuck ? ' on' : '') + '" data-useluck ' + (!luck && !useLuck ? 'disabled' : '') + ' title="Glückstrank: +20 % und kein Risiko">🧪 ' + (useLuck ? 'Trank an' : 'Trank (' + luck + ')') + '</button>' +
+      '<button class="enh-buy" data-buyluck ' + (balance < 50 || busy ? 'disabled' : '') + '>+🧪 50 ' + DUB + '</button>' +
       '<button class="enh-go" data-enhance="' + esc(id) + '" ' + (staub < cost || busy || (useLuck && !luck) ? 'disabled' : '') + '>⚒️ Verstärken · ' + cost + ' ✨</button></div></div>';
   };
-  const ENH_TXT = { ok: ['✨ Geschafft!', 'ok'], safe: ['🍀 Daneben – der Trank hat es geschützt', 'safe'], fail: ['😬 Daneben – Stufe bleibt', 'fail'], down: ['⬇ Daneben – eine Stufe zurück', 'down'], break: ['💥 ZERBROCHEN! Zurück auf +0', 'break'] };
+  const ENH_TXT = { ok: ['✨ Geschafft!', 'ok'], safe: ['🧪 Daneben – der Glückstrank hat es geschützt', 'safe'], fail: ['😬 Daneben – Stufe bleibt', 'fail'], down: ['⬇ Daneben – eine Stufe zurück', 'down'], break: ['💥 ZERBROCHEN! Zurück auf +0', 'break'] };
   const enhFxHtml = () => {
     if (!enhFx) return '';
     if (enhFx.st === 'smith') return '<div class="forge-fx" data-enhskip><div class="ff-stage"><span class="ff-in a solo">' + itemThumb(enhFx.id) + '</span>' +
@@ -244,7 +244,7 @@ export function renderShop(root, ctx) {
     const got = pool.filter(([id]) => inventory.has(id)).length;
     return '<div class="kiste-wrap"><div class="kiste-main">' + stage + '</div>' +
       '<aside class="kiste-side"><h3>Was drin sein kann</h3><ul class="odds">' + odds + '</ul>' +
-      '<p class="pity">🍀 Spätestens in <b>' + left + '</b> Kiste' + (left === 1 ? '' : 'n') + ' garantiert <span class="r-legendaer">Legendär</span>, jede ' + PITY_EPIC + '. mindestens <span class="r-episch">Episch</span>.</p>' +
+      '<p class="pity">🧪 Spätestens in <b>' + left + '</b> Kiste' + (left === 1 ? '' : 'n') + ' garantiert <span class="r-legendaer">Legendär</span>, jede ' + PITY_EPIC + '. mindestens <span class="r-episch">Episch</span>.</p>' +
       '<p class="pity">Doppelte geben Dublonen zurück.</p>' + bookBtn() +
       '</aside></div>';
   };
@@ -420,7 +420,7 @@ export function renderShop(root, ctx) {
           '<button role="tab" data-tab="designs" class="' + (tab === 'designs' ? 'on' : '') + '">🎨 Designs</button>' +
         '</nav>') +
         '<button class="shop-balance" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<strong>' + new Intl.NumberFormat('de-DE').format(balance) + '</strong><i class="dub-i">i</i></button>' +
-        (typeof ctx.enhance === 'function' ? '<span class="shop-staub" title="Schmiedestaub: aus doppelten Kisten-Funden und jeder Partie (+1, Sieg +3)">✨<strong>' + staub + '</strong>' + (luck ? '<em>🍀' + luck + '</em>' : '') + '</span>' : '') +
+        (typeof ctx.enhance === 'function' ? '<span class="shop-staub" title="Schmiedestaub: aus doppelten Kisten-Funden und jeder Partie (+1, Sieg +3)">✨<strong>' + staub + '</strong>' + (luck ? '<em>🧪' + luck + '</em>' : '') + '</span>' : '') +
         '<button class="shop-close" data-close aria-label="Shop schließen">×</button></header>' +
         (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+2</b></li><li>🐄 Jedes Quartett <b>+5</b> (bis +25)</li><li>🏆 Sieg <b>+10</b></li><li>🎁 Jeden Tag 1 Kuh-Kiste gratis</li><li>📖 Sammelbuch: Belohnungen bei 25/50/75/100 %</li></ul><b>✨ Schmiedestaub</b><ul><li>♻️ Doppelte aus der Kiste: 1 / 2 / 5 / 15</li><li>🎲 Jede Partie <b>+1</b>, Sieg <b>+3</b></li><li>⚒️ Damit verstärkst du Gegenstände (+1 … +6): Teil im Kleiderschrank antippen</li></ul></div>' : '') +
         (notice?'<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>':'') +
@@ -453,7 +453,7 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-enhance]').forEach((b) => b.addEventListener('click', () => doEnhance(b.dataset.enhance)));
     root.querySelector('[data-useluck]')?.addEventListener('click', () => { useLuck = !useLuck; render(); });
     root.querySelector('[data-buyluck]')?.addEventListener('click', async () => { if (busy) return; busy = true; render();
-      try { const r = await ctx.buyLuck(); balance = Number(r.balance); luck = Number(r.luck); useLuck = true; notice = '🍀 Glückstrank gekauft!'; noticeKind = 'success'; }
+      try { const r = await ctx.buyLuck(); balance = Number(r.balance); luck = Number(r.luck); useLuck = true; notice = '🧪 Glückstrank gekauft!'; noticeKind = 'success'; }
       catch (e) { notice = e?.message || 'Kaufen hat nicht geklappt.'; noticeKind = 'error'; } finally { busy = false; render(); } });
     root.querySelectorAll('[data-enhok]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (enhFx?.st === 'done') { enhFx = null; render(); } }));
     root.querySelectorAll('[data-kview]').forEach((b) => b.addEventListener('click', () => { kView = b.dataset.kview; render(); }));
