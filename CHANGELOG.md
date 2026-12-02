@@ -1,5 +1,22 @@
 # Änderungsprotokoll
 
+## v2.4.0 – Admin-Bereich ausgebaut (Alp 02.12.)
+
+- [x] **Spiel pausieren/fortsetzen** (Admin → Spiele): alle sehen „⏸ Pause“, Züge sind gesperrt, beim Fortsetzen werden alle Zeiten (Versteigerung, Uhren) um die Pausendauer verschoben.
+- [x] **Spieler** mit allen Beständen (Dublonen, Staub, Tränke, Kisten, Serie, Teile, höchste Plus-Stufe); Schenken/Abziehen von Dublonen, Staub, Tränken und Kisten.
+- [x] **Übersicht** (wer spielt, Partien, Fehler, Umlauf) und **Protokoll** aller Admin-Aktionen.
+- [x] SQL `supabase/v2.4-admin.sql`.
+
+## v2.3.5 – Waffen-Aura direkt an der Waffe (Alp 02.12., Vorbild 4Story)
+
+- [x] Waffen-Stufen +1 … +6: Aura folgt dem Umriss der Waffe, zerrissene Kanten wie Blitze/Flammen/Frost, kräftiger Glühsaum; keine Blitz-Emojis mehr daneben.
+
+## v2.3.4 – Shop: Start-Seite & Schmiede (Alp 02.12.)
+
+- [x] Shop startet auf einer **Start-Seite** mit großen Kacheln (Kiste, Anziehen, Schmiede, Avatare, Sprüche, Designs) und deiner Figur.
+- [x] Eigene **Schmiede-Ansicht**: Gegenstand groß, Stufen-Leiter +0 … +6, großer Verstärken-Knopf, Besitz zum Antippen.
+- [x] Tisch-Menü: **✨ Set-Effekte an/aus** mit einem Tipp (Waffen-Stufen bleiben).
+
 ## v2.3.3 – Waffenstufen mit eigenem Effekt (Alp 02.12.)
 
 - [x] Waffe leuchtet je Stufe: +1 Blitz, +2 Eis, +3 Lava, +4 Plasma, +5 blaues Feuer mit Blitzen, +6 schwarze Blitze und Funken, Leuchten wechselt durch alle Designs.

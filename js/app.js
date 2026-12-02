@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.3.3';
+export const APP_VERSION = '2.4.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -752,6 +752,7 @@ function renderPlaying() {
     toggleVibe: () => { store.set('kh_vibe', vibeOn() ? 'off' : 'on'); render(); },
     push: PUSH_PUBLIC_KEY ? pushOn() : null,
     togglePush,
+    toggleFx() { theme = { ...theme, fx: theme.fx === 'aus' ? '' : 'aus' }; saveTheme(store, theme); applyTheme(theme); render(); },
     online: local ? null : onlineForDisplay(),
     standalone: isStandalone(),
     openModal,
@@ -2131,6 +2132,13 @@ window.addEventListener('online', resync);
 // Sicherheitsnetz: im Warteraum und im Spiel alle 3 Sekunden abgleichen, auch wenn die Live-Verbindung hakt
 setInterval(() => { if ((ui.screen === 'playing' || ui.screen === 'room') && document.visibilityState === 'visible') resync(); }, 3000);
 
+// v2.4: Admin hat das Spiel pausiert → Abdeckung, bis es weitergeht
+function syncPause(g) {
+  let el = document.getElementById('pauseov');
+  if (g && g.paused_at && g.status === 'playing') {
+    if (!el) { el = document.createElement('div'); el.id = 'pauseov'; el.innerHTML = '<div><b>⏸ Pause</b><span>Ein Admin hat das Spiel angehalten.<br>Gleich geht es weiter – deine Zeit läuft nicht ab.</span></div>'; document.body.appendChild(el); }
+  } else if (el) el.remove();
+}
 function showGame(g) {
   if (ui.game && ui.game.id === g.id && g.version < ui.game.version) return; // veraltete Meldung
   if (g.status === 'lobby' && !g.local && !DEMO && !g.players.some((p) => p.id === me.id)) {
@@ -2140,7 +2148,7 @@ function showGame(g) {
     return openStart();
   }
   loadProfiles(g.players.map((p) => p.id));
-  ui.game = g;
+  ui.game = g; syncPause(g);
   ui.screen = g.status === 'lobby' ? 'room' : 'playing';
   render();
 }
@@ -2324,7 +2332,7 @@ function openModal(kind) {
   if (kind === 'bugs') loadBugs();
   if (kind === 'kasse') loadKasse();
   if (kind === 'profile') { modal.tab = 'figur'; loadMyStats(); loadShop(); } // v0.80 Mein Profil
-  if (kind === 'admin') { modal.tab = 'users'; loadAdmin(); }
+  if (kind === 'admin') { modal.tab = 'home'; loadAdmin(); }
   render();
 }
 async function loadPin() {
@@ -2530,6 +2538,8 @@ function renderModal() {
       if (b.dataset.m === 'mkadmin') return adminAction('admin_set_admin', { p_user: v, p_on: true }, `${nameOf(v)} ist jetzt Admin.`);
       if (b.dataset.m === 'unadmin') return adminAction('admin_set_admin', { p_user: v, p_on: false }, `${nameOf(v)} ist kein Admin mehr.`);
       if (b.dataset.m === 'delUser') return adminAction('admin_delete_user', { p_user: v }, `${nameOf(v)} wurde gelöscht.`);
+      if (b.dataset.m === 'pauseGame') return adminAction('admin_pause_game', { p_game: v }, '⏸ Spiel pausiert – alle sehen eine Pause-Anzeige.');
+      if (b.dataset.m === 'resumeGame') return adminAction('admin_resume_game', { p_game: v }, '▶ Spiel läuft weiter, die Zeiten sind angepasst.');
       if (b.dataset.m === 'delGame') return adminAction('admin_delete_game', { p_game: v }, 'Spiel gelöscht.');
       if (b.dataset.m === 'delResult') return adminAction('admin_delete_result', { p_game: v }, 'Ergebnis entfernt.');
       if (b.dataset.m === 'resetResults') return adminAction('admin_reset_results', {}, 'Bestenliste zurückgesetzt.');
@@ -2555,12 +2565,15 @@ function renderModal() {
       if (error) { modal.error = String(error.message || 'Hat nicht geklappt.').replace(/^.*?:\s*/, ''); return render(); }
       modal.bugDraft = ''; modal.okMsg = 'Danke! Steht jetzt in der Liste.'; loadBugs(); };
   });
-  el.querySelectorAll('form.agift').forEach((f) => { f.onsubmit = (e) => {
-    e.preventDefault(); const u = f.dataset.user; const dub = Math.max(0, Number(f.dub.value) || 0); const boxes = Math.max(0, Number(f.boxes.value) || 0);
-    const who = modal.adminData?.users?.find((x) => x.id === u)?.name || 'Spieler';
+  el.querySelectorAll('form.agift').forEach((f) => { f.onsubmit = async (e) => {
+    e.preventDefault(); const u = f.dataset.user; const who = modal.adminData?.users?.find((x) => x.id === u)?.name || 'Spieler';
+    const parts = [['dublonen', Number(f.dub.value) || 0, '💰'], ['staub', Number(f.staub.value) || 0, '✨'], ['luck', Number(f.luck.value) || 0, '🧪'], ['boxes', Number(f.boxes.value) || 0, '📦']].filter((x) => x[1]);
     modal.giftFor = null;
-    if (u === me.id) setTimeout(() => loadShop(true).then(() => render(), () => {}), 1200); // v1.3: sich selbst beschenkt → Kontostand neu laden
-    adminAction('admin_gift', { p_user: u, p_dublonen: dub, p_boxes: boxes }, `🎁 ${who} bekommt ${dub ? dub + ' Dublonen' : ''}${dub && boxes ? ' und ' : ''}${boxes ? boxes + ' Gratis-Kiste' + (boxes > 1 ? 'n' : '') : ''}${!dub && !boxes ? 'nichts' : ''}.`);
+    if (!parts.length) { modal.error = 'Nichts eingetragen.'; return render(); }
+    if (!DEMO) for (const [kind, amount] of parts) { const { error } = await sb.rpc('admin_give', { p_user: u, p_kind: kind, p_amount: amount }); if (error) { modal.error = `Hat nicht geklappt: ${error.message}`; return render(); } }
+    if (u === me.id) setTimeout(() => loadShop(true).then(() => render(), () => {}), 1200);
+    modal.error = ''; modal.okMsg = `🎁 ${who}: ${parts.map(([, a, ic]) => `${ic} ${a > 0 ? '+' : ''}${a}`).join(' · ')}`;
+    if (DEMO) return render(); loadAdmin();
   }; });
   el.querySelectorAll('form.apw:not(.agift)').forEach((f) => { f.onsubmit = (e) => {
     e.preventDefault();
@@ -2595,8 +2608,10 @@ function renderModal() {
 // ---------- Admin-Bereich (nur Alp und Nico, geprüft in Supabase) ----------
 
 const ADMIN_DEMO = {
+  home: { players: 6, playing: 1, paused: 0, games_today: 4, errors: 2, dublonen: 1840, staub: 96 },
+  log: [{ at: new Date(Date.now() - 3e5).toISOString(), admin_name: 'Alp', action: 'give', target_name: 'Nico', detail: { kind: 'staub', amount: 20 } }, { at: new Date(Date.now() - 36e5).toISOString(), admin_name: 'Alp', action: 'pause', target_name: null, detail: { game: 'ABCD' } }],
   users: [
-    { id: 'u1', name: 'Alp', email: 'alp@kuhhandel.app', last_sign_in_at: new Date(Date.now() - 6e5).toISOString(), games: 9, wins: 3, is_admin: true },
+    { id: 'u1', name: 'Alp', email: 'alp@kuhhandel.app', last_sign_in_at: new Date(Date.now() - 6e5).toISOString(), games: 9, wins: 3, is_admin: true, balance: 105, staub: 60, luck: 1, free_boxes: 2, streak: 3, items: 12, best_plus: 5 },
     { id: 'u2', name: 'Nico', email: 'nico@kuhhandel.app', last_sign_in_at: new Date(Date.now() - 864e5).toISOString(), games: 9, wins: 4, is_admin: true },
     { id: 'u3', name: 'Bennet', email: 'bennet@kuhhandel.app', last_sign_in_at: new Date(Date.now() - 3 * 864e5).toISOString(), games: 7, wins: 2, is_admin: false },
     { id: 'u5', name: 'Test', email: 'test@kuhhandel.app', last_sign_in_at: null, games: 0, wins: 0, is_admin: false },
@@ -2612,7 +2627,7 @@ const ADMIN_DEMO = {
     { id: 1, created_at: new Date(Date.now() - 9e5).toISOString(), name: 'Bennet', version: '0.13.0', message: 'Fehler: Cannot read properties of undefined (reading \'money\')', context: { phase: 'rat', screen: 'playing' } },
   ],
 };
-const ADMIN_RPC = { users: 'admin_users', games: 'admin_games', results: 'admin_results', errors: 'admin_errors' };
+const ADMIN_RPC = { home: 'admin_overview', users: 'admin_players', games: 'admin_games', results: 'admin_results', errors: 'admin_errors', log: 'admin_log_list' };
 async function loadAdmin() {
   const tab = modal.tab;
   if (tab === 'debug') return render(); // läuft nur auf diesem Gerät, nichts zu laden
@@ -2650,7 +2665,7 @@ const confirmBtn = (key, label, act, v) => modal.confirm === key
 function adminBody() {
   const tab = modal.tab;
   const d = modal.adminData?.[tab];
-  const tabs = [['users', 'Spieler'], ['games', 'Spiele'], ['results', 'Bestenliste'], ['errors', 'Fehler'], ['debug', 'Debug']]
+  const tabs = [['home', '📊 Übersicht'], ['users', '👥 Spieler'], ['games', '🎲 Spiele'], ['results', '🏆 Bestenliste'], ['errors', '🐞 Fehler'], ['log', '📜 Protokoll'], ['debug', 'Debug']]
     .map(([k, l]) => `<button type="button" class="atab ${tab === k ? 'on' : ''}" data-m="tab" data-v="${k}">${l}</button>`).join('');
   let list = '<p class="mtext">Lädt …</p>';
   if (tab === 'debug') {
@@ -2668,22 +2683,31 @@ function adminBody() {
   if (d && tab === 'users') {
     list = `<ul class="alist">${d.map((u) => `<li>
       <div class="arow">${avatarHtml(u.id, u.name, 'tiny')}<b>${esc(u.name)}</b>${u.is_admin ? '<span class="abadge">Admin</span>' : ''}
-        <small>zuletzt ${fmtTime(u.last_sign_in_at)} · ${u.games} Spiele · ${u.wins} Siege</small></div>
+        <small>zuletzt ${fmtTime(u.last_sign_in_at)} · ${u.games} Spiele · ${u.wins} Siege</small>
+        <div class="achips"><span title="Dublonen">💰 ${u.balance ?? 0}</span><span title="Schmiedestaub">✨ ${u.staub ?? 0}</span><span title="Glückstränke">🧪 ${u.luck ?? 0}</span><span title="Gratis-Kisten">📦 ${u.free_boxes ?? 0}</span><span title="Kisten-Serie">🔥 ${u.streak ?? 0}</span><span title="Teile im Besitz">🎒 ${u.items ?? 0}</span>${u.best_plus ? `<span title="Höchste Plus-Stufe">⚔️ +${u.best_plus}</span>` : ''}</div></div>
       <div class="aacts">
         <button type="button" class="abtn primary" data-m="giftOpen" data-v="${esc(u.id)}">🎁 Schenken</button>
         <button type="button" class="abtn" data-m="pwOpen" data-v="${esc(u.id)}">Passwort</button>
         ${u.id === me.id ? '' : u.is_admin ? confirmBtn(`unadmin:${u.id}`, 'Admin weg', 'unadmin', u.id) : `<button type="button" class="abtn" data-m="mkadmin" data-v="${esc(u.id)}">Zum Admin</button>`}
         ${u.id === me.id ? '' : confirmBtn(`del:${u.id}`, 'Löschen', 'delUser', u.id)}
       </div>
-      ${modal.giftFor === u.id ? `<form class="apw agift" data-user="${esc(u.id)}"><label>💰 Dublonen <input name="dub" type="number" min="0" max="10000" step="10" value="100" inputmode="numeric"></label><label>📦 Gratis-Kisten <input name="boxes" type="number" min="0" max="100" value="0" inputmode="numeric"></label><button type="submit" class="abtn primary">Schenken</button></form>` : ''}
+      ${modal.giftFor === u.id ? `<form class="apw agift" data-user="${esc(u.id)}"><label>💰 Dublonen <input name="dub" type="number" min="-100000" max="100000" step="10" value="100" inputmode="numeric"></label><label>✨ Staub <input name="staub" type="number" min="-100000" max="100000" value="0" inputmode="numeric"></label><label>🧪 Tränke <input name="luck" type="number" min="-100000" max="100000" value="0" inputmode="numeric"></label><label>📦 Kisten <input name="boxes" type="number" min="-100000" max="100000" value="0" inputmode="numeric"></label><small>Minus = abziehen</small><button type="submit" class="abtn primary">Übernehmen</button></form>` : ''}
       ${modal.pwFor === u.id ? `<form class="apw" data-user="${esc(u.id)}"><input name="pw" type="text" minlength="6" placeholder="Neues Passwort für ${esc(u.name)}" autocomplete="off" required><button type="submit" class="abtn primary">Setzen</button></form>` : ''}
     </li>`).join('')}</ul>`;
   }
+  if (d && tab === 'home') {
+    const o = d || {}; const card = (ic, n, l) => `<div class="astat"><b>${ic} ${new Intl.NumberFormat('de-DE').format(n ?? 0)}</b><small>${l}</small></div>`;
+    list = `<div class="astats">${card('👥', o.players, 'Spieler')}${card('🎲', o.playing, 'spielen gerade')}${card('⏸', o.paused, 'pausiert')}${card('📅', o.games_today, 'Partien in 24 Std.')}${card('🐞', o.errors, 'Fehler in 24 Std.')}${card('💰', o.dublonen, 'Dublonen im Umlauf')}${card('✨', o.staub, 'Staub im Umlauf')}</div><p class="mtext">Tipp: unter „Spiele“ laufende Partien pausieren, unter „Spieler“ Dublonen, Staub, Tränke und Kisten verschenken oder abziehen.</p>`;
+  }
+  if (d && tab === 'log') {
+    const AN = { give: '🎁 Verschenkt', pause: '⏸ Pausiert', resume: '▶ Fortgesetzt', item: '🎒 Teil vergeben', plus: '⚔️ Plus gesetzt' };
+    list = d.length ? `<ul class="alist">${d.map((l) => `<li><div class="arow"><b>${AN[l.action] || esc(l.action)}</b><small>${fmtTime(l.at)} · ${esc(l.admin_name || '?')}${l.target_name ? ` → ${esc(l.target_name)}` : ''}${l.detail ? ` · ${esc(Object.values(l.detail).join(' '))}` : ''}</small></div></li>`).join('')}</ul>` : '<p class="mtext">Noch keine Aktionen.</p>';
+  }
   if (d && tab === 'games') {
     list = d.length ? `<ul class="alist">${d.map((g) => `<li>
-      <div class="arow"><b>${esc(g.code)}</b><span class="abadge ${g.status}">${g.status === 'lobby' ? 'Warteraum' : g.status === 'playing' ? 'läuft' : 'beendet'}</span>
+      <div class="arow"><b>${esc(g.code)}</b><span class="abadge ${g.status}">${g.status === 'lobby' ? 'Warteraum' : g.paused_at ? '⏸ pausiert' : g.status === 'playing' ? 'läuft' : 'beendet'}</span>
         <small>${(g.players || []).map((p) => esc(p.name)).join(' · ')}${g.phase ? ` · ${PHASE_NAMES[g.phase] || esc(g.phase)}` : ''} · ${fmtTime(g.updated_at)}</small></div>
-      <div class="aacts">${confirmBtn(`game:${g.id}`, 'Löschen', 'delGame', g.id)}</div>
+      <div class="aacts">${g.status === 'playing' ? (g.paused_at ? `<button type="button" class="abtn primary" data-m="resumeGame" data-v="${esc(g.id)}">▶ Fortsetzen</button>` : `<button type="button" class="abtn" data-m="pauseGame" data-v="${esc(g.id)}">⏸ Pausieren</button>`) : ''}${confirmBtn(`game:${g.id}`, 'Löschen', 'delGame', g.id)}</div>
     </li>`).join('')}</ul>` : '<p class="mtext">Gerade gibt es keine Spiele.</p>';
   }
   if (d && tab === 'results') {

@@ -1825,6 +1825,7 @@ export function renderGame(root, ctx) {
       <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="modal" data-v="bugs">🐞 Fehler melden</button></div>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="rules">Spielregeln</button>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="design">🎨 Aussehen</button>
+      <button type="button" class="pill pill-white pill-small" data-a="fxtoggle">✨ Set-Effekte: ${document.documentElement.dataset.fx === 'aus' ? 'aus' : 'an'}</button>
       ${ctx.push != null ? `<button type="button" class="pill pill-white pill-small" data-a="push">🔔 Benachrichtigung: ${ctx.push ? 'an' : 'aus'}</button>` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="pin">Wiedereinstieg-Code</button>
       ${ctx.standalone ? '' : '<button type="button" class="pill pill-white pill-small" data-a="modal" data-v="install">Als App aufs Handy</button>'}
@@ -1918,6 +1919,7 @@ export function renderGame(root, ctx) {
   H.vibe = () => ctx.toggleVibe && ctx.toggleVibe();
   H.intros = () => ctx.toggleIntros && ctx.toggleIntros();
   H.push = () => ctx.togglePush && ctx.togglePush();
+  H.fxtoggle = () => ctx.toggleFx && ctx.toggleFx(); // v2.3.4: Set-Effekte schnell an/aus
   H.modal = (kind) => ctx.openModal(kind);
   H.gameRecap = () => ctx.openGameRecap?.(); // v2.1.6: Spiel-Rückblick direkt vom Endbildschirm
   H.auction = () => (showBusy() || calmLeft) ? undefined : ctx.act((s) => (isDuo(s) ? divideLook(s, meId, ctx.now()) : drawForAuction(s, meId, ctx.now())));
