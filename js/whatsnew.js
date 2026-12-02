@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.3.4', date: '02.12.', items: ['🏠 Neuer Shop-Start mit großen Kacheln', '⚒️ Eigene Schmiede-Ansicht mit Stufen-Leiter', '✨ Set-Effekte im Tisch-Menü mit einem Tipp ausschalten'] },
   { v: '2.3.3', date: '02.12.', items: ['⚡ Man sieht der Waffe ihre Stufe an: Blitz, Eis, Lava, Plasma, blaues Feuer, schwarze Blitze', '🧪 Glückstrank jetzt als Trank erkennbar'] },
   { v: '2.3.2', date: '02.12.', items: ['⚔️ Nur noch die Waffe leuchtet – Hintergrund-Effekte bleiben sichtbar', '✨ Effekte ohne Kreise im Hintergrund, dezenter', '🌅 Design-Hintergründe bis zum Rand (auch iPad) und auf der Startseite'] },
   { v: '2.3.1', date: '02.12.', items: ['🪑 Spieler oben links sitzt auf gleicher Höhe wie oben rechts', '❄️ Schnee des Weihnachtsmanns ruhiger und schöner'] },

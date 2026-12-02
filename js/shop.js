@@ -96,7 +96,7 @@ export function renderShop(root, ctx) {
   let notice = '';
   let noticeKind = 'info';
 
-  let tab = ctx.tab || 'kiste';
+  let tab = ctx.tab || (ctx.only ? 'kiste' : 'start'); let fsel = null; // v2.3.4: Start-Seite mit Kacheln, eigene Schmiede
   let only = ctx.only || null; // v0.94: 'garderobe' = nur Anziehen (Figur antippen auf Startseite/Profil)
   // v0.94 Outfit-Speicher (3 Plätze, auf diesem Gerät)
   const PKEY = 'kh_outfits_' + ((ctx.me && ctx.me.id) || 'gast');
@@ -405,6 +405,33 @@ export function renderShop(root, ctx) {
       '</article>';
   };
 
+  // v2.3.4 (Alp): Start-Seite mit großen Kacheln + eigene Schmiede-Ansicht
+  const startTab = () => {
+    const nAv = AVATARS.filter((x) => owned.has(x.id)).length;
+    const forgeable = [...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot !== 'design').length;
+    const tile = (t, ico, name, sub, cls) => '<button class="hub-tile ' + cls + '" data-tab="' + t + '"><span class="hub-ico">' + ico + '</span><b>' + name + '</b><small>' + sub + '</small></button>';
+    return '<div class="hub"><div class="hub-fig">' + previewFor(outfit) + '<span class="hub-you">Du</span></div><div class="hub-tiles">' +
+      tile('kiste', '📦', 'Kuh-Kiste', 'Neue Teile ziehen', 't-kiste') +
+      tile('garderobe', '👕', 'Anziehen', 'Kopf, Brust, Beine, Waffe', 't-schrank') +
+      tile('schmiede', '⚒️', 'Schmiede', forgeable ? 'Waffen & Teile verstärken · ✨ ' + staub : 'Erst Teile aus Kisten holen', 't-schmiede') +
+      tile('avatare', '🐮', 'Avatare', nAv + ' von ' + AVATARS.length, 't-avatare') +
+      tile('sprueche', '💬', 'Sprüche & Emotes', 'Sag es mit Stil', 't-sprueche') +
+      tile('designs', '🎨', 'Designs', 'Spielfeld & Hintergrund', 't-designs') + '</div></div>';
+  };
+  const RAR_ORD = { mythisch: 5, legendaer: 4, episch: 3, selten: 2, gewoehnlich: 1 };
+  const forgeTab = () => {
+    const ids = [...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot !== 'design' && typeof ctx.enhance === 'function')
+      .sort((a, b) => (plusMap[b] || 0) - (plusMap[a] || 0) || (RAR_ORD[rarOf(b)] || 0) - (RAR_ORD[rarOf(a)] || 0));
+    if (!ids.length) return '<p class="shop-hint">Du hast noch keine Teile zum Verstärken. Hol dir welche aus der 📦 Kuh-Kiste!</p>';
+    if (!fsel || !ids.includes(fsel)) fsel = ids.find((id) => BOX_ITEMS[id].slot === 'ding') || ids[0];
+    const p = plusMap[fsel] || 0; const it = itemInfo(fsel);
+    const ladder = [0, 1, 2, 3, 4, 5, 6].map((k) => '<i class="lad ' + (k < p ? 'done' : k === p ? 'cur' : '') + ' pl-' + k + '">+' + k + '</i>').join('<s></s>');
+    const cards = ids.map((id) => '<button class="fg-card r-' + rarOf(id) + (id === fsel ? ' on' : '') + '" data-fsel="' + esc(id) + '" title="' + esc(partName(id, avName)) + '">' + itemThumb(id) + (plusMap[id] ? '<b class="plus-badge pl-' + plusMap[id] + '">+' + plusMap[id] + '</b>' : '') + '<small>' + esc(itemInfo(id) ? itemInfo(id).name : id) + '</small></button>').join('');
+    return '<div class="forge"><div class="forge-main"><div class="forge-stage r-' + rarOf(fsel) + '"><div class="forge-item' + (p ? ' plus-glow pl-' + p : '') + '">' + itemThumb(fsel) + '</div><h2>' + esc(it ? it.name : fsel) + '</h2><span class="forge-rar">' + (it ? RNAME[it.rarity] || '' : '') + '</span></div>' +
+      '<div class="forge-panel"><div class="forge-ladder">' + ladder + '</div>' + enhHtml(fsel, true) + '</div></div>' +
+      '<h3 class="forge-h">Dein Besitz – antippen zum Verstärken</h3><div class="forge-grid">' + cards + '</div></div>';
+  };
+
   function render() {
     const nAv = AVATARS.filter((x) => owned.has(x.id)).length, nSp = SHOP_SAYINGS.filter((x) => owned.has(x.id)).length + (owned.has(SHOP_CUSTOM.id) ? 1 : 0);
     const viewKey = tab + '|' + slot + '|' + only; const snap = viewKey === lastView ? snapScroll(root) : null; lastView = viewKey; // gleicher Reiter → Stelle halten
@@ -413,10 +440,12 @@ export function renderShop(root, ctx) {
         '<header class="shop-header"><h1>🛒 Shop</h1>' +
         (only ? '<nav class="shop-tabs only"><b class="only-h">👕 Anziehen</b><button data-fullshop>🛒 Zum Shop</button></nav>' :
         '<nav class="shop-tabs" role="tablist">' +
+          '<button role="tab" data-tab="start" class="' + (tab === 'start' ? 'on' : '') + '">🏠 Start</button>' +
           '<button role="tab" data-tab="kiste" class="kiste-tab ' + (tab === 'kiste' ? 'on' : '') + '">📦 Kuh-Kiste</button>' +
           '<button role="tab" data-tab="avatare" class="' + (tab === 'avatare' ? 'on' : '') + '">🐮 Avatare <small>' + nAv + '/' + AVATARS.length + '</small></button>' +
           '<button role="tab" data-tab="garderobe" class="' + (tab === 'garderobe' ? 'on' : '') + '">👕 Anziehen</button>' +
-          '<button role="tab" data-tab="sprueche" class="' + (tab === 'sprueche' || tab === 'emotes' ? 'on' : '') + '">💬 Sprüche & Emotes</button>' +
+          '<button role="tab" data-tab="schmiede" class="' + (tab === 'schmiede' ? 'on' : '') + '">⚒️ Schmiede</button>' +
+          '<button role="tab" data-tab="sprueche" class="' + (tab === 'sprueche' || tab === 'emotes' ? 'on' : '') + '">💬 Sprüche</button>' +
           '<button role="tab" data-tab="designs" class="' + (tab === 'designs' ? 'on' : '') + '">🎨 Designs</button>' +
         '</nav>') +
         '<button class="shop-balance" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<strong>' + new Intl.NumberFormat('de-DE').format(balance) + '</strong><i class="dub-i">i</i></button>' +
@@ -425,7 +454,7 @@ export function renderShop(root, ctx) {
         (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+2</b></li><li>🐄 Jedes Quartett <b>+5</b> (bis +25)</li><li>🏆 Sieg <b>+10</b></li><li>🎁 Jeden Tag 1 Kuh-Kiste gratis</li><li>📖 Sammelbuch: Belohnungen bei 25/50/75/100 %</li></ul><b>✨ Schmiedestaub</b><ul><li>♻️ Doppelte aus der Kiste: 1 / 2 / 5 / 15</li><li>🎲 Jede Partie <b>+1</b>, Sieg <b>+3</b></li><li>⚒️ Damit verstärkst du Gegenstände (+1 … +6): Teil im Kleiderschrank antippen</li></ul></div>' : '') +
         (notice?'<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>':'') +
         '<div class="shop-content">' +
-          (only ? garderobeTab() : tab === 'kiste' ? kisteTab() : tab === 'garderobe' ? garderobeTab() : tab === 'designs' ? designsTab() : tab === 'emotes'
+          (only ? garderobeTab() : tab === 'start' ? startTab() : tab === 'schmiede' ? forgeTab() : tab === 'kiste' ? kisteTab() : tab === 'garderobe' ? garderobeTab() : tab === 'designs' ? designsTab() : tab === 'emotes'
             ? subTabs() + '<div class="shop-grid shop-emote-grid">' + SHOP_EMOTES.map(emoteCard).join('') + '</div>' +
               '<p class="shop-hint">Im Spiel: auf deine Figur tippen → 💬 → Emote auswählen.</p>'
             : tab === 'avatare'
@@ -450,6 +479,7 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-openbox]').forEach((b) => b.addEventListener('click', openBox));
     root.querySelectorAll('[data-openbox5]').forEach((b) => b.addEventListener('click', openBox5));
     // v2.3 Schmiede
+    root.querySelectorAll('[data-fsel]').forEach((b) => b.addEventListener('click', () => { fsel = b.dataset.fsel; render(); }));
     root.querySelectorAll('[data-enhance]').forEach((b) => b.addEventListener('click', () => doEnhance(b.dataset.enhance)));
     root.querySelector('[data-useluck]')?.addEventListener('click', () => { useLuck = !useLuck; render(); });
     root.querySelector('[data-buyluck]')?.addEventListener('click', async () => { if (busy) return; busy = true; render();
