@@ -5091,3 +5091,31 @@ html[data-hand="l"] .stage .fan-wrap .fansum.wallet { left: auto !important; rig
 html.in-stage body, html.has-design body { background: transparent; } html.has-design { background: var(--tbl-3); }
 html.in-stage body::before, html.has-design body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; bottom: calc(-1 * env(safe-area-inset-bottom, 0px)); z-index: -1; pointer-events: none;
   background: var(--tbl-pat), radial-gradient(ellipse at 50% 55%, var(--tbl-1) 0%, var(--tbl-2) 58%, var(--tbl-3) 100%); }
+
+/* v2.3.3 Waffenstufen: Leuchten + Effekt je Stufe, direkt erkennbar */
+.plus-glow { animation: none; }
+.plus-glow.pl-1 { filter: drop-shadow(0 0 3px #fff6a8) drop-shadow(0 0 8px #ffe45c); }
+.plus-glow.pl-2 { filter: drop-shadow(0 0 3px #bff0ff) drop-shadow(0 0 9px #38bdf8); }
+.plus-glow.pl-3 { animation: wgLava 1.3s ease-in-out infinite alternate; }
+.plus-glow.pl-4 { animation: wgPlasma 1.6s ease-in-out infinite; }
+.plus-glow.pl-5 { animation: wgBlue .7s ease-in-out infinite alternate; }
+.plus-glow.pl-6 { animation: wgAll 6s linear infinite; }
+@keyframes wgLava { from { filter: drop-shadow(0 0 3px #ff5a1f) drop-shadow(0 0 7px #ff7a1f); } to { filter: drop-shadow(0 0 5px #ffd23f) drop-shadow(0 0 14px #ff4a1c); } }
+@keyframes wgPlasma { 0%,100% { filter: drop-shadow(0 0 4px #ff4de0) drop-shadow(0 0 12px #b57bff); } 50% { filter: drop-shadow(0 0 4px #4df0ff) drop-shadow(0 0 14px #c86bff); } }
+@keyframes wgBlue { from { filter: drop-shadow(0 0 4px #2e7bff) drop-shadow(0 0 10px #3b82f6); } to { filter: drop-shadow(0 0 6px #bfe3ff) drop-shadow(0 0 16px #2e7bff); } }
+@keyframes wgAll { 0%,100% { filter: drop-shadow(0 0 4px #bff0ff) drop-shadow(0 0 12px #38bdf8); } 17% { filter: drop-shadow(0 0 4px #ffd23f) drop-shadow(0 0 14px #ff4a1c); } 34% { filter: drop-shadow(0 0 4px #ff4de0) drop-shadow(0 0 14px #b57bff); } 51% { filter: drop-shadow(0 0 4px #bfe3ff) drop-shadow(0 0 14px #2e7bff); } 68% { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px #111); } 84% { filter: drop-shadow(0 0 4px #fff6a8) drop-shadow(0 0 12px #ffe45c); } }
+.wfx { pointer-events: none; }
+.wfx .wb { animation: wbFlash .9s steps(1) infinite; } .wfx .wb.f2 { animation-delay: .3s; } .wfx .wb.f3 { animation-delay: .6s; }
+@keyframes wbFlash { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.wfx .ice { animation: fxtw 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; } .wfx .ice.t1 { animation-delay: -.5s; } .wfx .ice.t2 { animation-delay: -1s; }
+.wfx .ember { animation: wRise 1.8s ease-out infinite; } .wfx .ember.e1 { animation-delay: -.4s; } .wfx .ember.e2 { animation-delay: -.8s; } .wfx .ember.e3 { animation-delay: -1.2s; } .wfx .ember.e4 { animation-delay: -1.5s; }
+@keyframes wRise { 0% { translate: 0 6px; opacity: 0; } 20% { opacity: 1; } 100% { translate: 0 -46px; opacity: 0; } }
+.wfx .wdrip { animation: wDrip 1.6s ease-in infinite; } .wfx .wdrip.d2 { animation-delay: -.8s; }
+@keyframes wDrip { 0% { translate: 0 0; opacity: 1; } 100% { translate: 0 34px; opacity: 0; } }
+.wfx .worb { transform-box: view-box; transform-origin: 114px 84px; animation: wSpin 2.2s linear infinite; }
+@keyframes wSpin { to { rotate: 360deg; } }
+.wfx .wpulse { transform-box: fill-box; transform-origin: 50% 50%; animation: wPulse 1.4s ease-out infinite; }
+@keyframes wPulse { from { scale: .6; opacity: .9; } to { scale: 1.5; opacity: 0; } }
+.wfx .wfl { transform-box: fill-box; transform-origin: 50% 100%; animation: fxflame .38s ease-in-out infinite alternate; } .wfx .wfl.b { animation-duration: .3s; } .wfx .wfl.c { animation-duration: .45s; }
+.wfx .spk { animation: fxtw .8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; } .wfx .spk.s1 { animation-delay: -.3s; } .wfx .spk.s2 { animation-delay: -.6s; }
+@media (prefers-reduced-motion: reduce) { .wfx *, .plus-glow { animation: none !important; } }
