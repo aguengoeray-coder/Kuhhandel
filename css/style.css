@@ -3292,7 +3292,7 @@ html.in-stage body #appver { right: auto; left: max(6px, env(safe-area-inset-lef
 .prow .pid > .avatar.seatfig { width: 44px; height: 44px; border: 0; background: transparent; box-shadow: none; padding: 0; overflow: visible; position: relative; flex: 0 0 44px; }
 .seatfig > .afull, .seatfig > .agen { position: absolute; left: 50%; bottom: -4px; width: 72px; height: 120px; margin-left: -36px; transform: scale(.6); transform-origin: 50% 100%; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
 .seatfig > .afull .shop-avatar-full { width: 72px; height: 120px; }
-.stage .prow.seat-t, .stage .prow.seat-tr { margin-top: 12px; }
+.stage .prow.seat-t, .stage .prow.seat-tl, .stage .prow.seat-tr { margin-top: 12px; }
 .stage .prow.seat-l .seatfig > .afull, .stage .prow.seat-l .seatfig > .agen { left: 62%; }
 .prow .pid > .avatar.seatfig .ahead .avatar { border-width: 3px; }
 .stage .prow.seat-l { margin-top: 14px; }
@@ -4458,8 +4458,11 @@ button.pf-big { position: relative; border: 0; background: none; padding: 0; cur
 .cheerfx .sa-ding, .mefig.swing .sa-ding { animation: dingswing .42s ease-in-out 4 alternate; }
 @keyframes dingswing { 0% { rotate: 0deg; } 100% { rotate: -55deg; } }
 .sa-ding .flick { animation: fxflame .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-.fx-sakura .drop, .fx-snow .drop { animation: fxfall 3.2s linear infinite; }
+.fx-sakura .drop { animation: fxfall 3.2s linear infinite; }
+.fx-snow .drop { animation: fxsnow 7s linear infinite; }
 .fx-sakura .d1, .fx-snow .d1 { animation-delay: -.6s; } .fx-sakura .d2, .fx-snow .d2 { animation-delay: -1.3s; } .fx-sakura .d3, .fx-snow .d3 { animation-delay: -1.9s; } .fx-sakura .d4, .fx-snow .d4 { animation-delay: -2.4s; } .fx-sakura .d5, .fx-snow .d5 { animation-delay: -2.9s; } .fx-snow .d6 { animation-delay: -1.6s; }
+.fx-snow .d1 { animation-delay: -1.2s; } .fx-snow .d2 { animation-delay: -2.8s; } .fx-snow .d3 { animation-delay: -4.1s; } .fx-snow .d4 { animation-delay: -5.3s; } .fx-snow .d5 { animation-delay: -6.2s; } .fx-snow .d6 { animation-delay: -3.4s; } .fx-snow .d0 { animation-delay: -.3s; }
+@keyframes fxsnow { 0% { translate: 0 -12px; opacity: 0; } 12% { opacity: .75; } 25% { translate: 5px 40px; } 50% { translate: -4px 90px; } 75% { translate: 5px 140px; } 88% { opacity: .75; } 100% { translate: 0 190px; opacity: 0; } }
 .fx-stars .st { animation: fxtw 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; } .fx-stars .s1 { animation-delay: -.6s; } .fx-stars .s2 { animation-delay: -1.2s; }
 .fx-stars .tw { animation: fxtw 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; } .fx-stars .t1 { animation-delay: -.5s; } .fx-stars .t2 { animation-delay: -.9s; }
 @media (prefers-reduced-motion: reduce) { .cheerfx .sa-ding, .mefig.swing .sa-ding, .sa-ding .flick, .fx-sakura .drop, .fx-snow .drop, .fx-stars .st, .fx-stars .tw { animation: none; } }
