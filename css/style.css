@@ -4417,11 +4417,11 @@ html.in-stage { background: var(--tbl-3, #1E2A44); }
 .fx-bolt .b2 { animation-delay: -.3s; } .fx-bolt .b3 { animation-delay: -.6s; } .fx-bolt .b4 { animation-delay: -.9s; }
 @keyframes fxpulse { 50% { transform: scale(1.12); opacity: .32; } }
 @keyframes fxzap { 0% { opacity: 1; } 18% { opacity: 0; } 40% { opacity: 1; } 55%, 100% { opacity: 0; } }
-.fx-money .drop { animation: fxfall 2.2s linear infinite; } .fx-money .d1 { animation-delay: -.4s; } .fx-money .d2 { animation-delay: -.9s; } .fx-money .d3 { animation-delay: -1.3s; } .fx-money .d4 { animation-delay: -1.7s; } .fx-money .d5 { animation-delay: -2s; }
+.fx-money .drop { animation: fxfall 3.6s linear infinite; } .fx-money .d1 { animation-delay: -.4s; } .fx-money .d2 { animation-delay: -.9s; } .fx-money .d3 { animation-delay: -1.3s; } .fx-money .d4 { animation-delay: -1.7s; } .fx-money .d5 { animation-delay: -2s; }
 @keyframes fxfall { 0% { translate: 0 -20px; rotate: 0deg; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { translate: 0 190px; rotate: 200deg; opacity: 0; } }
 .fx-shine .rays { transform-origin: 50% 50%; animation: fxspin 14s linear infinite; }
 .fx-shine .tw { transform-origin: 50% 50%; animation: fxtw 1.6s ease-in-out infinite; } .fx-shine .t1 { animation-delay: -.3s; } .fx-shine .t2 { animation-delay: -.7s; } .fx-shine .t3 { animation-delay: -1s; } .fx-shine .t4 { animation-delay: -1.3s; }
-.ftflame { transform-origin: 50% 0; animation: fxflame .4s ease-in-out infinite alternate; }
+.ftflame { transform-origin: 50% 0; animation: fxflame .7s ease-in-out infinite alternate; }
 .ride.cloud { animation: fxwob 2.5s ease-in-out infinite alternate; transform-origin: 50% 50%; }
 .shop-avatar-full.setfx .shop-avatar-art { overflow: visible; }
 @media (prefers-reduced-motion: reduce) { .fxb *, .fxf *, .ftflame, .ride { animation: none !important; } }
@@ -4458,7 +4458,7 @@ button.pf-big { position: relative; border: 0; background: none; padding: 0; cur
 .cheerfx .sa-ding, .mefig.swing .sa-ding { animation: dingswing .42s ease-in-out 4 alternate; }
 @keyframes dingswing { 0% { rotate: 0deg; } 100% { rotate: -55deg; } }
 .sa-ding .flick { animation: fxflame .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
-.fx-sakura .drop { animation: fxfall 3.2s linear infinite; }
+.fx-sakura .drop { animation: fxsnow 6.5s linear infinite; }
 .fx-snow .drop { animation: fxsnow 7s linear infinite; }
 .fx-sakura .d1, .fx-snow .d1 { animation-delay: -.6s; } .fx-sakura .d2, .fx-snow .d2 { animation-delay: -1.3s; } .fx-sakura .d3, .fx-snow .d3 { animation-delay: -1.9s; } .fx-sakura .d4, .fx-snow .d4 { animation-delay: -2.4s; } .fx-sakura .d5, .fx-snow .d5 { animation-delay: -2.9s; } .fx-snow .d6 { animation-delay: -1.6s; }
 .fx-snow .d1 { animation-delay: -1.2s; } .fx-snow .d2 { animation-delay: -2.8s; } .fx-snow .d3 { animation-delay: -4.1s; } .fx-snow .d4 { animation-delay: -5.3s; } .fx-snow .d5 { animation-delay: -6.2s; } .fx-snow .d6 { animation-delay: -3.4s; } .fx-snow .d0 { animation-delay: -.3s; }
@@ -5083,3 +5083,11 @@ html[data-hand="l"] .stage .fan-wrap .fansum.wallet { left: auto !important; rig
 @keyframes plusGlow { 0%,100% { filter: drop-shadow(0 0 3px var(--pg)); } 50% { filter: drop-shadow(0 0 10px var(--pg)) drop-shadow(0 0 4px var(--pg)); } }
 @keyframes plusRainbow { 0% { filter: drop-shadow(0 0 8px #ff4d4d) drop-shadow(0 -4px 6px #ffb347); } 33% { filter: drop-shadow(0 0 10px #4dff88) drop-shadow(0 -4px 6px #fff35c); } 66% { filter: drop-shadow(0 0 10px #4dc3ff) drop-shadow(0 -4px 6px #b84dff); } 100% { filter: drop-shadow(0 0 8px #ff4d4d) drop-shadow(0 -4px 6px #ffb347); } }
 @media (prefers-reduced-motion: reduce) { .plus-glow { animation: none; filter: drop-shadow(0 0 6px var(--pg)); } }
+
+/* v2.3.2 (Alp): Set-Effekte dezenter */
+.fxb, .fxf { opacity: .72; }
+
+/* v2.3.2 (Alp): Bild-Designs reichen bis zum Rand (auch iPad unten) und sind auch auf der Startseite zu sehen */
+html.in-stage body, html.has-design body { background: transparent; } html.has-design { background: var(--tbl-3); }
+html.in-stage body::before, html.has-design body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; bottom: calc(-1 * env(safe-area-inset-bottom, 0px)); z-index: -1; pointer-events: none;
+  background: var(--tbl-pat), radial-gradient(ellipse at 50% 55%, var(--tbl-1) 0%, var(--tbl-2) 58%, var(--tbl-3) 100%); }
