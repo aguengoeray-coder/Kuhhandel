@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.4.0 – Admin-Bereich ausgebaut (Alp 02.12.)
+
+- [x] **Spiel pausieren/fortsetzen** (Admin → Spiele): alle sehen „⏸ Pause“, Züge sind gesperrt, beim Fortsetzen werden alle Zeiten (Versteigerung, Uhren) um die Pausendauer verschoben.
+- [x] **Spieler** mit allen Beständen (Dublonen, Staub, Tränke, Kisten, Serie, Teile, höchste Plus-Stufe); Schenken/Abziehen von Dublonen, Staub, Tränken und Kisten.
+- [x] **Übersicht** (wer spielt, Partien, Fehler, Umlauf) und **Protokoll** aller Admin-Aktionen.
+- [x] SQL `supabase/v2.4-admin.sql`.
+
 ## v2.3.5 – Waffen-Aura direkt an der Waffe (Alp 02.12., Vorbild 4Story)
 
 - [x] Waffen-Stufen +1 … +6: Aura folgt dem Umriss der Waffe, zerrissene Kanten wie Blitze/Flammen/Frost, kräftiger Glühsaum; keine Blitz-Emojis mehr daneben.

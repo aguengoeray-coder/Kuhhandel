@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.4.0', date: '02.12.', items: ['⏸ Admins können ein laufendes Spiel pausieren – die Zeit läuft danach genau dort weiter'] },
   { v: '2.3.5', date: '02.12.', items: ['⚡ Waffen-Stufen: Aura direkt an der Waffe – Blitze, Eis, Lava, Plasma, blaues Feuer, schwarze Blitze'] },
   { v: '2.3.4', date: '02.12.', items: ['🏠 Neuer Shop-Start mit großen Kacheln', '⚒️ Eigene Schmiede-Ansicht mit Stufen-Leiter', '✨ Set-Effekte im Tisch-Menü mit einem Tipp ausschalten'] },
   { v: '2.3.3', date: '02.12.', items: ['⚡ Man sieht der Waffe ihre Stufe an: Blitz, Eis, Lava, Plasma, blaues Feuer, schwarze Blitze', '🧪 Glückstrank jetzt als Trank erkennbar'] },
