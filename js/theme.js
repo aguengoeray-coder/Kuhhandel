@@ -137,6 +137,7 @@ export function applyTheme(t) {
   r.setProperty('--bg-pat', (PATTERNS[t.bgPat] || PATTERNS.streifen).css);
   r.setProperty('--back', bk.c[0]); r.setProperty('--back-2', bk.c[1]);
   r.setProperty('--back-pat', (BACK_PATTERNS[t.backPat] || BACK_PATTERNS.streifen).css);
+  document.documentElement.classList.toggle('has-design', String((PATTERNS[t.tablePat] || {}).css || '').includes('url('));
   document.documentElement.classList.toggle('bigtext', !!t.bigText);
   document.documentElement.dataset.hand = t.hand === 'l' ? 'l' : 'r'; // v2.0 (Alp): Knöpfe rechts oder links
   document.documentElement.dataset.fx = t.fx || 'ruhig'; // v0.94 Set-Effekte am Tisch: alle / nur meine / aus; v1.9 Standard „ruhig“ = alle sichtbar, nur deine Figur bewegt sich

@@ -1,6 +1,8 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.3.2', date: '02.12.', items: ['⚔️ Nur noch die Waffe leuchtet – Hintergrund-Effekte bleiben sichtbar', '✨ Effekte ohne Kreise im Hintergrund, dezenter', '🌅 Design-Hintergründe bis zum Rand (auch iPad) und auf der Startseite'] },
+  { v: '2.3.1', date: '02.12.', items: ['🪑 Spieler oben links sitzt auf gleicher Höhe wie oben rechts', '❄️ Schnee des Weihnachtsmanns ruhiger und schöner'] },
   { v: '2.3.0', date: '02.12.', items: ['⚒️ Schmiede: Gegenstände verstärken bis +6 – mit Risiko!', '✨ Schmiedestaub aus doppelten Kisten-Funden und jeder Partie', '🍀 Glückstrank schützt vor dem Absturz', '🌈 Je höher die Stufe, desto stärker leuchtet deine Figur'] },
   { v: '2.2.2', date: '01.12.', items: ['👁 Börsen-Chaos: Beim Kuhhandel darf der Herausforderer einen Schein offen zeigen – Druck machen oder bluffen!'] },
   { v: '2.2.1', date: '01.12.', items: ['☀️ Kisten-Erinnerung jetzt morgens', '🔥 7 Tage am Stück → 5 Bonus-Kisten', '🎁 5 Kisten auf einmal öffnen'] },

@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## v2.3.2 – Leuchtende Waffe, ruhigere Effekte, Design bis zum Rand (Alp 02.12.)
+
+- [x] Plus-Leuchten nur noch an der Waffe – Set-Effekte bleiben sichtbar.
+- [x] Set-Effekte: Hintergrund-Kreise entfernt, insgesamt dezenter, Sakura/Münzen/Flamme ruhiger.
+- [x] Bild-Designs (z. B. Abendweide) reichen bis zum Rand (iPad: kein Balken unten) und sind auch auf der Startseite sichtbar.
+
+## v2.3.1 – Sitze & Schnee (Alp 02.12.)
+
+- [x] Tisch: Spieler oben links sitzt jetzt auf gleicher Höhe wie oben rechts (Figur komplett im Bild).
+- [x] Weihnachtsmann-Schnee: kleine runde Flocken, langsam (7 s), sanftes Schwanken, kein Drehen, dezenter.
+
 ## v2.3.0 – Schmiede: Verstärken +1 … +6 (Alp 02.12.)
 
 - [x] ✨ **Schmiedestaub:** Doppelte aus der Kiste geben Staub statt Dublonen (grau 1, blau 2, lila 5, gold 15); jede Partie +1, Sieg +3.
