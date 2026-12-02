@@ -498,3 +498,4 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .forge-stage{overflow:hidden}.forge-stage h2{font-size:17px}
 @media(max-width:900px){.shop-tabs button{padding:6px 9px;font-size:13px}.shop-tabs button small{display:none}.shop-header{gap:6px}.forge-stage{flex-basis:30%}}
 @media(max-height:420px){.forge-item{width:84px}.forge-stage h2{font-size:14px}.forge-stage{gap:2px}.forge-rar{display:none}}
+@media(max-width:900px){.shop-tabs button:not(.on) .tl{display:none}.shop-tabs button{padding:6px 12px}.shop-tabs button.on{padding:6px 12px}}

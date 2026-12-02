@@ -357,7 +357,7 @@ export function renderShop(root, ctx) {
   };
 
   // v0.99 Sprüche & Emotes teilen sich einen Reiter
-  const subTabs = () => '<div class="wd-filter shop-sub"><button class="' + (tab === 'sprueche' ? 'on' : '') + '" data-tab="sprueche">💬 Sprüche</button><button class="' + (tab === 'emotes' ? 'on' : '') + '" data-tab="emotes">😀 Emotes</button></div>';
+  const subTabs = () => '<div class="wd-filter shop-sub"><button class="' + (tab === 'sprueche' ? 'on' : '') + '" data-tab="sprueche">💬<span class="tl"> Sprüche</span></button><button class="' + (tab === 'emotes' ? 'on' : '') + '" data-tab="emotes">😀 Emotes</button></div>';
   const avatarCard = (item) => {
     const has = owned.has(item.id);
     const active = activeAvatar === item.id;
@@ -440,13 +440,13 @@ export function renderShop(root, ctx) {
         '<header class="shop-header"><h1>🛒 Shop</h1>' +
         (only ? '<nav class="shop-tabs only"><b class="only-h">👕 Anziehen</b><button data-fullshop>🛒 Zum Shop</button></nav>' :
         '<nav class="shop-tabs" role="tablist">' +
-          '<button role="tab" data-tab="start" class="' + (tab === 'start' ? 'on' : '') + '">🏠 Start</button>' +
-          '<button role="tab" data-tab="kiste" class="kiste-tab ' + (tab === 'kiste' ? 'on' : '') + '">📦 Kuh-Kiste</button>' +
-          '<button role="tab" data-tab="avatare" class="' + (tab === 'avatare' ? 'on' : '') + '">🐮 Avatare <small>' + nAv + '/' + AVATARS.length + '</small></button>' +
-          '<button role="tab" data-tab="garderobe" class="' + (tab === 'garderobe' ? 'on' : '') + '">👕 Anziehen</button>' +
-          '<button role="tab" data-tab="schmiede" class="' + (tab === 'schmiede' ? 'on' : '') + '">⚒️ Schmiede</button>' +
+          '<button role="tab" data-tab="start" class="' + (tab === 'start' ? 'on' : '') + '">🏠<span class="tl"> Start</span></button>' +
+          '<button role="tab" data-tab="kiste" class="kiste-tab ' + (tab === 'kiste' ? 'on' : '') + '">📦<span class="tl"> Kuh-Kiste</span></button>' +
+          '<button role="tab" data-tab="avatare" class="' + (tab === 'avatare' ? 'on' : '') + '">🐮<span class="tl"> Avatare</span> <small>' + nAv + '/' + AVATARS.length + '</small></button>' +
+          '<button role="tab" data-tab="garderobe" class="' + (tab === 'garderobe' ? 'on' : '') + '">👕<span class="tl"> Anziehen</span></button>' +
+          '<button role="tab" data-tab="schmiede" class="' + (tab === 'schmiede' ? 'on' : '') + '">⚒️<span class="tl"> Schmiede</span></button>' +
           '<button role="tab" data-tab="sprueche" class="' + (tab === 'sprueche' || tab === 'emotes' ? 'on' : '') + '">💬 Sprüche</button>' +
-          '<button role="tab" data-tab="designs" class="' + (tab === 'designs' ? 'on' : '') + '">🎨 Designs</button>' +
+          '<button role="tab" data-tab="designs" class="' + (tab === 'designs' ? 'on' : '') + '">🎨<span class="tl"> Designs</span></button>' +
         '</nav>') +
         '<button class="shop-balance" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<strong>' + new Intl.NumberFormat('de-DE').format(balance) + '</strong><i class="dub-i">i</i></button>' +
         (typeof ctx.enhance === 'function' ? '<span class="shop-staub" title="Schmiedestaub: aus doppelten Kisten-Funden und jeder Partie (+1, Sieg +3)">✨<strong>' + staub + '</strong>' + (luck ? '<em>🧪' + luck + '</em>' : '') + '</span>' : '') +
