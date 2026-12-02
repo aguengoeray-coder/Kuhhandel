@@ -83,6 +83,11 @@ export function renderShop(root, ctx) {
   }
   addAvatarCss();
   let balance = Math.max(0, Number(ctx.balance) || 0);
+  // v2.3 Schmiede: Schmiedestaub, Glückstränke, Plus und Glut je Gegenstand
+  let staub = Number(ctx.staub) || 0; let luck = Number(ctx.luck) || 0; let useLuck = false;
+  const plusMap = { ...(ctx.plusMap || {}) }; const glutMap = { ...(ctx.glutMap || {}) };
+  const PLUS_COST = [2, 3, 5, 8, 12, 20]; const PLUS_CH = [100, 90, 75, 55, 40, 25];
+  let enhFx = null; // { st: 'smith' | 'done', id, res }
   const owned = new Set(ctx.owned || []);
   let activeAvatar = ctx.activeAvatar || null;
   let freeLeft = Math.max(0, Number(ctx.freeLeft) || 0); // v0.58: zwei Sprüche gratis
@@ -107,6 +112,39 @@ export function renderShop(root, ctx) {
     // v1.2.1 kompakt: Name + eine Zeile mit Seltenheit · Anzahl · Herkunft
     const src = ch === null ? '🛒 Avatar' : ch === -1 ? '⚒️ nur Schmiede (2× gleiches Legendär)' : ch === 0 ? '📦 nur im ' + MONTHS[it.month - 1] : '📦 ' + (ch * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
     return '<div class="wd-info r-' + rarOf(id) + '"><b>' + esc(it ? it.name : partName(id, avName)) + '</b><span>' + (it ? RNAME[it.rarity] || '' : 'Avatar-Teil') + (st ? ' · ' + BOX_SETS[st].icon + ' ' + esc(BOX_SETS[st].name) : '') + ' · ' + (has ? (n > 1 ? n + '× ✓' : '✓') : '🔒') + ' · ' + src + '</span>' + giftHtml(id, n) + '</div>'; };
+  // v2.3 Verstärken: Kosten, Chance (+Glut, +Trank), Risiko – direkt im Info-Kasten des Teils
+  const enhHtml = (id, has) => {
+    if (!has || !BOX_ITEMS[id] || typeof ctx.enhance !== 'function') return '';
+    const p = plusMap[id] || 0; if (p >= 6) return '<div class="enh max"><b class="plus-badge pl-6">+6</b> 🌈 Maximum erreicht – Schmiedemeister!</div>';
+    const g = glutMap[id] || 0; const cost = PLUS_COST[p]; const ch = Math.min(100, PLUS_CH[p] + g * 5 + (useLuck ? 20 : 0));
+    const risk = useLuck ? '🍀 Geschützt – beim Fehlschlag passiert nichts' : p >= 5 ? '💥 Fehlschlag: zerbricht auf +0' : p >= 3 ? '⬇ Fehlschlag: eine Stufe zurück' : p >= 1 ? 'Fehlschlag: bleibt auf +' + p : 'Kein Risiko';
+    return '<div class="enh"><div class="enh-top">' + (p ? '<b class="plus-badge pl-' + p + '">+' + p + '</b>' : '<b class="plus-badge">+0</b>') + '<span>→</span><b class="plus-badge pl-' + (p + 1) + '">+' + (p + 1) + '</b><strong class="enh-ch">' + ch + ' %</strong>' + (g ? '<small class="enh-glut">🔥 Glut +' + g * 5 + ' %</small>' : '') + '</div>' +
+      '<small class="enh-risk' + (p >= 5 && !useLuck ? ' bad' : '') + '">' + risk + '</small>' +
+      '<div class="enh-row"><button class="enh-luck' + (useLuck ? ' on' : '') + '" data-useluck ' + (!luck && !useLuck ? 'disabled' : '') + ' title="Glückstrank: +20 % und kein Risiko">🍀 ' + (useLuck ? 'Trank an' : 'Trank (' + luck + ')') + '</button>' +
+      '<button class="enh-buy" data-buyluck ' + (balance < 50 || busy ? 'disabled' : '') + '>+🍀 50 ' + DUB + '</button>' +
+      '<button class="enh-go" data-enhance="' + esc(id) + '" ' + (staub < cost || busy || (useLuck && !luck) ? 'disabled' : '') + '>⚒️ Verstärken · ' + cost + ' ✨</button></div></div>';
+  };
+  const ENH_TXT = { ok: ['✨ Geschafft!', 'ok'], safe: ['🍀 Daneben – der Trank hat es geschützt', 'safe'], fail: ['😬 Daneben – Stufe bleibt', 'fail'], down: ['⬇ Daneben – eine Stufe zurück', 'down'], break: ['💥 ZERBROCHEN! Zurück auf +0', 'break'] };
+  const enhFxHtml = () => {
+    if (!enhFx) return '';
+    if (enhFx.st === 'smith') return '<div class="forge-fx" data-enhskip><div class="ff-stage"><span class="ff-in a solo">' + itemThumb(enhFx.id) + '</span>' +
+      '<span class="ff-anvil"></span><span class="ff-hammer">🔨</span><span class="ff-sparks">' + Array.from({ length: 12 }, (_, k) => '<i style="--a:' + (k * 30) + 'deg;--d:' + (k % 3) * 90 + 'ms"></i>').join('') + '</span>' +
+      '<b class="ff-txt">Wird verstärkt … ' + enhFx.ch + ' %</b></div></div>';
+    const r = enhFx.res; const [t, cls] = ENH_TXT[r.result] || ENH_TXT.fail; const info = itemInfo(enhFx.id);
+    return '<div class="forge-fx" data-enhok><div class="enh-res ' + cls + '"><div class="er-item plus-glow pl-' + (r.plus || 0) + '">' + itemThumb(enhFx.id, true) + (r.result === 'break' ? '<i class="er-crack" aria-hidden="true"></i>' : '') + '</div>' +
+      '<b class="er-title">' + t + '</b><span class="er-name">' + esc(info ? info.name : enhFx.id) + ' <b class="plus-badge pl-' + (r.plus || 0) + '">+' + (r.plus || 0) + '</b></span>' +
+      (r.result !== 'ok' && r.glut ? '<small>🔥 Schmiedeglut: nächster Versuch +' + r.glut * 5 + ' %</small>' : '') + '<button class="shop-action shop-select" data-enhok>Weiter</button></div></div>';
+  };
+  async function doEnhance(id) {
+    if (busy || typeof ctx.enhance !== 'function') return;
+    const p = plusMap[id] || 0; const ch = Math.min(100, PLUS_CH[p] + (glutMap[id] || 0) * 5 + (useLuck ? 20 : 0));
+    busy = true; notice = ''; enhFx = { st: 'smith', id, ch }; render(); const t0 = Date.now();
+    try { const res = await ctx.enhance(id, useLuck); staub = Number(res.staub) || 0; luck = Number(res.luck) || 0;
+      if (res.plus) plusMap[id] = res.plus; else delete plusMap[id]; if (res.glut) glutMap[id] = res.glut; else delete glutMap[id]; if (!luck) useLuck = false;
+      await new Promise((ok) => setTimeout(ok, Math.max(0, 1800 - (Date.now() - t0)))); enhFx = { st: 'done', id, res }; }
+    catch (e) { enhFx = null; notice = e?.message || 'Verstärken hat nicht geklappt.'; noticeKind = 'error'; }
+    finally { busy = false; render(); }
+  }
   // v1.7 Doppeltes verschenken: ab 2 Stück an einen Mitspieler
   let giftPick = null;
   const giftHtml = (id, n) => { if (n < 2 || typeof ctx.giftItem !== 'function' || !BOX_ITEMS[id]) return '';
@@ -139,7 +177,7 @@ export function renderShop(root, ctx) {
   const partsOwned = () => ownedParts(AVATARS.filter((a) => owned.has(a.id)).map((a) => a.id), [...inventory]);
   const rarOf = (id) => { const it = itemInfo(id); if (it) return it.rarity; const av = String(id).split(':')[1]; const t = (AVATARS.find((a) => a.id === av) || {}).tier; return t === 'kult' ? 'episch' : t || 'gewoehnlich'; };
   const rarTag = (r) => '<span class="rar r-' + r + '">' + RARITIES[r].name + '</span>';
-  const previewFor = (o) => shopAvatarFull(activeAvatar || (String(o.kopf || '').split(':')[1]) || 'noergler', 'wardrobe-fig', o);
+  const previewFor = (o) => shopAvatarFull(activeAvatar || (String(o.kopf || '').split(':')[1]) || 'noergler', 'wardrobe-fig', Object.keys(plusMap).length ? { ...o, plus: plusMap } : o);
   const THUMB_MODELS = ['noergler', 'opa-ratte', 'spar-schwein', 'boersen-gauner', 'disco-kuh', 'raketen-esel', 'piraten-papagei', 'mr-passt-schon', 'mama-sports', 'nacht-gohan', 'turn-linda', 'quengel-nila', 'klimmzug-mina', 'mogli-schielt'];
   const itemThumb = (id, full) => {
     const it = itemInfo(id);
@@ -165,7 +203,7 @@ export function renderShop(root, ctx) {
   const multiHtml = (list) => { const best = Math.max(...list.map((r) => RANK[r.rarity] || 0));
     return '<div class="box-multi"><h3>🎁 ' + list.length + ' Kisten geöffnet!</h3><div class="bm-grid">' + list.map((r, k) => { const info = itemInfo(r.item);
       return '<div class="bm-card r-' + r.rarity + ((RANK[r.rarity] || 0) === best && best > 0 ? ' best' : '') + '" style="--rc:' + RARITIES[r.rarity].color + ';--rg:' + RARITIES[r.rarity].glow + ';--d:' + (k * 260) + 'ms">' + rarTag(r.set ? 'legendaer' : r.rarity) +
-        '<b>' + (r.set ? BOX_SETS[r.set].icon + ' ' + esc(BOX_SETS[r.set].name) + '-Set' : esc(info ? info.name : r.item)) + '</b><small>' + (r.set ? '🎰 Jackpot!' : r.dupe ? 'Doppelt · +' + r.refund + ' ' + DUB : '✨ Neu') + '</small></div>'; }).join('') +
+        '<b>' + (r.set ? BOX_SETS[r.set].icon + ' ' + esc(BOX_SETS[r.set].name) + '-Set' : esc(info ? info.name : r.item)) + '</b><small>' + (r.set ? '🎰 Jackpot!' : r.dupe ? 'Doppelt · ' + (r.staub ? '+' + r.staub + ' ✨' : '+' + r.refund + ' ' + DUB) : '✨ Neu') + '</small></div>'; }).join('') +
       '</div><div class="br-actions">' + boxBtn('', true) + '</div></div>'; };
   // v2.1.2 (Alp): Sammelbuch lebt jetzt im Kiste-Reiter (vorher unter Anziehen + extra Raster)
   const bookStat = () => { const all = Object.keys(BOX_ITEMS).filter((id) => !BOX_ITEMS[id].forge); const have = all.filter((id) => inventory.has(id)).length; return { have, all: all.length, pct: Math.floor(have * 100 / all.length) }; };
@@ -195,7 +233,7 @@ export function renderShop(root, ctx) {
           '<div class="br-rays" aria-hidden="true"></div><i class="br-flash" aria-hidden="true"></i>' + (r.rarity === 'episch' || r.rarity === 'legendaer' ? '<span class="br-confetti" aria-hidden="true">' + Array.from({ length: r.rarity === 'legendaer' ? 26 : 14 }, (_, k) => '<i style="--x:' + ((k * 37) % 100) + '%;--d:' + ((k * 53) % 700) + 'ms;--h:' + ((k * 67) % 360) + '"></i>').join('') + '</span>' : '') + '<div class="br-item">' + (r.set ? shopAvatarFull(activeAvatar || 'noergler', 'reveal-fig', { ...outfit, kopf: r.parts[0], brust: r.parts[1], beine: r.parts[2] }) : itemThumb(r.item, true)) + '</div>' +
           (r.set ? '<div class="br-text">' + rarTag('legendaer') + '<span class="br-jackpot">🎰 SET-JACKPOT!</span><b>' + BOX_SETS[r.set].icon + ' Ganzes ' + esc(BOX_SETS[r.set].name) + '-Set</b><small>Alle 3 Teile auf einmal · ✨ ' + esc(SET_FX[r.set].name) + '</small>' :
           '<div class="br-text">' + rarTag(r.rarity) + '<b>' + esc(info ? info.name : r.item) + '</b>' + setLine(r.item)) +
-          (r.set ? '' : r.dupe ? '<small>Doppelt – +' + r.refund + ' ' + DUB + ' zurück</small>' : '<small>✨ Neu in deiner Sammlung!</small>') + '</div>' +
+          (r.set ? '' : r.dupe ? '<small>Doppelt – ' + (r.staub ? '+' + r.staub + ' ✨ Schmiedestaub' : '+' + r.refund + ' ' + DUB + ' zurück') + '</small>' : '<small>✨ Neu in deiner Sammlung!</small>') + '</div>' +
           '<div class="br-actions">' + (r.set ? '<button class="shop-action shop-select" data-wearset="' + esc(r.set) + '">Ganzes Set anziehen</button>' : !r.dupe && info && info.slot !== 'design' ? '<button class="shop-action shop-select" data-wear="' + esc(r.item) + '">Gleich anziehen</button>' : '') +
           (info && info.slot === 'design' ? '<button class="shop-action shop-select" data-usedesign="' + esc(r.item) + '">Spielfeld benutzen</button>' : '') +
           boxBtn('', true) + '</div></div>'
@@ -281,7 +319,7 @@ export function renderShop(root, ctx) {
     const locked = onlyMine ? [] : Object.entries(BOX_ITEMS).filter(([id, it]) => it.slot === slot && !inventory.has(id)).map(([id]) => id);
     const nLocked = Object.entries(BOX_ITEMS).filter(([id, it]) => it.slot === slot && !inventory.has(id)).length;
     const cur = fo[slot];
-    const cell = (id, lock) => '<button class="wd-cell r-' + rarOf(id) + (cur === id ? ' on' : '') + (lock ? ' locked' : '') + '" ' + 'data-part="' + esc(id) + '"' + (lock ? ' data-lock="1"' : '') + ' title="' + esc(partName(id, avName)) + '">' + itemThumb(id) + '<small>' + esc(itemInfo(id) ? itemInfo(id).name : avName(String(id).split(':')[1])) + '</small>' + (!lock && slot === 'ding' && cntOf(id) > 1 ? '<i class="cntbadge">×' + cntOf(id) + '</i>' : '') + (forge && forge.includes(id) ? '<i class="forgepick">' + forge.filter((x) => x === id).length + '</i>' : '') + (boxSetOf(id) ? '<i class="setbadge" title="' + esc(BOX_SETS[boxSetOf(id)].name) + '-Set">' + BOX_SETS[boxSetOf(id)].icon + '</i>' : '') + (lock ? '<em class="lk">' + (itemInfo(id) && itemInfo(id).month ? '📦 ' + MONTHS[itemInfo(id).month - 1] : '📦') + '</em>' : '') + '</button>';
+    const cell = (id, lock) => '<button class="wd-cell r-' + rarOf(id) + (cur === id ? ' on' : '') + (lock ? ' locked' : '') + '" ' + 'data-part="' + esc(id) + '"' + (lock ? ' data-lock="1"' : '') + ' title="' + esc(partName(id, avName)) + '">' + itemThumb(id) + (!lock && plusMap[id] ? '<b class="plus-badge pl-' + plusMap[id] + '">+' + plusMap[id] + '</b>' : '') + '<small>' + esc(itemInfo(id) ? itemInfo(id).name : avName(String(id).split(':')[1])) + '</small>' + (!lock && slot === 'ding' && cntOf(id) > 1 ? '<i class="cntbadge">×' + cntOf(id) + '</i>' : '') + (forge && forge.includes(id) ? '<i class="forgepick">' + forge.filter((x) => x === id).length + '</i>' : '') + (boxSetOf(id) ? '<i class="setbadge" title="' + esc(BOX_SETS[boxSetOf(id)].name) + '-Set">' + BOX_SETS[boxSetOf(id)].icon + '</i>' : '') + (lock ? '<em class="lk">' + (itemInfo(id) && itemInfo(id).month ? '📦 ' + MONTHS[itemInfo(id).month - 1] : '📦') + '</em>' : '') + '</button>';
     return '<div class="wd-wrap"><div class="wd-left"><div class="wd-fig">' + previewFor(draft) + '</div>' +
       (draft.fx && SET_FX[draft.fx] ? '<p class="wd-set">✨ Effekt gewählt: <b>' + esc(SET_FX[draft.fx].name) + '</b></p>' : '') + (set && !draft.fx ? '<p class="wd-set">✨ ' + (tryLocked() ? 'Anprobe' : 'Set komplett') + ': <b>' + esc(SET_FX[set].name) + '</b></p>' : missing ? '<p class="wd-miss">' + missing + '</p>' : '') +
       (tryLocked() ? '<button class="shop-action shop-select" disabled>🔒 Nur Anprobe – erst ziehen</button>' : (JSON.stringify(draft) === JSON.stringify(outfit) ? '<span class="shop-action wd-wearing">✓ Trägst du</span>' : '<button class="shop-action shop-select" data-saveoutfit ' + (busy ? 'disabled' : '') + '>Anziehen</button>')) + infoHtml(infoId) + presetsHtml() + '</div>' +
@@ -292,6 +330,7 @@ export function renderShop(root, ctx) {
 
       '<div class="wd-grid' + (forge ? ' forging' : '') + '">' + (!forge && (slot === 'ding' || draft[slot]) ? '<button class="wd-cell none' + (!draft[slot] ? ' on' : '') + '" data-part="">' + (slot === 'ding' ? '✋ Nichts' : '↺ Vom Avatar') + '</button>' : '') +
       list.map((id) => cell(id, false)).join('') + locked.map((id) => cell(id, true)).join('') + '</div>' +
+      (infoId && !forge ? enhHtml(infoId, inventory.has(infoId)) : '') + // v2.3 Verstärken: rechts unter den Teilen (mehr Platz)
       '') + '</div></div>';
   };
   // v1.7 Sammelbuch: alle Kisten-Gegenstände, fehlende als Schatten, Belohnungen bei 25/50/75/100 %
@@ -381,8 +420,9 @@ export function renderShop(root, ctx) {
           '<button role="tab" data-tab="designs" class="' + (tab === 'designs' ? 'on' : '') + '">🎨 Designs</button>' +
         '</nav>') +
         '<button class="shop-balance" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<strong>' + new Intl.NumberFormat('de-DE').format(balance) + '</strong><i class="dub-i">i</i></button>' +
+        (typeof ctx.enhance === 'function' ? '<span class="shop-staub" title="Schmiedestaub: aus doppelten Kisten-Funden und jeder Partie (+1, Sieg +3)">✨<strong>' + staub + '</strong>' + (luck ? '<em>🍀' + luck + '</em>' : '') + '</span>' : '') +
         '<button class="shop-close" data-close aria-label="Shop schließen">×</button></header>' +
-        (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+2</b></li><li>🐄 Jedes Quartett <b>+5</b> (bis +25)</li><li>🏆 Sieg <b>+10</b></li><li>🎁 Jeden Tag 1 Kuh-Kiste gratis</li><li>📖 Sammelbuch: Belohnungen bei 25/50/75/100 %</li><li>♻️ Doppelte aus der Kiste: 5–50 zurück</li></ul></div>' : '') +
+        (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+2</b></li><li>🐄 Jedes Quartett <b>+5</b> (bis +25)</li><li>🏆 Sieg <b>+10</b></li><li>🎁 Jeden Tag 1 Kuh-Kiste gratis</li><li>📖 Sammelbuch: Belohnungen bei 25/50/75/100 %</li></ul><b>✨ Schmiedestaub</b><ul><li>♻️ Doppelte aus der Kiste: 1 / 2 / 5 / 15</li><li>🎲 Jede Partie <b>+1</b>, Sieg <b>+3</b></li><li>⚒️ Damit verstärkst du Gegenstände (+1 … +6): Teil im Kleiderschrank antippen</li></ul></div>' : '') +
         (notice?'<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>':'') +
         '<div class="shop-content">' +
           (only ? garderobeTab() : tab === 'kiste' ? kisteTab() : tab === 'garderobe' ? garderobeTab() : tab === 'designs' ? designsTab() : tab === 'emotes'
@@ -396,7 +436,7 @@ export function renderShop(root, ctx) {
             : subTabs() + (freeLeft > 0 && typeof ctx.claimFree === 'function' ? '<p class="shop-gift">🎁 Such dir <b>' + freeLeft + (freeLeft > 1 ? ' Sprüche' : ' Spruch') + '</b> gratis aus!</p>' : '') +
               '<div class="shop-saying-list">' + customCard() + SHOP_SAYINGS.map(sayingCard).join('') + '</div>' +
               '<p class="shop-hint">Gekaufte Sprüche findest du im Spiel unter 💬.</p>') +
-        '</div>' + forgeFxHtml() + '</section>' // v1.4 (Alp): keine Fußzeile mehr;
+        '</div>' + forgeFxHtml() + enhFxHtml() + '</section>' // v1.4 (Alp): keine Fußzeile mehr;
     restoreScroll(root, snap); // v0.99 Scroll-Stand bleiben
 
     root.querySelector('[data-close]')?.addEventListener('click', () => ctx.close());
@@ -409,6 +449,13 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-select]').forEach(b => b.addEventListener('click', () => select(b.dataset.select)));
     root.querySelectorAll('[data-openbox]').forEach((b) => b.addEventListener('click', openBox));
     root.querySelectorAll('[data-openbox5]').forEach((b) => b.addEventListener('click', openBox5));
+    // v2.3 Schmiede
+    root.querySelectorAll('[data-enhance]').forEach((b) => b.addEventListener('click', () => doEnhance(b.dataset.enhance)));
+    root.querySelector('[data-useluck]')?.addEventListener('click', () => { useLuck = !useLuck; render(); });
+    root.querySelector('[data-buyluck]')?.addEventListener('click', async () => { if (busy) return; busy = true; render();
+      try { const r = await ctx.buyLuck(); balance = Number(r.balance); luck = Number(r.luck); useLuck = true; notice = '🍀 Glückstrank gekauft!'; noticeKind = 'success'; }
+      catch (e) { notice = e?.message || 'Kaufen hat nicht geklappt.'; noticeKind = 'error'; } finally { busy = false; render(); } });
+    root.querySelectorAll('[data-enhok]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (enhFx?.st === 'done') { enhFx = null; render(); } }));
     root.querySelectorAll('[data-kview]').forEach((b) => b.addEventListener('click', () => { kView = b.dataset.kview; render(); }));
     root.querySelectorAll('[data-avf]').forEach((b) => b.addEventListener('click', () => { avFilter = b.dataset.avf; render(); }));
     root.querySelector('[data-dubinfo]')?.addEventListener('click', (e) => { e.stopPropagation(); dubInfo = !dubInfo; render(); });
@@ -479,7 +526,7 @@ export function renderShop(root, ctx) {
       const r = await ctx.openBox();
       await new Promise((ok) => { const t = setTimeout(ok, boxSkipReq ? 0 : Math.max(0, 1400 - (Date.now() - t0))); boxSkip = () => { clearTimeout(t); ok(); }; }); // v2.1: Antippen überspringt
       boxSkip = null;
-      for (const p of r.parts || [r.item]) inventory.add(p); balance = Number(r.balance);
+      for (const p of r.parts || [r.item]) inventory.add(p); balance = Number(r.balance); if (r.staub_total != null) staub = Number(r.staub_total);
       boxState = { since_legend: r.rarity === 'legendaer' ? 0 : (boxState.since_legend || 0) + 1, since_epic: ['episch', 'legendaer'].includes(r.rarity) ? 0 : (boxState.since_epic || 0) + 1 };
       box = { st: 'open', res: r, skip: boxSkipReq };
       if (typeof ctx.onBox === 'function') ctx.onBox(r);
@@ -492,7 +539,7 @@ export function renderShop(root, ctx) {
     busy = true; notice = ''; box = { st: 'shake', res: null }; render();
     const t0 = Date.now(); const list = [];
     try {
-      for (let k = 0; k < 5; k++) { const r = await ctx.openBox(); list.push(r); for (const p of r.parts || [r.item]) inventory.add(p); balance = Number(r.balance);
+      for (let k = 0; k < 5; k++) { const r = await ctx.openBox(); list.push(r); for (const p of r.parts || [r.item]) inventory.add(p); balance = Number(r.balance); if (r.staub_total != null) staub = Number(r.staub_total);
         boxState = { since_legend: r.rarity === 'legendaer' ? 0 : (boxState.since_legend || 0) + 1, since_epic: ['episch', 'legendaer'].includes(r.rarity) ? 0 : (boxState.since_epic || 0) + 1 };
         if (typeof ctx.onBox === 'function') ctx.onBox(r); }
       await new Promise((ok) => setTimeout(ok, Math.max(0, 1200 - (Date.now() - t0))));

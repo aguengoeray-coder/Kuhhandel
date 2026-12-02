@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## v2.3.0 – Schmiede: Verstärken +1 … +6 (Alp 02.12.)
+
+- [x] ✨ **Schmiedestaub:** Doppelte aus der Kiste geben Staub statt Dublonen (grau 1, blau 2, lila 5, gold 15); jede Partie +1, Sieg +3.
+- [x] ⚒️ **Verstärken** (Teil im Kleiderschrank antippen): +1 … +6, Kosten 2/3/5/8/12/20 Staub, Chance 100/90/75/55/40/25 %. Fehlschlag: bis +3 bleibt es, für +4/+5 eine Stufe zurück, für +6 zerbricht es auf +0 (der Gegenstand bleibt).
+- [x] 🍀 **Glückstrank** (50 Dublonen): +20 % und beim Fehlschlag passiert nichts.
+- [x] 🔥 **Schmiedeglut:** jeder Fehlschlag am selben Teil +5 % für den nächsten Versuch.
+- [x] Leuchten je Stufe (weiß, grün, blau, lila, gold, Regenbogen) – die Figur leuchtet nach ihrem stärksten Teil, auch am Tisch; „+N“-Abzeichen im Kleiderschrank; Hammer-Animation, Zerbrechen mit Rissen.
+- [x] Fix: Kuhhandel-Ergebnis-Fenster war in die Länge gezogen (Stil der Statistik-Balken überschrieb die Ergebnis-Zeile) – wieder korrekt.
+- [x] SQL `supabase/v2.3-schmiede.sql` (`shop_enhance`, `shop_buy_luck`, `shop_staub_log`, Staub in `shop_open_box`/`shop_credit_game`, Plus in `shop_public_outfits`).
+
 ## v2.2.2 – Börsen-Chaos: offener Schein im Kuhhandel (Alp 01.12.)
 
 - [x] Im Börsen-Chaos darf der Herausforderer beim Kuhhandel freiwillig **einen** Schein offen zeigen (Knopf „👁 Schein zeigen“, antippen = nächster Wert, dann aus). Alle sehen ihn golden umrandet, der Rest bleibt verdeckt.

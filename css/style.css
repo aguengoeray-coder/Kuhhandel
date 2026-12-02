@@ -5017,9 +5017,9 @@ html[data-fx="ruhig"] .stage .prow .afull *, html[data-fx="ruhig"] .stage .prow 
 .mys-riv button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .mys-riv button i { margin-left: auto; font-style: normal; opacity: .4; }
 .du-head { display: grid; grid-template-columns: 1fr 1fr; font: 800 15px var(--font-head); } .du-head span:last-child { text-align: right; }
-.du-row { display: grid; grid-template-columns: 56px 1fr auto 1fr 56px; align-items: center; gap: 8px; }
-.du-row b { font: 800 16px var(--font-head); text-align: center; opacity: .75; } .du-row b.win { opacity: 1; color: #2E7D4F; }
-.du-row small { font-size: 11.5px; opacity: .7; white-space: nowrap; }
+.dstat-row { display: grid; grid-template-columns: 56px 1fr auto 1fr 56px; align-items: center; gap: 8px; }
+.dstat-row b { font: 800 16px var(--font-head); text-align: center; opacity: .75; } .dstat-row b.win { opacity: 1; color: #2E7D4F; }
+.dstat-row small { font-size: 11.5px; opacity: .7; white-space: nowrap; }
 .du-bar { height: 12px; border-radius: 9px; background: #EEE9DD; overflow: hidden; display: flex; justify-content: flex-end; } .du-bar i { display: block; height: 100%; background: #2F6FD0; border-radius: 9px; }
 .du-bar.r { justify-content: flex-start; } .du-bar.r i { background: #E07A1F; }
 .mys-riv > button { width: auto; background: #F3F1EA; border-radius: 10px; padding: 6px 10px; } .mys-riv > button span { font: 800 15px var(--font-head); font-variant-numeric: tabular-nums; }
@@ -5072,3 +5072,11 @@ html[data-hand="l"] .stage .fan-wrap .fansum.wallet { left: auto !important; rig
 /* v2.2.2 offener Schein im Kuhhandel (Börsen-Chaos) */
 .tshow.on { background: var(--tbl-gold, #f5c542); color: #1b1b1b; }
 .money.shown { box-shadow: 0 0 0 2px var(--tbl-gold, #f5c542), 0 0 10px var(--tbl-gold, #f5c542); }
+/* v2.3 Plus-Leuchten (Figur leuchtet nach ihrem stärksten Teil – Shop, Startseite, Tisch) */
+.plus-glow { --pg: rgba(255,255,255,.55); animation: plusGlow 2.4s ease-in-out infinite; }
+.plus-glow.pl-1 { --pg: rgba(255,255,255,.5); } .plus-glow.pl-2 { --pg: rgba(34,197,94,.7); } .plus-glow.pl-3 { --pg: rgba(59,130,246,.8); }
+.plus-glow.pl-4 { --pg: rgba(168,85,247,.9); animation-duration: 1.4s; } .plus-glow.pl-5 { --pg: rgba(251,191,36,.95); animation-duration: 1.1s; }
+.plus-glow.pl-6 { animation: plusRainbow 2s linear infinite; }
+@keyframes plusGlow { 0%,100% { filter: drop-shadow(0 0 3px var(--pg)); } 50% { filter: drop-shadow(0 0 10px var(--pg)) drop-shadow(0 0 4px var(--pg)); } }
+@keyframes plusRainbow { 0% { filter: drop-shadow(0 0 8px #ff4d4d) drop-shadow(0 -4px 6px #ffb347); } 33% { filter: drop-shadow(0 0 10px #4dff88) drop-shadow(0 -4px 6px #fff35c); } 66% { filter: drop-shadow(0 0 10px #4dc3ff) drop-shadow(0 -4px 6px #b84dff); } 100% { filter: drop-shadow(0 0 8px #ff4d4d) drop-shadow(0 -4px 6px #ffb347); } }
+@media (prefers-reduced-motion: reduce) { .plus-glow { animation: none; filter: drop-shadow(0 0 6px var(--pg)); } }
