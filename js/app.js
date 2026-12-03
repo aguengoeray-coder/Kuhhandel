@@ -13,13 +13,13 @@ import { haptic } from './haptics.js';
 import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES } from './shop.js';
 import { WHATS_NEW } from './whatsnew.js';
 import { shopAvatar, shopAvatarHead, shopAvatarFull, SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS } from './shopavatars.js';
-import { BOX_ITEMS, RARITIES, BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit } from './outfits.js';
+import { BOX_ITEMS, RARITIES, BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE } from './outfits.js';
 // v1.3 Startseite: Set-Name nur, wenn man das Set komplett trägt – sonst der eigene Name
 function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {})); return st ? (BOX_SETS[st]?.name || SHOP_AVATARS.find((x) => x.id === st)?.name || me?.name || '') : (me?.name || a.name); }
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.4.1';
+export const APP_VERSION = '2.5.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1283,9 +1283,10 @@ async function loadProfiles(ids) {
 
 // v2.3: eigenes Outfit für Tisch/Startseite – mit dem Plus der Teile (Leuchten)
 // v2.4.1 (Alp): eigene Figur überall mit Leuchten (Startseite, Profil, Geschenk)
-function myFit() { const o = shopMe.outfit || {}; const pl = shopMe.plus || {}; return Object.keys(pl).length ? { ...o, plus: pl } : o; }
+function shownPlus() { const m = {}; for (const [id, p] of Object.entries(shopMe.plus || {})) { const f = (shopMe.fx || {})[id]; const v = f != null ? Math.min(f, p) : p; if (v > 0) m[id] = v; } return m; } // v2.5: gewählter Effekt
+function myFit() { const o = shopMe.outfit || {}; const pl = shownPlus(); return Object.keys(pl).length ? { ...o, plus: pl } : o; }
 function syncMyOutfit() {
-  const o = shopMe.outfit || {}; const pl = shopMe.plus || {};
+  const o = shopMe.outfit || {}; const pl = shownPlus();
   if (Object.keys(o).length) shopOutfits.set(me.id, Object.keys(pl).length ? { ...o, plus: pl } : o); else shopOutfits.delete(me.id);
 }
 function myReactions() {
@@ -1353,7 +1354,7 @@ async function loadShop(force = false) {
     Object.assign(shopMe, { inventory: new Set(invL.map(([id]) => id)), invCount: Object.fromEntries(invL.map(([id, n]) => [id, Number(n) || 1])), outfit: params.get('wear') ? Object.fromEntries(params.get('wear').split(',').map((x) => [x.split(':')[0], x])) : {}, boxState: { since_legend: 21, since_epic: 3 } }); // v2.4.1 Screenshot: ?wear=ding:donnerhammer
     Object.assign(shopMe, { state: 'ok', balance: params.get('dub') ? Number(params.get('dub')) : 105, active: av, owned: new Set([av, 'noergler', 'boersen-gauner', 'spruch-nico', 'spruch-gute-ideen', ...(params.get('eigen') ? ['spruch-eigener'] : [])]), freeLeft: params.get('free') === '0' ? 0 : 2, custom: params.get('eigen') || '' });
     if (params.get('freebox')) shopMe.freeBoxes = Number(params.get('freebox')); // Screenshot: 5× öffnen
-    Object.assign(shopMe, { staub: Number(params.get('staub') ?? 60), luck: Number(params.get('luck') ?? 1), plus: params.get('plus') ? { 'ding:donnerhammer': Number(params.get('plus')) } : {}, glut: {} }); // v2.3 Schmiede
+    Object.assign(shopMe, { staub: Number(params.get('staub') ?? 60), luck: Number(params.get('luck') ?? 1), plus: params.get('plus') ? { 'ding:donnerhammer': Number(params.get('plus')) } : {}, fx: {} }); // v2.3 Schmiede
     if (params.get('eigen')) { customSayings.set(me.id, params.get('eigen')); customSayings.set('u2', 'Nico, schrei nicht!'); }
     shopAvatars.set(me.id, av);
     return;
@@ -1368,12 +1369,13 @@ async function loadShop(force = false) {
     Object.assign(shopMe, { state: 'ok', balance: w.data?.balance || 0, active: w.data?.active_avatar || null, owned: new Set((p.data || []).map((x) => x.item_id)), freeLeft: Math.max(0, 2 - freeUsed) });
     if (shopMe.active) shopAvatars.set(me.id, shopMe.active); else shopAvatars.delete(me.id);
     // v0.91 Inventar, Outfit, Pech-Schutz-Zähler (fehlt die Datenbank-Erweiterung noch: leer)
-    let inv = await sb.from('shop_inventory').select('item_id, n, plus, glut').eq('user_id', me.id).then((r) => r, () => ({ error: true }));
+    let inv = await sb.from('shop_inventory').select('item_id, n, plus, fx').eq('user_id', me.id).then((r) => r, () => ({ error: true })); // v2.5: fx = gewählter Leuchteffekt
+    if (inv?.error) inv = await sb.from('shop_inventory').select('item_id, n, plus').eq('user_id', me.id).then((r) => r, () => ({ error: true }));
     if (inv?.error) inv = await sb.from('shop_inventory').select('item_id, n').eq('user_id', me.id).then((r) => r, () => ({ data: null })); // v2.3: bis die Schmiede-Erweiterung da ist
     let wo = await sb.from('shop_wallets').select('outfit, staub, luck').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ error: true }));
     if (wo?.error) wo = await sb.from('shop_wallets').select('outfit').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ data: null }));
     shopMe.staub = Number(wo?.data?.staub) || 0; shopMe.luck = Number(wo?.data?.luck) || 0;
-    shopMe.plus = Object.fromEntries((inv?.data || []).filter((x) => x.plus > 0).map((x) => [x.item_id, x.plus])); shopMe.glut = Object.fromEntries((inv?.data || []).filter((x) => x.glut > 0).map((x) => [x.item_id, x.glut]));
+    shopMe.plus = Object.fromEntries((inv?.data || []).filter((x) => x.plus > 0).map((x) => [x.item_id, x.plus])); shopMe.fx = Object.fromEntries((inv?.data || []).filter((x) => x.fx != null && x.plus > 0).map((x) => [x.item_id, x.fx]));
     const bs = await sb.from('shop_box_state').select('since_legend, since_epic').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ data: null }));
     shopMe.inventory = new Set((inv?.data || []).map((x) => x.item_id)); shopMe.invCount = Object.fromEntries((inv?.data || []).map((x) => [x.item_id, x.n || 1])); shopMe.outfit = wo?.data?.outfit || {}; sb.rpc('shop_box_status').then((r) => { if (r?.data) { shopMe.daily = !!r.data.daily; shopMe.freeBoxes = Number(r.data.free_boxes) || 0; shopMe.streak = Number(r.data.streak) || 0; kistePopMaybe(); } }, () => {}); sb.from('shop_wallets').select('outfit_presets').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.outfit_presets)) shopMe.presets = r.data.outfit_presets; }, () => {}); // v0.95 Outfits im Konto (ohne Spalte: Gerät)
     sb.from('shop_box_state').select('book_claimed').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.book_claimed)) shopMe.bookClaimed = r.data.book_claimed; }, () => {}); // v1.7
@@ -1405,18 +1407,33 @@ async function openShop(startTab, only) {
     me: { id: me.id, name: me.name },
     balance: shopMe.balance, owned: shopMe.owned, activeAvatar: shopMe.active, freeLeft: shopMe.freeLeft, customText: shopMe.custom,
     inventory: shopMe.inventory || [], outfit: shopMe.outfit || {}, boxState: shopMe.boxState, tab: startTab || params.get('shoptab') || undefined, slot: params.get('shopslot') || undefined, only: only || undefined, invCount: shopMe.invCount || {}, presets: shopMe.presets || null,
-    staub: shopMe.staub || 0, luck: shopMe.luck || 0, plusMap: shopMe.plus || {}, glutMap: shopMe.glut || {},
+    staub: shopMe.staub || 0, luck: shopMe.luck || 0, plusMap: shopMe.plus || {}, fxMap: shopMe.fx || {},
+    audio: () => (soundLevel() === 'off' ? null : audio()), // v2.5 Schmiede-Töne
+    async dailyOffer() { if (DEMO) { const ks = Object.keys(BOX_SETS).filter((k) => setPrice(k, new Set()) && !BOX_ITEMS[boxSetParts(k)[0]]?.month); return { set: params.get('offer') || ks[new Date().getDate() % ks.length], pct: 30 }; }
+      const r = await sb.rpc('shop_daily_offer'); return r.error ? null : r.data; },
+    async salvage(id) { let d; const R = SALVAGE.essenz;
+      if (DEMO) { const n = (shopMe.invCount || {})[id] || 1; const r = BOX_ITEMS[id]?.rarity || 'gewoehnlich'; d = { essenz: R[r], potion: Math.random() * 100 < SALVAGE.trank[r], left: n - 1, staub: (shopMe.staub || 0) + R[r], luck: shopMe.luck || 0 }; if (d.potion) d.luck++; }
+      else { const r = await sb.rpc('shop_salvage', { p_item: id }); if (r.error) throw err(r.error, 'Verwerten hat nicht geklappt.'); d = r.data; }
+      shopMe.staub = Number(d.staub) || 0; shopMe.luck = Number(d.luck) || 0; const cnt = (shopMe.invCount = shopMe.invCount || {}); cnt[id] = Math.max(0, Number(d.left) || 0);
+      if (!cnt[id]) { shopMe.inventory?.delete(id); delete cnt[id]; if (shopMe.plus) delete shopMe.plus[id]; syncMyOutfit(); }
+      return d; },
+    async setFx(id, lvl) { if (!DEMO) { const r = await sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }); if (r.error) throw err(r.error, 'Effekt konnte nicht gespeichert werden.'); }
+      shopMe.fx = { ...(shopMe.fx || {}), [id]: lvl }; if (lvl === (shopMe.plus || {})[id]) delete shopMe.fx[id]; syncMyOutfit(); },
     // v2.3 Schmiede: Gegenstand verstärken (+1 … +6) und Glückstrank kaufen
     async enhance(id, luck) {
       let d;
-      if (DEMO) { const C = [2, 3, 5, 8, 12, 20]; const H = [100, 90, 75, 55, 40, 25]; const p = (shopMe.plus || {})[id] || 0; const g = (shopMe.glut || {})[id] || 0; const ch = Math.min(100, H[p] + g * 5 + (luck ? 20 : 0));
-        if ((shopMe.staub || 0) < C[p]) throw new Error('Zu wenig Schmiedestaub (' + C[p] + ' nötig)');
-        const ok = params.get('forgeres') ? params.get('forgeres') === 'ok' : Math.random() * 100 < ch; const res = ok ? 'ok' : luck ? 'safe' : p >= 5 ? 'break' : p >= 3 ? 'down' : 'fail';
-        d = { result: res, plus: res === 'ok' ? p + 1 : res === 'break' ? 0 : res === 'down' ? p - 1 : p, chance: ch, glut: ok ? 0 : g + 1, staub: shopMe.staub - C[p], luck: (shopMe.luck || 0) - (luck ? 1 : 0) }; }
+      if (DEMO) { const p = (shopMe.plus || {})[id] || 0; const ch = ENH.chance[p] + (luck ? ENH.luck : 0);
+        if ((shopMe.staub || 0) < ENH.essenz[p]) throw new Error('Zu wenig Essenz (' + ENH.essenz[p] + ' nötig)'); if ((shopMe.balance || 0) < ENH.dub[p]) throw new Error('Zu wenig Dublonen (' + ENH.dub[p] + ' nötig)');
+        const fr = params.get('forgeres'); const ok = fr ? fr === 'ok' : Math.random() * 100 < ch; const n = (shopMe.invCount || {})[id] || 1;
+        const res = ok ? 'ok' : luck ? 'down' : (fr === 'break' || (!fr && Math.random() * 100 < ENH.brk[p])) ? 'break' : 'fail';
+        const np = res === 'ok' ? p + 1 : res === 'down' ? Math.max(0, p - 1 - Math.floor(Math.random() * 3)) : res === 'break' ? 0 : p;
+        shopMe.balance -= ENH.dub[p]; d = { result: res === 'down' && np === p ? 'fail' : res, plus: np, chance: ch, staub: shopMe.staub - ENH.essenz[p], luck: (shopMe.luck || 0) - (luck ? 1 : 0), balance: shopMe.balance, left: res === 'break' ? n - 1 : n };
+        if (res === 'break') { const cnt = (shopMe.invCount = shopMe.invCount || {}); cnt[id] = n - 1; } }
       else { const r = await sb.rpc('shop_enhance', { p_item: id, p_luck: !!luck }); if (r.error) throw err(r.error, 'Verstärken hat nicht geklappt.'); d = r.data; }
       shopMe.staub = Number(d.staub) || 0; shopMe.luck = Number(d.luck) || 0;
       shopMe.plus = { ...(shopMe.plus || {}), [id]: d.plus }; if (!d.plus) delete shopMe.plus[id];
-      shopMe.glut = { ...(shopMe.glut || {}), [id]: d.glut }; if (!d.glut) delete shopMe.glut[id];
+      if (d.balance != null) shopMe.balance = Number(d.balance); if (shopMe.fx && shopMe.fx[id] > (d.plus || 0)) delete shopMe.fx[id];
+      if (d.result === 'break' && !d.left) { shopMe.inventory?.delete(id); if (shopMe.outfit?.ding === id) { shopMe.outfit = { ...shopMe.outfit }; delete shopMe.outfit.ding; } }
       syncMyOutfit();
       return d;
     },
