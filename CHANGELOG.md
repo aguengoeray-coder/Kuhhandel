@@ -1,11 +1,11 @@
 # Änderungsprotokoll
 
-## v2.9.1 – Leuchten auf dem iPhone sichtbar, +6 golden mit Funken (Alp 03.12.)
+## v2.9.1 – Knallige Waffen-Auren zurück, Stufe für Stufe stärker – auch auf dem iPhone (Alp 03.12.)
 
-- [x] +1 bis +3 waren auf dem iPhone unsichtbar (Safari kann den CSS-Schein in Grafiken nicht) – jetzt leuchtender Rand in der Stufenfarbe, der überall funktioniert, Stufe für Stufe breiter.
-- [x] +6: keine Kreise/Strahlen mehr – goldene Aura, Bodenlicht und aufsteigende Funken entlang der Waffe; Abzeichen +6 golden.
-- [x] +4: funkelnde Plasma-Punkte statt Kreisbahn.
-- [x] Weiter flüssig: gemessen 60 Bilder/s bei +1 und 58 bei +6.
+- [x] +1 bis +3 waren auf dem iPhone unsichtbar (Safari kann den CSS-Schein in Grafiken nicht) – jetzt Leuchtrand, der überall funktioniert.
+- [x] Die bewegten, knalligen Auren sind zurück – aber gestaffelt: +1 schmal und ruhig, jede Stufe breiter und wilder, ab +3 mit heißem Kern.
+- [x] +5: blaue Flammen sitzen an der Spitze der Waffe (für jede Waffe gemessen) + Bodenlicht. +6 golden mit aufsteigenden Funken statt Kreisen/Strahlen; +4 funkelt statt Kreisbahn; Abzeichen +6 golden.
+- [x] Gemessen: +1–+3 60 Bilder/s, +5/+6 ~44 (vorher 39). Wem es ruckelt: „✨ Effekte aus“ in der Ausrüstung.
 
 ## v2.9.0 – Waffen-Leuchten Stufe für Stufe, flüssig; Effekte-Schalter (Alp 03.12.)
 

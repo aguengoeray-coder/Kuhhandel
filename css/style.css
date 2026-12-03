@@ -5338,3 +5338,7 @@ html[data-fx="aus"] .wsp { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .plus-glow .wsp .sp { animation: none; opacity: .8; } }
 /* v2.9.1: fester Schein ohne Filter – drei durchsichtige Konturen in der Stufenfarbe (billig, auch auf dem iPhone) */
 .wgl .wgs, .wgl .wgs * { fill: var(--gc) !important; stroke: var(--gc) !important; stroke-width: var(--gw) !important; stroke-linejoin: round !important; stroke-linecap: round !important; }
+/* v2.9.2: bewegte Aura zurück (Rauschen bewegt sich selbst) – kein zusätzlicher Puls; Flammen an der Spitze flackern */
+.plus-glow .wfa { animation: none; }
+.plus-glow .wflm .wfl { transform-box: fill-box; transform-origin: 50% 100%; animation: fxflame .38s ease-in-out infinite alternate; } .plus-glow .wflm .wfl.b { animation-duration: .3s; } .plus-glow .wflm .wfl.c { animation-duration: .45s; }
+html[data-fx="aus"] .wflm { display: none !important; }

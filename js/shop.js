@@ -128,8 +128,8 @@ export function renderShop(root, ctx) {
     return '<div class="wd-info r-' + rarOf(id) + '"><b>' + esc(it ? it.name : partName(id, avName)) + '</b><span>' + (it ? RNAME[it.rarity] || '' : 'Avatar-Teil') + (st ? ' · ' + BOX_SETS[st].icon + ' ' + esc(BOX_SETS[st].name) : '') + ' · ' + (has ? (n > 1 ? n + '× ✓' : '✓') : '🔒') + ' · ' + src + '</span>' + giftHtml(id, n) + '</div>'; };
   // v2.5 Schmiede: Verstärken (Chance, Bruch, Trank), Verwerten, Leuchteffekt wählen
   const enhChance = (p) => Math.min(100, ENH.chance[p] + (useLuck ? ENH.luck : 0));
-  const bigWeapon = (id, lvl) => { const art = dingArt(id); const w = lvl ? weaponAura(lvl, art) : null;
-    return '<span class="bigw"><svg viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient>' + (w ? w.defs : '') + '</defs><g class="sa-ding' + (lvl ? ' plus-glow pl-' + lvl : '') + '">' + (w ? w.back : '') + art + '</g></svg></span>'; };
+  const bigWeapon = (id, lvl) => { const art = dingArt(id); const w = lvl ? weaponAura(lvl, art, id) : null;
+    return '<span class="bigw"><svg viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient>' + (w ? w.defs : '') + '</defs><g class="sa-ding' + (lvl ? ' plus-glow pl-' + lvl : '') + '">' + (w ? w.back : '') + art + (w ? w.front : '') + '</g></svg></span>'; };
   const riskHtml = (p) => {
     if (useLuck) return '<div class="tv-risk ok">🧪 <b>Mit Trank:</b> +' + ENH.luck + ' % und bei Fehlschlag bleibt die Stufe. Nichts geht kaputt.</div>';
     if (!ENH.brk[p]) return '<div class="tv-risk calm">Bei Fehlschlag bleibt die Stufe. Kein Bruch.</div>';

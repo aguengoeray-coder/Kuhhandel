@@ -25,8 +25,8 @@ export function berta(mood = 'happy') {
   </svg>`;
 }
 
-const w = (lvl) => { const art = dingArt('ding:donnerhammer'); const a = lvl ? weaponAura(lvl, art) : null;
-  return `<span class="tut-w"><svg viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient>${a ? a.defs : ''}</defs><g class="sa-ding${lvl ? ' plus-glow pl-' + lvl : ''}">${a ? a.back : ''}${art}</g></svg><b class="pl-t pl-${lvl}">+${lvl}</b></span>`; };
+const w = (lvl) => { const art = dingArt('ding:donnerhammer'); const a = lvl ? weaponAura(lvl, art, 'ding:donnerhammer') : null;
+  return `<span class="tut-w"><svg viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient>${a ? a.defs : ''}</defs><g class="sa-ding${lvl ? ' plus-glow pl-' + lvl : ''}">${a ? a.back : ''}${art}${a ? a.front : ''}</g></svg><b class="pl-t pl-${lvl}">+${lvl}</b></span>`; };
 const chip = (ic, txt, val, cls = '') => `<li class="${cls}"><i>${ic}</i><span>${txt}</span>${val ? `<b>${val}</b>` : ''}</li>`;
 
 export const TUT_STEPS = [
