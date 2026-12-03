@@ -1,6 +1,6 @@
 # PROJECT_STATUS.md – gemeinsamer Projektstand
 
-Stand: 21.11.2026, 15:30 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live: https://kuhhandel.a-guengoeray.workers.dev
+Stand: 03.12.2026, 15:00 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live: https://kuhhandel.a-guengoeray.workers.dev
 
 > Maßgeblich sind GitHub (`main`, PRs, Workflow-Ergebnisse). Diese Datei wird nach jeder Arbeitseinheit aktualisiert.
 > Freigaben laufen nach der **Ampel** in `AGENTS.md` (🟢 KI mergt bei grünen Tests · 🟡 Alps Go · 🔴 nur Alp).
@@ -9,11 +9,11 @@ Stand: 21.11.2026, 15:30 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live
 
 | | |
 |---|---|
-| Live-Version (`main`) | **v0.84.0** (#59, Einsatz & Kasse); Cloudflare-Build erfolgreich |
+| Live-Version (`main`) | **v2.5.1** (03.12.): Shop „Taverne“ (Ausrüstung, Kuh-Kiste, Schmiede mit Verstärken/Verschmelzen/Verwerten, Laden mit Angebot des Tages, Leuchteffekt wählbar) + Kopfzeilen-Fix; davor v2.4.x Admin-Bereich (Pause, Bestände, Schenken) |
 | Live | v0.92.0 (#68, 22.11. ~12:40): gezeichnete Set-Effekte, Füße/Untergründe, Waffen-Stufen, Rüstungs-Sets (Weihnachtsmann nur Dezember, `nur_monat`), Shop mit Anprobe, Figur antippen → Garderobe, größere Tier-Sets; DB `v0.92-kiste-untergruende.sql` + `v0.92-kiste-ruestung.sql` ausgeführt (Pool 49, 3× Dezember) |
 | Davor | v0.91.0 (#66, 22.11. 10:10): Kuh-Kiste, Garderobe, Set-Effekte, Erfolgs-Zubehör; DB `v0.91-kuhkiste.sql` ausgeführt (Pool 28, Rechte nur SELECT, anon ohne Zugriff) |
-| Nächste Versionen | Erste echte Partien spielen (noch kein einziges Spielergebnis in der DB) · Börsen-Chaos danach nachjustieren · Shop-Ideen (Preise = Alp) · Rückblick nach dem Spiel |
-| Datenbank | Supabase; ausgeführt bis einschließlich `supabase/v0.84-kasse.sql` (Claude über Connector 20.11., Prüfabfrage + Advisors ✓); davor `v0.80-avatar-ablegen.sql` (20.11.), `v0.67-emotes.sql` (14.11.) |
+| Nächste Versionen | **Einheitliche Gestaltung (Taverne) für die ganze App** – Aussehen als Reiter auf der Startseite, dann Einstellungen/Statistik/Kasse/Regeln (erst Beispiele, Alp wählt) · Erste echte Partien spielen (noch kein einziges Spielergebnis in der DB) · Börsen-Chaos danach nachjustieren · Shop-Ideen (Preise = Alp) · Rückblick nach dem Spiel |
+| Datenbank | Supabase; ausgeführt bis einschließlich `supabase/v2.5-shop-taverne.sql` (03.12., Prüfabfrage + Advisors ✓; davor v2.4-admin, v2.4.1-haertung). Früher: bis `supabase/v0.84-kasse.sql` (Claude über Connector 20.11., Prüfabfrage + Advisors ✓); davor `v0.80-avatar-ablegen.sql` (20.11.), `v0.67-emotes.sql` (14.11.) |
 
 ### Zuletzt live gegangen
 | Version | Inhalt | PR |

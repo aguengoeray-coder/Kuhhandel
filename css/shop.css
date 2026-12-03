@@ -686,3 +686,24 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tav .tv-h{margin:6px 0 4px}.tav .tv-h small{color:var(--tv-sub)}
 .tav .shop-stage{width:30%}
 .tav .wd-gift{position:static!important;flex:none}.tav .wd-giftto{position:static!important;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tav .shop-notice{top:calc(var(--tv-top) + 8px)}
+/* v2.5.1 (Alp): Kopfzeile nie überdeckt – Reiter schrumpfen, nur der aktive zeigt Text; Kisten-Ergebnis passt in die Mitte */
+.tav .tv-tabs{overflow:hidden}
+.tav .tv-tab{flex:0 1 auto;min-width:0}
+.tav .tv-cur{flex:none}
+@media (max-width:1000px){.tav .tv-tab:not(.on) .tl{display:none}.tav .tv-tab{padding:0 calc(var(--tv-g)*1.6)}.tav .tv-c{padding:5px 8px}}
+.shop-overlay:has(.shop-shell.tav){background:#2e1b10}
+.tav .tv-kmain .box-reveal{width:100%;height:100%;max-height:100%;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:6px 10px;padding:10px;border-radius:12px;overflow:hidden}
+.tav .tv-kmain .br-item,.tav .tv-kmain .br-item .shop-avatar-full,.tav .tv-kmain .br-item .shop-avatar-full svg{height:100%!important;max-height:100%;width:auto;min-height:0}
+.tav .tv-kmain .br-text{min-width:0}
+.tav .tv-kmain .br-text b{font-size:calc(var(--tv-fs)*1.6);overflow-wrap:anywhere}
+.tav .tv-kmain .br-actions{grid-column:2;min-width:0}
+.tav .tv-kmain .br-actions .shop-action{max-width:100%;white-space:nowrap;font-size:calc(var(--tv-fs)*1.05);padding:0 12px}
+/* v2.5.1: Schmiede-Animation deckt komplett ab (keine doppelte Waffe), Shop im Vollbild bis an den Rand */
+.tav .tv-smith{background:#160c05;cursor:pointer}
+.tav .tvs-glow{animation:none}
+.shop-overlay:has(.shop-shell.tav){padding:0}
+.shop-shell.tav{padding-top:max(calc(var(--tv-g)*.8),env(safe-area-inset-top));padding-bottom:max(var(--tv-g),env(safe-area-inset-bottom))}
+.tav .tv-toggle{min-width:0}.tav .tv-toggle>span:last-child{min-width:0}
+.tav .tvs-glow,.tav .tvs-sparks,.tav .tvs-shards,.tav .tvs-hammer,.tav .tvs-anvil{pointer-events:none}
+.tav .tvs-stage .tv-btn{position:relative;z-index:5}
+.tav .tvs-glow{z-index:0}
