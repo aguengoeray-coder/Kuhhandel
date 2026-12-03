@@ -2986,4 +2986,12 @@ export function fitStage() {
   const left = st.parentElement.getBoundingClientRect().left;
   document.body.style.setProperty('--sidex', `${Math.round(left + 628 * s)}px`);
 }
-window.addEventListener('resize', fitStage);
+// v2.6.5 (Alp): nach dem Drehen meldet das iPhone die neue Höhe oft erst etwas später → mehrmals nachmessen, nie unten abgeschnitten
+function refit() { document.documentElement.style.setProperty('--app-h', `${window.innerHeight}px`); if (window.scrollY || window.scrollX) window.scrollTo(0, 0); fitStage(); }
+let refitT = [];
+function refitSoon() { refit(); refitT.forEach(clearTimeout); refitT = [120, 350, 800, 1500].map((t) => setTimeout(refit, t)); }
+window.addEventListener('resize', refitSoon);
+window.addEventListener('orientationchange', refitSoon);
+window.visualViewport?.addEventListener('resize', refitSoon);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refitSoon(); });
+refit();

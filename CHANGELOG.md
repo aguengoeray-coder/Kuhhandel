@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.6.5 – Querformat: nichts mehr abgeschnitten, schönerer Hinweis (Alp 03.12.)
+
+- [x] Nach dem Drehen wird der Tisch mehrmals neu vermessen (iPhone meldet die neue Höhe verspätet) – kein abgeschnittener Rand unten mehr, kein Hin- und Herdrehen nötig.
+- [x] Hochformat-Hinweis im Pergament-Look mit drehendem Handy und Tipp „Zum Home-Bildschirm“ für Vollbild.
+
 ## v2.6.4 – Sammelbuch im Taverne-Stil, Kisten-Serie in der Kiste (Alp 03.12.)
 
 - [x] Sammelbuch (Ausrüstung → 📖): Belohnungen und alle Teile im Taverne-Stil, fehlende Teile dunkel mit 🔒.
