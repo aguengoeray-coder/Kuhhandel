@@ -5126,3 +5126,35 @@ html.in-stage body::before, html.has-design body::before { content: ""; position
 .agift{flex-wrap:wrap}.agift small{flex-basis:100%;opacity:.75}
 #pauseov{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(10,8,25,.82);backdrop-filter:blur(3px);color:#fff;text-align:center;touch-action:none}
 #pauseov div{display:flex;flex-direction:column;gap:8px}#pauseov b{font:700 38px var(--font-head,Fredoka,sans-serif)}#pauseov span{font-size:15px;opacity:.9;line-height:1.4}
+/* v2.6 News im Laufband */
+.ticker .tk.news{color:#f6e7c8}.ticker .tk.news b{color:#ffd76a}.ticker .tk.news .nwtag{font-style:normal;background:#ff3b5c;color:#fff;border-radius:5px;padding:1px 5px;margin-right:6px;font-weight:800;font-size:.85em}
+.ticker .tk.news .pl4{color:#d07bff}.ticker .tk.news .pl5{color:#5aa0ff}.ticker .tk.news .pl6{color:#fff;text-shadow:0 0 6px #fff}.ticker .tk.news .myth{color:#ff4fd8}
+
+/* ===================== v2.6 Design-Sprache „Pergament im Holzrahmen“ (Alp 03.12., Variante B) ===================== */
+:root{--pg-1:#fbf1d8;--pg-2:#ecd6a6;--pg-ink:#4a2b12;--pg-sub:#8a6a45;--pg-line:#c9a46a;--pg-wood:#5a361b;--pg-gold:#d9a441;--pg-acc:#8a4b12}
+/* Leiste unten auf der Startseite: Holz + Gold */
+.hb-dk{background:linear-gradient(180deg,#3a2617,#2a1a10)!important;border:2px solid #b8862e!important;color:#f6e7c8!important;box-shadow:0 3px 0 #0007}
+.hb-dk.on{background:linear-gradient(180deg,#ffd76a,#d9971e)!important;color:#2a1606!important;border-color:#ffe9a6!important}
+/* Fenster: Pergament im Holzrahmen */
+#modal .mbox{background:radial-gradient(ellipse at 30% 15%,var(--pg-1),var(--pg-2));color:var(--pg-ink);border:5px solid var(--pg-wood);outline:2px solid var(--pg-gold);outline-offset:-9px;box-shadow:0 18px 50px #000b,inset 0 0 26px #b58a4a55;border-radius:18px}
+#modal .mback{background:rgba(20,10,4,.6)}
+#modal .mbox h2{color:var(--pg-ink)!important;font-family:var(--font-head)}
+#modal .mbox h3{color:var(--pg-acc)!important}
+#modal .mbox .mtext,#modal .mbox small,#modal .mbox .muted{color:var(--pg-sub)}
+#modal .mclose{background:var(--pg-wood);color:#ffe7a8;border:2px solid var(--pg-gold);border-radius:50%;width:36px;height:36px;top:10px;right:10px;font-size:15px}
+/* Zeilen, Kacheln, Tabellen innen */
+#modal .srow{background:#fff8e6;border-color:var(--pg-line);color:var(--pg-ink)}
+#modal .srow em{color:var(--pg-sub)}
+#modal .srow.out{background:transparent;border-color:transparent;color:#a3271a}
+#modal .mbox table{color:var(--pg-ink)}
+#modal .mbox th{color:var(--pg-sub)}
+#modal .mbox tr.me,#modal .mbox tr.on{background:#f3dc9f!important}
+#modal .mbox .mclose{background:var(--pg-wood)!important;color:#ffe7a8!important;border:2px solid var(--pg-gold)!important;opacity:1!important}
+#modal .kbal,#modal .kopen,#modal .kgame,#modal .mysg,#modal .mys-rec,#modal .mys-fp,#modal .rl-neutral,#modal .mbox [class*="tile"]{background:#fff8e6!important;border-color:var(--pg-line)!important;color:var(--pg-ink)}
+#modal .kbal.me,#modal .kopen.mine{background:#f3dc9f!important}
+#modal .pill-white{background:var(--pg-wood)!important;color:#ffe7a8!important;border-color:var(--pg-gold)!important}
+#modal .mbox .rtabs button,#modal .mbox [role="tablist"] button,#modal .mys-who button,#modal .mbox .chips button{background:#fff8e6;border-color:var(--pg-line);color:var(--pg-ink)}
+#modal .mbox .rtabs button.on,#modal .mbox [role="tablist"] button.on,#modal .mbox [aria-pressed="true"],#modal .mys-who button.on{background:var(--pg-wood)!important;color:#ffe7a8!important;border-color:var(--pg-gold)!important}
+.ticker .tk.news{white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.ticker .tk.news{display:inline-block!important;white-space:nowrap!important;flex:none}
+.ticker .tk.news .nwtag{display:inline-block;font-style:normal;background:#ff3b5c;color:#fff;border-radius:5px;padding:1px 5px;margin-right:6px;font-weight:800;font-size:.8em}

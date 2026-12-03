@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.5.1';
+export const APP_VERSION = '2.6.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -212,6 +212,10 @@ async function loadTicker() {
       rows = res.data || [];
     }
     tickerData = tickerItems(rows);
+    // v2.6 (Alp): News vorne im Laufband – Uppen ab +4, Bruch, mythische Waffen, Spielsiege
+    let news = [];
+    if (DEMO) news = DEMO_NEWS; else { const r = await sb.rpc('news_recent').then((x) => x, () => ({ data: null })); news = r?.data || []; }
+    tickerData = [...news.map(newsItem).filter(Boolean), ...tickerData];
   } catch { tickerData = []; }
   tickerLoading = false;
   if (ui.screen === 'start' || ui.screen === 'room' || ui.screen === 'login') render();
@@ -236,6 +240,15 @@ function tickerItems(rows) {
   if (buy && ANIMAL_BY_ID[buy.animal]) items.push({ animal: buy.animal, label: 'TEUERSTER KAUF', val: `${ANIMAL_BY_ID[buy.animal].name} ${buy.amount}`, note: `💸 ${esc(buy.name)}`, up: false });
   return items;
 }
+function newsItem(n) {
+  const it = n.item ? (BOX_ITEMS[n.item]?.name || n.item) : '';
+  const t = n.kind === 'up' ? `⚒️ <b>${esc(n.name)}</b> hat ${esc(it)} auf <b class="pl${n.plus}">+${n.plus}</b> geuppt`
+    : n.kind === 'break' ? `💥 <b>${esc(n.name)}</b>s ${esc(it)} <b class="pl${n.plus}">+${n.plus}</b> ist zerbrochen`
+    : n.kind === 'myth' ? `🌈 <b>${esc(n.name)}</b> hat <b class="myth">${esc(it)}</b> geschmiedet`
+    : n.kind === 'win' ? `🏆 <b>${esc(n.name)}</b> gewinnt mit <b>${Number(n.score || 0).toLocaleString('de-DE')}</b> Punkten` : '';
+  return t ? { news: t } : null;
+}
+const DEMO_NEWS = [{ kind: 'up', name: 'Nico', item: 'ding:drachenaxt', plus: 5 }, { kind: 'win', name: 'Mira', score: 15200 }, { kind: 'break', name: 'Tom', item: 'ding:lasersaebel', plus: 4 }, { kind: 'myth', name: 'Alp', item: 'ding:regenbogenklinge' }];
 const DEMO_TICKER = [
   { player_id: 'u2', name: 'Nico', score: 4870, won: true, extras: { maxBuy: { animal: 'pferd', amount: 620 } } }, { player_id: 'u1', name: 'Alp', score: 3750, won: false },
   { player_id: 'u1', name: 'Alp', score: 7150, won: true }, { player_id: 'u2', name: 'Nico', score: 2100, won: false }, { player_id: 'u3', name: 'Bennet', score: 4200, won: true },
@@ -244,7 +257,7 @@ function tickerHtml() {
   if (!tickerData && !tickerLoading && (me.id || DEMO)) loadTicker();
   const prices = ANIMALS.map((a, i) => { const d = TICK_MOVES[i % TICK_MOVES.length];
     return `<span class="tk"><i>${art(a.id)}</i>${esc(a.name.toUpperCase())} <b>${a.value}</b><em class="${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)} %</em></span>`; }).join('');
-  const real = (tickerData || []).map((x) => `<span class="tk real">${x.animal ? `<i>${art(x.animal)}</i>` : ''}${x.label} <b>${x.val}</b><em class="${x.up ? 'up' : 'dn'}">${x.note}</em></span>`).join('');
+  const real = (tickerData || []).map((x) => x.news ? `<span class="tk news"><span class="nwtag">NEWS</span>${x.news}</span>` : `<span class="tk real">${x.animal ? `<i>${art(x.animal)}</i>` : ''}${x.label} <b>${x.val}</b><em class="${x.up ? 'up' : 'dn'}">${x.note}</em></span>`).join('');
   const all = real + prices + `<span class="tk"><i>${art(RAT)}</i>RATTE <b>0</b><em class="dn">☠ Ramsch</em></span>`;
   return `<div class="ticker" aria-label="Kurse der Tier Börse"><div class="tkrun" style="animation-duration:${(ANIMALS.length + 1 + (tickerData || []).length) * 3.6}s">${all}${all}</div></div>`;
 }
@@ -352,7 +365,7 @@ function renderStart() {
   const nav = items.length > 1 ? `<button type="button" class="hb-nav l" data-hb="prev" aria-label="Vorheriges Spiel" ${ui.homeIdx ? '' : 'disabled'}>‹</button>
     <button type="button" class="hb-nav r" data-hb="next" aria-label="Nächstes Spiel" ${ui.homeIdx < items.length - 1 ? '' : 'disabled'}>›</button>
     <span class="hb-count">${ui.homeIdx + 1} / ${items.length}</span>` : '';
-  const dock = [['shop', '🛒', 'Shop'], ['stats', '🏆', 'Bestenliste'], ['mystats', '📊', 'Statistik'], ['kasse', '💶', 'Kasse'], ['rules', '📖', 'Regeln'], ['settings', '⚙️', 'Einstellungen']]
+  const dock = [['shop', '🛒', 'Shop'], ['design', '🎨', 'Aussehen'], ['stats', '🏆', 'Bestenliste'], ['mystats', '📊', 'Statistik'], ['kasse', '💶', 'Kasse'], ['rules', '📖', 'Regeln'], ['settings', '⚙️', 'Einstellungen']]
     .map(([k, i, l]) => `<button type="button" class="hb-dk" data-dock="${k}"><i>${i}</i>${l}</button>`).join('');
   // v0.73 (Alp): große Modus-Kacheln wie bei einem Konsolen-Spiel; erst nach dem Antippen kommen die Einstellungen
   const openN = (ui.games || []).length;
