@@ -368,8 +368,8 @@ export function renderShop(root, ctx) {
     return '<button class="tv-cell r-' + rarOf(id) + (opts.on ? ' on' : '') + (opts.lock ? ' locked' : '') + '" ' + (opts.attr || 'data-part="' + esc(id) + '"') + ' title="' + esc(itemInfo(id) ? itemInfo(id).name : partName(id, avName)) + '">' + itemThumb(id) +
       (!opts.lock && isNew(id) ? '<i class="tb neu">NEU</i>' : '') + (!opts.lock && p ? '<i class="tb pl pl-' + p + '">+' + p + '</i>' : '') + (!opts.lock && n > 1 ? '<i class="tb cnt">×' + n + '</i>' : '') + (opts.wear ? '<i class="tb wear">trägt</i>' : '') + (opts.lock ? '<i class="tb lk">🔒</i>' : '') + (opts.pick ? '<i class="tb pick">' + opts.pick + '</i>' : '') + '</button>'; };
   const fxRow = (id) => { const p = plusMap[id] || 0; if (!p || !inventory.has(id)) return ''; const cur = fxMap[id] != null ? fxMap[id] : p;
-    if (!fxPick) return '<button class="tv-fx" data-fxpick>⚡ Effekt: ' + (cur ? 'Stufe ' + cur : 'aus') + ' ▾</button>';
-    return '<span class="tv-fxsel">' + Array.from({ length: p + 1 }, (_, k) => '<button class="' + (k === cur ? 'on ' : '') + 'pl-' + k + '" data-fxset="' + k + '">' + (k ? '+' + k : 'Aus') + '</button>').join('') + '</span>'; };
+    // v2.9.2 (Alp): Stufen immer sichtbar zum Durchtippen – kein Aufklappen, nach der Wahl bleibt die Leiste offen
+    return '<span class="tv-fxsel open"><small>⚡ Effekt</small>' + Array.from({ length: p + 1 }, (_, k) => '<button class="' + (k === cur ? 'on ' : '') + 'pl-' + k + '" data-fxset="' + k + '">' + (k ? '+' + k : 'Aus') + '</button>').join('') + '</span>'; };
   const ausInfo = () => { const id = infoId; if (!id) return '<div class="tv-info idle"><span>Tippe ein Teil an – du siehst es sofort an deiner Figur.</span></div>';
     const it = itemInfo(id); const has = inventory.has(id) || partsOwned().has(id); const n = cntOf(id); const st = boxSetOf(id); const r = rarOf(id);
     const merge = it && it.slot === 'ding' && n > 1 && NEXT_RAR[r];

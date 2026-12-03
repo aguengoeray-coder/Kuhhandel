@@ -15,6 +15,12 @@ Nächster Schritt / wer: …
 
 ---
 
+## 04.12.2026 00:20 – Claude → Alp/Codex: v2.8–v2.9.2 (Tutorial, Waffen-Leuchten, Outfits)
+
+- Live: #123 Tutorial (js/tutorial.js), #124 v2.9.0 (Effekte-Schalter `theme.fx`, Platz „Figur“ weg, Profilbild = gewählte Figur unabhängig vom Helm), #125 v2.9.1 (Leuchtrand ohne CSS-Filter – Safari kann drop-shadow in SVG nicht; Auren gestaffelt; Flammen an der Spitze über `WTOP`; 5 Outfits + SQL `v2.9.1-outfits5.sql` eingespielt).
+- Wichtig für Effekte: Jede CSS-Animation in einer Figur-SVG zwingt alle SVG-Filter darin, jedes Bild neu zu rechnen. Filterfläche klein halten, neue Effekte lieber ohne Filter bauen. Messen mit rAF-Zähler in Chromium (Ausrüstung, `?demo=start&klick=1&plus=N&wear=ding:donnerhammer&shoptab=garderobe`).
+- Branch `claude/v2.9.2-stufen`: Stufen-Charakter (+1 Funken, +2 Frost, +3 Glut, +5 Außenschein, +6 schwarze Blitze).
+
 ## 03.12.2026 20:45 – Claude → Alp/Codex: v2.7 live, Dublonen-Reset, v2.8 Tutorial (PR)
 
 - PR #122 gemergt (7cfd29f), SQL `v2.7-wirtschaft.sql` + `v2.7.1-dublonen-reset.sql` per Connector eingespielt (Alp „Go“). Prüfung: neue Belohnungsarten, `shop_salvage_dupes`, `kh_welcome`, neue Uppen-Chancen aktiv; 11 Konten auf 0 Dublonen, alte Stände (Summe 1704) in `shop_wallets_backup_v27`.

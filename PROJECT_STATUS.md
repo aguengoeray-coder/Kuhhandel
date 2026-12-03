@@ -52,7 +52,7 @@ Stand: 03.12.2026, 15:00 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live
 
 | PR / Branch | Owner | Stufe | Status |
 |---|---|---|---|
-| `claude/v2.8-tutorial` | Claude | 🟢 (Alps Go „B“) | v2.8.0 Tutorial Börsen-Berta. v2.7 Wirtschaft + SQL + Dublonen-Reset sind seit 03.12. 20:40 live. |
+| `claude/v2.9.2-stufen` | Claude | 🟢 (Alp-Feedback) | v2.9.2 Stufen-Charakter. Live bis v2.9.1: Wirtschaft v2.7 (+SQL, Reset), Tutorial v2.8, Leuchten/Effekte-Schalter/Profilbild v2.9, 5 Outfits v2.9.1 (+SQL). |
 | `claude/doku-v063` | Claude | 🟢 | Diese Doku-Aktualisierung. |
 | `ai/auftraege` | Codex/Claude | – | Ersetzt durch Abschnitt 5; löschen nur mit Alps Okay. |
 | alte Feature-Branches | – | 🔴 | Alle in `main`. Aufräumen nur mit Alps Okay. |
