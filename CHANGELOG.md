@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.9.1 – Leuchten auf dem iPhone sichtbar, +6 golden mit Funken (Alp 03.12.)
+
+- [x] +1 bis +3 waren auf dem iPhone unsichtbar (Safari kann den CSS-Schein in Grafiken nicht) – jetzt leuchtender Rand in der Stufenfarbe, der überall funktioniert, Stufe für Stufe breiter.
+- [x] +6: keine Kreise/Strahlen mehr – goldene Aura, Bodenlicht und aufsteigende Funken entlang der Waffe; Abzeichen +6 golden.
+- [x] +4: funkelnde Plasma-Punkte statt Kreisbahn.
+- [x] Weiter flüssig: gemessen 60 Bilder/s bei +1 und 58 bei +6.
+
 ## v2.9.0 – Waffen-Leuchten Stufe für Stufe, flüssig; Effekte-Schalter (Alp 03.12.)
 
 - [x] Leuchten nach Variante C: +1 bis +3 ruhiger Schein in der Stufenfarbe, ab +4 Aura, +5 Bodenlicht und blaue Flammen, +6 helle Aura mit drehenden Lichtstrahlen – jede Stufe sichtbar stärker.
