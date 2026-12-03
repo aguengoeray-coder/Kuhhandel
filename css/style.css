@@ -5326,3 +5326,19 @@ html[data-fx="aus"] .shop-avatar-full, html[data-fx="aus"] .shop-avatar-full * {
 html[data-fx="aus"] .plus-glow.pl-4 { filter: drop-shadow(0 0 4px #E040FB) drop-shadow(0 0 10px #B57BFF); }
 html[data-fx="aus"] .plus-glow.pl-5 { filter: drop-shadow(0 0 5px #CFE6FF) drop-shadow(0 0 14px #2E7BFF); }
 html[data-fx="aus"] .plus-glow.pl-6 { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #ffd34e) drop-shadow(0 0 20px #fff6d0); }
+
+/* v2.9.1 (Alp): Leuchten kommt jetzt aus SVG-Filtern (läuft auch auf dem iPhone) – CSS-Schein aus, sonst doppelt in Chrome */
+.plus-glow.pl-1, .plus-glow.pl-2, .plus-glow.pl-3, .plus-glow.pl-4, .plus-glow.pl-5, .plus-glow.pl-6,
+html[data-fx="aus"] .plus-glow.pl-4, html[data-fx="aus"] .plus-glow.pl-5, html[data-fx="aus"] .plus-glow.pl-6 { filter: none; }
+.plus-glow .wgr { transform-box: fill-box; transform-origin: 50% 50%; animation: wGround2 1.6s ease-in-out infinite; }
+@keyframes wGround2 { 0%,100% { opacity: .35; transform: scaleX(.85); } 50% { opacity: .7; transform: scaleX(1.1); } }
+.plus-glow .wsp .sp { animation: wSparkUp 4s linear infinite; }
+@keyframes wSparkUp { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 80% { opacity: .9; } 100% { transform: translateY(-120px); opacity: 0; } }
+html[data-fx="aus"] .wsp { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .plus-glow .wsp .sp { animation: none; opacity: .8; } }
+/* v2.9.1: fester Schein ohne Filter – drei durchsichtige Konturen in der Stufenfarbe (billig, auch auf dem iPhone) */
+.wgl .wgs, .wgl .wgs * { fill: var(--gc) !important; stroke: var(--gc) !important; stroke-width: var(--gw) !important; stroke-linejoin: round !important; stroke-linecap: round !important; }
+/* v2.9.2: bewegte Aura zurück (Rauschen bewegt sich selbst) – kein zusätzlicher Puls; Flammen an der Spitze flackern */
+.plus-glow .wfa { animation: none; }
+.plus-glow .wflm .wfl { transform-box: fill-box; transform-origin: 50% 100%; animation: fxflame .38s ease-in-out infinite alternate; } .plus-glow .wflm .wfl.b { animation-duration: .3s; } .plus-glow .wflm .wfl.c { animation-duration: .45s; }
+html[data-fx="aus"] .wflm { display: none !important; }

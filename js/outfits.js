@@ -464,8 +464,8 @@ export function weaponFx(level) {
   if (L === 1) body = [[70, 96], [116, 132], [96, 78], [84, 150], [120, 100]].map(([x, y], k) => WD(x, y, k % 2 ? 1.4 : 2, 'spk s' + (k % 3), '#FFF6A8')).join('');
   else if (L === 2) body = [[72, 84], [112, 98], [118, 140], [68, 128], [92, 70], [100, 160]].map(([x, y], k) => `<path class="wd ice t${k % 3}" transform="translate(${x} ${y}) scale(${k % 2 ? 1.1 : 1.6})" d="M0 -6L3 0L0 6L-3 0z" fill="#CFF3FF" stroke="#fff" stroke-width=".6"/>`).join('');
   else if (L === 3) body = [[74, 150], [92, 158], [110, 150], [84, 140], [102, 142]].map(([x, y], k) => WD(x, y, k % 2 ? 2.2 : 3, 'ember e' + k, k % 2 ? '#FFD23F' : '#FF5A1F')).join('') + '<ellipse class="wdrip" cx="76" cy="112" rx="2" ry="3.2" fill="#FF7A1F"/><ellipse class="wdrip d2" cx="110" cy="118" rx="2" ry="3.2" fill="#FF4A1C"/>';
-  else if (L === 4) body = `<g class="worb"><circle cx="${cx + 30}" cy="${cy}" r="4" fill="#FF4DE0"/><circle cx="${cx - 30}" cy="${cy}" r="3.4" fill="#4DF0FF"/><circle cx="${cx}" cy="${cy - 34}" r="3" fill="#B57BFF"/><circle cx="${cx}" cy="${cy + 34}" r="3.4" fill="#4DFFB0"/></g><circle class="wpulse" cx="${cx}" cy="${cy}" r="26" fill="none" stroke="#C86BFF" stroke-width="2"/>`;
-  else if (L === 5) body = WFL(72, 152, 1.1, 'a', '#2E7BFF', '#BFE3FF') + WFL(92, 160, 1.5, 'b', '#2E7BFF', '#DFF1FF') + WFL(112, 152, 1.1, 'c', '#2E7BFF', '#BFE3FF');
+  else if (L === 4) body = [[70, 96], [116, 104], [62, 136], [122, 140], [94, 72], [104, 164]].map(([x, y], k) => WD(x, y, k % 2 ? 1.8 : 2.4, 'spk s' + (k % 3), k % 2 ? '#7DF9FF' : '#E040FB')).join(''); // v2.9.1: Funkeln statt Kreis
+  else if (L === 5) body = ''; // v2.9.2: Flammen sitzen jetzt an der Spitze (weaponAura)
   else body = [[78, 140], [108, 148], [60, 120], [124, 100], [96, 168]].map(([x, y], k) => WD(x, y, 1.8, 'spk s' + (k % 3), '#FFF3B0')).join('');
   return `<g class="wfx wf-${L}" transform="translate(114 84) scale(1.5) translate(-92 -122)">${body}</g>`;
 }
@@ -477,19 +477,28 @@ const AURA = {
   3: { c: '#FF5A1F', core: '#FFD23F', r: 3, sc: 8, f: .035, dur: .7, glow: '#FF7A1F' },
   4: { c: '#E040FB', core: '#7DF9FF', r: 3.2, sc: 9, f: .06, dur: .5, glow: '#B57BFF' },
   5: { c: '#2E7BFF', core: '#CFE6FF', r: 3.4, sc: 11, f: .045, dur: .4, glow: '#3B82F6' },
-  6: { c: '#FFF6D0', core: '#FFFFFF', r: 3.6, sc: 10, f: .07, dur: .3, glow: '#FFE9A0' }, // v2.9: hell statt schwarz
+  6: { c: '#FFD34E', core: '#FFFFFF', r: 3.6, sc: 10, f: .07, dur: .3, glow: '#FFE9A0' }, // v2.9.2: golden
 };
 const wfilter = (id, col, r, sc, f, dur, seeds, blur) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="ring"/><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="1" result="n"><animate attributeName="seed" values="${seeds}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="ring" in2="n" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="arc"/><feFlood flood-color="${col}"/><feComposite in2="arc" operator="in" result="col"/><feGaussianBlur in="col" stdDeviation="${blur}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="col"/></feMerge></filter>`;
 const wglow = (id, col, r, b) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}"/><feGaussianBlur stdDeviation="${b}"/><feFlood flood-color="${col}"/><feComposite in2="SourceAlpha" operator="in" result="x"/><feFlood flood-color="${col}" flood-opacity=".85"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
-// v2.9 (Alp, Variante C, flüssig): +1–+3 nur fester Schein (CSS, kostet nichts), ab +4 EINE Aura-Schicht mit stehendem Rauschen
-// (kein animiertes feTurbulence mehr – das hat geruckelt), sie pulsiert nur über opacity. +5 Bodenlicht, +6 drehende Lichtstrahlen.
-export function weaponAura(level, art) {
-  const L = Number(level) || 0; const A = AURA[L]; if (!A || L < 4) return { defs: '', back: '', front: '' };
-  const defs = `<filter id="wa${L}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${A.r + 1}" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="ring"/><feTurbulence type="fractalNoise" baseFrequency="${A.f}" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="ring" in2="n" scale="${A.sc * 1.4}" xChannelSelector="R" yChannelSelector="G" result="arc"/><feFlood flood-color="${A.c}"/><feComposite in2="arc" operator="in" result="col"/><feGaussianBlur in="col" stdDeviation=".8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="col"/></feMerge></filter>`;
-  const ground = L >= 5 ? `<ellipse class="wgr" cx="96" cy="156" rx="${L === 6 ? 30 : 24}" ry="5" fill="${A.glow}" opacity=".55"/>` : '';
-  const rays = L === 6 ? `<g class="wrays" opacity=".32">${Array.from({ length: 12 }, (_, k) => `<path d="M96 60 L${96 + Math.cos(k * 0.5236 - 0.07) * 44} ${60 + Math.sin(k * 0.5236 - 0.07) * 44} L${96 + Math.cos(k * 0.5236 + 0.07) * 44} ${60 + Math.sin(k * 0.5236 + 0.07) * 44}z" fill="${k % 2 ? '#FFFFFF' : '#FFE9A0'}"/>`).join('')}</g>` : '';
-  const back = `${rays}${ground}<g class="wfa"><g filter="url(#wa${L})">${art}</g></g>`;
-  return { defs, back, front: '' };
+// v2.9.2 (Alp 03.12. 22:17): wieder die knalligen bewegten Auren – aber Stufe für Stufe stärker.
+// +1 eine schmale Aura, langsam; +2 breiter; +3 dazu heißer Kern; +4 groß; +5 dazu blaue Flammen an der Spitze + Bodenlicht; +6 golden, riesig, aufsteigende Funken.
+// Darunter immer ein filterfreier Leuchtrand (sichtbar auch auf dem iPhone). „✨ Effekte aus“ blendet alles Bewegte aus.
+const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7BFF', 6: '#FFD34E' };
+const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.4, 8, 1.1], 3: [3, 11, 1], 4: [3.6, 14, .9], 5: [4.2, 17, .85], 6: [4.4, 18, .8] }; // Radius, Zerreißen, Takt (s)
+export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[101,40],'ding:kristallglocke':[90,91],'ding:fliegenklatsche':[106,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[102,45],'ding:lasersaebel':[104,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[105,52],'ding:sternenbogen':[111,44],'ding:sense':[89,47],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[110,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[106,45],'ding:katana':[106,58],'ding:flammenschwert':[104,50]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
+export function weaponAura(level, art, id = null) {
+  const L = Number(level) || 0; const A = AURA[L]; const G = GLOW[L]; const Q = AURA2[L]; if (!A || !G) return { defs: '', back: '', front: '' };
+  const S1 = '1;4;8;2;6;3;9;5', S2 = '7;2;5;9;1;6;3;8';
+  const defs = wfilter('wa' + L, A.c, Q[0], Q[1], A.f, Q[2] * 8 / 8, S1, .7) + (L >= 3 ? wfilter('wb' + L, A.core, Math.max(1.2, Q[0] - 1.6), Q[1] * .5, A.f * 1.4, Q[2] * 1.3, S2, .35) : '');
+  const W = [0, 1, 1.3, 1.6, 1.8, 2, 2.3][L];
+  const rim = `<g class="wgl" style="--gc:${G}">${[[9, .14], [6, .28], [3.2, .55]].map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
+  const aura = `<g class="wfa"><g filter="url(#wa${L})">${art}</g>${L >= 3 ? `<g filter="url(#wb${L})">${art}</g>` : ''}</g>`;
+  const [tx, ty] = (id && WTOP[id]) || [100, 44];
+  const flames = L === 5 ? `<g class="wflm">${WFL(tx - 9, ty + 6, .75, 'a', '#2E7BFF', '#BFE3FF')}${WFL(tx, ty + 2, 1.05, 'b', '#2E7BFF', '#EAF6FF')}${WFL(tx + 9, ty + 6, .75, 'c', '#2E7BFF', '#BFE3FF')}</g>` : '';
+  const ground = L >= 5 ? `<ellipse class="wgr" cx="96" cy="156" rx="${L === 6 ? 28 : 22}" ry="4.5" fill="${A.glow}" opacity=".5"/>` : '';
+  const sparks = L === 6 ? `<g class="wsp">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${k % 3 ? '#FFF6D0' : '#FFD34E'}"/>`).join('')}</g>` : '';
+  return { defs, back: `${ground}${rim}${aura}${sparks}`, front: flames };
 }
 
 // v2.7 (Alp 03.12.): Wirtschaft nur mit Dublonen – gleich wie supabase/v2.7-wirtschaft.sql (Test prüft)

@@ -734,3 +734,10 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .shop-shell.tav .tv-fxsw .sw::after { content: ''; position: absolute; top: 2px; left: 13px; width: 11px; height: 11px; border-radius: 50%; background: #fff; transition: left .2s; }
 .shop-shell.tav .tv-fxsw.off { color: #d9c39a; } .shop-shell.tav .tv-fxsw.off .sw { background: #6b5a48; } .shop-shell.tav .tv-fxsw.off .sw::after { left: 2px; }
 .shop-shell.tav .tv-stage { position: relative; }
+/* v2.9.1 +6 golden statt schwarz (passend zum neuen Leuchten) */
+.tav .tb.pl-6,.tav .pl-t.pl-6,.tav .tva-ladder .pl-6.done{background:linear-gradient(135deg,#fff6d0,#ffd34e 55%,#d99519);color:#3a2400;border:1px solid #fff;box-shadow:0 0 10px #ffd34e}
+/* v2.9.1 Effekte-Schalter in der Kopfleiste (überdeckt die Figur nicht mehr); 5 Outfit-Plätze */
+.shop-shell.tav .tv-cur .tv-fxsw { position: static; padding: 4px 9px 4px 5px; height: auto; align-self: center; }
+.shop-shell.tav .tv-cur .tv-fxsw .fxl { font-size: 14px; }
+.shop-shell.tav .wd-presets { gap: 4px; }
+.shop-shell.tav .wd-presets button { min-width: 0; padding-inline: 0; flex: 1 1 0; }
