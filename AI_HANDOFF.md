@@ -15,6 +15,12 @@ Nächster Schritt / wer: …
 
 ---
 
+## 03.12.2026 15:00 – Claude → Alp/Codex: v2.4–v2.5.1 live (Admin, Taverne-Shop)
+- Branches/PRs: #111 (v2.4.0 Admin), #113 (v2.4.1 Leuchten überall), #114 (v2.5.0 Taverne-Shop), v2.5.1 Kopfzeilen-/Kisten-Fix.
+- Dateien: `js/shop.js` (neue Bereiche garderobe/kiste/schmiede/laden, Schmiede-Animation, Verwerten, Effekt-Wahl), `css/shop.css` (Block „.tav“), `js/app.js` (ctx: salvage, setFx, dailyOffer, audio, fxMap), `js/outfits.js` (`ENH`, `SALVAGE`, `RAR_ORDER`), `supabase/v2.5-shop-taverne.sql` (ausgeführt).
+- Tests: npm test, check.mjs, e2e (views, sizes) grün; Test prüft App-Regeln = SQL.
+- Offen: Ton/Wackeln auf echtem Gerät prüfen; Kisten-Serie in der Kiste anzeigen; Sammelbuch im Taverne-Stil; einheitliche Gestaltung für die restliche App (wartet auf Alps Auswahl).
+
 ## 22.11.2026 12:40 – Claude → Alp/Codex: v0.92 live
 - Branch `claude/v092-effekte`, PR #68 gemergt (Merge 037191c). Dateien: js/outfits.js, js/shopavatars.js, js/shop.js, js/app.js, js/game.js, css/style.css, css/shop.css, supabase/v0.92-*.sql, test.
 - Tests: npm test 84/84, check, GitHub test + e2e (alle Partien) + Workers grün.

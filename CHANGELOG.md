@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.5.1 – Taverne-Shop: nichts mehr verdeckt (Alp 03.12.)
+
+- [x] Kopfzeile: Dublonen werden nicht mehr vom Laden-Reiter verdeckt (auf dem Handy zeigt nur der aktive Reiter Text).
+- [x] Kuh-Kiste: Ergebnis passt komplett in die Mitte, „Nochmal · 40“ ist ganz zu sehen; „Schmiedestaub“ heißt jetzt Essenz.
+- [x] Rand um den Shop in Holzfarbe statt Lila.
+
 ## v2.5.0 – Neuer Shop „Taverne“ (Alp 03.12.)
 
 - [x] Vier Bereiche: **Ausrüstung** (Figur antippen), **Kuh-Kiste** (Shop-Knopf), **Schmiede**, **Laden** – einheitlich im Taverne-Stil (Holz, Leder, Gold).
