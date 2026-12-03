@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.4.0';
+export const APP_VERSION = '2.4.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -308,7 +308,7 @@ function homeItems() {
 // v0.52: dein aktiver Shop-Avatar steht groß neben dem Tisch (Tippen öffnet den Shop)
 function heroHtml() {
   const a = SHOP_AVATARS.find((x) => x.id === shopMe.active);
-  return a ? `<button type="button" class="hb-hero" data-dock="wear" data-tier="${a.tier}" aria-label="Dein Avatar: ${esc(a.name)} – anziehen">${shopAvatarFull(a.id, '', shopMe.outfit)}<small>${esc(heroLabel(a))}</small></button>`
+  return a ? `<button type="button" class="hb-hero" data-dock="wear" data-tier="${a.tier}" aria-label="Dein Avatar: ${esc(a.name)} – anziehen">${shopAvatarFull(a.id, '', myFit())}<small>${esc(heroLabel(a))}</small></button>`
     : `<button type="button" class="hb-hero empty" data-dock="shop" aria-label="Avatar im Shop holen"><span class="hb-ghost" aria-hidden="true">?</span><small>Avatar holen</small></button>`;
 }
 
@@ -1282,6 +1282,8 @@ async function loadProfiles(ids) {
 // ---------- Shop (v0.48): Dublonen, Avatare, Sprüche ----------
 
 // v2.3: eigenes Outfit für Tisch/Startseite – mit dem Plus der Teile (Leuchten)
+// v2.4.1 (Alp): eigene Figur überall mit Leuchten (Startseite, Profil, Geschenk)
+function myFit() { const o = shopMe.outfit || {}; const pl = shopMe.plus || {}; return Object.keys(pl).length ? { ...o, plus: pl } : o; }
 function syncMyOutfit() {
   const o = shopMe.outfit || {}; const pl = shopMe.plus || {};
   if (Object.keys(o).length) shopOutfits.set(me.id, Object.keys(pl).length ? { ...o, plus: pl } : o); else shopOutfits.delete(me.id);
@@ -1348,7 +1350,7 @@ async function loadShop(force = false) {
     const av = params.get('myav') || 'noergler';
     const invL = (params.get('inv') || 'ding:donnerhammer,brust:goldruestung,beine:raketenstiefel,kopf:goldkuh,ding:gummihuhn,design-winter').split(',').filter(Boolean).map((x) => x.split('*'));
     shopMe.friends = [{ id: "d1", name: "Nico" }, { id: "d2", name: "Mira" }, { id: "d3", name: "Tom" }]; // v1.7 Demo
-    Object.assign(shopMe, { inventory: new Set(invL.map(([id]) => id)), invCount: Object.fromEntries(invL.map(([id, n]) => [id, Number(n) || 1])), outfit: {}, boxState: { since_legend: 21, since_epic: 3 } });
+    Object.assign(shopMe, { inventory: new Set(invL.map(([id]) => id)), invCount: Object.fromEntries(invL.map(([id, n]) => [id, Number(n) || 1])), outfit: params.get('wear') ? Object.fromEntries(params.get('wear').split(',').map((x) => [x.split(':')[0], x])) : {}, boxState: { since_legend: 21, since_epic: 3 } }); // v2.4.1 Screenshot: ?wear=ding:donnerhammer
     Object.assign(shopMe, { state: 'ok', balance: params.get('dub') ? Number(params.get('dub')) : 105, active: av, owned: new Set([av, 'noergler', 'boersen-gauner', 'spruch-nico', 'spruch-gute-ideen', ...(params.get('eigen') ? ['spruch-eigener'] : [])]), freeLeft: params.get('free') === '0' ? 0 : 2, custom: params.get('eigen') || '' });
     if (params.get('freebox')) shopMe.freeBoxes = Number(params.get('freebox')); // Screenshot: 5× öffnen
     Object.assign(shopMe, { staub: Number(params.get('staub') ?? 60), luck: Number(params.get('luck') ?? 1), plus: params.get('plus') ? { 'ding:donnerhammer': Number(params.get('plus')) } : {}, glut: {} }); // v2.3 Schmiede
@@ -2275,7 +2277,7 @@ function profileBody() {
   const tab = modal.tab || 'figur';
   const rows = modal.mine;
   const games = rows ? rows.length : null; const wins = rows ? rows.filter((r) => r.won).length : null; const best = rows && rows.length ? Math.max(...rows.map((r) => r.score)) : null;
-  const big = activeItem ? `<button type="button" class="pf-big shop" data-m="pfWear" aria-label="Figur anziehen">${shopAvatarFull(activeItem.id, '', shopMe.outfit)}<span class="pf-wear">👕 Anziehen</span></button>` : `<div class="pf-big">${avatarHtml(me.id, me.name)}</div>`;
+  const big = activeItem ? `<button type="button" class="pf-big shop" data-m="pfWear" aria-label="Figur anziehen">${shopAvatarFull(activeItem.id, '', myFit())}<span class="pf-wear">👕 Anziehen</span></button>` : `<div class="pf-big">${avatarHtml(me.id, me.name)}</div>`;
   const ownedAv = SHOP_AVATARS.filter((a) => shopMe.owned.has(a.id));
   const ownedSay = SHOP_SAYINGS.filter((x) => shopMe.owned.has(x.id));
   const ownedEmo = SHOP_EMOTES.filter((x) => shopMe.owned.has(x.id) || ui.isAdmin);
