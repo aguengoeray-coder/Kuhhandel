@@ -741,3 +741,7 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .shop-shell.tav .tv-cur .tv-fxsw .fxl { font-size: 14px; }
 .shop-shell.tav .wd-presets { gap: 4px; }
 .shop-shell.tav .wd-presets button { min-width: 0; padding-inline: 0; flex: 1 1 0; }
+/* v2.9.2 Effekt-Stufen immer sichtbar */
+.tav .tv-fxsel.open { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.tav .tv-fxsel.open small { font-weight: 800; margin-right: 2px; opacity: .85; }
+.tav .tv-fxsel.open button { min-width: 34px; }

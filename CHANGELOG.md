@@ -7,6 +7,7 @@
 - [x] +5: zusätzlich ein weiter hellblauer Außenschein – hebt sich klar ab.
 - [x] +6: schwarze, zackige Blitz-Umrandung um die goldene Aura – +6 erkennt man sofort.
 - [x] Leistung: Rechenfläche der Auren verkleinert (gemessen +1–+4 ~60, +5/+6 ~38 Bilder/s).
+- [x] Ausrüstung: Effekt-Stufen (Aus, +1 … +6) stehen immer da und lassen sich direkt durchtippen – kein Aufklappen mehr.
 
 ## v2.9.1 – Knallige Waffen-Auren zurück, Stufe für Stufe stärker – auch auf dem iPhone (Alp 03.12.)
 
