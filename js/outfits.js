@@ -386,7 +386,9 @@ export function fxFront(fx, set) {
   }
 }
 export function partArt(id) { return PARTS[id] || null; }
-export function dingArt(id) { return DING_ART[String(id || '').replace(/^ding:/, '')] || ''; }
+// v2.9.4 (Alp): Gegenstände dürfen nicht über den Kopf ragen – Sense gespiegelt (Klinge nach rechts), Hammer/Axt etwas nach rechts
+const DING_FIX = { sense: 'translate(178 0) scale(-1 1)', donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
+export function dingArt(id) { const k = String(id || '').replace(/^ding:/, ''); const a = DING_ART[k] || ''; return a && DING_FIX[k] ? `<g transform="${DING_FIX[k]}">${a}</g>` : a; }
 export function itemInfo(id) { return BOX_ITEMS[id] || null; }
 export function boxPool(rarity) { return Object.entries(BOX_ITEMS).filter(([, it]) => it.rarity === rarity).map(([id]) => id); }
 
@@ -486,7 +488,7 @@ const wglow = (id, col, r, b) => `<filter id="${id}" x="-60%" y="-60%" width="22
 // Darunter immer ein filterfreier Leuchtrand (sichtbar auch auf dem iPhone). „✨ Effekte aus“ blendet alles Bewegte aus.
 const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7BFF', 6: '#FFD34E' };
 const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.8, 10, 1.1], 3: [3.6, 15, .8], 4: [3.6, 14, .9], 5: [4.2, 17, .85], 6: [4.4, 18, .8] }; // Radius, Zerreißen, Takt (s)
-export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[101,40],'ding:kristallglocke':[90,91],'ding:fliegenklatsche':[106,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[102,45],'ding:lasersaebel':[104,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[105,52],'ding:sternenbogen':[111,44],'ding:sense':[89,47],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[110,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[106,45],'ding:katana':[106,58],'ding:flammenschwert':[104,50]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
+export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[108,40],'ding:kristallglocke':[91,91],'ding:fliegenklatsche':[107,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[101,45],'ding:lasersaebel':[104,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[111,52],'ding:sternenbogen':[111,44],'ding:sense':[89,47],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[109,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[107,45],'ding:katana':[107,58],'ding:flammenschwert':[104,50]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
 export function weaponAura(level, art, id = null) {
   const L = Number(level) || 0; const A = AURA[L]; const G = GLOW[L]; const Q = AURA2[L]; if (!A || !G) return { defs: '', back: '', front: '' };
   const S1 = '1;4;8;2;6;3;9;5', S2 = '7;2;5;9;1;6;3;8';
@@ -499,9 +501,10 @@ export function weaponAura(level, art, id = null) {
   const aura = `<g class="wfa">${outer ? `<g filter="url(#wo${L})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L})">${art}</g>${L === 3 || L === 4 ? `<g filter="url(#wb${L})">${art}</g>` : ''}</g>`;
   const [tx, ty] = (id && WTOP[id]) || [100, 44];
   const flames = L === 5 ? `<g class="wflm">${WFL(tx - 9, ty + 6, .75, 'a', '#2E7BFF', '#BFE3FF')}${WFL(tx, ty + 2, 1.05, 'b', '#2E7BFF', '#EAF6FF')}${WFL(tx + 9, ty + 6, .75, 'c', '#2E7BFF', '#BFE3FF')}</g>` : '';
-  const ground = L >= 5 ? `<ellipse class="wgr" cx="96" cy="156" rx="${L === 6 ? 28 : 22}" ry="4.5" fill="${A.glow}" opacity=".5"/>` : '';
+  const ground = ''; // v2.9.4 (Alp): kein runder Bodenschein mehr unter der Waffe
   const sparks = L === 6 ? `<g class="wsp">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${k % 3 ? '#FFF6D0' : '#FFD34E'}"/>`).join('')}</g>` : '';
-  return { defs: defs + outer, back: `${ground}${rim}${aura}${sparks}`, front: flames };
+  const hot = L === 6 ? `<g class="whot">${art}</g>` : ''; // v2.9.4 (Alp): +6 – die Waffe selbst glüht rot
+  return { defs: defs + outer, back: `${ground}${rim}${aura}${sparks}`, front: flames + hot };
 }
 
 // v2.7 (Alp 03.12.): Wirtschaft nur mit Dublonen – gleich wie supabase/v2.7-wirtschaft.sql (Test prüft)
