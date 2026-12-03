@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.9.3', date: '04.12.', items: ['👁 Schmiede: +1 … +6 antippen und sehen, wie deine Waffe aussehen wird', '🏷️ Shop-Reiter mit Namen'] },
   { v: '2.9.2', date: '04.12.', items: ['⚡ +6 mit schwarzen Blitzen, +5 mit weitem Blau, +3 brennt stärker', '❄️ +2 mit Frost, ✨ +1 mit springenden Funken'] },
   { v: '2.9.1', date: '03.12.', items: ['⚔️ Knallige Waffen-Auren zurück – je höher die Stufe, desto wilder, jetzt auch auf dem iPhone', '🔥 +5 mit blauen Flammen an der Spitze, +6 golden mit Funken', '👕 5 Outfit-Plätze, Effekte-Schalter oben'] },
   { v: '2.9.0', date: '03.12.', items: ['⚔️ Je höher die Stufe, desto krasser leuchtet deine Waffe – und alles läuft flüssig', '✨ Effekte mit einem Schalter in der Ausrüstung aus- und anschalten', '🖼️ Profilbild wählst du jetzt im Profil'] },
