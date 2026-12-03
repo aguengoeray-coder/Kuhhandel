@@ -12,6 +12,7 @@ import { MODES, modeArt } from './modes.js';
 import { haptic } from './haptics.js';
 import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES } from './shop.js';
 import { WHATS_NEW } from './whatsnew.js';
+import { tutorialBody, TUT_STEPS } from './tutorial.js'; // v2.8 Tutorial (Börsen-Berta)
 import { shopAvatar, shopAvatarHead, shopAvatarFull, SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS } from './shopavatars.js';
 import { BOX_ITEMS, RARITIES, BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE, LUCK_PRICE } from './outfits.js';
 // v1.3 Startseite: Set-Name nur, wenn man das Set komplett trägt – sonst der eigene Name
@@ -19,7 +20,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.7.0';
+export const APP_VERSION = '2.8.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1336,6 +1337,7 @@ function giftBody() {
 // v2.2 (Alp): beim Öffnen der App einmal am Tag „Deine Gratis-Kiste ist bereit“ – mit Serie und fast fertigen Sets
 function kistePopMaybe() {
   if (DEMO || !me.id || ui.game || modal || ui.screen !== 'start') return;
+  if (!store.get('kh_tut_' + me.id)) { openModal('tutorial'); render(); return; } // v2.8: Tutorial einmal pro Konto/Gerät, vor der Kisten-Erinnerung
   const today = new Date().toLocaleDateString('de-DE');
   if (!shopMe.daily || store.get('kh_kistepop') === today) return;
   store.set('kh_kistepop', today); openModal('kistepop'); render();
@@ -2458,6 +2460,7 @@ function renderModal() {
     <p class="mtext">Jeder setzt den gleichen Betrag – <b>Platz 1 bekommt den ganzen Topf</b> (bei Gleichstand oder im Team wird geteilt). Gestartet wird erst, wenn alle „💶 Dabei“ bestätigt haben.</p>
     <div class="stake-picks">${[0, 1, 2, 5, 10, 20].map((v) => `<button type="button" class="stake-pick ${cur === v ? 'on' : ''}" data-m="stakeSet" data-v="${v}">${v ? `${v} €` : 'Ohne'}</button>`).join('')}</div>
     <p class="mtext small">Die App bewegt kein Geld – sie merkt sich nur in der 💶 Kasse, wer wem was schuldet. Bezahlt wird unter euch.</p>`; }
+  if (modal.kind === 'tutorial') body = tutorialBody(modal.step || 0);
   if (modal.kind === 'kasse') body = kasseBody();
   if (modal.kind === 'admin') body = adminBody();
   if (modal.kind === 'bugs') body = bugsBody();
@@ -2497,6 +2500,7 @@ function renderModal() {
       ${isStandalone() ? '' : row('go', 'install', '📲', 'Als App installieren')}
       ${row('go', 'mystats', '📊', 'Meine Statistik')}
       ${row('go', 'bugs', '🐞', 'Fehler melden', 'Testphase ›')}
+      ${row('go', 'tutorial', '🎓', 'Tutorial: Wie werde ich der Beste?')}
       ${row('go', 'news', '📰', 'Was ist neu?', `v${APP_VERSION} ›`)}
       ${ui.isAdmin ? row('go', 'admin', '🛠️', 'Admin') : ''}
       ${row('logout', '', '🚪', 'Abmelden', '', 'out')}
@@ -2532,8 +2536,11 @@ function renderModal() {
     if (b.dataset.m === 'statsBack') { if (modal.gid && modal.duel) modal.gid = null; else { modal.gid = null; modal.duel = null; } return render(); }
     if (b.dataset.m === 'statsDuel') { modal.duel = b.dataset.pid; modal.gid = null; render(); document.querySelector('.mbox')?.scrollTo?.(0, 0); return; } // v2.1.6
     if (b.dataset.m === 'statsAll') { modal.showAll = true; return render(); }
+    if (b.dataset.m === 'close' && modal?.kind === 'tutorial' && me?.id) store.set('kh_tut_' + me.id, '1');
     if (b.dataset.m === 'close' || b.dataset.m === 'giftOk') { if (modal?.kind === 'gift' && !DEMO) sb.rpc('shop_gifts_seen').then(() => {}, () => {}); modal = null; return render(); }
     if (b.dataset.m === 'go') return openModal(b.dataset.v);
+    if (b.dataset.m === 'tutNext' || b.dataset.m === 'tutPrev') { modal.step = Math.max(0, Math.min(TUT_STEPS.length - 1, (modal.step || 0) + (b.dataset.m === 'tutNext' ? 1 : -1))); return render(); }
+    if (b.dataset.m === 'tutDone' || b.dataset.m === 'tutKiste') { if (me?.id) store.set('kh_tut_' + me.id, '1'); modal = null; render(); if (b.dataset.m === 'tutKiste') openShop('kiste'); return; }
     if (b.dataset.m === 'push') { await togglePush(); return render(); }
     if (b.dataset.m === 'logout') { modal = null; render(); return doLogout(); }
     if (b.dataset.m === 'doInstall' && installPrompt) { installPrompt.prompt(); installPrompt = null; modal = null; return render(); }
@@ -2839,4 +2846,5 @@ async function main() {
 }
 
 main();
+if (DEMO && params.get('tut')) setTimeout(() => { openModal('tutorial'); modal.step = Number(params.get('tut')) - 1 || 0; render(); }, 400); // Screenshot: ?demo=start&tut=1 … 8
 if (DEMO && params.get('kpop')) setTimeout(() => { shopMe.streak = 3; openModal('kistepop'); render(); }, 400); // Screenshot: ?demo=start&kpop=1

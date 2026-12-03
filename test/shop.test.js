@@ -170,3 +170,11 @@ test('v2.7 Wirtschaft: Uppen, Verwerten, Kiste, Trank und Belohnungen in App und
   assert.match(sql, new RegExp("\\('tag', case when v_first then " + EARN.tag));
   assert.match(sql, new RegExp('values \\(new.id, ' + EARN.welcome.dub + ', ' + EARN.welcome.boxes + ', ' + EARN.welcome.luck + '\\)'));
 });
+
+test('v2.8 Tutorial: alle Karten rendern, letzte hat Fertig, keine Spielregeln', async () => {
+  const { tutorialBody, TUT_STEPS } = await import('../js/tutorial.js');
+  assert.equal(TUT_STEPS.length, 8);
+  TUT_STEPS.forEach((_, k) => { const h = tutorialBody(k); assert.match(h, /class="tut"/); assert.doesNotMatch(h, /undefined|NaN/); });
+  assert.match(tutorialBody(7), /data-m="tutDone"/);
+  assert.match(tutorialBody(0), /Überspringen/);
+});

@@ -15,6 +15,11 @@ Nächster Schritt / wer: …
 
 ---
 
+## 03.12.2026 20:45 – Claude → Alp/Codex: v2.7 live, Dublonen-Reset, v2.8 Tutorial (PR)
+
+- PR #122 gemergt (7cfd29f), SQL `v2.7-wirtschaft.sql` + `v2.7.1-dublonen-reset.sql` per Connector eingespielt (Alp „Go“). Prüfung: neue Belohnungsarten, `shop_salvage_dupes`, `kh_welcome`, neue Uppen-Chancen aktiv; 11 Konten auf 0 Dublonen, alte Stände (Summe 1704) in `shop_wallets_backup_v27`.
+- Branch `claude/v2.8-tutorial`: `js/tutorial.js` (neu), `js/app.js` (Modal `tutorial`, Einstellungen-Zeile, Auto-Start einmal je Konto/Gerät `kh_tut_<id>`), CSS, Test. Demo: `?demo=start&tut=1…8`.
+
 ## 03.12.2026 20:15 – Claude → Alp/Codex: v2.7.0 Wirtschaft (PR offen, 🟡)
 
 - Branch `claude/v2.7-wirtschaft`. Dateien: `supabase/v2.7-wirtschaft.sql` (neu), `src/engine.js` (`state.final` für Platz 2), `js/outfits.js` (ENH/SALVAGE/LUCK_PRICE/EARN, Kisten-Rückgabe), `js/shop.js`, `js/app.js`, `js/game.js`, `js/shopavatars.js`, CSS, Test `v2.7 Wirtschaft`.
