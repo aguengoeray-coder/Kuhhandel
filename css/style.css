@@ -5243,3 +5243,9 @@ html,body{height:var(--app-h,100%);overflow:hidden}
   @keyframes rhTurn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
   @keyframes rhCounter{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(90deg)}100%{transform:rotate(0)}}
 }
+
+/* v2.7 Belohnungen am Ende: Tagesbonus + Glückstrank hervorheben */
+.pdubs span.day { background: rgba(255,211,78,.22); color: #FFE9A3; }
+.pdubs span.pot { background: rgba(120,220,150,.22); color: #C9FFD9; }
+.pdubs { max-width: 170px; }
+.pdubs span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

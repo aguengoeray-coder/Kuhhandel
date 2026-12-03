@@ -150,15 +150,23 @@ test('v0.67: Figuren-Theater-Emotes im Shop – teurer als Sprüche, SQL kennt s
   assert.match(app, /if \(!SCENE_OK\.includes\(kind\) \|\| !canScene\(kind\)\) return;/);
 });
 
-test('v2.5 Schmiede-Regeln in App und SQL gleich', async () => {
-  const { ENH, SALVAGE } = await import('../js/outfits.js');
-  const sql = readFileSync(new URL('../supabase/v2.5-shop-taverne.sql', import.meta.url), 'utf8');
+test('v2.7 Wirtschaft: Uppen, Verwerten, Kiste, Trank und Belohnungen in App und SQL gleich', async () => {
+  const { ENH, SALVAGE, RARITIES, LUCK_PRICE, EARN } = await import('../js/outfits.js');
+  const sql = readFileSync(new URL('../supabase/v2.7-wirtschaft.sql', import.meta.url), 'utf8');
   const arr = (name) => (new RegExp(name + " int\\[\\] := '\\{([0-9,]+)\\}'").exec(sql) || [])[1];
-  assert.equal(arr('costs'), ENH.essenz.join(','));
   assert.equal(arr('dubs'), ENH.dub.join(','));
   assert.equal(arr('chances'), ENH.chance.join(','));
   assert.equal(arr('breaks'), ENH.brk.join(','));
-  assert.match(sql, new RegExp('when p_luck then ' + ENH.luck + ' else 0'));
-  assert.match(sql, new RegExp("v_ess := case v_rar when 'gewoehnlich' then " + SALVAGE.essenz.gewoehnlich + " when 'selten' then " + SALVAGE.essenz.selten + " when 'episch' then " + SALVAGE.essenz.episch + " when 'legendaer' then " + SALVAGE.essenz.legendaer + ' else ' + SALVAGE.essenz.mythisch));
-  assert.match(sql, new RegExp("'gewoehnlich' then " + SALVAGE.trank.gewoehnlich + " when 'selten' then " + SALVAGE.trank.selten + " when 'episch' then " + SALVAGE.trank.episch + " when 'legendaer' then " + SALVAGE.trank.legendaer + ' else ' + SALVAGE.trank.mythisch));
+  assert.match(sql, new RegExp('case when p_luck then ' + ENH.luck + ' else 0'));
+  const rar = (o) => "'gewoehnlich' then " + o.gewoehnlich + " when 'selten' then " + o.selten + " when 'episch' then " + o.episch + " when 'legendaer' then " + o.legendaer + ' else ' + o.mythisch;
+  assert.match(sql, new RegExp('v_dub := case v_rar when ' + rar(SALVAGE.dub)));
+  assert.match(sql, new RegExp(rar(SALVAGE.trank)));
+  assert.match(sql, new RegExp("v_ref := case v_rar when 'gewoehnlich' then " + RARITIES.gewoehnlich.refund + " when 'selten' then " + RARITIES.selten.refund + " when 'episch' then " + RARITIES.episch.refund + ' else ' + RARITIES.legendaer.refund));
+  assert.match(sql, new RegExp('balance - ' + LUCK_PRICE + ', luck = luck \\+ 1'));
+  assert.match(sql, new RegExp("\\('partie', " + EARN.partie + '\\)'));
+  assert.match(sql, new RegExp("\\('quartett', " + EARN.quartett + ' \\* least\\(v_q, ' + EARN.quartettMax + '\\)\\)'));
+  assert.match(sql, new RegExp('then ' + EARN.platz2 + ' else 0'));
+  assert.match(sql, new RegExp("\\('sieg', case when v_win then " + EARN.sieg));
+  assert.match(sql, new RegExp("\\('tag', case when v_first then " + EARN.tag));
+  assert.match(sql, new RegExp('values \\(new.id, ' + EARN.welcome.dub + ', ' + EARN.welcome.boxes + ', ' + EARN.welcome.luck + '\\)'));
 });

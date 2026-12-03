@@ -15,6 +15,12 @@ Nächster Schritt / wer: …
 
 ---
 
+## 03.12.2026 20:15 – Claude → Alp/Codex: v2.7.0 Wirtschaft (PR offen, 🟡)
+
+- Branch `claude/v2.7-wirtschaft`. Dateien: `supabase/v2.7-wirtschaft.sql` (neu), `src/engine.js` (`state.final` für Platz 2), `js/outfits.js` (ENH/SALVAGE/LUCK_PRICE/EARN, Kisten-Rückgabe), `js/shop.js`, `js/app.js`, `js/game.js`, `js/shopavatars.js`, CSS, Test `v2.7 Wirtschaft`.
+- SQL lokal getestet (Belohnungen, Tagesbonus einmal, Uppen-Statistik, Doppelte, Kiste, Sammelbuch, Serie, Willkommenspaket). Erst NACH dem App-Merge per Connector einspielen; Rückweg steht oben in der Datei.
+- Offen: Tutorial (Stil-Wahl von Alp), Reset der Kontostände (🔴, nur auf „Reset“).
+
 ## 03.12.2026 18:10 – Claude → Alp/Codex: v2.6.0–v2.6.4 live (Pergament-Design, News)
 - PRs #116–#120. Design-Sprache: Fenster = „Pergament im Holzrahmen“ (CSS-Variablen `--pg-*` in `css/style.css`, Block „v2.6“), Shop = „Taverne“ (`.tav` in `css/shop.css`). Spielfeld/Spielkarten/Aktionsknöpfe bleiben bewusst unverändert.
 - News: Tabelle `news`, lesen `news_recent()`, schreiben nur Trigger (`game_results` Sieg, `shop_box_log` mythisch) + `shop_enhance` (ab +4, Bruch ab +4). Laufband in `js/app.js` (`newsItem`).

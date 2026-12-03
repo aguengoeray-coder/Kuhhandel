@@ -52,6 +52,7 @@ Stand: 03.12.2026, 15:00 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live
 
 | PR / Branch | Owner | Stufe | Status |
 |---|---|---|---|
+| `claude/v2.7-wirtschaft` | Claude | 🟡 + SQL | v2.7.0 Wirtschaft (nur Dublonen + Tränke). Wartet auf Alps Merge-Go; danach `supabase/v2.7-wirtschaft.sql` per Connector. |
 | `claude/doku-v063` | Claude | 🟢 | Diese Doku-Aktualisierung. |
 | `ai/auftraege` | Codex/Claude | – | Ersetzt durch Abschnitt 5; löschen nur mit Alps Okay. |
 | alte Feature-Branches | – | 🔴 | Alle in `main`. Aufräumen nur mit Alps Okay. |
@@ -102,6 +103,9 @@ Bekannte Einschränkung: Einige Demos (`auction`, `cantpay`, `rat`, `rps` …) s
 
 ## 7. Freigaben, die noch von Alp gebraucht werden
 
+- Merge-Go für v2.7.0 Wirtschaft (PR claude/v2.7-wirtschaft) + SQL.
+- Tutorial: Stil A/B/C wählen (Inhalt: nur Belohnungen, Rangliste, Statistik, Prestige/+6 – Spielregeln nicht erklären).
+- 🔴 Alle Kontostände auf 0 setzen: nur auf Alps ausdrückliches „Reset“.
 - Restliche 9 anon-Funktionen prüfen lassen? Passwort-Leak-Schutz im Dashboard einschalten.
 - 2-Spieler-Regeln absegnen (Vorschlag folgt).
 - Branch-Schutz für `main` selbst einrichten.
