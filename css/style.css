@@ -5342,3 +5342,8 @@ html[data-fx="aus"] .wsp { display: none !important; }
 .plus-glow .wfa { animation: none; }
 .plus-glow .wflm .wfl { transform-box: fill-box; transform-origin: 50% 100%; animation: fxflame .38s ease-in-out infinite alternate; } .plus-glow .wflm .wfl.b { animation-duration: .3s; } .plus-glow .wflm .wfl.c { animation-duration: .45s; }
 html[data-fx="aus"] .wflm { display: none !important; }
+/* v2.9.2: +1 Funken springen ab und zu raus, +2 Frost glitzert */
+.wfx .wjump { opacity: 0; animation: wJump 3.1s ease-out infinite; }
+@keyframes wJump { 0%, 70% { opacity: 0; transform: translate(0, 0); } 74% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+.wfx .wfrost { animation: wFrost 2.4s ease-in-out infinite; } @keyframes wFrost { 0%,100% { opacity: .35; } 50% { opacity: .95; } }
+html[data-fx="aus"] .wfx { display: none !important; }

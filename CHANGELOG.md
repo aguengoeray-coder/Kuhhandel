@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.9.2 – Jede Waffenstufe mit eigenem Charakter (Alp 03./04.12.)
+
+- [x] +1: ab und zu springen Funken heraus. +2: Eiskristalle und Frost glitzern, Aura etwas breiter.
+- [x] +3: brennt stärker (breitere, wildere Flammen-Aura + aufsteigende Glut).
+- [x] +5: zusätzlich ein weiter hellblauer Außenschein – hebt sich klar ab.
+- [x] +6: schwarze, zackige Blitz-Umrandung um die goldene Aura – +6 erkennt man sofort.
+- [x] Leistung: Rechenfläche der Auren verkleinert (gemessen +1–+4 ~60, +5/+6 ~38 Bilder/s).
+
 ## v2.9.1 – Knallige Waffen-Auren zurück, Stufe für Stufe stärker – auch auf dem iPhone (Alp 03.12.)
 
 - [x] +1 bis +3 waren auf dem iPhone unsichtbar (Safari kann den CSS-Schein in Grafiken nicht) – jetzt Leuchtrand, der überall funktioniert.
