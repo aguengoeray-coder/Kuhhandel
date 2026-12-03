@@ -1,7 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
-  { v: '2.9.1', date: '03.12.', items: ['⚔️ Knallige Waffen-Auren zurück – je höher die Stufe, desto wilder, jetzt auch auf dem iPhone', '🔥 +5 mit blauen Flammen an der Spitze, +6 golden mit Funken'] },
+  { v: '2.9.1', date: '03.12.', items: ['⚔️ Knallige Waffen-Auren zurück – je höher die Stufe, desto wilder, jetzt auch auf dem iPhone', '🔥 +5 mit blauen Flammen an der Spitze, +6 golden mit Funken', '👕 5 Outfit-Plätze, Effekte-Schalter oben'] },
   { v: '2.9.0', date: '03.12.', items: ['⚔️ Je höher die Stufe, desto krasser leuchtet deine Waffe – und alles läuft flüssig', '✨ Effekte mit einem Schalter in der Ausrüstung aus- und anschalten', '🖼️ Profilbild wählst du jetzt im Profil'] },
   { v: '2.8.0', date: '03.12.', items: ['🎩 Börsen-Berta erklärt dir, wie du der Beste wirst (wieder ansehen: ⚙️ Einstellungen)', '🪙 Alle starten bei 0 Dublonen – möge der Beste gewinnen!'] },
   { v: '2.7.0', date: '03.12.', items: ['🪙 Nur noch Dublonen: mehr pro Partie, Sieg +25 und ein 🧪 Glückstrank, erste Partie des Tages +25', '⚒️ Uppen nur mit Dublonen – der Trank schützt jetzt deine Stufe', '♻️ Alle Doppelten mit einem Knopf verwerten', '🎁 Neue Spieler bekommen ein Willkommenspaket'] },

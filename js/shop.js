@@ -112,9 +112,9 @@ export function renderShop(root, ctx) {
   saveSeen();
   const isNew = (id) => inventory.has(id) && !seen.has(id);
   const markSeen = (id) => { if (id && !seen.has(id)) { seen.add(id); saveSeen(); } };
-  // v0.94 Outfit-Speicher (3 Plätze, auf diesem Gerät)
+  // v0.94 Outfit-Speicher (v2.9.1: 5 Plätze, im Konto + Gerät)
   const PKEY = 'kh_outfits_' + ((ctx.me && ctx.me.id) || 'gast');
-  let presets = Array.isArray(ctx.presets) && ctx.presets.some(Boolean) ? ctx.presets.slice(0, 3) : (() => { try { const v = JSON.parse(localStorage.getItem(PKEY) || '[]'); return Array.isArray(v) ? v.slice(0, 3) : []; } catch { return []; } })();
+  let presets = Array.isArray(ctx.presets) && ctx.presets.some(Boolean) ? ctx.presets.slice(0, 5) : (() => { try { const v = JSON.parse(localStorage.getItem(PKEY) || '[]'); return Array.isArray(v) ? v.slice(0, 5) : []; } catch { return []; } })();
   let presetSel = 0;
   let infoId = null; // v0.96 zuletzt angetipptes Teil → Info-Kasten
   // v0.96 Chance pro Kiste: Seltenheits-Chance / Anzahl Teile dieser Seltenheit (Saison-Teile nur in ihrem Monat)
@@ -191,7 +191,7 @@ export function renderShop(root, ctx) {
     if (giftPick !== id) return '<button class="wd-gift" data-gift="' + esc(id) + '" title="Doppeltes verschenken" aria-label="Doppeltes verschenken">🎁</button>';
     const ps = (typeof ctx.friends === 'function' ? ctx.friends() : []) || [];
     return '<div class="wd-giftto"><small>🎁 Doppeltes verschenken – an wen?</small>' + (ps.length ? ps.map((f) => '<button data-giftto="' + esc(f.id) + '">' + esc(f.name) + '</button>').join('') : '<small>Noch keine Mitspieler gefunden.</small>') + '<button class="x" data-gift="">✕</button></div>'; };
-  const savePresets = () => { try { localStorage.setItem(PKEY, JSON.stringify(presets)); } catch { /* privat/gesperrt: nur für diese Sitzung */ } if (typeof ctx.savePresets === 'function') ctx.savePresets([0, 1, 2].map((k) => presets[k] || null)); };
+  const savePresets = () => { try { localStorage.setItem(PKEY, JSON.stringify(presets)); } catch { /* privat/gesperrt: nur für diese Sitzung */ } if (typeof ctx.savePresets === 'function') ctx.savePresets([0, 1, 2, 3, 4].map((k) => presets[k] || null)); }; // v2.9.1: 5 Plätze
   // v0.91 Kuh-Kiste + Garderobe
   let inventory = new Set(ctx.inventory || []);
   let outfit = { ...(ctx.outfit || {}) };
@@ -357,7 +357,7 @@ export function renderShop(root, ctx) {
   };
   const tryLocked = () => Object.values(draft).some((id) => id && BOX_ITEMS[id] && !inventory.has(id));
   const presetsHtml = () => '<div class="wd-presets" role="group" aria-label="Gespeicherte Outfits"><span>Outfits</span>' +
-    [0, 1, 2].map((k) => '<button class="' + (presetSel === k ? 'sel ' : '') + (presets[k] ? 'has' : '') + '" data-preset="' + k + '" title="' + (presets[k] ? 'Outfit ' + (k + 1) + ' anprobieren' : 'Aktuelles Outfit hier speichern') + '">' + (k + 1) + '</button></span>').join('') +
+    [0, 1, 2, 3, 4].map((k) => '<button class="' + (presetSel === k ? 'sel ' : '') + (presets[k] ? 'has' : '') + '" data-preset="' + k + '" title="' + (presets[k] ? 'Outfit ' + (k + 1) + ' anprobieren' : 'Aktuelles Outfit hier speichern') + '">' + (k + 1) + '</button></span>').join('') +
     '<button class="sv" data-savepreset title="Aktuelles Outfit auf Platz ' + (presetSel + 1) + ' speichern">💾</button></div>';
   // v2.5 Ausrüstung: Figur in ganzer Pracht links, Plätze, rechts die Liste des Platzes (nach Seltenheit), unten Info
   const fxOff = () => typeof document !== 'undefined' && document.documentElement.dataset.fx === 'aus'; // v2.9 Effekte-Schalter
@@ -395,7 +395,7 @@ export function renderShop(root, ctx) {
     const b = bookStat(); const got = new Set(typeof ctx.bookClaimed === 'function' ? ctx.bookClaimed() : []); const ready = BOOK.some(([l]) => b.pct >= l && !got.has(l));
     const title = bookOn ? '📖 Sammelbuch' : (SLOTS5.find((x) => x.id === slot) || {}).name;
     const changed = JSON.stringify(draft) !== JSON.stringify(outfit);
-    return '<div class="tv-aus"><div class="tv-stage pnl"><div class="tv-fig">' + previewFor(draft) + '</div><button class="tv-fxsw' + (fxOff() ? ' off' : '') + '" data-fxsw title="Effekte (Leuchten, Set-Effekte) an/aus – überall"><span class="sw"></span>✨ Effekte ' + (fxOff() ? 'aus' : 'an') + '</button><div class="tv-figname"><b>' + esc(avName(activeAvatar || 'noergler')) + '</b>' +
+    return '<div class="tv-aus"><div class="tv-stage pnl"><div class="tv-fig">' + previewFor(draft) + '</div><div class="tv-figname"><b>' + esc(avName(activeAvatar || 'noergler')) + '</b>' +
       (set ? '<small>✨ ' + esc(SET_FX[set].name) + '</small>' : fo.ding && plusMap[fo.ding] ? '<small>⚔️ +' + plusMap[fo.ding] + '</small>' : '') + '</div>' +
       (tryLocked() ? '<span class="tv-btn dim">🔒 Nur Anprobe</span>' : changed ? '<button class="tv-btn" data-saveoutfit ' + (busy ? 'disabled' : '') + '>Anziehen</button>' : '') + presetsHtml() + '</div>' +
       '<nav class="tv-slots pnl">' + SLOTS5.map(slotBtn).join('') + '</nav>' +
@@ -567,7 +567,7 @@ export function renderShop(root, ctx) {
     root.innerHTML =
       '<section class="shop-shell tav" aria-label="Shop">' +
         '<header class="tv-top"><nav class="tv-tabs" role="tablist">' + TABS.map(([k, i, l, dot]) => '<button role="tab" data-tab="' + k + '" class="tv-tab' + (tab === k ? ' on' : '') + '"><i>' + i + '</i><span class="tl">' + l + '</span>' + (dot ? '<b class="dot"></b>' : '') + '</button>').join('') + '</nav>' +
-        '<div class="tv-cur"><button class="tv-c" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<b>' + new Intl.NumberFormat('de-DE').format(balance) + '</b></button><span class="tv-c" title="Glückstränke">🧪<b>' + luck + '</b></span></div>' +
+        '<div class="tv-cur">' + (tab === 'garderobe' ? '<button class="tv-fxsw' + (fxOff() ? ' off' : '') + '" data-fxsw title="Effekte (Leuchten, Set-Effekte) an/aus – überall"><span class="sw"></span><span class="fxl">✨</span></button>' : '') + '<button class="tv-c" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<b>' + new Intl.NumberFormat('de-DE').format(balance) + '</b></button><span class="tv-c" title="Glückstränke">🧪<b>' + luck + '</b></span></div>' +
         '<button class="tv-x" data-close aria-label="Shop schließen">✕</button></header>' +
         (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+' + EARN.partie + '</b></li><li>🐄 Jedes Quartett <b>+' + EARN.quartett + '</b> (bis +' + EARN.quartett * EARN.quartettMax + ')</li><li>🥈 Platz 2 <b>+' + EARN.platz2 + '</b> (ab 3 Spielern)</li><li>🏆 Sieg <b>+' + EARN.sieg + '</b> und 🧪 1 Glückstrank</li><li>☀️ Erste Partie des Tages <b>+' + EARN.tag + '</b></li><li>📦 Doppelte aus der Kiste & ♻️ Verwerten</li></ul><b>🧪 Glückstränke</b><ul><li>🏆 Jeder Sieg · 🔥 7 Tage Kisten-Serie · ♻️ mit Glück beim Verwerten</li><li>🛒 Kaufen für ' + LUCK_PRICE + ' ' + DUB + '</li><li>⚒️ Beim Uppen: +' + ENH.luck + ' % und die Stufe bleibt sicher</li></ul></div>' : '') +
         (notice ? '<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>' : '') +

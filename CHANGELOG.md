@@ -6,6 +6,8 @@
 - [x] Die bewegten, knalligen Auren sind zurück – aber gestaffelt: +1 schmal und ruhig, jede Stufe breiter und wilder, ab +3 mit heißem Kern.
 - [x] +5: blaue Flammen sitzen an der Spitze der Waffe (für jede Waffe gemessen) + Bodenlicht. +6 golden mit aufsteigenden Funken statt Kreisen/Strahlen; +4 funkelt statt Kreisbahn; Abzeichen +6 golden.
 - [x] Gemessen: +1–+3 60 Bilder/s, +5/+6 ~44 (vorher 39). Wem es ruckelt: „✨ Effekte aus“ in der Ausrüstung.
+- [x] Schalter „✨ Effekte“ sitzt jetzt oben in der Kopfleiste (überdeckt die Figur nicht mehr).
+- [x] 5 statt 3 Outfit-Plätze (SQL `supabase/v2.9.1-outfits5.sql`).
 
 ## v2.9.0 – Waffen-Leuchten Stufe für Stufe, flüssig; Effekte-Schalter (Alp 03.12.)
 
