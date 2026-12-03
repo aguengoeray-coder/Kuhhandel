@@ -1389,7 +1389,7 @@ export function renderGame(root, ctx) {
       aucBanner = isSp ? `Zahle ${karten(pm.count)} an ${esc(nameOf(pm.payee))}` : `Zahle ${pm.amount} an ${esc(nameOf(pm.payee))}`;
       const kN = Math.max(local.sel.length, isSp ? pm.count : 0); // viele Scheine: enger fächern statt zweite Reihe
       aucCenter = payRow(`<div class="kasse side ${entered ? 'pop' : ''}">
-          <div class="khead">Zahle ${isSp ? karten(pm.count) : pm.amount} → ${avatar(v.players[idxOf(pm.payee)], idxOf(pm.payee))}<b>${esc(nameOf(pm.payee))}</b></div>
+          <div class="khead">${isSp ? karten(pm.count) : pm.amount} → ${avatar(v.players[idxOf(pm.payee)], idxOf(pm.payee))}<b>${esc(nameOf(pm.payee))}</b></div>
           <div class="kslots ${kN > 4 ? 'many' : ''} ${kN > 6 ? 'lots' : ''}" style="--ov:${kN > 4 ? Math.max(7, Math.ceil((kN * (kN > 6 ? 24 : 32) - 160) / (kN - 1))) : 0}px">${chosenCards(me.money, local.sel, isSp ? Math.max(pm.count, 1) : 3, local.justAdded)}</div>
           <div class="kline"><span>${isSp ? `${karten(n)} von ${pm.count}` : `${karten(n)} · ${selSum}`}</span><b class="paystatus ${cls}">${status}</b></div>
         </div>`);
@@ -2604,16 +2604,19 @@ export function renderGame(root, ctx) {
           const cw = e.winner === e.challenger;
           // Aufdecken wie am Tisch: beide Stapel werden Schein für Schein umgedreht, dann steht der Gewinner fest
           // (Unbeteiligte sehen nur die Rückseiten – Beträge bleiben verdeckt)
-          const stack = (cards, total) => {
+          const stack = (cards, total, allOpen) => {
             const list = Array.isArray(cards) ? [...cards].sort((x, y) => y - x) : Array.from({ length: cards || 0 }, () => null);
-            const openN = Math.floor((Date.now() - local.res.at - 400) / 160) + 1; // Karte k ist nach 250 + k·160 + 150 ms offen
+            const openN = allOpen ? list.length : Math.floor((Date.now() - local.res.at - 400) / 160) + 1; // Karte k ist nach 250 + k·160 + 150 ms offen
             if (openN < list.length) wakeLocal(local.res.at + 400 + list.length * 160 + 20);
             return `<div class="ecr-cards">${list.map((m, k) => `<span class="ecr-c ${m == null ? 'back' : k < openN ? 'open' : ''}" style="--k:${k};--m:${m == null ? '#ccc' : MONEY_COLORS[m] || '#eee'}">${m == null ? '' : m}</span>`).join('') || '<em>–</em>'}</div>`
               + (total != null ? `<b class="ecr-sum du-sum">${total}</b>` : `<b class="ecr-sum du-sum small">${karten(list.length)}</b>`);
           };
           // Differenz sehen alle (auch Zuschauer) – groß in der Mitte unter dem Tier
           const diffBox = `<span class="du-diff ecr-after ${e.diff === 0 ? 'tie' : ''}"><small>effektiv bezahlt</small><b>${e.diff}</b></span>`; // v0.89 (Alp): effektiv bezahlt = Differenz, sehen alle
-          duel = `<div class="du-row swap">${duSide(e.challenger, verb(e.challenger, 'forderst heraus', 'fordert heraus'), `<div class="du-pile">${stack(e.offer, amts ? e.offerSum : null)}</div>`, cw, 'sl')}${mid(`<span class="du-vs">VS</span>${diffBox}`)}${duSide(e.target, 'Gegenangebot', `<div class="du-pile">${stack(e.counter, amts ? e.counterSum : null)}</div>`, !cw, 'sr')}</div>`;
+          // v2.6.3 (Alp): erst zeigt jede Seite ihr Gebot, dann – Gebote werden immer getauscht – was sie bekommt (Text wechselt mit, kein Verrutschen)
+          const swapSide = (id, role, give, giveSum, get, getSum, win, side) => duSide(id, `<span class="du-rl give">${role}</span><span class="du-rl get">${verb(id, 'bekommst', 'bekommt')}</span>`,
+            `<div class="du-swap"><div class="du-pile give">${stack(give, amts ? giveSum : null)}</div><div class="du-pile get">${stack(get, amts ? getSum : null, true)}</div></div>`, win, side);
+          duel = `<div class="du-row swap">${swapSide(e.challenger, verb(e.challenger, 'forderst heraus', 'fordert heraus'), e.offer, e.offerSum, e.counter, e.counterSum, cw, 'sl')}${mid(`<span class="du-vs">VS</span>${diffBox}`)}${swapSide(e.target, 'Gegenangebot', e.counter, e.counterSum, e.offer, e.offerSum, !cw, 'sr')}</div>`;
           const pills = e.diff === 0 ? [`Gleichstand – ${nm(e.challenger)} ${verb(e.challenger, 'gewinnst', 'gewinnt')}`] : [];
           if (amts && (e.challenger === meId || e.target === meId)) {
             const other = e.challenger === meId ? e.target : e.challenger;
