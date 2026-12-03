@@ -707,3 +707,14 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tav .tvs-glow,.tav .tvs-sparks,.tav .tvs-shards,.tav .tvs-hammer,.tav .tvs-anvil{pointer-events:none}
 .tav .tvs-stage .tv-btn{position:relative;z-index:5}
 .tav .tvs-glow{z-index:0}
+/* v2.6.4 Sammelbuch im Taverne-Stil, Kisten-Serie */
+.tav .bk{gap:var(--tv-g)}
+.tav .bk-top{color:#ffd76a}.tav .bk-bar{background:#0006;border:1px solid var(--tv-line2)}.tav .bk-bar i{background:linear-gradient(90deg,#d9971e,#ffd76a)}
+.tav .bk-lv{background:linear-gradient(180deg,#3a2617,#2a1a10);border:2px solid var(--tv-line2);color:var(--tv-txt)}
+.tav .bk-lv.ready{border-color:#ffd76a;box-shadow:0 0 12px #ffd76a77}
+.tav .bk-lv button{font:700 calc(var(--tv-fs)*.85)/1 Fredoka,sans-serif;border-radius:8px;padding:5px 10px;background:linear-gradient(180deg,#ffd76a,#d9971e);color:#2a1606;border:1.5px solid #ffe9a6}
+.tav .bk-h{margin:4px 0 0;font:700 var(--tv-fs)/1.2 Fredoka,sans-serif}.tav .bk-h small{color:var(--tv-sub);font-weight:500}
+.tav .bk-grid{margin-bottom:2px}
+.tav .tv-streak{margin-top:auto;display:flex;flex-direction:column;gap:5px;padding-top:var(--tv-g);border-top:1px solid var(--tv-line2)}
+.tav .tv-bar.st i{background:linear-gradient(90deg,#ff7a1f,#ffd23f)}
+.tav .tv-cell.locked .it-design{filter:grayscale(1) brightness(.4)}

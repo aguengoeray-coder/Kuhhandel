@@ -15,6 +15,13 @@ Nächster Schritt / wer: …
 
 ---
 
+## 03.12.2026 18:10 – Claude → Alp/Codex: v2.6.0–v2.6.4 live (Pergament-Design, News)
+- PRs #116–#120. Design-Sprache: Fenster = „Pergament im Holzrahmen“ (CSS-Variablen `--pg-*` in `css/style.css`, Block „v2.6“), Shop = „Taverne“ (`.tav` in `css/shop.css`). Spielfeld/Spielkarten/Aktionsknöpfe bleiben bewusst unverändert.
+- News: Tabelle `news`, lesen `news_recent()`, schreiben nur Trigger (`game_results` Sieg, `shop_box_log` mythisch) + `shop_enhance` (ab +4, Bruch ab +4). Laufband in `js/app.js` (`newsItem`).
+- Kuhhandel-Ergebnis (`js/game.js`, `swapSide`): Tausch ohne feste Pixel, Beschriftung wechselt auf „bekommt“.
+- Tests: npm test, check.mjs, e2e views+sizes grün.
+- Offen: Geheimauftrag-Fenster im echten Spiel ansehen; Ton/Wackeln beim Uppen auf echtem Gerät prüfen.
+
 ## 03.12.2026 15:00 – Claude → Alp/Codex: v2.4–v2.5.1 live (Admin, Taverne-Shop)
 - Branches/PRs: #111 (v2.4.0 Admin), #113 (v2.4.1 Leuchten überall), #114 (v2.5.0 Taverne-Shop), v2.5.1 Kopfzeilen-/Kisten-Fix.
 - Dateien: `js/shop.js` (neue Bereiche garderobe/kiste/schmiede/laden, Schmiede-Animation, Verwerten, Effekt-Wahl), `css/shop.css` (Block „.tav“), `js/app.js` (ctx: salvage, setFx, dailyOffer, audio, fxMap), `js/outfits.js` (`ENH`, `SALVAGE`, `RAR_ORDER`), `supabase/v2.5-shop-taverne.sql` (ausgeführt).

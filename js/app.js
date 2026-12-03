@@ -19,7 +19,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.6.3';
+export const APP_VERSION = '2.6.4';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1367,7 +1367,7 @@ async function loadShop(force = false) {
     Object.assign(shopMe, { inventory: new Set(invL.map(([id]) => id)), invCount: Object.fromEntries(invL.map(([id, n]) => [id, Number(n) || 1])), outfit: params.get('wear') ? Object.fromEntries(params.get('wear').split(',').map((x) => [x.split(':')[0], x])) : {}, boxState: { since_legend: 21, since_epic: 3 } }); // v2.4.1 Screenshot: ?wear=ding:donnerhammer
     Object.assign(shopMe, { state: 'ok', balance: params.get('dub') ? Number(params.get('dub')) : 105, active: av, owned: new Set([av, 'noergler', 'boersen-gauner', 'spruch-nico', 'spruch-gute-ideen', ...(params.get('eigen') ? ['spruch-eigener'] : [])]), freeLeft: params.get('free') === '0' ? 0 : 2, custom: params.get('eigen') || '' });
     if (params.get('freebox')) shopMe.freeBoxes = Number(params.get('freebox')); // Screenshot: 5× öffnen
-    Object.assign(shopMe, { staub: Number(params.get('staub') ?? 60), luck: Number(params.get('luck') ?? 1), plus: params.get('plus') ? { 'ding:donnerhammer': Number(params.get('plus')) } : {}, fx: {} }); // v2.3 Schmiede
+    Object.assign(shopMe, { staub: Number(params.get('staub') ?? 60), luck: Number(params.get('luck') ?? 1), plus: params.get('plus') ? { 'ding:donnerhammer': Number(params.get('plus')) } : {}, fx: {}, streak: Number(params.get('streak') ?? 3) }); // v2.3 Schmiede
     if (params.get('eigen')) { customSayings.set(me.id, params.get('eigen')); customSayings.set('u2', 'Nico, schrei nicht!'); }
     shopAvatars.set(me.id, av);
     return;
@@ -1475,7 +1475,7 @@ async function openShop(startTab, only) {
       for (const p of data.parts || [data.item]) { inv.add(p); cnt[p] = (cnt[p] || 0) + 1; }
       return data;
     },
-    boxStatus: () => ({ daily: shopMe.daily !== false, free: shopMe.freeBoxes || 0 }),
+    boxStatus: () => ({ daily: shopMe.daily !== false, free: shopMe.freeBoxes || 0, streak: shopMe.streak || 0 }),
     // v1.0 Schmiede: 2 Gegenstände gleicher Seltenheit → 1 der nächsten
     // v1.7 Sammelbuch + Doppeltes verschenken
     bookClaimed: () => shopMe.bookClaimed || [],
