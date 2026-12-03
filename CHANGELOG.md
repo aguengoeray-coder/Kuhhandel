@@ -4,7 +4,9 @@
 
 - [x] Kopfzeile: Dublonen werden nicht mehr vom Laden-Reiter verdeckt (auf dem Handy zeigt nur der aktive Reiter Text).
 - [x] Kuh-Kiste: Ergebnis passt komplett in die Mitte, „Nochmal · 40“ ist ganz zu sehen; „Schmiedestaub“ heißt jetzt Essenz.
-- [x] Rand um den Shop in Holzfarbe statt Lila.
+- [x] Shop im Vollbild bis an den Rand (kein lila Rand mehr).
+- [x] Schmiede: „Weiter“ nach dem Uppen reagiert wieder (ein Leuchten lag darüber), Waffe nur noch einmal zu sehen, Animation ruckelt weniger.
+- [x] „Verstärken“ heißt jetzt **Uppen**.
 
 ## v2.5.0 – Neuer Shop „Taverne“ (Alp 03.12.)
 

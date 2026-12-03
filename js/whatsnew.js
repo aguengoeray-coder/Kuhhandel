@@ -1,7 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
-  { v: '2.5.1', date: '03.12.', items: ['🍺 Shop: Dublonen und „Nochmal öffnen“ sind nicht mehr verdeckt'] },
+  { v: '2.5.1', date: '03.12.', items: ['🍺 Shop im Vollbild, nichts mehr verdeckt', '⚒️ Uppen: „Weiter“ geht wieder, kein Ruckeln mehr'] },
   { v: '2.5.0', date: '03.12.', items: ['🍺 Neuer Shop im Taverne-Stil: Ausrüstung, Kuh-Kiste, Schmiede und Laden', '⚒️ Schmiede mit Hammer, Funken und Ton – aber Vorsicht: ohne Trank kann deine Waffe brechen!', '♻️ Doppelte Teile verwerten → Essenz und mit Glück ein Glückstrank', '⭐ Jeden Tag ein Set im Angebot'] },
   { v: '2.4.1', date: '03.12.', items: ['⚡ Deine leuchtende Waffe siehst du jetzt auch auf der Startseite und im Profil'] },
   { v: '2.4.0', date: '02.12.', items: ['⏸ Admins können ein laufendes Spiel pausieren – die Zeit läuft danach genau dort weiter'] },
