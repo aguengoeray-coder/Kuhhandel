@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.6.3 – Kuhhandel-Ergebnis und Bezahlen sauber dargestellt (Alp 03.12.)
+
+- [x] Kuhhandel-Ergebnis: Beim Tausch wechselt jetzt auch der Text („fordert heraus“/„Gegenangebot“ → „bekommt“); die Scheine verrutschen nicht mehr (vorher feste Pixel, auf dem iPad daneben).
+- [x] „Effektiv bezahlt“ mittig.
+- [x] Bezahlen mit vielen Scheinen (Spezialkarte bis 10): zwei saubere Reihen statt übereinander geschoben, ab 5 Scheinen nichts mehr verdeckt; Überschrift nicht mehr abgeschnitten.
+
 ## v2.6.2 – Pergament auch am Spieltisch (Alp 03.12.)
 
 - [x] Menü ☰, 💬-Fenster (Emojis/Sprüche/Aktionen/Karten), Ergebnis-Fenster (Versteigerung, Kuhhandel, Spezialkarte), „Kann nicht zahlen“ und Geheimauftrag im Pergament-Look mit Goldkante.

@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.6.3', date: '03.12.', items: ['🐄 Kuhhandel-Ergebnis: Scheine und Text passen jetzt beim Tausch zusammen', '💵 Viele Scheine bezahlen: zwei saubere Reihen'] },
   { v: '2.6.2', date: '03.12.', items: ['📜 Auch die Fenster am Spieltisch im Pergament-Look: Menü, 💬, Ergebnisse'] },
   { v: '2.6.1', date: '03.12.', items: ['📜 Pergament-Look jetzt auch beim Anmelden, im Warteraum und auf dem Siegerpodest'] },
   { v: '2.6.0', date: '03.12.', items: ['📜 Alle Fenster im neuen Pergament-Look', '🎨 Aussehen direkt unten auf der Startseite', '📰 News oben im Laufband: wer hat auf +4, +5, +6 geuppt, wer hat gewonnen'] },
