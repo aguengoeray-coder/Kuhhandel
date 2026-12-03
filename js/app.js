@@ -1424,6 +1424,7 @@ async function openShop(startTab, only) {
     inventory: shopMe.inventory || [], outfit: shopMe.outfit || {}, boxState: shopMe.boxState, tab: startTab || params.get('shoptab') || undefined, slot: params.get('shopslot') || undefined, only: only || undefined, invCount: shopMe.invCount || {}, presets: shopMe.presets || null,
     staub: shopMe.staub || 0, luck: shopMe.luck || 0, plusMap: shopMe.plus || {}, fxMap: shopMe.fx || {},
     audio: () => (soundLevel() === 'off' ? null : audio()), // v2.5 Schmiede-Töne
+    toggleFx() { theme = { ...theme, fx: theme.fx === 'aus' ? '' : 'aus' }; saveTheme(store, theme); applyTheme(theme); }, // v2.9 Effekte-Schalter in der Ausrüstung
     async dailyOffer() { if (DEMO) { const ks = Object.keys(BOX_SETS).filter((k) => setPrice(k, new Set()) && !BOX_ITEMS[boxSetParts(k)[0]]?.month); return { set: params.get('offer') || ks[new Date().getDate() % ks.length], pct: 30 }; }
       const r = await sb.rpc('shop_daily_offer'); return r.error ? null : r.data; },
     async salvage(id) { let d; const R = SALVAGE.dub;
@@ -2321,10 +2322,10 @@ function profileBody() {
   const ownedSay = SHOP_SAYINGS.filter((x) => shopMe.owned.has(x.id));
   const ownedEmo = SHOP_EMOTES.filter((x) => shopMe.owned.has(x.id) || ui.isAdmin);
   const custom = shopMe.owned.has(SHOP_CUSTOM.id) ? (shopMe.custom || '(noch kein Text)') : null;
-  const tabs = [['figur', '🧍 Figur'], ['sachen', '💬 Sprüche & Emotes'], ['konto', '🔑 Konto']];
+  const tabs = [['figur', '🖼️ Profilbild'], ['sachen', '💬 Sprüche & Emotes'], ['konto', '🔑 Konto']];
   let main = '';
   if (tab === 'figur') {
-    main = `<h3 class="ph">Meine Figuren <small>${ownedAv.length} gekauft</small></h3>
+    main = `<h3 class="ph">Profilbild &amp; Grundtier <small>${ownedAv.length} gekauft · antippen zum Wählen</small></h3>
       ${ownedAv.length ? `<div class="pf-avs">${ownedAv.map((a) => `<button type="button" class="pf-av ${a.id === active ? 'on' : ''}" data-m="pfAv" data-v="${esc(a.id)}" aria-pressed="${a.id === active}"><span class="pf-avart">${shopAvatarFull(a.id)}</span><b>${esc(a.name)}</b>${a.id === active ? '<em>✓ trägst du</em>' : ''}</button>`).join('')}</div>` : '<p class="mtext">Noch keine – im Shop gibt es 14 Figuren.</p>'}
       <h3 class="ph">Gratis-Tiere ${active ? '<small>antippen = Shop-Figur ablegen</small>' : ''}</h3>
       <div class="pick-animals">${ANIMALS.map((a) => `<button type="button" class="pa ${!active && pr.animal === a.id ? 'on' : ''}" data-m="animal" data-v="${a.id}" aria-label="${a.name}" style="--bg:${esc(pr.color || '#7FA88A')}">${art(a.id)}</button>`).join('')}</div>

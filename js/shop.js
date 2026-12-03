@@ -196,7 +196,7 @@ export function renderShop(root, ctx) {
   let inventory = new Set(ctx.inventory || []);
   let outfit = { ...(ctx.outfit || {}) };
   let draft = { ...outfit };
-  let slot = ctx.slot || 'ding'; // v2.5: Ausrüstung startet bei der Waffe
+  let slot = ctx.slot && ctx.slot !== 'figur' ? ctx.slot : 'ding'; // v2.5: Ausrüstung startet bei der Waffe (v2.9: kein Platz „Figur“ mehr)
   let kView = 'box'; // v2.1.2: Kiste-Reiter zeigt die Kiste oder das Sammelbuch
   if (slot === 'book') { slot = 'ding'; tab = 'garderobe'; bookOn = true; }
   let avFilter = 'alle'; // v2.1.2 Avatare: alle | offen | meine
@@ -360,7 +360,9 @@ export function renderShop(root, ctx) {
     [0, 1, 2].map((k) => '<button class="' + (presetSel === k ? 'sel ' : '') + (presets[k] ? 'has' : '') + '" data-preset="' + k + '" title="' + (presets[k] ? 'Outfit ' + (k + 1) + ' anprobieren' : 'Aktuelles Outfit hier speichern') + '">' + (k + 1) + '</button></span>').join('') +
     '<button class="sv" data-savepreset title="Aktuelles Outfit auf Platz ' + (presetSel + 1) + ' speichern">💾</button></div>';
   // v2.5 Ausrüstung: Figur in ganzer Pracht links, Plätze, rechts die Liste des Platzes (nach Seltenheit), unten Info
-  const SLOTS5 = [{ id: 'figur', name: 'Figur', icon: '🐮' }, ...SLOTS.map((x) => x.id === 'ding' ? { ...x, name: 'Waffe' } : x), { id: 'sets', name: 'Sets', icon: '🛡️' }];
+  const fxOff = () => typeof document !== 'undefined' && document.documentElement.dataset.fx === 'aus'; // v2.9 Effekte-Schalter
+  // v2.9 (Alp): Platz „Figur“ gestrichen – Grundtier/Profilbild wählt man im Profil
+  const SLOTS5 = [...SLOTS.map((x) => x.id === 'ding' ? { ...x, name: 'Waffe' } : x), { id: 'sets', name: 'Sets', icon: '🛡️' }];
   const sortItems = (ids) => ids.sort((a, b) => (RAR_ORDER[rarOf(b)] || 0) - (RAR_ORDER[rarOf(a)] || 0) || (plusMap[b] || 0) - (plusMap[a] || 0) || isNew(b) - isNew(a));
   const tvCell = (id, opts = {}) => { const p = String(id).startsWith('ding:') ? plusMap[id] || 0 : 0; const n = cntOf(id); // v2.7 Kleidung nie mit +
     return '<button class="tv-cell r-' + rarOf(id) + (opts.on ? ' on' : '') + (opts.lock ? ' locked' : '') + '" ' + (opts.attr || 'data-part="' + esc(id) + '"') + ' title="' + esc(itemInfo(id) ? itemInfo(id).name : partName(id, avName)) + '">' + itemThumb(id) +
@@ -393,7 +395,7 @@ export function renderShop(root, ctx) {
     const b = bookStat(); const got = new Set(typeof ctx.bookClaimed === 'function' ? ctx.bookClaimed() : []); const ready = BOOK.some(([l]) => b.pct >= l && !got.has(l));
     const title = bookOn ? '📖 Sammelbuch' : (SLOTS5.find((x) => x.id === slot) || {}).name;
     const changed = JSON.stringify(draft) !== JSON.stringify(outfit);
-    return '<div class="tv-aus"><div class="tv-stage pnl"><div class="tv-fig">' + previewFor(draft) + '</div><div class="tv-figname"><b>' + esc(avName(activeAvatar || 'noergler')) + '</b>' +
+    return '<div class="tv-aus"><div class="tv-stage pnl"><div class="tv-fig">' + previewFor(draft) + '</div><button class="tv-fxsw' + (fxOff() ? ' off' : '') + '" data-fxsw title="Effekte (Leuchten, Set-Effekte) an/aus – überall"><span class="sw"></span>✨ Effekte ' + (fxOff() ? 'aus' : 'an') + '</button><div class="tv-figname"><b>' + esc(avName(activeAvatar || 'noergler')) + '</b>' +
       (set ? '<small>✨ ' + esc(SET_FX[set].name) + '</small>' : fo.ding && plusMap[fo.ding] ? '<small>⚔️ +' + plusMap[fo.ding] + '</small>' : '') + '</div>' +
       (tryLocked() ? '<span class="tv-btn dim">🔒 Nur Anprobe</span>' : changed ? '<button class="tv-btn" data-saveoutfit ' + (busy ? 'disabled' : '') + '>Anziehen</button>' : '') + presetsHtml() + '</div>' +
       '<nav class="tv-slots pnl">' + SLOTS5.map(slotBtn).join('') + '</nav>' +
@@ -579,6 +581,7 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('.thumb-fig.slot-ding svg').forEach((svg) => { try { const g = svg.querySelector('.sa-ding'); const b = g && g.getBBox(); if (!b || !b.width) return; const m = Math.max(b.width, b.height) * 0.12 + 3; const w = Math.max(b.width, b.height * 0.75) + 2 * m; const h = Math.max(b.height, b.width / 1.1) + 2 * m; svg.setAttribute('viewBox', [b.x + b.width / 2 - w / 2, b.y + b.height / 2 - h / 2, w, h].map((x) => x.toFixed(1)).join(' ')); } catch { /* ohne Layout (Test) egal */ } });
     root.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.tab; if (LADEN.includes(t)) { lsub = t; tab = 'laden'; } else tab = t; notice = ''; fxPick = false; render(); }));
     root.querySelectorAll('[data-lsub]').forEach((b) => b.addEventListener('click', () => { lsub = b.dataset.lsub; tryOn = null; render(); }));
+    root.querySelector('[data-fxsw]')?.addEventListener('click', () => { if (typeof ctx.toggleFx === 'function') ctx.toggleFx(); render(); });
     root.querySelectorAll('[data-ladengo]').forEach((b) => b.addEventListener('click', () => { tab = 'laden'; lsub = b.dataset.ladengo; render(); }));
     root.querySelectorAll('[data-ladensel]').forEach((b) => b.addEventListener('click', () => { ladenSel = ladenSel === b.dataset.ladensel ? null : b.dataset.ladensel; render(); }));
     root.querySelectorAll('[data-fmode]').forEach((b) => b.addEventListener('click', () => { fmode = b.dataset.fmode; forge = fmode === 'merge' ? [] : null; render(); }));
