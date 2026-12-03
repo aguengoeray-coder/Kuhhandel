@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.6.2 – Pergament auch am Spieltisch (Alp 03.12.)
+
+- [x] Menü ☰, 💬-Fenster (Emojis/Sprüche/Aktionen/Karten), Ergebnis-Fenster (Versteigerung, Kuhhandel, Spezialkarte), „Kann nicht zahlen“ und Geheimauftrag im Pergament-Look mit Goldkante.
+- [x] Farbiger Rand bleibt, wo er etwas bedeutet (grün = gewonnen, rot = kann nicht zahlen). Das Spielfeld bleibt dein gewähltes Design.
+
 ## v2.6.1 – Pergament auch beim Anmelden, im Warteraum und am Spielende (Alp 03.12.)
 
 - [x] Anmelden/Konto erstellen im Pergament-Rahmen, Reiter in Holz.

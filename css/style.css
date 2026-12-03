@@ -5182,3 +5182,16 @@ html.in-stage body::before, html.has-design body::before { content: ""; position
 .room-settings.v2 .rs-step button{background:#fff8e6;border-color:var(--pg-wood);color:var(--pg-ink)}
 .room-settings .rs-sl,.room-settings .rs-sl *{color:var(--pg-ink)}
 .prow4{background:radial-gradient(ellipse at 30% 15%,var(--pg-1),var(--pg-2))!important;color:var(--pg-ink);box-shadow:0 0 0 2px var(--pg-wood)}
+
+/* v2.6.2 Pergament Schritt 3: Fenster am Spieltisch (Spielfeld bleibt das gewählte Design) */
+.menu,.reactpick,.reactpick.v3,.misspop{background:radial-gradient(ellipse at 30% 15%,var(--pg-1),var(--pg-2))!important;border:4px solid var(--pg-wood)!important;box-shadow:0 0 0 2px var(--pg-gold),0 10px 26px #000a!important;color:var(--pg-ink)}
+.evcard{background:radial-gradient(ellipse at 30% 15%,var(--pg-1),var(--pg-2))!important;color:var(--pg-ink);box-shadow:0 0 0 2px var(--pg-gold),0 12px 30px #000a!important}
+.evcard:not(.good):not(.bad):not(.warn){border-color:var(--pg-wood)!important}
+.reactpick.v3 .rp-tab{background:#fff8e6;color:var(--pg-sub);border:1.5px solid var(--pg-line)}
+.reactpick.v3 .rp-tab.on{background:var(--pg-wood);color:#ffe7a8;border-color:var(--pg-gold)}
+.reactpick .rphead,.reactpick .rphead span{color:var(--pg-ink)}
+.reactpick .rphead button{background:var(--pg-wood);color:#ffe7a8;border:2px solid var(--pg-gold);border-radius:50%}
+.reactpick button:not(.rp-tab):not([data-a="reactClose"]){border-color:var(--pg-line)}
+.reactpick .rp-says{background:#fff8e6;border-color:var(--pg-line);color:var(--pg-ink)}
+.reactpick.v3 .rphead button{background:var(--pg-wood)!important;color:#ffe7a8!important;border:2px solid var(--pg-gold)!important}
+.cantpop{background:radial-gradient(ellipse at 30% 15%,var(--pg-1),var(--pg-2))!important;color:var(--pg-ink);box-shadow:0 0 0 2px var(--pg-gold),0 12px 30px #000a!important}
