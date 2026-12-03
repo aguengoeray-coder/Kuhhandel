@@ -49,6 +49,7 @@ Besitzer: Alp. Mitentwickler: Nico. Sprache im Spiel und in Absprachen: **Deutsc
 | `js/outfits.js` | v0.91 Outfits (Kopf/Brust/Beine/Gegenstand), Kuh-Kiste-Katalog (`BOX_ITEMS` = `shop_box_pool` in `supabase/v0.91-kuhkiste.sql`, Test prüft), Set-Effekte |
 | `js/quartets.js` | Quartett-Show: eigene Szene je Tier für alle (`quartetShow`, `QSHOW_MS`); Rattenkönig-Show + Rattenmütze (`ratKingShow`, `ratHat`) |
 | `js/modes.js` | Startbildschirm: Spielmodus-Kacheln (Klassisch, Turbo, Börsen-Chaos, Beitreten) mit eigenen Bildern |
+| `js/tutorial.js` | v2.8 Tutorial „Wie werde ich der Beste?“ mit Börsen-Berta (`tutorialBody`, `TUT_STEPS`) – nur Belohnungen/Schmiede/Ranglisten, keine Spielregeln |
 | `js/whatsnew.js` | „Was ist neu?“ für Spieler – oberster Eintrag = `APP_VERSION` (Check prüft das) |
 | `e2e/` | Browser-Tests (Playwright): alle Ansichten × 2 Größen (iPhone Pro 852×393, iPad 1180×820 – gespielt wird nur darauf), einheitliche Größen, 4 Partien |
 | `scripts/check.mjs` | Syntax, Versionen, „Was ist neu“, AGENTS = CLAUDE |

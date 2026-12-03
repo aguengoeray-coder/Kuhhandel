@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.8.0 – Tutorial mit Börsen-Berta (Alp 03.12.)
+
+- [x] Beim nächsten Öffnen erklärt Börsen-Berta in 8 Pergament-Karten: Dublonen verdienen, Kuh-Kiste, Schmiede und +6, Glückstrank, Prestige, Bestenliste/Statistik. (Kein Spielregel-Teil.)
+- [x] Einmal je Konto und Gerät; jederzeit wieder unter ⚙️ Einstellungen → „Tutorial: Wie werde ich der Beste?“.
+- [x] Dublonen aller Spieler einmal auf 0 gesetzt (Start der neuen Wirtschaft, Sicherung in `shop_wallets_backup_v27`, SQL `supabase/v2.7.1-dublonen-reset.sql`).
+
 ## v2.7.0 – Neue Wirtschaft: nur noch Dublonen + Glückstränke (Alp 03.12.)
 
 - [x] Essenz ist weg – Uppen kostet nur noch Dublonen (10 / 20 / 40 / 60 / 100 / 150 je Versuch).
