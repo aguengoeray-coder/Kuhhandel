@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.6.0 – Pergament-Fenster + News-Laufband (Alp 03.12.)
+
+- [x] Neue Design-Sprache „Pergament im Holzrahmen“ für alle Fenster der Startseite: Einstellungen, Aussehen, Bestenliste, Statistik, Kasse, Regeln, Profil, Was ist neu, Admin …
+- [x] Leiste unten in Holz und Gold, **🎨 Aussehen** als eigener Knopf.
+- [x] **News im Laufband** oben: Uppen auf +4/+5/+6, zerbrochene Waffen ab +4, geschmiedete mythische Waffen, Spielsieger mit Punkten (letzte 7 Tage).
+- [x] SQL `supabase/v2.6-news.sql`.
+
 ## v2.5.1 – Taverne-Shop: nichts mehr verdeckt (Alp 03.12.)
 
 - [x] Kopfzeile: Dublonen werden nicht mehr vom Laden-Reiter verdeckt (auf dem Handy zeigt nur der aktive Reiter Text).
