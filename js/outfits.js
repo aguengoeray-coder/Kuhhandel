@@ -459,7 +459,7 @@ const WB = (x, y, s, cls, f, st = 'none') => `<path class="wb ${cls}" transform=
 const WD = (x, y, r, cls, f) => `<circle class="wd ${cls}" cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
 const WFL = (x, y, s, cls, a, b) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="wfl ${cls}" d="M0 0C-7 -8 -3 -15 0 -24C5 -15 7 -8 0 0z" fill="${a}"/><path class="wfl ${cls}" d="M0 0C-3 -5 -1 -9 0 -13C2 -9 3 -5 0 0z" fill="${b}"/></g>`;
 export function weaponFx(level) {
-  const L = Number(level) || 0; if (L < 1) return '';
+  const L = Number(level) || 0; if (L < 4) return ''; // v2.9 (Alp, Variante C): +1–+3 nur ruhiger Schein, Partikel erst ab +4
   const cx = 92, cy = 122; let body = '';
   if (L === 1) body = [[70, 96], [116, 132], [96, 78], [84, 150], [120, 100]].map(([x, y], k) => WD(x, y, k % 2 ? 1.4 : 2, 'spk s' + (k % 3), '#FFF6A8')).join('');
   else if (L === 2) body = [[72, 84], [112, 98], [118, 140], [68, 128], [92, 70], [100, 160]].map(([x, y], k) => `<path class="wd ice t${k % 3}" transform="translate(${x} ${y}) scale(${k % 2 ? 1.1 : 1.6})" d="M0 -6L3 0L0 6L-3 0z" fill="#CFF3FF" stroke="#fff" stroke-width=".6"/>`).join('');
@@ -477,16 +477,18 @@ const AURA = {
   3: { c: '#FF5A1F', core: '#FFD23F', r: 3, sc: 8, f: .035, dur: .7, glow: '#FF7A1F' },
   4: { c: '#E040FB', core: '#7DF9FF', r: 3.2, sc: 9, f: .06, dur: .5, glow: '#B57BFF' },
   5: { c: '#2E7BFF', core: '#CFE6FF', r: 3.4, sc: 11, f: .045, dur: .4, glow: '#3B82F6' },
-  6: { c: '#0B0B14', core: '#FFFFFF', r: 3.4, sc: 10, f: .07, dur: .3, glow: '#FFFFFF' },
+  6: { c: '#FFF6D0', core: '#FFFFFF', r: 3.6, sc: 10, f: .07, dur: .3, glow: '#FFE9A0' }, // v2.9: hell statt schwarz
 };
 const wfilter = (id, col, r, sc, f, dur, seeds, blur) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="ring"/><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="1" result="n"><animate attributeName="seed" values="${seeds}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="ring" in2="n" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="arc"/><feFlood flood-color="${col}"/><feComposite in2="arc" operator="in" result="col"/><feGaussianBlur in="col" stdDeviation="${blur}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="col"/></feMerge></filter>`;
 const wglow = (id, col, r, b) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}"/><feGaussianBlur stdDeviation="${b}"/><feFlood flood-color="${col}"/><feComposite in2="SourceAlpha" operator="in" result="x"/><feFlood flood-color="${col}" flood-opacity=".85"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
+// v2.9 (Alp, Variante C, flüssig): +1–+3 nur fester Schein (CSS, kostet nichts), ab +4 EINE Aura-Schicht mit stehendem Rauschen
+// (kein animiertes feTurbulence mehr – das hat geruckelt), sie pulsiert nur über opacity. +5 Bodenlicht, +6 drehende Lichtstrahlen.
 export function weaponAura(level, art) {
-  const L = Number(level) || 0; const A = AURA[L]; if (!A) return { defs: '', back: '', front: '' };
-  const S1 = '1;4;8;2;6;3;9;5', S2 = '7;2;5;9;1;6;3;8';
-  const defs = wfilter('wa' + L, A.c, A.r + 1, A.sc * 1.5, A.f, A.dur, S1, .7) + wfilter('wb' + L, A.core, Math.max(1.4, A.r - 1.2), A.sc * .7, A.f * 1.4, A.dur * 1.3, S2, .35) +
-    `<filter id="wg${L}" x="-60%" y="-60%" width="220%" height="220%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.6"/><feGaussianBlur stdDeviation="3.2"/><feFlood flood-color="${A.glow}" flood-opacity="1"/><feComposite in2="SourceAlpha" operator="in"/></filter>`;
-  const back = `<g class="wfa"><g filter="url(#wg${L})" opacity=".9">${art}</g><g filter="url(#wa${L})">${art}</g>` + (L === 6 ? `<g filter="url(#wb${L})" transform="translate(0 0)">${art}</g>` : `<g filter="url(#wb${L})">${art}</g>`) + '</g>';
+  const L = Number(level) || 0; const A = AURA[L]; if (!A || L < 4) return { defs: '', back: '', front: '' };
+  const defs = `<filter id="wa${L}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${A.r + 1}" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="ring"/><feTurbulence type="fractalNoise" baseFrequency="${A.f}" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="ring" in2="n" scale="${A.sc * 1.4}" xChannelSelector="R" yChannelSelector="G" result="arc"/><feFlood flood-color="${A.c}"/><feComposite in2="arc" operator="in" result="col"/><feGaussianBlur in="col" stdDeviation=".8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="col"/></feMerge></filter>`;
+  const ground = L >= 5 ? `<ellipse class="wgr" cx="96" cy="156" rx="${L === 6 ? 30 : 24}" ry="5" fill="${A.glow}" opacity=".55"/>` : '';
+  const rays = L === 6 ? `<g class="wrays" opacity=".32">${Array.from({ length: 12 }, (_, k) => `<path d="M96 60 L${96 + Math.cos(k * 0.5236 - 0.07) * 44} ${60 + Math.sin(k * 0.5236 - 0.07) * 44} L${96 + Math.cos(k * 0.5236 + 0.07) * 44} ${60 + Math.sin(k * 0.5236 + 0.07) * 44}z" fill="${k % 2 ? '#FFFFFF' : '#FFE9A0'}"/>`).join('')}</g>` : '';
+  const back = `${rays}${ground}<g class="wfa"><g filter="url(#wa${L})">${art}</g></g>`;
   return { defs, back, front: '' };
 }
 
