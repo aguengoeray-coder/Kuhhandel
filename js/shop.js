@@ -84,7 +84,7 @@ export function renderShop(root, ctx) {
   addAvatarCss();
   let balance = Math.max(0, Number(ctx.balance) || 0);
   // v2.7 (Alp 03.12.): nur noch Dublonen + Glückstränke (Essenz entfällt); Plus und gewählter Leuchteffekt je Gegenstand
-  let luck = Number(ctx.luck) || 0; let useLuck = false; let dupePrev = false; let keepLeg = true;
+  let luck = Number(ctx.luck) || 0; let useLuck = false; let ladPrev = null; // v2.9.3 Schmiede: Stufen-Vorschau let dupePrev = false; let keepLeg = true;
   const plusMap = { ...(ctx.plusMap || {}) }; const fxMap = { ...(ctx.fxMap || {}) };
   const shownPlus = () => { const m = {}; for (const [id, p] of Object.entries(plusMap)) { const f = fxMap[id] != null ? Math.min(fxMap[id], p) : p; if (f > 0) m[id] = f; } return m; };
   let enhFx = null; // { st: 'smith' | 'done', id, res }
@@ -161,7 +161,7 @@ export function renderShop(root, ctx) {
   const shownLevel = (id, p) => { const f = fxMap[id]; return f != null && f < p ? f : p; };
   async function doEnhance(id) {
     if (busy || typeof ctx.enhance !== 'function') return;
-    const p = plusMap[id] || 0; const ch = enhChance(p); const lk = useLuck;
+    const p = plusMap[id] || 0; const ch = enhChance(p); const lk = useLuck; ladPrev = null;
     busy = true; notice = ''; enhFx = { st: 'smith', id, ch, from: p, luck: lk }; render(); const t0 = Date.now();
     [300, 800, 1300].forEach((ms, k) => setTimeout(() => { if (enhFx?.st !== 'smith') return; sfx('hit'); buzz(k === 2 ? 60 : 30); root.querySelector('.tv-smith')?.classList.remove('hit'); void root.querySelector('.tv-smith')?.offsetWidth; root.querySelector('.tv-smith')?.classList.add('hit'); }, ms));
     try { const res = await ctx.enhance(id, lk); luck = Number(res.luck) || 0; if (res.balance != null) balance = Number(res.balance);
@@ -553,8 +553,8 @@ export function renderShop(root, ctx) {
         riskHtml(p) + '<div class="tv-row cost"><span>Kosten</span><b>' + dub + ' ' + DUB + '</b></div>' +
         '<button class="tv-btn big" data-enhance="' + esc(fsel) + '" ' + (can ? '' : 'disabled') + '>⚒️ Uppen</button>' + (balance < dub ? '<small class="tv-need">Dir fehlen ' + (dub - balance) + ' Dublonen</small>' : '');
     return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { on: x === fsel, attr: 'data-fsel="' + esc(x) + '"' })).join('') + '</div></div></div>' +
-      '<div class="tv-anvil pnl r-' + rarOf(fsel) + '"><h3>' + esc(it ? it.name : fsel) + ' <span class="pl-t pl-' + p + '">+' + p + '</span>' + (max ? '' : ' → <span class="pl-t pl-' + (p + 1) + '">+' + (p + 1) + '</span>') + '</h3><div class="tva-item"><span class="tva-floor"></span>' + (enhFx ? '' : bigWeapon(fsel, shownLevel(fsel, p))) + '</div>' +
-      '<div class="tva-ladder">' + [1, 2, 3, 4, 5, 6].map((k) => '<i class="' + (k <= p ? 'done ' : k === p + 1 ? 'next ' : '') + 'pl-' + k + '">+' + k + '</i>').join('') + '</div></div>' +
+      '<div class="tv-anvil pnl r-' + rarOf(fsel) + '"><h3>' + esc(it ? it.name : fsel) + ' <span class="pl-t pl-' + p + '">+' + p + '</span>' + (max ? '' : ' → <span class="pl-t pl-' + (p + 1) + '">+' + (p + 1) + '</span>') + '</h3><div class="tva-item"><span class="tva-floor"></span>' + (enhFx ? '' : bigWeapon(fsel, ladPrev != null ? ladPrev : shownLevel(fsel, p))) + '</div>' +
+      '<div class="tva-ladder">' + [1, 2, 3, 4, 5, 6].map((k) => '<button class="' + (k <= p ? 'done ' : k === p + 1 ? 'next ' : '') + (ladPrev === k ? 'look ' : '') + 'pl-' + k + '" data-ladder="' + k + '" title="So sieht +' + k + ' aus">+' + k + '</button>').join('') + '</div>' + (ladPrev != null && ladPrev !== p ? '<small class="tva-prev">👁 Vorschau +' + ladPrev + (ladPrev > p ? ' – noch nicht erreicht' : '') + ' · nochmal tippen = zurück</small>' : '') + '</div>' +
       '<div class="tv-side pnl">' + right + '</div></div>';
   };
 
@@ -567,7 +567,7 @@ export function renderShop(root, ctx) {
     root.innerHTML =
       '<section class="shop-shell tav" aria-label="Shop">' +
         '<header class="tv-top"><nav class="tv-tabs" role="tablist">' + TABS.map(([k, i, l, dot]) => '<button role="tab" data-tab="' + k + '" class="tv-tab' + (tab === k ? ' on' : '') + '"><i>' + i + '</i><span class="tl">' + l + '</span>' + (dot ? '<b class="dot"></b>' : '') + '</button>').join('') + '</nav>' +
-        '<div class="tv-cur">' + (tab === 'garderobe' ? '<button class="tv-fxsw' + (fxOff() ? ' off' : '') + '" data-fxsw title="Effekte (Leuchten, Set-Effekte) an/aus – überall"><span class="sw"></span><span class="fxl">✨</span></button>' : '') + '<button class="tv-c" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<b>' + new Intl.NumberFormat('de-DE').format(balance) + '</b></button><span class="tv-c" title="Glückstränke">🧪<b>' + luck + '</b></span></div>' +
+        '<div class="tv-cur">' + '<button class="tv-c" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<b>' + new Intl.NumberFormat('de-DE').format(balance) + '</b></button><span class="tv-c" title="Glückstränke">🧪<b>' + luck + '</b></span></div>' +
         '<button class="tv-x" data-close aria-label="Shop schließen">✕</button></header>' +
         (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+' + EARN.partie + '</b></li><li>🐄 Jedes Quartett <b>+' + EARN.quartett + '</b> (bis +' + EARN.quartett * EARN.quartettMax + ')</li><li>🥈 Platz 2 <b>+' + EARN.platz2 + '</b> (ab 3 Spielern)</li><li>🏆 Sieg <b>+' + EARN.sieg + '</b> und 🧪 1 Glückstrank</li><li>☀️ Erste Partie des Tages <b>+' + EARN.tag + '</b></li><li>📦 Doppelte aus der Kiste & ♻️ Verwerten</li></ul><b>🧪 Glückstränke</b><ul><li>🏆 Jeder Sieg · 🔥 7 Tage Kisten-Serie · ♻️ mit Glück beim Verwerten</li><li>🛒 Kaufen für ' + LUCK_PRICE + ' ' + DUB + '</li><li>⚒️ Beim Uppen: +' + ENH.luck + ' % und die Stufe bleibt sicher</li></ul></div>' : '') +
         (notice ? '<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>' : '') +
@@ -586,6 +586,7 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-ladensel]').forEach((b) => b.addEventListener('click', () => { ladenSel = ladenSel === b.dataset.ladensel ? null : b.dataset.ladensel; render(); }));
     root.querySelectorAll('[data-fmode]').forEach((b) => b.addEventListener('click', () => { fmode = b.dataset.fmode; forge = fmode === 'merge' ? [] : null; render(); }));
     root.querySelectorAll('[data-salvsel]').forEach((b) => b.addEventListener('click', () => { dupePrev = false; salvSel = b.dataset.salvsel; markSeen(salvSel); render(); }));
+    root.querySelectorAll('[data-ladder]').forEach((b) => b.addEventListener('click', () => { const k = Number(b.dataset.ladder); ladPrev = ladPrev === k ? null : k; render(); }));
     root.querySelectorAll('[data-salvage]').forEach((b) => b.addEventListener('click', () => doSalvage(b.dataset.salvage)));
     root.querySelector('[data-dupes]')?.addEventListener('click', () => { dupePrev = true; salvSel = null; render(); });
     root.querySelector('[data-dupesno]')?.addEventListener('click', () => { dupePrev = false; render(); });
@@ -603,7 +604,7 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-openbox]').forEach((b) => b.addEventListener('click', openBox));
     root.querySelectorAll('[data-openbox5]').forEach((b) => b.addEventListener('click', openBox5));
     // v2.3 Schmiede
-    root.querySelectorAll('[data-fsel]').forEach((b) => b.addEventListener('click', () => { fsel = b.dataset.fsel; markSeen(fsel); render(); }));
+    root.querySelectorAll('[data-fsel]').forEach((b) => b.addEventListener('click', () => { fsel = b.dataset.fsel; ladPrev = null; markSeen(fsel); render(); }));
     root.querySelectorAll('[data-enhance]').forEach((b) => b.addEventListener('click', () => doEnhance(b.dataset.enhance)));
     root.querySelector('[data-useluck]')?.addEventListener('click', () => { useLuck = !useLuck; render(); });
     root.querySelector('[data-buyluck]')?.addEventListener('click', async () => { if (busy) return; busy = true; render();

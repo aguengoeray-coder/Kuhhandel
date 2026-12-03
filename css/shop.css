@@ -745,3 +745,12 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tav .tv-fxsel.open { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .tav .tv-fxsel.open small { font-weight: 800; margin-right: 2px; opacity: .85; }
 .tav .tv-fxsel.open button { min-width: 34px; }
+/* v2.9.3 (Alp): Reiter immer mit Namen; Schmiede-Stufen antippbar */
+.tav .tv-tab:not(.on) .tl { display: inline !important; }
+@media (max-width: 1000px) { .tav .tv-tab { padding: 0 calc(var(--tv-g) * 1.1); gap: 5px; } .tav .tv-tab .tl { font-size: 13px; } }
+.tav .tva-ladder button { font: inherit; cursor: pointer; border: 0; }
+.tav .tva-ladder button.look { outline: 2px solid #fff; outline-offset: 2px; transform: scale(1.12); }
+.tav .tva-prev { display: block; text-align: center; margin-top: 4px; font-size: 11.5px; font-weight: 700; color: #ffe9a3; }
+.tav .tva-ladder button{font:700 calc(var(--tv-fs)*.78)/1 Inter,system-ui;padding:5px 8px;border-radius:6px;background:#0006;color:#8d7650;border:1px solid var(--tv-line2)}
+.tav .tva-ladder button.done{color:#fff} .tav .tva-ladder button.next{color:#fff;border-color:#ffd76a;animation:tvNext 1.2s ease-in-out infinite}
+.tav .tva-ladder button.look{outline:2px solid #fff;outline-offset:2px;transform:scale(1.12);color:#fff}

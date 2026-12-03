@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.9.3 – Schmiede-Vorschau, Reiter mit Namen (Alp 04.12.)
+
+- [x] Schmiede: Stufen +1 … +6 unten antippen = Vorschau, wie die Waffe auf dieser Stufe aussieht (auch noch nicht erreichte). Nochmal tippen = zurück.
+- [x] Shop: alle Reiter mit Namen (Ausrüstung, Kuh-Kiste, Schmiede, Laden) – auch auf dem iPhone.
+- [x] Effekte-Schalter wieder nur unter 🎨 Aussehen („✨ Effekte“: Aus gilt überall).
+
 ## v2.9.2 – Jede Waffenstufe mit eigenem Charakter (Alp 03./04.12.)
 
 - [x] +1: ab und zu springen Funken heraus. +2: Eiskristalle und Frost glitzern, Aura etwas breiter.
