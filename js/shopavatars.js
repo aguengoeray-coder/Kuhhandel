@@ -529,7 +529,8 @@ export function headIdOf(id, outfit = null) {
   const o = fullOutfit(id, outfit); const h = itemInfo(o.kopf)?.head || avOf(o.kopf, 'kopf');
   return h && AVATARS.some((a) => a.id === h) ? h : id;
 }
-export function shopAvatarHead(id, outfit = null, className = '') { return shopAvatar(headIdOf(id, outfit), className); }
+// v2.9 (Alp): Profilbild = die im Profil gewählte Figur, unabhängig vom getragenen Kopf-Teil
+export function shopAvatarHead(id, outfit = null, className = '') { return shopAvatar(id, className); }
 export function shopAvatarFull(id, className = '', outfit = null) {
   const o = fullOutfit(id, outfit);
   const headInfo = itemInfo(o.kopf);

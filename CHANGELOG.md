@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.9.0 – Waffen-Leuchten Stufe für Stufe, flüssig; Effekte-Schalter (Alp 03.12.)
+
+- [x] Leuchten nach Variante C: +1 bis +3 ruhiger Schein in der Stufenfarbe, ab +4 Aura, +5 Bodenlicht und blaue Flammen, +6 helle Aura mit drehenden Lichtstrahlen – jede Stufe sichtbar stärker.
+- [x] Flüssig: kein bewegtes Rauschen und keine animierten Filter mehr (gemessen 60 Bilder/s bei +1 und +6, vorher 44 und 39).
+- [x] Schalter „✨ Effekte an/aus“ oben in der Ausrüstung – schaltet überall Aura, Partikel und Set-Effekte ab (Stufenfarbe bleibt).
+- [x] Platz „Figur“ in der Ausrüstung gestrichen. Profilbild und Grundtier wählst du im Profil (Reiter „🖼️ Profilbild“); das runde Profilbild bleibt so, auch wenn du einen Helm trägst.
+
 ## v2.8.0 – Tutorial mit Börsen-Berta (Alp 03.12.)
 
 - [x] Beim nächsten Öffnen erklärt Börsen-Berta in 8 Pergament-Karten: Dublonen verdienen, Kuh-Kiste, Schmiede und +6, Glückstrank, Prestige, Bestenliste/Statistik. (Kein Spielregel-Teil.)
