@@ -1,5 +1,19 @@
 # Änderungsprotokoll
 
+## v2.7.0 – Neue Wirtschaft: nur noch Dublonen + Glückstränke (Alp 03.12.)
+
+- [x] Essenz ist weg – Uppen kostet nur noch Dublonen (10 / 20 / 40 / 60 / 100 / 150 je Versuch).
+- [x] Uppen-Chancen 90 / 65 / 50 / 40 / 25 / 15 %; ohne Trank Bruchgefahr erst ab +3 (10 / 20 / 30 / 50 %).
+- [x] 🧪 Glückstrank: +20 % und bei Fehlschlag bleibt die Stufe sicher. Kostet 40 Dublonen.
+- [x] Mehr Dublonen je Partie: Mitspielen +10, je Quartett +5 (bis +25), Platz 2 +10 (ab 3 Spielern), Sieg +25 und 1 Glückstrank, erste Partie des Tages +25.
+- [x] Doppelte aus der Kiste geben 2 / 5 / 10 / 25 Dublonen, Verwerten 2 / 5 / 10 / 25 / 60 (+ Trank-Chance wie bisher).
+- [x] ♻️ „Alle Doppelten verwerten“ mit Vorschau; Legendäre auf Wunsch doppelt behalten; Waffen mit +Stufe bleiben unberührt.
+- [x] 7-Tage-Serie: 5 Kisten + 1 Glückstrank. Sammelbuch 50 %: zusätzlich 3 Glückstränke.
+- [x] Willkommenspaket für neue Spieler: 100 Dublonen, 3 Kisten, 2 Glückstränke.
+- [x] Kleidung hat keine +Stufe mehr (alte Werte entfernt). Hintergrund-Effekt nur noch mit vollständigem Set („Nur Effekt“ entfällt).
+- [x] Siegerpodest zeigt alle Belohnungen inkl. Tagesbonus und Glückstrank. Shop oben nur noch 🪙 und 🧪.
+- [x] SQL: `supabase/v2.7-wirtschaft.sql`.
+
 ## v2.6.5 – Querformat: nichts mehr abgeschnitten, schönerer Hinweis (Alp 03.12.)
 
 - [x] Nach dem Drehen wird der Tisch mehrmals neu vermessen (iPhone meldet die neue Höhe verspätet) – kein abgeschnittener Rand unten mehr, kein Hin- und Herdrehen nötig.

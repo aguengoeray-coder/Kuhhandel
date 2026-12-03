@@ -2045,7 +2045,7 @@ export function renderGame(root, ctx) {
         ${r.place === 1 ? '<span class="crown">👑</span>' : ''}${lastPlace(r) ? '<span class="raincloud" aria-hidden="true">🌧️</span>' : ''}${kingHat(r.id) ? `<span class="podhat">${figure(v.players[i], i, `hop${r.place === 1 ? ' win' : lastPlace(r) ? ' lose' : ''}`)}${kingHat(r.id)}</span>` : figure(v.players[i], i, `hop${r.place === 1 ? ' win' : lastPlace(r) ? ' lose' : ''}`)}
         <span class="pname2">${esc(r.id === meId ? 'Du' : r.name)}</span>
         <span class="pblock"><b>${r.score}</b><span class="picons">${iconsOf(r)}</span><i>${r.place}.</i></span><span class="pplinth" aria-hidden="true"></span>
-        ${r.place === 1 && ctx.rewards && !ctx.myRewards ? '<span class="pdub">+10 <i class="dub" aria-label="Dublonen"></i></span>' : ''}</button>`;
+        ${r.place === 1 && ctx.rewards && !ctx.myRewards ? '<span class="pdub">+25 <i class="dub" aria-label="Dublonen"></i></span>' : ''}</button>`;
     };
     // Rechnung steht immer da: erst die des Gewinners, Antippen zeigt die eines anderen
     const openRow = ranked.find((r) => r.id === local.scoreOpen) || ranked[0];
@@ -2059,9 +2059,10 @@ export function renderGame(root, ctx) {
       ${rest.length ? `<div class="prest">${rest.map((r) => { const i = idxOf(r.id); return `<button type="button" class="prow4 ${local.scoreOpen === r.id ? 'open' : ''}" data-a="scoreOpen" data-v="${esc(r.id)}"><i>${r.place}.</i>${avatar(v.players[i], i)}<span>${esc(r.id === meId ? 'Du' : r.name)}${lastPlace(r) ? ' 🌧️' : ''}</span><span class="picons">${iconsOf(r)}</span><b>${r.score}</b></button>`; }).join('')}</div>` : ''}
       ${ctx.rewards && ctx.myRewards ? (() => {
         // v0.55: was du in dieser Partie verdient hast (vom Server berechnet)
-        const lbl = { partie: 'Mitgespielt', quartett: 'Quartette', sieg: 'Sieg' };
-        const tot = ctx.myRewards.reduce((t, x) => t + x.amount, 0);
-        return ctx.myRewards.length ? `<div class="pdubs">${ctx.myRewards.map((x) => `<span>+${x.amount} ${lbl[x.kind] || ''}</span>`).join('')}<b>= +${tot} <i class="dub" aria-label="Dublonen"></i></b></div>`
+        const lbl = { partie: 'Partie', quartett: 'Quartette', platz2: '🥈 Platz 2', sieg: '🏆 Sieg', tag: '☀️ Tagesbonus' };
+        const dub = ctx.myRewards.filter((x) => x.kind !== 'trank'); const pot = ctx.myRewards.filter((x) => x.kind === 'trank').reduce((t, x) => t + x.amount, 0);
+        const tot = dub.reduce((t, x) => t + x.amount, 0);
+        return ctx.myRewards.length ? `<div class="pdubs">${dub.map((x) => `<span class="${x.kind === 'tag' ? 'day' : ''}">+${x.amount} ${lbl[x.kind] || ''}</span>`).join('')}${pot ? `<span class="pot">+${pot} 🧪 Trank</span>` : ''}<b>= +${tot} <i class="dub" aria-label="Dublonen"></i></b></div>`
           : '<div class="pdubs none" title="Dublonen gibt es, wenn mindestens 2 angemeldete Spieler mitspielen">Keine Dublonen<small>nur mit mind. 2 angemeldeten Spielern</small></div>';
       })() : ''}
       <div class="sform2">${openRow ? `${esc(teamsOn ? openRow.teamName : openRow.id === meId ? 'Du' : openRow.name)}: ${scoreFormula(teamsOn ? teamPool(state, openRow.team) : state.players[idxOf(openRow.id)], openRow.blocked, !!state.settings?.moneyCounts, openRow.mission)}${teamsOn ? ' (Team)' : ''}${openRow.blocked ? ` · ${esc(aname(openRow.blocked))} blockiert` : ''}${openRow.mission ? `<span class="sfmiss">🎯 ${esc(openRow.mission.text)} – ${openRow.mission.done ? `erfüllt, +${openRow.mission.bonus}` : `nicht geschafft${openRow.mission.need <= 4 ? ` (${openRow.mission.got}/${openRow.mission.need})` : ''}`}</span>` : ''}` : ''}</div>

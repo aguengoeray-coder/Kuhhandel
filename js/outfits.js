@@ -11,12 +11,12 @@ export const SLOTS = [
 ];
 
 export const RARITIES = {
-  gewoehnlich: { name: 'Gewöhnlich', color: '#9CA3AF', glow: 'rgba(156,163,175,.6)', chance: 60, refund: 5 },
-  selten: { name: 'Selten', color: '#3B82F6', glow: 'rgba(59,130,246,.65)', chance: 27, refund: 10 },
-  episch: { name: 'Episch', color: '#A855F7', glow: 'rgba(168,85,247,.7)', chance: 10, refund: 20 },
-  legendaer: { name: 'Legendär', color: '#F59E0B', glow: 'rgba(245,158,11,.8)', chance: 3, refund: 50 },
+  gewoehnlich: { name: 'Gewöhnlich', color: '#9CA3AF', glow: 'rgba(156,163,175,.6)', chance: 60, refund: 2 },
+  selten: { name: 'Selten', color: '#3B82F6', glow: 'rgba(59,130,246,.65)', chance: 27, refund: 5 },
+  episch: { name: 'Episch', color: '#A855F7', glow: 'rgba(168,85,247,.7)', chance: 10, refund: 10 },
+  legendaer: { name: 'Legendär', color: '#F59E0B', glow: 'rgba(245,158,11,.8)', chance: 3, refund: 25 },
   // v1.4 Stufe „bunt“: nicht in der Kiste – nur aus 2× demselben legendären Gegenstand in der Schmiede
-  mythisch: { name: 'Mythisch', color: '#FF4FD8', glow: 'rgba(255,79,216,.85)', chance: 0, refund: 100 },
+  mythisch: { name: 'Mythisch', color: '#FF4FD8', glow: 'rgba(255,79,216,.85)', chance: 0, refund: 60 },
 };
 export const BOX_PRICE = 40;
 export const PITY_LEGEND = 25; // spätestens jede 25. Kiste legendär
@@ -399,7 +399,7 @@ export function ownedParts(purchased = [], inventory = []) {
 // Outfit ausgehend vom aktiven Avatar ergänzen (leere Fächer = Teil des aktiven Avatars)
 export function fullOutfit(active, outfit = {}) {
   const o = outfit || {};
-  return { kopf: o.kopf || (active ? `kopf:${active}` : null), brust: o.brust || (active ? `brust:${active}` : null), beine: o.beine || (active ? `beine:${active}` : null), ding: o.ding || null, ...(o.fx ? { fx: o.fx } : {}) };
+  return { kopf: o.kopf || (active ? `kopf:${active}` : null), brust: o.brust || (active ? `brust:${active}` : null), beine: o.beine || (active ? `beine:${active}` : null), ding: o.ding || null }; // v2.7: Set-Effekt nur mit vollem Set (kein „Nur Effekt“ mehr)
 }
 // Set komplett? → Avatar-ID des Sets
 export function setOf(o) {
@@ -490,12 +490,16 @@ export function weaponAura(level, art) {
   return { defs, back, front: '' };
 }
 
-// v2.5 (Alp 03.12.): Schmiede-Regeln – gleich wie supabase/v2.5-shop-taverne.sql (Test prüft)
+// v2.7 (Alp 03.12.): Wirtschaft nur mit Dublonen – gleich wie supabase/v2.7-wirtschaft.sql (Test prüft)
+// Uppen: Kosten je Versuch, Chance (%), Bruchgefahr ohne Trank (%). Trank: +20 % und bei Fehlschlag bleibt die Stufe.
 export const ENH = {
-  essenz: [2, 3, 5, 8, 12, 20], dub: [10, 15, 20, 30, 40, 60], chance: [75, 55, 50, 40, 25, 15], brk: [0, 5, 10, 20, 30, 50], luck: 10,
+  dub: [10, 20, 40, 60, 100, 150], chance: [90, 65, 50, 40, 25, 15], brk: [0, 0, 10, 20, 30, 50], luck: 20,
 };
-export const SALVAGE = { // Verwerten: Essenz und Trank-Chance (%) je Seltenheit
-  essenz: { gewoehnlich: 1, selten: 2, episch: 5, legendaer: 15, mythisch: 40 },
+export const SALVAGE = { // Verwerten: Dublonen und Trank-Chance (%) je Seltenheit
+  dub: { gewoehnlich: 2, selten: 5, episch: 10, legendaer: 25, mythisch: 60 },
   trank: { gewoehnlich: 5, selten: 5, episch: 10, legendaer: 20, mythisch: 35 },
 };
+export const LUCK_PRICE = 40;
+// v2.7 Belohnungen je Partie (nur für Anzeige/Tutorial; gebucht wird in shop_credit_game)
+export const EARN = { partie: 10, quartett: 5, quartettMax: 5, platz2: 10, sieg: 25, tag: 25, welcome: { dub: 100, boxes: 3, luck: 2 } };
 export const RAR_ORDER = { mythisch: 5, legendaer: 4, episch: 3, selten: 2, gewoehnlich: 1 };

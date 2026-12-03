@@ -718,3 +718,12 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tav .tv-streak{margin-top:auto;display:flex;flex-direction:column;gap:5px;padding-top:var(--tv-g);border-top:1px solid var(--tv-line2)}
 .tav .tv-bar.st i{background:linear-gradient(90deg,#ff7a1f,#ffd23f)}
 .tav .tv-cell.locked .it-design{filter:grayscale(1) brightness(.4)}
+
+/* v2.7 Alle Doppelten verwerten */
+.shop-shell.tav .tv-btn.dupes { margin-top: 8px; }
+.shop-shell.tav .tv-dupes { display: flex; flex-wrap: wrap; gap: 5px; max-height: 92px; overflow: auto; margin: 2px 0 6px; }
+.shop-shell.tav .tvd { position: relative; width: 38px; height: 38px; border-radius: 8px; border: 2px solid var(--pg-line, #c9a46a); background: rgba(255,255,255,.45); display: grid; place-items: center; overflow: hidden; }
+.shop-shell.tav .tvd.r-selten { border-color: #3B82F6; } .shop-shell.tav .tvd.r-episch { border-color: #A855F7; } .shop-shell.tav .tvd.r-legendaer { border-color: #F59E0B; } .shop-shell.tav .tvd.r-mythisch { border-color: #FF4FD8; }
+.shop-shell.tav .tvd > :not(b) { width: 100%; height: 100%; }
+.shop-shell.tav .tvd b { position: absolute; right: 1px; bottom: 0; font-size: 10px; line-height: 1; padding: 1px 3px; border-radius: 5px; background: var(--pg-wood, #5a361b); color: #fff; }
+.shop-shell.tav .tv-none { margin: 12px 0; font-weight: 800; font-size: 15px; text-align: center; color: #FFE9A3; }

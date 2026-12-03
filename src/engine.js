@@ -474,6 +474,8 @@ function finishGame(state) {
   const s = scores(state);
   const best = Math.max(...s.map((x) => x.score));
   state.winner = s.filter((x) => x.score === best).map((x) => x.id);
+  // v2.7: Endstand für die Belohnung „Platz 2“ – nur bei 3–4 Einzelspielern (zu zweit/im Team wäre es der Verlierer)
+  if (!isTeams(state) && s.length >= 3) state.final = s.map((x) => ({ id: x.id, score: x.score }));
 }
 
 // ---------- v0.82 Geheimaufträge (Alp): jeder bekommt verdeckt einen Auftrag, Bonus am Spielende ----------

@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.7.0', date: '03.12.', items: ['🪙 Nur noch Dublonen: mehr pro Partie, Sieg +25 und ein 🧪 Glückstrank, erste Partie des Tages +25', '⚒️ Uppen nur mit Dublonen – der Trank schützt jetzt deine Stufe', '♻️ Alle Doppelten mit einem Knopf verwerten', '🎁 Neue Spieler bekommen ein Willkommenspaket'] },
   { v: '2.6.5', date: '03.12.', items: ['📱 Nach dem Drehen ist unten nichts mehr abgeschnitten', '🔄 Schönerer „Quer halten!“-Hinweis'] },
   { v: '2.6.4', date: '03.12.', items: ['📖 Sammelbuch im neuen Look', '🔥 Deine Kisten-Serie steht jetzt direkt bei der Kuh-Kiste'] },
   { v: '2.6.3', date: '03.12.', items: ['🐄 Kuhhandel-Ergebnis: Scheine und Text passen jetzt beim Tausch zusammen', '💵 Viele Scheine bezahlen: zwei saubere Reihen'] },

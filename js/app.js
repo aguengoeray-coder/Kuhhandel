@@ -13,13 +13,13 @@ import { haptic } from './haptics.js';
 import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES } from './shop.js';
 import { WHATS_NEW } from './whatsnew.js';
 import { shopAvatar, shopAvatarHead, shopAvatarFull, SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS } from './shopavatars.js';
-import { BOX_ITEMS, RARITIES, BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE } from './outfits.js';
+import { BOX_ITEMS, RARITIES, BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE, LUCK_PRICE } from './outfits.js';
 // v1.3 Startseite: Set-Name nur, wenn man das Set komplett trägt – sonst der eigene Name
 function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {})); return st ? (BOX_SETS[st]?.name || SHOP_AVATARS.find((x) => x.id === st)?.name || me?.name || '') : (me?.name || a.name); }
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.6.5';
+export const APP_VERSION = '2.7.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -812,7 +812,7 @@ function renderPlaying() {
     takeover: (seat) => act((s) => withAutoplay(s, seat, true)),
     selfPlay: (seat) => act((s) => withAutoplay(s, seat, false)),
     rewards: !ui.game?.local, // Dublonen gibt es nur in echten Partien (nicht im Testspiel)
-    myRewards: DEMO && params.get('rw') ? (params.get('rw') === '0' ? [] : [{ kind: 'partie', amount: 2 }, { kind: 'quartett', amount: 10 }, { kind: 'sieg', amount: 10 }]) : myRewards && myRewards.game === ui.game?.id ? myRewards.list : null,
+    myRewards: DEMO && params.get('rw') ? (params.get('rw') === '0' ? [] : [{ kind: 'partie', amount: 10 }, { kind: 'quartett', amount: 10 }, { kind: 'sieg', amount: 25 }, { kind: 'tag', amount: 25 }, { kind: 'trank', amount: 1 }]) : myRewards && myRewards.game === ui.game?.id ? myRewards.list : null,
     onExit: () => { if (!ui.game?.local) store.del('kh_game'); gameLocal.menu = false; if (roomChannel && sb) { sb.removeChannel(roomChannel); roomChannel = null; } openStart(); },
   });
   if (DEBUG) injectDebug();
@@ -1388,7 +1388,7 @@ async function loadShop(force = false) {
     let wo = await sb.from('shop_wallets').select('outfit, staub, luck').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ error: true }));
     if (wo?.error) wo = await sb.from('shop_wallets').select('outfit').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ data: null }));
     shopMe.staub = Number(wo?.data?.staub) || 0; shopMe.luck = Number(wo?.data?.luck) || 0;
-    shopMe.plus = Object.fromEntries((inv?.data || []).filter((x) => x.plus > 0).map((x) => [x.item_id, x.plus])); shopMe.fx = Object.fromEntries((inv?.data || []).filter((x) => x.fx != null && x.plus > 0).map((x) => [x.item_id, x.fx]));
+    shopMe.plus = Object.fromEntries((inv?.data || []).filter((x) => x.plus > 0 && String(x.item_id).startsWith('ding:')).map((x) => [x.item_id, x.plus])); shopMe.fx = Object.fromEntries((inv?.data || []).filter((x) => x.fx != null && x.plus > 0).map((x) => [x.item_id, x.fx]));
     const bs = await sb.from('shop_box_state').select('since_legend, since_epic').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ data: null }));
     shopMe.inventory = new Set((inv?.data || []).map((x) => x.item_id)); shopMe.invCount = Object.fromEntries((inv?.data || []).map((x) => [x.item_id, x.n || 1])); shopMe.outfit = wo?.data?.outfit || {}; sb.rpc('shop_box_status').then((r) => { if (r?.data) { shopMe.daily = !!r.data.daily; shopMe.freeBoxes = Number(r.data.free_boxes) || 0; shopMe.streak = Number(r.data.streak) || 0; kistePopMaybe(); } }, () => {}); sb.from('shop_wallets').select('outfit_presets').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.outfit_presets)) shopMe.presets = r.data.outfit_presets; }, () => {}); // v0.95 Outfits im Konto (ohne Spalte: Gerät)
     sb.from('shop_box_state').select('book_claimed').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.book_claimed)) shopMe.bookClaimed = r.data.book_claimed; }, () => {}); // v1.7
@@ -1424,26 +1424,35 @@ async function openShop(startTab, only) {
     audio: () => (soundLevel() === 'off' ? null : audio()), // v2.5 Schmiede-Töne
     async dailyOffer() { if (DEMO) { const ks = Object.keys(BOX_SETS).filter((k) => setPrice(k, new Set()) && !BOX_ITEMS[boxSetParts(k)[0]]?.month); return { set: params.get('offer') || ks[new Date().getDate() % ks.length], pct: 30 }; }
       const r = await sb.rpc('shop_daily_offer'); return r.error ? null : r.data; },
-    async salvage(id) { let d; const R = SALVAGE.essenz;
-      if (DEMO) { const n = (shopMe.invCount || {})[id] || 1; const r = BOX_ITEMS[id]?.rarity || 'gewoehnlich'; d = { essenz: R[r], potion: Math.random() * 100 < SALVAGE.trank[r], left: n - 1, staub: (shopMe.staub || 0) + R[r], luck: shopMe.luck || 0 }; if (d.potion) d.luck++; }
+    async salvage(id) { let d; const R = SALVAGE.dub;
+      if (DEMO) { const n = (shopMe.invCount || {})[id] || 1; const r = BOX_ITEMS[id]?.rarity || 'gewoehnlich'; d = { dublonen: R[r], potion: Math.random() * 100 < SALVAGE.trank[r], left: n - 1, balance: (shopMe.balance || 0) + R[r], luck: shopMe.luck || 0 }; if (d.potion) d.luck++; }
       else { const r = await sb.rpc('shop_salvage', { p_item: id }); if (r.error) throw err(r.error, 'Verwerten hat nicht geklappt.'); d = r.data; }
-      shopMe.staub = Number(d.staub) || 0; shopMe.luck = Number(d.luck) || 0; const cnt = (shopMe.invCount = shopMe.invCount || {}); cnt[id] = Math.max(0, Number(d.left) || 0);
+      shopMe.balance = Number(d.balance) || 0; shopMe.luck = Number(d.luck) || 0; const cnt = (shopMe.invCount = shopMe.invCount || {}); cnt[id] = Math.max(0, Number(d.left) || 0);
       if (!cnt[id]) { shopMe.inventory?.delete(id); delete cnt[id]; if (shopMe.plus) delete shopMe.plus[id]; syncMyOutfit(); }
       return d; },
+    // v2.7: alle Doppelten auf einmal verwerten (von jedem Teil bleibt 1, Legendäre auf Wunsch 2, Waffen mit +Stufe bleiben ganz)
+    async salvageDupes(keepLeg) { let d; const cnt = (shopMe.invCount = shopMe.invCount || {});
+      if (DEMO) { d = { count: 0, dublonen: 0, potions: 0 };
+        for (const [id, n] of Object.entries(cnt)) { if (n < 2 || (shopMe.plus || {})[id]) continue; const r = BOX_ITEMS[id]?.rarity; if (!r) continue; const keep = keepLeg && r === 'legendaer' ? 2 : 1;
+          for (let k = keep; k < n; k++) { d.count++; d.dublonen += SALVAGE.dub[r]; if (Math.random() * 100 < SALVAGE.trank[r]) d.potions++; } cnt[id] = Math.min(n, keep); }
+        d.balance = (shopMe.balance || 0) + d.dublonen; d.luck = (shopMe.luck || 0) + d.potions; }
+      else { const r = await sb.rpc('shop_salvage_dupes', { p_keep_legendary: !!keepLeg }); if (r.error) throw err(r.error, 'Verwerten hat nicht geklappt.'); d = r.data;
+        for (const [id, n] of Object.entries(cnt)) if (n > 1 && !(shopMe.plus || {})[id] && BOX_ITEMS[id]) cnt[id] = keepLeg && BOX_ITEMS[id].rarity === 'legendaer' ? Math.min(n, 2) : 1; }
+      shopMe.balance = Number(d.balance) || 0; shopMe.luck = Number(d.luck) || 0; return d; },
     async setFx(id, lvl) { if (!DEMO) { const r = await sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }); if (r.error) throw err(r.error, 'Effekt konnte nicht gespeichert werden.'); }
       shopMe.fx = { ...(shopMe.fx || {}), [id]: lvl }; if (lvl === (shopMe.plus || {})[id]) delete shopMe.fx[id]; syncMyOutfit(); },
     // v2.3 Schmiede: Gegenstand verstärken (+1 … +6) und Glückstrank kaufen
     async enhance(id, luck) {
       let d;
-      if (DEMO) { const p = (shopMe.plus || {})[id] || 0; const ch = ENH.chance[p] + (luck ? ENH.luck : 0);
-        if ((shopMe.staub || 0) < ENH.essenz[p]) throw new Error('Zu wenig Essenz (' + ENH.essenz[p] + ' nötig)'); if ((shopMe.balance || 0) < ENH.dub[p]) throw new Error('Zu wenig Dublonen (' + ENH.dub[p] + ' nötig)');
+      if (DEMO) { const p = (shopMe.plus || {})[id] || 0; const ch = Math.min(100, ENH.chance[p] + (luck ? ENH.luck : 0));
+        if ((shopMe.balance || 0) < ENH.dub[p]) throw new Error('Zu wenig Dublonen (' + ENH.dub[p] + ' nötig)');
         const fr = params.get('forgeres'); const ok = fr ? fr === 'ok' : Math.random() * 100 < ch; const n = (shopMe.invCount || {})[id] || 1;
-        const res = ok ? 'ok' : luck ? 'down' : (fr === 'break' || (!fr && Math.random() * 100 < ENH.brk[p])) ? 'break' : 'fail';
-        const np = res === 'ok' ? p + 1 : res === 'down' ? Math.max(0, p - 1 - Math.floor(Math.random() * 3)) : res === 'break' ? 0 : p;
-        shopMe.balance -= ENH.dub[p]; d = { result: res === 'down' && np === p ? 'fail' : res, plus: np, chance: ch, staub: shopMe.staub - ENH.essenz[p], luck: (shopMe.luck || 0) - (luck ? 1 : 0), balance: shopMe.balance, left: res === 'break' ? n - 1 : n };
+        const res = ok ? 'ok' : luck ? 'safe' : (fr === 'break' || (!fr && Math.random() * 100 < ENH.brk[p])) ? 'break' : 'fail';
+        const np = res === 'ok' ? p + 1 : res === 'break' ? 0 : p;
+        shopMe.balance -= ENH.dub[p]; d = { result: res, plus: np, chance: ch, luck: (shopMe.luck || 0) - (luck ? 1 : 0), balance: shopMe.balance, left: res === 'break' ? n - 1 : n };
         if (res === 'break') { const cnt = (shopMe.invCount = shopMe.invCount || {}); cnt[id] = n - 1; } }
-      else { const r = await sb.rpc('shop_enhance', { p_item: id, p_luck: !!luck }); if (r.error) throw err(r.error, 'Verstärken hat nicht geklappt.'); d = r.data; }
-      shopMe.staub = Number(d.staub) || 0; shopMe.luck = Number(d.luck) || 0;
+      else { const r = await sb.rpc('shop_enhance', { p_item: id, p_luck: !!luck }); if (r.error) throw err(r.error, 'Uppen hat nicht geklappt.'); d = r.data; }
+      shopMe.luck = Number(d.luck) || 0;
       shopMe.plus = { ...(shopMe.plus || {}), [id]: d.plus }; if (!d.plus) delete shopMe.plus[id];
       if (d.balance != null) shopMe.balance = Number(d.balance); if (shopMe.fx && shopMe.fx[id] > (d.plus || 0)) delete shopMe.fx[id];
       if (d.result === 'break' && !d.left) { shopMe.inventory?.delete(id); if (shopMe.outfit?.ding === id) { shopMe.outfit = { ...shopMe.outfit }; delete shopMe.outfit.ding; } }
@@ -1451,7 +1460,7 @@ async function openShop(startTab, only) {
       return d;
     },
     async buyLuck() {
-      if (DEMO) { if (shopMe.balance < 50) throw new Error('Zu wenig Dublonen (50 nötig)'); shopMe.balance -= 50; shopMe.luck = (shopMe.luck || 0) + 1; return { balance: shopMe.balance, luck: shopMe.luck }; }
+      if (DEMO) { if (shopMe.balance < LUCK_PRICE) throw new Error('Zu wenig Dublonen (' + LUCK_PRICE + ' nötig)'); shopMe.balance -= LUCK_PRICE; shopMe.luck = (shopMe.luck || 0) + 1; return { balance: shopMe.balance, luck: shopMe.luck }; }
       const r = await sb.rpc('shop_buy_luck'); if (r.error) throw err(r.error, 'Kaufen hat nicht geklappt.');
       shopMe.balance = Number(r.data.balance); shopMe.luck = Number(r.data.luck); return r.data;
     },
@@ -1465,12 +1474,10 @@ async function openShop(startTab, only) {
         if (jack) { const sets = Object.keys(BOX_SETS).filter((k) => !BOX_ITEMS[boxSetParts(k)[0]]?.month); const st = sets[Math.floor(Math.random() * sets.length)]; const parts = boxSetParts(st); data = { item: parts[0], rarity: 'legendaer', dupe: false, refund: 0, set: st, parts }; }
         else { const pool = Object.entries(BOX_ITEMS); const r0 = Math.random(); const rar = params.get('boxrar') || (r0 < .03 ? 'legendaer' : r0 < .13 ? 'episch' : r0 < .4 ? 'selten' : 'gewoehnlich'); const c = pool.filter(([, it]) => it.rarity === rar && !it.month); const [id] = c[Math.floor(Math.random() * c.length)]; const dupe = inv.has(id); data = { item: id, rarity: rar, dupe, refund: dupe ? RARITIES[rar].refund : 0 }; }
         const daily = shopMe.daily !== false; if (daily) shopMe.daily = false; else if ((shopMe.freeBoxes || 0) > 0) shopMe.freeBoxes--; else shopMe.balance -= BOX_PRICE;
-        if (data.dupe) { data.staub = { gewoehnlich: 1, selten: 2, episch: 5 }[data.rarity] || 15; data.refund = 0; shopMe.staub = (shopMe.staub || 0) + data.staub; data.staub_total = shopMe.staub; }
         shopMe.balance += data.refund || 0; Object.assign(data, { balance: shopMe.balance, free_boxes: shopMe.freeBoxes || 0, daily });
       } else {
         const res = await sb.rpc('shop_open_box'); if (res.error) throw err(res.error, 'Die Kiste klemmt – gleich nochmal versuchen.'); data = res.data;
         shopMe.balance = Number(data.balance); shopMe.freeBoxes = Number(data.free_boxes) || 0; if (data.daily) shopMe.daily = false;
-        if (data.staub_total != null) shopMe.staub = Number(data.staub_total); else if (data.refund) shopMe.balance = Number(data.balance); // v2.3
       }
       for (const p of data.parts || [data.item]) { inv.add(p); cnt[p] = (cnt[p] || 0) + 1; }
       return data;
@@ -2599,7 +2606,7 @@ function renderModal() {
   });
   el.querySelectorAll('form.agift').forEach((f) => { f.onsubmit = async (e) => {
     e.preventDefault(); const u = f.dataset.user; const who = modal.adminData?.users?.find((x) => x.id === u)?.name || 'Spieler';
-    const parts = [['dublonen', Number(f.dub.value) || 0, '💰'], ['staub', Number(f.staub.value) || 0, '✨'], ['luck', Number(f.luck.value) || 0, '🧪'], ['boxes', Number(f.boxes.value) || 0, '📦']].filter((x) => x[1]);
+    const parts = [['dublonen', Number(f.dub.value) || 0, '💰'], ['luck', Number(f.luck.value) || 0, '🧪'], ['boxes', Number(f.boxes.value) || 0, '📦']].filter((x) => x[1]);
     modal.giftFor = null;
     if (!parts.length) { modal.error = 'Nichts eingetragen.'; return render(); }
     if (!DEMO) for (const [kind, amount] of parts) { const { error } = await sb.rpc('admin_give', { p_user: u, p_kind: kind, p_amount: amount }); if (error) { modal.error = `Hat nicht geklappt: ${error.message}`; return render(); } }
@@ -2716,20 +2723,20 @@ function adminBody() {
     list = `<ul class="alist">${d.map((u) => `<li>
       <div class="arow">${avatarHtml(u.id, u.name, 'tiny')}<b>${esc(u.name)}</b>${u.is_admin ? '<span class="abadge">Admin</span>' : ''}
         <small>zuletzt ${fmtTime(u.last_sign_in_at)} · ${u.games} Spiele · ${u.wins} Siege</small>
-        <div class="achips"><span title="Dublonen">💰 ${u.balance ?? 0}</span><span title="Schmiedestaub">✨ ${u.staub ?? 0}</span><span title="Glückstränke">🧪 ${u.luck ?? 0}</span><span title="Gratis-Kisten">📦 ${u.free_boxes ?? 0}</span><span title="Kisten-Serie">🔥 ${u.streak ?? 0}</span><span title="Teile im Besitz">🎒 ${u.items ?? 0}</span>${u.best_plus ? `<span title="Höchste Plus-Stufe">⚔️ +${u.best_plus}</span>` : ''}</div></div>
+        <div class="achips"><span title="Dublonen">💰 ${u.balance ?? 0}</span><span title="Glückstränke">🧪 ${u.luck ?? 0}</span><span title="Gratis-Kisten">📦 ${u.free_boxes ?? 0}</span><span title="Kisten-Serie">🔥 ${u.streak ?? 0}</span><span title="Teile im Besitz">🎒 ${u.items ?? 0}</span>${u.best_plus ? `<span title="Höchste Plus-Stufe">⚔️ +${u.best_plus}</span>` : ''}</div></div>
       <div class="aacts">
         <button type="button" class="abtn primary" data-m="giftOpen" data-v="${esc(u.id)}">🎁 Schenken</button>
         <button type="button" class="abtn" data-m="pwOpen" data-v="${esc(u.id)}">Passwort</button>
         ${u.id === me.id ? '' : u.is_admin ? confirmBtn(`unadmin:${u.id}`, 'Admin weg', 'unadmin', u.id) : `<button type="button" class="abtn" data-m="mkadmin" data-v="${esc(u.id)}">Zum Admin</button>`}
         ${u.id === me.id ? '' : confirmBtn(`del:${u.id}`, 'Löschen', 'delUser', u.id)}
       </div>
-      ${modal.giftFor === u.id ? `<form class="apw agift" data-user="${esc(u.id)}"><label>💰 Dublonen <input name="dub" type="number" min="-100000" max="100000" step="10" value="100" inputmode="numeric"></label><label>✨ Staub <input name="staub" type="number" min="-100000" max="100000" value="0" inputmode="numeric"></label><label>🧪 Tränke <input name="luck" type="number" min="-100000" max="100000" value="0" inputmode="numeric"></label><label>📦 Kisten <input name="boxes" type="number" min="-100000" max="100000" value="0" inputmode="numeric"></label><small>Minus = abziehen</small><button type="submit" class="abtn primary">Übernehmen</button></form>` : ''}
+      ${modal.giftFor === u.id ? `<form class="apw agift" data-user="${esc(u.id)}"><label>💰 Dublonen <input name="dub" type="number" min="-100000" max="100000" step="10" value="100" inputmode="numeric"></label><label>🧪 Tränke <input name="luck" type="number" min="-100000" max="100000" value="0" inputmode="numeric"></label><label>📦 Kisten <input name="boxes" type="number" min="-100000" max="100000" value="0" inputmode="numeric"></label><small>Minus = abziehen</small><button type="submit" class="abtn primary">Übernehmen</button></form>` : ''}
       ${modal.pwFor === u.id ? `<form class="apw" data-user="${esc(u.id)}"><input name="pw" type="text" minlength="6" placeholder="Neues Passwort für ${esc(u.name)}" autocomplete="off" required><button type="submit" class="abtn primary">Setzen</button></form>` : ''}
     </li>`).join('')}</ul>`;
   }
   if (d && tab === 'home') {
     const o = d || {}; const card = (ic, n, l) => `<div class="astat"><b>${ic} ${new Intl.NumberFormat('de-DE').format(n ?? 0)}</b><small>${l}</small></div>`;
-    list = `<div class="astats">${card('👥', o.players, 'Spieler')}${card('🎲', o.playing, 'spielen gerade')}${card('⏸', o.paused, 'pausiert')}${card('📅', o.games_today, 'Partien in 24 Std.')}${card('🐞', o.errors, 'Fehler in 24 Std.')}${card('💰', o.dublonen, 'Dublonen im Umlauf')}${card('✨', o.staub, 'Staub im Umlauf')}</div><p class="mtext">Tipp: unter „Spiele“ laufende Partien pausieren, unter „Spieler“ Dublonen, Staub, Tränke und Kisten verschenken oder abziehen.</p>`;
+    list = `<div class="astats">${card('👥', o.players, 'Spieler')}${card('🎲', o.playing, 'spielen gerade')}${card('⏸', o.paused, 'pausiert')}${card('📅', o.games_today, 'Partien in 24 Std.')}${card('🐞', o.errors, 'Fehler in 24 Std.')}${card('💰', o.dublonen, 'Dublonen im Umlauf')}</div><p class="mtext">Tipp: unter „Spiele“ laufende Partien pausieren, unter „Spieler“ Dublonen, Tränke und Kisten verschenken oder abziehen.</p>`;
   }
   if (d && tab === 'log') {
     const AN = { give: '🎁 Verschenkt', pause: '⏸ Pausiert', resume: '▶ Fortgesetzt', item: '🎒 Teil vergeben', plus: '⚔️ Plus gesetzt' };

@@ -550,7 +550,7 @@ export function shopAvatarFull(id, className = '', outfit = null) {
   if (o.ding) b.armR = 'hold';
   const legExtra = be.legExtra || ''; const beFront = be.front && !avOf(o.beine, 'beine') ? be.front : '';
   const ride = be.ride ? RIDE_ART[be.ride] || '' : '';
-  const set = /\b(still|thumb-fig)\b/.test(className) ? null : (o.fx && SET_FX[o.fx] ? o.fx : setOf(o)); const fx = set ? SET_FX[set].fx : ''; // Kacheln ohne Effekt; v1.1: gewählter Set-Effekt (fx) geht vor
+  const set = /\b(still|thumb-fig)\b/.test(className) ? null : setOf(o); const fx = set ? SET_FX[set].fx : ''; // Kacheln ohne Effekt; v2.7: Hintergrund-Effekt nur mit vollständigem Set
   const zoom = (/\bthumb-fig slot-(kopf|brust|beine|ding)\b/.exec(className) || [])[1]; // v0.93: Kachel zeigt nur das Teil (Ausschnitt)
   const vb = zoom ? THUMB_VB[zoom] : '0 0 120 200';
   const pl = outfit && outfit.plus && !zoom && o.ding ? Number(outfit.plus[o.ding]) || 0 : 0; // v2.3.2 (Alp): nur die Waffe leuchtet, Set-Effekte bleiben sichtbar
