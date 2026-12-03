@@ -1,5 +1,17 @@
 # Änderungsprotokoll
 
+## v2.5.0 – Neuer Shop „Taverne“ (Alp 03.12.)
+
+- [x] Vier Bereiche: **Ausrüstung** (Figur antippen), **Kuh-Kiste** (Shop-Knopf), **Schmiede**, **Laden** – einheitlich im Taverne-Stil (Holz, Leder, Gold).
+- [x] Ausrüstung: Figur groß links, Plätze Figur/Kopf/Brust/Beine/Waffe/Sets, Liste nach Seltenheit mit NEU-, ×N-, +N- und „trägt“-Schild; 📖 Sammelbuch als Knopf.
+- [x] Leuchteffekt wählen (Aus/+1 … erreichte Stufe) – sehen auch die Mitspieler.
+- [x] Schmiede mit drei Bereichen: Verstärken, Verschmelzen, Verwerten. Neue Chancen 75/55/50/40/25/15 %, Glückstrank +10 % und kein Bruch (fällt 1–3 Stufen), ohne Trank Bruchgefahr 5–50 % (Gegenstand weg). Kosten Dublonen + Essenz. Glut entfällt.
+- [x] Schmiede-Animation mit Hammerschlägen, Funken, Ton und Vibration (Android; iPhone: Wackeln).
+- [x] Verwerten: Teile → ✨ Essenz (1/2/5/15/40), mit Glück ein 🧪 Glückstrank.
+- [x] Laden: Sets mit Anprobe an der eigenen Figur, Figuren, Designs, Sprüche, Emotes. **Angebot des Tages** direkt auf dem Set (−20/30/40 %).
+- [x] Neue Kuh-Kiste (Kuhfell-Deckel, Hörner), Garantie-Anzeige, zuletzt gezogen.
+- [x] SQL `supabase/v2.5-shop-taverne.sql`.
+
 ## v2.4.1 – Waffen-Leuchten überall (Alp 03.12.)
 
 - [x] Fix: Deine Figur auf der Startseite und im Profil zeigt jetzt das Leuchten deiner Waffen-Stufe (vorher fehlten die Stufen).

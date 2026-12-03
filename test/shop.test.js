@@ -149,3 +149,16 @@ test('v0.67: Figuren-Theater-Emotes im Shop – teurer als Sprüche, SQL kennt s
   assert.match(app, /function canScene\(kind\) \{ return !!ui\.isAdmin \|\| shopMe\.owned\.has\(SCENE_ITEM\[kind\]\); \}/);
   assert.match(app, /if \(!SCENE_OK\.includes\(kind\) \|\| !canScene\(kind\)\) return;/);
 });
+
+test('v2.5 Schmiede-Regeln in App und SQL gleich', async () => {
+  const { ENH, SALVAGE } = await import('../js/outfits.js');
+  const sql = readFileSync(new URL('../supabase/v2.5-shop-taverne.sql', import.meta.url), 'utf8');
+  const arr = (name) => (new RegExp(name + " int\\[\\] := '\\{([0-9,]+)\\}'").exec(sql) || [])[1];
+  assert.equal(arr('costs'), ENH.essenz.join(','));
+  assert.equal(arr('dubs'), ENH.dub.join(','));
+  assert.equal(arr('chances'), ENH.chance.join(','));
+  assert.equal(arr('breaks'), ENH.brk.join(','));
+  assert.match(sql, new RegExp('when p_luck then ' + ENH.luck + ' else 0'));
+  assert.match(sql, new RegExp("v_ess := case v_rar when 'gewoehnlich' then " + SALVAGE.essenz.gewoehnlich + " when 'selten' then " + SALVAGE.essenz.selten + " when 'episch' then " + SALVAGE.essenz.episch + " when 'legendaer' then " + SALVAGE.essenz.legendaer + ' else ' + SALVAGE.essenz.mythisch));
+  assert.match(sql, new RegExp("'gewoehnlich' then " + SALVAGE.trank.gewoehnlich + " when 'selten' then " + SALVAGE.trank.selten + " when 'episch' then " + SALVAGE.trank.episch + " when 'legendaer' then " + SALVAGE.trank.legendaer + ' else ' + SALVAGE.trank.mythisch));
+});

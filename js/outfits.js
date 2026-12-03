@@ -489,3 +489,13 @@ export function weaponAura(level, art) {
   const back = `<g class="wfa"><g filter="url(#wg${L})" opacity=".9">${art}</g><g filter="url(#wa${L})">${art}</g>` + (L === 6 ? `<g filter="url(#wb${L})" transform="translate(0 0)">${art}</g>` : `<g filter="url(#wb${L})">${art}</g>`) + '</g>';
   return { defs, back, front: '' };
 }
+
+// v2.5 (Alp 03.12.): Schmiede-Regeln – gleich wie supabase/v2.5-shop-taverne.sql (Test prüft)
+export const ENH = {
+  essenz: [2, 3, 5, 8, 12, 20], dub: [10, 15, 20, 30, 40, 60], chance: [75, 55, 50, 40, 25, 15], brk: [0, 5, 10, 20, 30, 50], luck: 10,
+};
+export const SALVAGE = { // Verwerten: Essenz und Trank-Chance (%) je Seltenheit
+  essenz: { gewoehnlich: 1, selten: 2, episch: 5, legendaer: 15, mythisch: 40 },
+  trank: { gewoehnlich: 5, selten: 5, episch: 10, legendaer: 20, mythisch: 35 },
+};
+export const RAR_ORDER = { mythisch: 5, legendaer: 4, episch: 3, selten: 2, gewoehnlich: 1 };

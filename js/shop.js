@@ -1,4 +1,4 @@
-import { SLOTS, RARITIES, BOX_ITEMS, BOX_PRICE, PITY_LEGEND, PITY_EPIC, itemInfo, ownedParts, fullOutfit, setOf, SET_FX, partName, BOX_SETS, setPrice, boxSetOf, boxSetProgress, boxSetParts, dingArt } from './outfits.js';
+import { SLOTS, RARITIES, BOX_ITEMS, BOX_PRICE, PITY_LEGEND, PITY_EPIC, itemInfo, ownedParts, fullOutfit, setOf, SET_FX, partName, BOX_SETS, setPrice, boxSetOf, boxSetProgress, boxSetParts, dingArt, weaponAura, ENH, SALVAGE, RAR_ORDER } from './outfits.js';
 import { snapScroll, restoreScroll } from './keepscroll.js';
 import { SHOP_DESIGNS } from './theme.js';
 import { SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS, shopAvatarFull } from './shopavatars.js';
@@ -83,10 +83,10 @@ export function renderShop(root, ctx) {
   }
   addAvatarCss();
   let balance = Math.max(0, Number(ctx.balance) || 0);
-  // v2.3 Schmiede: Schmiedestaub, Glückstränke, Plus und Glut je Gegenstand
+  // v2.5 (Alp 03.12.): Essenz (= Schmiedestaub), Glückstränke, Plus und gewählter Leuchteffekt je Gegenstand – keine Glut mehr
   let staub = Number(ctx.staub) || 0; let luck = Number(ctx.luck) || 0; let useLuck = false;
-  const plusMap = { ...(ctx.plusMap || {}) }; const glutMap = { ...(ctx.glutMap || {}) };
-  const PLUS_COST = [2, 3, 5, 8, 12, 20]; const PLUS_CH = [100, 90, 75, 55, 40, 25];
+  const plusMap = { ...(ctx.plusMap || {}) }; const fxMap = { ...(ctx.fxMap || {}) };
+  const shownPlus = () => { const m = {}; for (const [id, p] of Object.entries(plusMap)) { const f = fxMap[id] != null ? Math.min(fxMap[id], p) : p; if (f > 0) m[id] = f; } return m; };
   let enhFx = null; // { st: 'smith' | 'done', id, res }
   const owned = new Set(ctx.owned || []);
   let activeAvatar = ctx.activeAvatar || null;
@@ -96,8 +96,22 @@ export function renderShop(root, ctx) {
   let notice = '';
   let noticeKind = 'info';
 
-  let tab = ctx.tab || (ctx.only ? 'kiste' : 'start'); let fsel = null; // v2.3.4: Start-Seite mit Kacheln, eigene Schmiede
-  let only = ctx.only || null; // v0.94: 'garderobe' = nur Anziehen (Figur antippen auf Startseite/Profil)
+  // v2.5 (Alp): vier Bereiche – Ausrüstung, Kuh-Kiste, Schmiede, Laden (Sets/Figuren/Designs/Sprüche/Emotes). Shop-Knopf → Kiste, Figur → Ausrüstung
+  const LADEN = ['sets', 'avatare', 'designs', 'sprueche', 'emotes'];
+  let lsub = 'sets';
+  let tab = ctx.only ? 'garderobe' : ctx.tab || 'kiste';
+  if (LADEN.includes(tab)) { lsub = tab; tab = 'laden'; } else if (!['garderobe', 'kiste', 'schmiede', 'laden'].includes(tab)) tab = 'kiste';
+  let fsel = null; let fmode = 'plus'; let salvSel = null; let bookOn = false; let fxPick = false; let ladenSel = null;
+  const only = null;
+  let offer = null; const recent = [];
+  if (typeof ctx.dailyOffer === 'function') Promise.resolve(ctx.dailyOffer()).then((o) => { offer = o || null; render(); }, () => {});
+  // NEU-Schilder: was seit dem letzten Ansehen dazukam (auf diesem Gerät); beim allerersten Mal gilt alles als gesehen
+  const SKEY = 'kh_seen_' + ((ctx.me && ctx.me.id) || 'gast');
+  const seen = (() => { try { const v = JSON.parse(localStorage.getItem(SKEY) || 'null'); return Array.isArray(v) ? new Set(v) : null; } catch { return null; } })() || new Set(ctx.inventory || []);
+  const saveSeen = () => { try { localStorage.setItem(SKEY, JSON.stringify([...seen])); } catch { /* egal */ } };
+  saveSeen();
+  const isNew = (id) => inventory.has(id) && !seen.has(id);
+  const markSeen = (id) => { if (id && !seen.has(id)) { seen.add(id); saveSeen(); } };
   // v0.94 Outfit-Speicher (3 Plätze, auf diesem Gerät)
   const PKEY = 'kh_outfits_' + ((ctx.me && ctx.me.id) || 'gast');
   let presets = Array.isArray(ctx.presets) && ctx.presets.some(Boolean) ? ctx.presets.slice(0, 3) : (() => { try { const v = JSON.parse(localStorage.getItem(PKEY) || '[]'); return Array.isArray(v) ? v.slice(0, 3) : []; } catch { return []; } })();
@@ -112,38 +126,64 @@ export function renderShop(root, ctx) {
     // v1.2.1 kompakt: Name + eine Zeile mit Seltenheit · Anzahl · Herkunft
     const src = ch === null ? '🛒 Avatar' : ch === -1 ? '⚒️ nur Schmiede (2× gleiches Legendär)' : ch === 0 ? '📦 nur im ' + MONTHS[it.month - 1] : '📦 ' + (ch * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
     return '<div class="wd-info r-' + rarOf(id) + '"><b>' + esc(it ? it.name : partName(id, avName)) + '</b><span>' + (it ? RNAME[it.rarity] || '' : 'Avatar-Teil') + (st ? ' · ' + BOX_SETS[st].icon + ' ' + esc(BOX_SETS[st].name) : '') + ' · ' + (has ? (n > 1 ? n + '× ✓' : '✓') : '🔒') + ' · ' + src + '</span>' + giftHtml(id, n) + '</div>'; };
-  // v2.3 Verstärken: Kosten, Chance (+Glut, +Trank), Risiko – direkt im Info-Kasten des Teils
-  const enhHtml = (id, has) => {
-    if (!has || !BOX_ITEMS[id] || typeof ctx.enhance !== 'function') return '';
-    const p = plusMap[id] || 0; if (p >= 6) return '<div class="enh max"><b class="plus-badge pl-6">+6</b> 🌈 Maximum erreicht – Schmiedemeister!</div>';
-    const g = glutMap[id] || 0; const cost = PLUS_COST[p]; const ch = Math.min(100, PLUS_CH[p] + g * 5 + (useLuck ? 20 : 0));
-    const risk = useLuck ? '🧪 Geschützt – beim Fehlschlag passiert nichts' : p >= 5 ? '💥 Fehlschlag: zerbricht auf +0' : p >= 3 ? '⬇ Fehlschlag: eine Stufe zurück' : p >= 1 ? 'Fehlschlag: bleibt auf +' + p : 'Kein Risiko';
-    return '<div class="enh"><div class="enh-top">' + (p ? '<b class="plus-badge pl-' + p + '">+' + p + '</b>' : '<b class="plus-badge">+0</b>') + '<span>→</span><b class="plus-badge pl-' + (p + 1) + '">+' + (p + 1) + '</b><strong class="enh-ch">' + ch + ' %</strong>' + (g ? '<small class="enh-glut">🔥 Glut +' + g * 5 + ' %</small>' : '') + '</div>' +
-      '<small class="enh-risk' + (p >= 5 && !useLuck ? ' bad' : '') + '">' + risk + '</small>' +
-      '<div class="enh-row"><button class="enh-luck' + (useLuck ? ' on' : '') + '" data-useluck ' + (!luck && !useLuck ? 'disabled' : '') + ' title="Glückstrank: +20 % und kein Risiko">🧪 ' + (useLuck ? 'Trank an' : 'Trank (' + luck + ')') + '</button>' +
-      '<button class="enh-buy" data-buyluck ' + (balance < 50 || busy ? 'disabled' : '') + '>+🧪 50 ' + DUB + '</button>' +
-      '<button class="enh-go" data-enhance="' + esc(id) + '" ' + (staub < cost || busy || (useLuck && !luck) ? 'disabled' : '') + '>⚒️ Verstärken · ' + cost + ' ✨</button></div></div>';
+  // v2.5 Schmiede: Verstärken (Chance, Bruch, Trank), Verwerten, Leuchteffekt wählen
+  const enhChance = (p) => Math.min(100, ENH.chance[p] + (useLuck ? ENH.luck : 0));
+  const bigWeapon = (id, lvl) => { const art = dingArt(id); const w = lvl ? weaponAura(lvl, art) : null;
+    return '<span class="bigw"><svg viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient>' + (w ? w.defs : '') + '</defs><g class="sa-ding' + (lvl ? ' plus-glow pl-' + lvl : '') + '">' + (w ? w.back : '') + art + '</g></svg></span>'; };
+  const riskHtml = (p) => {
+    if (useLuck) return '<div class="tv-risk ok">🧪 <b>Mit Trank:</b> Bei Fehlschlag fällt die Waffe 1–3 Stufen. Sie bricht nicht.</div>';
+    if (!ENH.brk[p]) return '<div class="tv-risk calm">Bei Fehlschlag bleibt die Stufe. Kein Bruch.</div>';
+    return '<div class="tv-risk bad">💥 <b>Ohne Trank: ' + ENH.brk[p] + ' % Bruchgefahr</b> bei Fehlschlag – ' + (cntOf(fsel) > 1 ? 'ein Exemplar ist dann weg.' : 'die Waffe ist dann weg!') + '</div>';
   };
-  const ENH_TXT = { ok: ['✨ Geschafft!', 'ok'], safe: ['🧪 Daneben – der Glückstrank hat es geschützt', 'safe'], fail: ['😬 Daneben – Stufe bleibt', 'fail'], down: ['⬇ Daneben – eine Stufe zurück', 'down'], break: ['💥 ZERBROCHEN! Zurück auf +0', 'break'] };
+  // Töne (im Browser erzeugt) + Vibration (Android; iPhone kann das im Browser nicht – dort wackelt der Bildschirm)
+  const sfx = (kind) => { try { const ac = typeof ctx.audio === 'function' ? ctx.audio() : null; if (!ac) return; const t = ac.currentTime; const g = ac.createGain(); g.connect(ac.destination);
+    const tone = (f, f2, d, type = 'square', v = 0.12, at = 0) => { const o = ac.createOscillator(); const gg = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + at + d); gg.gain.setValueAtTime(v, t + at); gg.gain.exponentialRampToValueAtTime(0.001, t + at + d); o.connect(gg); gg.connect(g); o.start(t + at); o.stop(t + at + d + 0.02); };
+    const noise = (d, v = 0.25, at = 0, hp = 800) => { const b = ac.createBuffer(1, Math.floor(ac.sampleRate * d), ac.sampleRate); const ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length) ** 2; const src = ac.createBufferSource(); src.buffer = b; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; const gg = ac.createGain(); gg.gain.value = v; src.connect(f); f.connect(gg); gg.connect(g); src.start(t + at); };
+    if (kind === 'hit') { noise(0.12, 0.35, 0, 1800); tone(1900, 1500, 0.25, 'triangle', 0.08); tone(120, 60, 0.12, 'sine', 0.3); }
+    else if (kind === 'ok') [523, 659, 784, 1047].forEach((f, k) => tone(f, 0, 0.35, 'triangle', 0.13, k * 0.09));
+    else if (kind === 'fail') { tone(392, 330, 0.25, 'triangle', 0.1); tone(330, 262, 0.35, 'triangle', 0.1, 0.18); }
+    else if (kind === 'down') { tone(440, 220, 0.5, 'sawtooth', 0.08); }
+    else if (kind === 'break') { noise(0.6, 0.5, 0, 400); tone(200, 50, 0.6, 'sawtooth', 0.15); }
+    else if (kind === 'salv') { noise(0.25, 0.15, 0, 2500); tone(880, 1320, 0.3, 'sine', 0.08, 0.1); }
+  } catch { /* ohne Ton */ } };
+  const buzz = (pat) => { try { if (navigator.vibrate) navigator.vibrate(pat); } catch { /* egal */ } };
+  const ENH_TXT = { ok: '✨ Geschafft!', fail: '😬 Daneben – Stufe bleibt', down: '⬇ Daneben – die Waffe fällt', break: '💥 ZERBROCHEN!' };
   const enhFxHtml = () => {
     if (!enhFx) return '';
-    if (enhFx.st === 'smith') return '<div class="forge-fx" data-enhskip><div class="ff-stage"><span class="ff-in a solo">' + itemThumb(enhFx.id) + '</span>' +
-      '<span class="ff-anvil"></span><span class="ff-hammer">🔨</span><span class="ff-sparks">' + Array.from({ length: 12 }, (_, k) => '<i style="--a:' + (k * 30) + 'deg;--d:' + (k % 3) * 90 + 'ms"></i>').join('') + '</span>' +
-      '<b class="ff-txt">Wird verstärkt … ' + enhFx.ch + ' %</b></div></div>';
-    const r = enhFx.res; const [t, cls] = ENH_TXT[r.result] || ENH_TXT.fail; const info = itemInfo(enhFx.id);
-    return '<div class="forge-fx" data-enhok><div class="enh-res ' + cls + '"><div class="er-item plus-glow pl-' + (r.plus || 0) + '">' + itemThumb(enhFx.id, true) + (r.result === 'break' ? '<i class="er-crack" aria-hidden="true"></i>' : '') + '</div>' +
-      '<b class="er-title">' + t + '</b><span class="er-name">' + esc(info ? info.name : enhFx.id) + ' <b class="plus-badge pl-' + (r.plus || 0) + '">+' + (r.plus || 0) + '</b></span>' +
-      (r.result !== 'ok' && r.glut ? '<small>🔥 Schmiedeglut: nächster Versuch +' + r.glut * 5 + ' %</small>' : '') + '<button class="shop-action shop-select" data-enhok>Weiter</button></div></div>';
+    const p0 = enhFx.from;
+    if (enhFx.st === 'smith') return '<div class="tv-smith" data-enhskip><div class="tvs-stage"><div class="tvs-glow"></div><div class="tvs-w">' + bigWeapon(enhFx.id, shownLevel(enhFx.id, p0)) + '</div><span class="tvs-anvil"></span><span class="tvs-hammer">🔨</span><span class="tvs-sparks">' + Array.from({ length: 14 }, (_, k) => '<i style="--a:' + (k * 26) + 'deg;--d:' + ((k % 3) * 40) + 'ms"></i>').join('') + '</span>' +
+      '<b class="tvs-txt">+' + p0 + ' → +' + (p0 + 1) + ' · ' + enhFx.ch + ' %' + (enhFx.luck ? ' · 🧪' : '') + '</b></div></div>';
+    const r = enhFx.res; const info = itemInfo(enhFx.id); const lvl = r.result === 'break' ? 0 : r.plus;
+    return '<div class="tv-smith done r-' + r.result + '"><div class="tvs-stage"><div class="tvs-glow"></div><div class="tvs-w' + (r.result === 'break' ? ' broken' : '') + '">' + bigWeapon(enhFx.id, lvl) + (r.result === 'break' ? '<span class="tvs-shards">' + Array.from({ length: 10 }, (_, k) => '<i style="--a:' + (k * 36) + 'deg"></i>').join('') + '</span>' : '') + '</div>' +
+      '<b class="tvs-title">' + ENH_TXT[r.result] + '</b><span class="tvs-name">' + esc(info ? info.name : enhFx.id) + (r.result === 'break' ? (r.left > 0 ? ' · noch ' + r.left + '× übrig (+0)' : ' ist weg') : ' <b class="plus-badge pl-' + lvl + '">+' + lvl + '</b>') + (r.result === 'down' ? ' (vorher +' + p0 + ')' : '') + '</span>' +
+      '<button class="tv-btn" data-enhok>Weiter</button></div></div>';
   };
+  const shownLevel = (id, p) => { const f = fxMap[id]; return f != null && f < p ? f : p; };
   async function doEnhance(id) {
     if (busy || typeof ctx.enhance !== 'function') return;
-    const p = plusMap[id] || 0; const ch = Math.min(100, PLUS_CH[p] + (glutMap[id] || 0) * 5 + (useLuck ? 20 : 0));
-    busy = true; notice = ''; enhFx = { st: 'smith', id, ch }; render(); const t0 = Date.now();
-    try { const res = await ctx.enhance(id, useLuck); staub = Number(res.staub) || 0; luck = Number(res.luck) || 0;
-      if (res.plus) plusMap[id] = res.plus; else delete plusMap[id]; if (res.glut) glutMap[id] = res.glut; else delete glutMap[id]; if (!luck) useLuck = false;
-      await new Promise((ok) => setTimeout(ok, Math.max(0, 1800 - (Date.now() - t0)))); enhFx = { st: 'done', id, res }; }
+    const p = plusMap[id] || 0; const ch = enhChance(p); const lk = useLuck;
+    busy = true; notice = ''; enhFx = { st: 'smith', id, ch, from: p, luck: lk }; render(); const t0 = Date.now();
+    [300, 800, 1300].forEach((ms, k) => setTimeout(() => { if (enhFx?.st !== 'smith') return; sfx('hit'); buzz(k === 2 ? 60 : 30); root.querySelector('.tv-smith')?.classList.remove('hit'); void root.querySelector('.tv-smith')?.offsetWidth; root.querySelector('.tv-smith')?.classList.add('hit'); }, ms));
+    try { const res = await ctx.enhance(id, lk); staub = Number(res.staub) || 0; luck = Number(res.luck) || 0; if (res.balance != null) balance = Number(res.balance);
+      if (res.result === 'break') { delete plusMap[id]; delete fxMap[id]; const c = ctx.invCount || (ctx.invCount = {}); c[id] = Math.max(0, (c[id] || 1) - 1); if (!c[id]) { inventory.delete(id); if (outfit.ding === id) { outfit = { ...outfit }; delete outfit.ding; draft = { ...draft }; delete draft.ding; } } }
+      else { if (res.plus) plusMap[id] = res.plus; else delete plusMap[id]; if (fxMap[id] != null && fxMap[id] > (res.plus || 0)) delete fxMap[id]; }
+      if (!luck) useLuck = false;
+      await new Promise((ok) => setTimeout(ok, Math.max(0, 1750 - (Date.now() - t0)))); enhFx = { st: 'done', id, res, from: p };
+      sfx(res.result); buzz(res.result === 'ok' ? [40, 60, 120] : res.result === 'break' ? [200, 80, 300] : 80); }
     catch (e) { enhFx = null; notice = e?.message || 'Verstärken hat nicht geklappt.'; noticeKind = 'error'; }
+    finally { busy = false; render(); if (enhFx?.st === 'done') root.querySelector('.tv-smith')?.classList.add('shake'); }
+  }
+  async function doSalvage(id) {
+    if (busy || typeof ctx.salvage !== 'function') return;
+    busy = true; notice = ''; render();
+    try { const r = await ctx.salvage(id); staub = Number(r.staub) || staub; luck = Number(r.luck) || luck; const c = ctx.invCount || (ctx.invCount = {}); c[id] = Math.max(0, Number(r.left) || 0); if (!c[id]) { inventory.delete(id); delete plusMap[id]; salvSel = null; }
+      sfx('salv'); buzz(40); notice = '♻️ +' + r.essenz + ' Essenz' + (r.potion ? ' und 🧪 ein Glückstrank!' : ''); noticeKind = 'success'; }
+    catch (e) { notice = e?.message || 'Verwerten hat nicht geklappt.'; noticeKind = 'error'; }
     finally { busy = false; render(); }
+  }
+  async function doSetFx(id, lvl) {
+    if (busy) return; fxMap[id] = lvl; if (lvl === (plusMap[id] || 0)) delete fxMap[id]; fxPick = false; render();
+    try { if (typeof ctx.setFx === 'function') await ctx.setFx(id, lvl); } catch (e) { notice = e?.message || 'Effekt konnte nicht gespeichert werden.'; noticeKind = 'error'; render(); }
   }
   // v1.7 Doppeltes verschenken: ab 2 Stück an einen Mitspieler
   let giftPick = null;
@@ -156,9 +196,9 @@ export function renderShop(root, ctx) {
   let inventory = new Set(ctx.inventory || []);
   let outfit = { ...(ctx.outfit || {}) };
   let draft = { ...outfit };
-  let slot = ctx.slot || 'sets'; // v0.98: Garderobe startet bei den Sets
+  let slot = ctx.slot || 'ding'; // v2.5: Ausrüstung startet bei der Waffe
   let kView = 'box'; // v2.1.2: Kiste-Reiter zeigt die Kiste oder das Sammelbuch
-  if (slot === 'book') { slot = 'sets'; tab = 'kiste'; kView = 'book'; }
+  if (slot === 'book') { slot = 'ding'; tab = 'garderobe'; bookOn = true; }
   let avFilter = 'alle'; // v2.1.2 Avatare: alle | offen | meine
   let dubInfo = false; // v2.1.2: Dublonen-Zähler antippen → wie verdiene ich Dublonen?
   let lastView = '';
@@ -177,7 +217,7 @@ export function renderShop(root, ctx) {
   const partsOwned = () => ownedParts(AVATARS.filter((a) => owned.has(a.id)).map((a) => a.id), [...inventory]);
   const rarOf = (id) => { const it = itemInfo(id); if (it) return it.rarity; const av = String(id).split(':')[1]; const t = (AVATARS.find((a) => a.id === av) || {}).tier; return t === 'kult' ? 'episch' : t || 'gewoehnlich'; };
   const rarTag = (r) => '<span class="rar r-' + r + '">' + RARITIES[r].name + '</span>';
-  const previewFor = (o) => shopAvatarFull(activeAvatar || (String(o.kopf || '').split(':')[1]) || 'noergler', 'wardrobe-fig', Object.keys(plusMap).length ? { ...o, plus: plusMap } : o);
+  const previewFor = (o, av) => { const m = shownPlus(); return shopAvatarFull(av || activeAvatar || (String(o.kopf || '').split(':')[1]) || 'noergler', 'wardrobe-fig', Object.keys(m).length ? { ...o, plus: m } : o); };
   const THUMB_MODELS = ['noergler', 'opa-ratte', 'spar-schwein', 'boersen-gauner', 'disco-kuh', 'raketen-esel', 'piraten-papagei', 'mr-passt-schon', 'mama-sports', 'nacht-gohan', 'turn-linda', 'quengel-nila', 'klimmzug-mina', 'mogli-schielt'];
   const itemThumb = (id, full) => {
     const it = itemInfo(id);
@@ -224,8 +264,20 @@ export function renderShop(root, ctx) {
     return '<div class="dz-wrap"><h3 class="shop-row-h">🎨 Neue Spielfelder <small>' + buy.filter(hasDesign).length + '/' + buy.length + '</small></h3><div class="dz-grid">' + buy.map(designCard).join('') + '</div>' +
       '<h3 class="shop-row-h">📦 Aus der Kuh-Kiste <small>' + box.filter(hasDesign).length + '/' + box.length + '</small></h3><div class="dz-grid">' + box.map(designCard).join('') + '</div>' +
       '<p class="shop-hint">Designs gelten nur auf deinem Gerät – jeder sieht sein eigenes Spielfeld. Wechseln jederzeit unter ☰ → Aussehen.</p></div>'; };
+  const CHEST = '<svg class="tv-chest-svg" viewBox="0 0 250 200" aria-hidden="true"><defs><linearGradient id="kcw" x2="0" y2="1"><stop stop-color="#a5652f"/><stop offset="1" stop-color="#6a3a17"/></linearGradient><linearGradient id="kcg" x2="0" y2="1"><stop stop-color="#ffe58a"/><stop offset="1" stop-color="#c98a14"/></linearGradient><radialGradient id="kcl" cx=".5" cy=".9" r=".6"><stop stop-color="#fff6c2"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient></defs>' +
+    '<ellipse class="kc-light" cx="125" cy="70" rx="95" ry="40" fill="url(#kcl)"/><g class="kc-lid"><path d="M30 70 Q125 -10 220 70 Z" fill="#f4f1ea" stroke="#3b2210" stroke-width="5"/><path d="M60 52 q14 -16 30 -4 q-4 14 -22 12 z M140 30 q20 -6 26 10 q-12 10 -26 0 z M176 50 q14 2 16 14 q-14 4 -20 -6z" fill="#2b2b2b"/>' +
+    '<path d="M44 26 q-22 -14 -26 -30 q18 4 32 22z" fill="#f2e2b8" stroke="#3b2210" stroke-width="4"/><path d="M206 26 q22 -14 26 -30 q-18 4 -32 22z" fill="#f2e2b8" stroke="#3b2210" stroke-width="4"/><rect x="24" y="62" width="202" height="16" rx="5" fill="url(#kcg)" stroke="#3b2210" stroke-width="4"/></g>' +
+    '<rect x="30" y="76" width="190" height="106" rx="8" fill="url(#kcw)" stroke="#3b2210" stroke-width="5"/><path d="M30 100 H220 M30 152 H220" stroke="#00000033" stroke-width="3"/>' +
+    '<rect x="46" y="76" width="18" height="108" rx="3" fill="url(#kcg)" stroke="#3b2210" stroke-width="3"/><rect x="186" y="76" width="18" height="108" rx="3" fill="url(#kcg)" stroke="#3b2210" stroke-width="3"/>' +
+    '<path d="M110 84 h30 v26 q0 14 -15 18 q-15 -4 -15 -18z" fill="url(#kcg)" stroke="#3b2210" stroke-width="4"/><circle cx="125" cy="100" r="5" fill="#3b2210"/><rect x="123" y="100" width="4" height="12" fill="#3b2210"/>' +
+    '<circle cx="125" cy="152" r="13" fill="#ffd76a" stroke="#3b2210" stroke-width="3"/><text x="125" y="157" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="14" fill="#3b2210">M</text></svg>';
+  const kisteSide = () => { const left = Math.max(1, PITY_LEGEND - (boxState.since_legend || 0)); const leftE = Math.max(1, PITY_EPIC - (boxState.since_epic || 0));
+    const odds = Object.entries(RARITIES).sort((a, b) => (RAR_ORDER[b[0]] || 0) - (RAR_ORDER[a[0]] || 0)).map(([k, v]) => '<div class="tv-row"><span class="tvr r-' + k + '">● ' + v.name + '</span><small>' + (v.chance ? v.chance + ' %' : 'nur Schmiede') + '</small></div>').join('');
+    return ['<div class="tv-side pnl"><h3>Was steckt drin?</h3>' + odds + '<small class="tv-hint">Doppelte geben ✨ Essenz.</small></div>',
+      '<div class="tv-side pnl"><h3>Garantiert</h3><div class="tv-row"><span class="tvr r-episch">Episch</span><small>spätestens in ' + leftE + '</small></div><div class="tv-bar e"><i style="width:' + Math.round(100 * (boxState.since_epic || 0) / PITY_EPIC) + '%"></i></div>' +
+      '<div class="tv-row"><span class="tvr r-legendaer">Legendär</span><small>spätestens in ' + left + '</small></div><div class="tv-bar l"><i style="width:' + Math.round(100 * (boxState.since_legend || 0) / PITY_LEGEND) + '%"></i></div>' +
+      (recent.length ? '<h3>Zuletzt gezogen</h3><div class="tv-recent">' + recent.slice(0, 6).map((id) => '<span class="tv-cell mini r-' + rarOf(id) + '">' + itemThumb(id) + '</span>').join('') + '</div>' : '') + '</div>']; };
   const kisteTab = () => {
-    if (kView === 'book') return '<div class="kiste-bookview"><button class="kb-back" data-kview="box">← Zur Kiste</button>' + bookHtml() + '</div>';
     const r = box.res; const info = r ? itemInfo(r.item) : null;
     const left = Math.max(1, PITY_LEGEND - (boxState.since_legend || 0));
     const stage = box.st === 'multi' ? multiHtml(box.list) : box.st === 'open' && r
@@ -237,16 +289,10 @@ export function renderShop(root, ctx) {
           '<div class="br-actions">' + (r.set ? '<button class="shop-action shop-select" data-wearset="' + esc(r.set) + '">Ganzes Set anziehen</button>' : !r.dupe && info && info.slot !== 'design' ? '<button class="shop-action shop-select" data-wear="' + esc(r.item) + '">Gleich anziehen</button>' : '') +
           (info && info.slot === 'design' ? '<button class="shop-action shop-select" data-usedesign="' + esc(r.item) + '">Spielfeld benutzen</button>' : '') +
           boxBtn('', true) + '</div></div>'
-      : '<div class="box-stage ' + (box.st === 'shake' ? 'shake' : '') + '"><div class="kuhkiste" aria-hidden="true"><i class="kk-lid"></i><i class="kk-body"></i><i class="kk-spots"></i><i class="kk-lock">?</i></div>' +
-          boxBtn('big', false) + (boxFree() === 'daily' ? '<p class="kk-daily">Jeden Tag eine Kiste umsonst!</p>' : '') + '</div>';
-    const odds = Object.entries(RARITIES).filter(([, v]) => v.chance > 0).map(([k, v]) => '<li class="r-' + k + '"><i style="background:' + v.color + '"></i>' + v.name + '<b>' + v.chance + ' %</b></li>').join('');
-    const pool = Object.entries(BOX_ITEMS).filter(([, it]) => it.slot !== 'design' || true);
-    const got = pool.filter(([id]) => inventory.has(id)).length;
-    return '<div class="kiste-wrap"><div class="kiste-main">' + stage + '</div>' +
-      '<aside class="kiste-side"><h3>Was drin sein kann</h3><ul class="odds">' + odds + '</ul>' +
-      '<p class="pity">🧪 Spätestens in <b>' + left + '</b> Kiste' + (left === 1 ? '' : 'n') + ' garantiert <span class="r-legendaer">Legendär</span>, jede ' + PITY_EPIC + '. mindestens <span class="r-episch">Episch</span>.</p>' +
-      '<p class="pity">Doppelte geben Dublonen zurück.</p>' + bookBtn() +
-      '</aside></div>';
+      : '<div class="box-stage tv-chest ' + (box.st === 'shake' ? 'shake' : '') + '"><div class="tv-rays"></div><div class="tv-chestbox">' + CHEST + '</div>' +
+          '<div class="tv-boxbtns">' + boxBtn('big', false) + '</div>' + (boxFree() === 'daily' ? '<p class="kk-daily">Jeden Tag eine Kiste umsonst!</p>' : '') + '</div>';
+    const [l, r2] = kisteSide();
+    return '<div class="tv-kiste">' + l + '<div class="tv-kmain pnl">' + stage + '</div>' + r2 + '</div>';
   };
   const MONTHS = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
   // v0.93 Set-Fortschritt: welche Kisten-Sets hast du angefangen, was fehlt noch?
@@ -270,7 +316,7 @@ export function renderShop(root, ctx) {
       return '<div class="wd-setrow' + (full ? ' full' : '') + (wearing(x) ? ' on' : '') + '"><span class="sr-fig">' + shopAvatarFull(base, 'still', o) + '</span>' +
         '<span class="sr-txt"><b>' + esc(x.name) + (x.kind === 'kiste' && BOX_SETS[x.id]?.neu ? ' <em class="sr-new">NEU</em>' : '') + '</b><small><span class="sr-dots">' + x.parts.map((p) => '<i class="' + (x.have.includes(p) ? 'ok' : '') + '"></i>').join('') + '</span>' + (full ? 'Komplett · ✨ ' + esc(SET_FX[x.id].name) : x.have.length + ' von 3 · ' + (x.kind === 'avatar' ? '🛒 Shop' : '📦 Kiste')) + '</small></span>' +
         '<span class="sr-acts">' + (full ? '<button class="sr-btn fxb' + (draft.fx === x.id ? ' on' : '') + '" data-setfx="' + esc(x.id) + '" title="Nur den Hintergrund-Effekt – zu jedem Outfit tragen">' + (draft.fx === x.id ? '✨ Effekt an' : '✨ Nur Effekt') + '</button>' : '') +
-        (!full && x.kind === 'kiste' && setPrice(x.id, inventory) ? '<button class="sr-btn buy" data-buyset="' + esc(x.id) + '" ' + (busy ? 'disabled' : '') + ' title="Nur die fehlenden Teile sofort kaufen">🛒 ' + setPrice(x.id, inventory) + ' ' + DUB + '</button>' : '') + // v2.1.1: jedes Set kaufbar, man zahlt nur, was fehlt
+        (!full && x.kind === 'kiste' && setPrice(x.id, inventory) ? '<button class="sr-btn buy" data-ladengo="sets">🛒 Laden</button>' : '') +
         '<button class="sr-btn' + (full ? ' go' : '') + '" data-wearset="' + esc(x.id) + '">' + (wearing(x) ? '✓ Trägst du' : full ? 'Anziehen' : 'Anprobieren') + '</button></span></div>'; })(); }).join('') + '</div>';
   };
   // v1.0 Schmiede-Leiste: 2 Gegenstände gleicher Seltenheit → 1 Gegenstand der nächsten Seltenheit
@@ -310,28 +356,47 @@ export function renderShop(root, ctx) {
   const presetsHtml = () => '<div class="wd-presets" role="group" aria-label="Gespeicherte Outfits"><span>Outfits</span>' +
     [0, 1, 2].map((k) => '<button class="' + (presetSel === k ? 'sel ' : '') + (presets[k] ? 'has' : '') + '" data-preset="' + k + '" title="' + (presets[k] ? 'Outfit ' + (k + 1) + ' anprobieren' : 'Aktuelles Outfit hier speichern') + '">' + (k + 1) + '</button></span>').join('') +
     '<button class="sv" data-savepreset title="Aktuelles Outfit auf Platz ' + (presetSel + 1) + ' speichern">💾</button></div>';
+  // v2.5 Ausrüstung: Figur in ganzer Pracht links, Plätze, rechts die Liste des Platzes (nach Seltenheit), unten Info
+  const SLOTS5 = [{ id: 'figur', name: 'Figur', icon: '🐮' }, ...SLOTS.map((x) => x.id === 'ding' ? { ...x, name: 'Waffe' } : x), { id: 'sets', name: 'Sets', icon: '🛡️' }];
+  const sortItems = (ids) => ids.sort((a, b) => (RAR_ORDER[rarOf(b)] || 0) - (RAR_ORDER[rarOf(a)] || 0) || (plusMap[b] || 0) - (plusMap[a] || 0) || isNew(b) - isNew(a));
+  const tvCell = (id, opts = {}) => { const p = plusMap[id] || 0; const n = cntOf(id);
+    return '<button class="tv-cell r-' + rarOf(id) + (opts.on ? ' on' : '') + (opts.lock ? ' locked' : '') + '" ' + (opts.attr || 'data-part="' + esc(id) + '"') + ' title="' + esc(itemInfo(id) ? itemInfo(id).name : partName(id, avName)) + '">' + itemThumb(id) +
+      (!opts.lock && isNew(id) ? '<i class="tb neu">NEU</i>' : '') + (!opts.lock && p ? '<i class="tb pl pl-' + p + '">+' + p + '</i>' : '') + (!opts.lock && n > 1 ? '<i class="tb cnt">×' + n + '</i>' : '') + (opts.wear ? '<i class="tb wear">trägt</i>' : '') + (opts.lock ? '<i class="tb lk">🔒</i>' : '') + (opts.pick ? '<i class="tb pick">' + opts.pick + '</i>' : '') + '</button>'; };
+  const fxRow = (id) => { const p = plusMap[id] || 0; if (!p || !inventory.has(id)) return ''; const cur = fxMap[id] != null ? fxMap[id] : p;
+    if (!fxPick) return '<button class="tv-fx" data-fxpick>⚡ Effekt: ' + (cur ? 'Stufe ' + cur : 'aus') + ' ▾</button>';
+    return '<span class="tv-fxsel">' + Array.from({ length: p + 1 }, (_, k) => '<button class="' + (k === cur ? 'on ' : '') + 'pl-' + k + '" data-fxset="' + k + '">' + (k ? '+' + k : 'Aus') + '</button>').join('') + '</span>'; };
+  const ausInfo = () => { const id = infoId; if (!id) return '<div class="tv-info idle"><span>Tippe ein Teil an – du siehst es sofort an deiner Figur.</span></div>';
+    const it = itemInfo(id); const has = inventory.has(id) || partsOwned().has(id); const n = cntOf(id); const st = boxSetOf(id); const r = rarOf(id);
+    const merge = it && it.slot === 'ding' && n > 1 && NEXT_RAR[r];
+    return '<div class="tv-info"><div class="ti-t"><b>' + esc(it ? it.name : partName(id, avName)) + (plusMap[id] ? ' <i class="tb pl pl-' + plusMap[id] + '">+' + plusMap[id] + '</i>' : '') + '</b><span><em class="rar r-' + r + '">' + (RNAME[r] || 'Avatar-Teil') + '</em>' + (st ? ' · ' + BOX_SETS[st].icon + ' ' + esc(BOX_SETS[st].name) : '') + (has ? (n > 1 ? ' · ' + n + '×' : '') : ' · 🔒 ' + (chanceOf(id) === -1 ? 'nur Schmiede' : 'aus der Kuh-Kiste')) + '</span></div>' +
+      fxRow(id) + giftHtml(id, n) +
+      (has && it && it.slot === 'ding' ? '<button class="tv-btn ghost" data-toforge="' + esc(id) + '">⚒️ ' + (merge ? 'Verschmelzen möglich' : 'In die Schmiede') + '</button>' : '') + '</div>'; };
+  const figurList = () => { const mine = AVATARS.filter((a) => owned.has(a.id)).sort((a, b) => (RAR_ORDER[b.tier] || 6) - (RAR_ORDER[a.tier] || 6));
+    return '<div class="tv-grid figs">' + mine.map((a) => '<button class="tv-cell fig r-' + (a.tier === 'kult' ? 'mythisch' : a.tier) + (a.id === activeAvatar ? ' on' : '') + '" data-select="' + esc(a.id) + '">' + shopAvatarFull(a.id, 'still thumb-fig slot-kopf') + (a.id === activeAvatar ? '<i class="tb wear">aktiv</i>' : '') + '<small>' + esc(a.name) + '</small></button>').join('') +
+      '<button class="tv-cell more" data-ladengo="avatare">🛒<small>Neue Figuren im Laden</small></button></div>'; };
   const garderobeTab = () => {
-    const mine = partsOwned();
-    const set = setOf(fullOutfit(activeAvatar, draft));
-    const fo = fullOutfit(activeAvatar, draft);
-    const missing = (() => { const a = String(fo.kopf || '').split(':')[1]; if (!SET_FX[a] || BOX_SETS[a] || infoId) return ''; const need = ['brust', 'beine'].filter((k) => fo[k] !== k + ':' + a); return need.length ? 'Für den Set-Effekt „' + SET_FX[a].name + '“ fehlt noch: ' + need.map((k) => SLOTS.find((x) => x.id === k).name).join(' + ') + ' von ' + esc(avName(a)) : ''; })();
-    const list = [...mine].filter((id) => String(id).startsWith(slot + ':'));
-    const locked = onlyMine ? [] : Object.entries(BOX_ITEMS).filter(([id, it]) => it.slot === slot && !inventory.has(id)).map(([id]) => id);
-    const nLocked = Object.entries(BOX_ITEMS).filter(([id, it]) => it.slot === slot && !inventory.has(id)).length;
+    const mine = partsOwned(); const fo = fullOutfit(activeAvatar, draft); const set = setOf(fo);
     const cur = fo[slot];
-    const cell = (id, lock) => '<button class="wd-cell r-' + rarOf(id) + (cur === id ? ' on' : '') + (lock ? ' locked' : '') + '" ' + 'data-part="' + esc(id) + '"' + (lock ? ' data-lock="1"' : '') + ' title="' + esc(partName(id, avName)) + '">' + itemThumb(id) + (!lock && plusMap[id] ? '<b class="plus-badge pl-' + plusMap[id] + '">+' + plusMap[id] + '</b>' : '') + '<small>' + esc(itemInfo(id) ? itemInfo(id).name : avName(String(id).split(':')[1])) + '</small>' + (!lock && slot === 'ding' && cntOf(id) > 1 ? '<i class="cntbadge">×' + cntOf(id) + '</i>' : '') + (forge && forge.includes(id) ? '<i class="forgepick">' + forge.filter((x) => x === id).length + '</i>' : '') + (boxSetOf(id) ? '<i class="setbadge" title="' + esc(BOX_SETS[boxSetOf(id)].name) + '-Set">' + BOX_SETS[boxSetOf(id)].icon + '</i>' : '') + (lock ? '<em class="lk">' + (itemInfo(id) && itemInfo(id).month ? '📦 ' + MONTHS[itemInfo(id).month - 1] : '📦') + '</em>' : '') + '</button>';
-    return '<div class="wd-wrap"><div class="wd-left"><div class="wd-fig">' + previewFor(draft) + '</div>' +
-      (draft.fx && SET_FX[draft.fx] ? '<p class="wd-set">✨ Effekt gewählt: <b>' + esc(SET_FX[draft.fx].name) + '</b></p>' : '') + (set && !draft.fx ? '<p class="wd-set">✨ ' + (tryLocked() ? 'Anprobe' : 'Set komplett') + ': <b>' + esc(SET_FX[set].name) + '</b></p>' : missing ? '<p class="wd-miss">' + missing + '</p>' : '') +
-      (tryLocked() ? '<button class="shop-action shop-select" disabled>🔒 Nur Anprobe – erst ziehen</button>' : (JSON.stringify(draft) === JSON.stringify(outfit) ? '<span class="shop-action wd-wearing">✓ Trägst du</span>' : '<button class="shop-action shop-select" data-saveoutfit ' + (busy ? 'disabled' : '') + '>Anziehen</button>')) + infoHtml(infoId) + presetsHtml() + '</div>' +
-      '<div class="wd-right"><nav class="wd-slots">' + [{ id: 'sets', name: 'Sets', icon: '✨' }, ...SLOTS].map((x) => '<button class="' + (slot === x.id ? 'on' : '') + '" data-slot="' + x.id + '">' + x.icon + ' ' + x.name + '</button>').join('') + '</nav>' +
-      (slot === 'sets' ? setsListHtml(mine) :
-      (slot === 'ding' && forge ? forgeBar() : '') +
-      (slot === 'ding' && forge ? '' : '<div class="wd-filter"><button class="' + (onlyMine ? 'on' : '') + '" data-onlymine="1">Nur meine</button><button class="' + (!onlyMine ? 'on' : '') + '" data-onlymine="0">Alle' + (nLocked ? ' (+' + nLocked + ' 🔒)' : '') + '</button>' + (slot === 'ding' && !forge ? '<button class="wd-forge" data-forge="on">⚒️ Schmieden</button>' : '') + '</div>') + // v2.0: beim Schmieden ohne Filterzeile – mehr Platz für die Auswahl
-
-      '<div class="wd-grid' + (forge ? ' forging' : '') + '">' + (!forge && (slot === 'ding' || draft[slot]) ? '<button class="wd-cell none' + (!draft[slot] ? ' on' : '') + '" data-part="">' + (slot === 'ding' ? '✋ Nichts' : '↺ Vom Avatar') + '</button>' : '') +
-      list.map((id) => cell(id, false)).join('') + locked.map((id) => cell(id, true)).join('') + '</div>' +
-      (infoId && !forge ? enhHtml(infoId, inventory.has(infoId)) : '') + // v2.3 Verstärken: rechts unter den Teilen (mehr Platz)
-      '') + '</div></div>';
+    let list = '';
+    if (bookOn) list = bookHtml();
+    else if (slot === 'figur') list = figurList();
+    else if (slot === 'sets') list = setsListHtml(mine);
+    else { const ids = sortItems([...mine].filter((id) => String(id).startsWith(slot + ':')));
+      list = '<div class="tv-grid">' + (slot === 'ding' || draft[slot] ? '<button class="tv-cell none' + (!draft[slot] ? ' on' : '') + '" data-part="">' + (slot === 'ding' ? '✋<small>Nichts</small>' : '↺<small>Vom Avatar</small>') + '</button>' : '') +
+        ids.map((id) => tvCell(id, { on: cur === id, wear: outfit[slot] === id })).join('') + '</div>'; }
+    const nNew = (sl) => [...inventory].filter((id) => String(id).startsWith(sl + ':') && isNew(id)).length;
+    const slotBtn = (x) => { const id = x.id === 'figur' || x.id === 'sets' ? null : fo[x.id];
+      return '<button class="tv-slot' + (slot === x.id && !bookOn ? ' on' : '') + '" data-slot="' + x.id + '">' + (id && BOX_ITEMS[id] || (id && x.id !== 'ding') ? itemThumb(id) : '<span class="ts-i">' + x.icon + '</span>') + '<small>' + x.name + '</small>' + (nNew(x.id) ? '<i class="dot"></i>' : '') + '</button>'; };
+    const b = bookStat(); const got = new Set(typeof ctx.bookClaimed === 'function' ? ctx.bookClaimed() : []); const ready = BOOK.some(([l]) => b.pct >= l && !got.has(l));
+    const title = bookOn ? '📖 Sammelbuch' : (SLOTS5.find((x) => x.id === slot) || {}).name;
+    const changed = JSON.stringify(draft) !== JSON.stringify(outfit);
+    return '<div class="tv-aus"><div class="tv-stage pnl"><div class="tv-fig">' + previewFor(draft) + '</div><div class="tv-figname"><b>' + esc(avName(activeAvatar || 'noergler')) + '</b>' +
+      (draft.fx && SET_FX[draft.fx] ? '<small>✨ ' + esc(SET_FX[draft.fx].name) + '</small>' : set ? '<small>✨ ' + esc(SET_FX[set].name) + '</small>' : fo.ding && plusMap[fo.ding] ? '<small>⚔️ +' + plusMap[fo.ding] + '</small>' : '') + '</div>' +
+      (tryLocked() ? '<span class="tv-btn dim">🔒 Nur Anprobe</span>' : changed ? '<button class="tv-btn" data-saveoutfit ' + (busy ? 'disabled' : '') + '>Anziehen</button>' : '') + presetsHtml() + '</div>' +
+      '<nav class="tv-slots pnl">' + SLOTS5.map(slotBtn).join('') + '</nav>' +
+      '<div class="tv-list pnl"><div class="tv-lhead"><h2>' + title + '</h2>' + (bookOn ? '' : '<small>' + (slot === 'figur' || slot === 'sets' ? '' : 'nach Seltenheit') + '</small>') +
+      '<button class="tv-chip book' + (bookOn ? ' on' : '') + (ready ? ' ready' : '') + '" data-book-toggle>📖 ' + b.have + '/' + b.all + (ready ? ' 🎁' : '') + '</button></div>' +
+      '<div class="tv-scroll">' + list + '</div>' + (bookOn || slot === 'figur' || slot === 'sets' ? '' : ausInfo()) + '</div></div>';
   };
   // v1.7 Sammelbuch: alle Kisten-Gegenstände, fehlende als Schatten, Belohnungen bei 25/50/75/100 %
   const BOOK = [[25, '3 📦 Gratis-Kisten'], [50, '250 ' + DUB], [75, '10 📦 Gratis-Kisten'], [100, '1000 ' + DUB]];
@@ -405,73 +470,103 @@ export function renderShop(root, ctx) {
       '</article>';
   };
 
-  // v2.3.4 (Alp): Start-Seite mit großen Kacheln + eigene Schmiede-Ansicht
-  const startTab = () => {
-    const nAv = AVATARS.filter((x) => owned.has(x.id)).length;
-    const forgeable = [...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot !== 'design').length;
-    const tile = (t, ico, name, sub, cls) => '<button class="hub-tile ' + cls + '" data-tab="' + t + '"><span class="hub-ico">' + ico + '</span><b>' + name + '</b><small>' + sub + '</small></button>';
-    return '<div class="hub"><div class="hub-fig">' + previewFor(outfit) + '<span class="hub-you">Du</span></div><div class="hub-tiles">' +
-      tile('kiste', '📦', 'Kuh-Kiste', 'Neue Teile ziehen', 't-kiste') +
-      tile('garderobe', '👕', 'Anziehen', 'Kopf, Brust, Beine, Waffe', 't-schrank') +
-      tile('schmiede', '⚒️', 'Schmiede', forgeable ? 'Waffen & Teile verstärken · ✨ ' + staub : 'Erst Teile aus Kisten holen', 't-schmiede') +
-      tile('avatare', '🐮', 'Avatare', nAv + ' von ' + AVATARS.length, 't-avatare') +
-      tile('sprueche', '💬', 'Sprüche & Emotes', 'Sag es mit Stil', 't-sprueche') +
-      tile('designs', '🎨', 'Designs', 'Spielfeld & Hintergrund', 't-designs') + '</div></div>';
+  // v2.5 Laden: alles, was man mit Dublonen kauft – links Anprobe an der eigenen Figur
+  const offPct = (id) => offer && offer.set === id ? Number(offer.pct) || 0 : 0;
+  const setCost = (id) => { const pr = setPrice(id, inventory); if (!pr) return pr; const d = offPct(id); return d ? Math.round(pr * (100 - d) / 100) : pr; };
+  const ladenSets = () => Object.keys(BOX_SETS).filter((id) => setPrice(id, inventory) !== null || boxSetParts(id).every((p) => inventory.has(p)))
+    .sort((a, b) => offPct(b) - offPct(a) || (setCost(a) || 0) - (setCost(b) || 0));
+  const ladenStage = () => {
+    if (lsub === 'sets') { const id = ladenSel && BOX_SETS[ladenSel] ? ladenSel : null; const ps = id ? boxSetParts(id) : null;
+      const o = ps ? { ...outfit, kopf: ps[0], brust: ps[1], beine: ps[2] } : outfit; const pr = id ? setCost(id) : null; const full = id && ps.every((p) => inventory.has(p));
+      return '<div class="tv-stage pnl">' + (id ? '<span class="tv-try">👁 Anprobe</span>' : '') + '<div class="tv-fig">' + previewFor(o) + '</div><div class="tv-figname"><b>' + (id ? BOX_SETS[id].icon + ' ' + esc(BOX_SETS[id].name) + '-Set' : 'Tippe ein Set an') + '</b>' + (id && SET_FX[id] ? '<small>✨ ' + esc(SET_FX[id].name) + '</small>' : '') + '</div>' +
+        (id ? full ? '<button class="tv-btn" data-wearset="' + esc(id) + '">Anziehen</button>' : '<button class="tv-btn" data-buyset="' + esc(id) + '" ' + (busy || balance < pr ? 'disabled' : '') + '>' + pr + ' ' + DUB + ' · kaufen</button>' + (offPct(id) ? '<small class="tv-dealnote">Angebot des Tages −' + offPct(id) + ' %</small>' : '') : '') + '</div>'; }
+    return '<aside class="tv-stage pnl shop-stage">' + stageHtml() + '</aside>'; };
+  const ladenTab = () => {
+    const chips = '<div class="tv-modes">' + [['sets', '🛡️ Sets'], ['avatare', '🐮 Figuren'], ['designs', '🎨 Designs'], ['sprueche', '💬 Sprüche'], ['emotes', '😀 Emotes']].map(([k, l]) => '<button class="tv-chip' + (lsub === k ? ' on' : '') + '" data-lsub="' + k + '">' + l + '</button>').join('') + '</div>';
+    let body = '';
+    if (lsub === 'sets') body = '<div class="tv-offers">' + ladenSets().map((id) => { const ps = boxSetParts(id); const full = ps.every((p) => inventory.has(p)); const d = offPct(id); const pr = setCost(id); const base = setPrice(id, inventory); const r = rarOf(ps[1]);
+      return '<button class="tv-offer r-' + r + (ladenSel === id ? ' on' : '') + (d && !full ? ' deal' : '') + '" data-ladensel="' + esc(id) + '">' + (d && !full ? '<i class="tv-sale">−' + d + ' %<small>Angebot</small></i>' : '') + (full ? '<i class="tb wear">✓ hast du</i>' : '') +
+        shopAvatarFull(activeAvatar || 'noergler', 'still', { kopf: ps[0], brust: ps[1], beine: ps[2] }) + '<b>' + BOX_SETS[id].icon + ' ' + esc(BOX_SETS[id].name) + '</b><span class="tv-price">' + (full ? 'anziehen' : (d ? '<s>' + base + '</s> ' : '') + pr + ' ' + DUB) + '</span></button>'; }).join('') + '</div>';
+    else if (lsub === 'avatare') body = TIERS.map((t) => '<h3 class="tv-h">' + esc(t.label) + ' <small>' + t.items.filter((x) => owned.has(x.id)).length + '/' + t.items.length + '</small></h3><div class="shop-grid shop-avatar-grid">' + t.items.map(avatarCard).join('') + '</div>').join('');
+    else if (lsub === 'designs') body = designsTab();
+    else if (lsub === 'emotes') body = '<div class="shop-grid shop-emote-grid">' + SHOP_EMOTES.map(emoteCard).join('') + '</div><p class="shop-hint">Im Spiel: auf deine Figur tippen → 💬 → Emote auswählen.</p>';
+    else body = (freeLeft > 0 && typeof ctx.claimFree === 'function' ? '<p class="shop-gift">🎁 Such dir <b>' + freeLeft + (freeLeft > 1 ? ' Sprüche' : ' Spruch') + '</b> gratis aus!</p>' : '') + '<div class="shop-saying-list">' + customCard() + SHOP_SAYINGS.map(sayingCard).join('') + '</div>';
+    const wide = lsub === 'designs' || lsub === 'sprueche' || lsub === 'emotes';
+    return '<div class="tv-laden' + (wide ? ' wide' : '') + '">' + (wide ? '' : ladenStage()) + '<div class="tv-list pnl">' + chips + '<div class="tv-scroll">' + body + '</div></div></div>';
   };
-  const RAR_ORD = { mythisch: 5, legendaer: 4, episch: 3, selten: 2, gewoehnlich: 1 };
-  const forgeTab = () => {
-    const ids = [...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot !== 'design' && typeof ctx.enhance === 'function')
-      .sort((a, b) => (plusMap[b] || 0) - (plusMap[a] || 0) || (RAR_ORD[rarOf(b)] || 0) - (RAR_ORD[rarOf(a)] || 0));
-    if (!ids.length) return '<p class="shop-hint">Du hast noch keine Teile zum Verstärken. Hol dir welche aus der 📦 Kuh-Kiste!</p>';
-    if (!fsel || !ids.includes(fsel)) fsel = ids.find((id) => BOX_ITEMS[id].slot === 'ding') || ids[0];
-    const p = plusMap[fsel] || 0; const it = itemInfo(fsel);
-    const ladder = [0, 1, 2, 3, 4, 5, 6].map((k) => '<i class="lad ' + (k < p ? 'done' : k === p ? 'cur' : '') + ' pl-' + k + '">+' + k + '</i>').join('<s></s>');
-    const cards = ids.map((id) => '<button class="fg-card r-' + rarOf(id) + (id === fsel ? ' on' : '') + '" data-fsel="' + esc(id) + '" title="' + esc(partName(id, avName)) + '">' + itemThumb(id) + (plusMap[id] ? '<b class="plus-badge pl-' + plusMap[id] + '">+' + plusMap[id] + '</b>' : '') + '<small>' + esc(itemInfo(id) ? itemInfo(id).name : id) + '</small></button>').join('');
-    return '<div class="forge"><div class="forge-main"><div class="forge-stage r-' + rarOf(fsel) + '"><div class="forge-item' + (p ? ' plus-glow pl-' + p : '') + '">' + itemThumb(fsel) + '</div><h2>' + esc(it ? it.name : fsel) + '</h2><span class="forge-rar">' + (it ? RNAME[it.rarity] || '' : '') + '</span></div>' +
-      '<div class="forge-panel"><div class="forge-ladder">' + ladder + '</div>' + enhHtml(fsel, true) + '</div></div>' +
-      '<h3 class="forge-h">Dein Besitz – antippen zum Verstärken</h3><div class="forge-grid">' + cards + '</div></div>';
+  // v2.5 Schmiede: links deine Gegenstände (nach Seltenheit), Mitte groß die Waffe, rechts Chance/Trank/Risiko/Kosten
+  const schmiedeTab = () => {
+    const modes = '<div class="tv-modes">' + [['plus', '⬆️ Verstärken'], ['merge', '🔀 Verschmelzen'], ['salv', '♻️ Verwerten']].map(([k, l]) => '<button class="tv-chip' + (fmode === k ? ' on' : '') + '" data-fmode="' + k + '">' + l + '</button>').join('') + '</div>';
+    const dings = sortItems([...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot === 'ding'));
+    if (fmode === 'salv') {
+      const all = sortItems([...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot !== 'design'));
+      if (salvSel && !inventory.has(salvSel)) salvSel = null;
+      const id = salvSel; const r = id ? rarOf(id) : null; const n = id ? cntOf(id) : 0; const worn = id && Object.values(outfit).includes(id) && n <= 1;
+      const right = id ? '<h3>' + esc(BOX_ITEMS[id].name) + '</h3><div class="tv-row"><span>Du bekommst</span><b>+' + SALVAGE.essenz[r] + ' ✨ Essenz</b></div><div class="tv-row"><span>Mit Glück dazu</span><b>🧪 ' + SALVAGE.trank[r] + ' %</b></div>' +
+        (worn ? '<div class="tv-risk calm">Das trägst du gerade – erst ausziehen.</div>' : n <= 1 ? '<div class="tv-risk bad">Letztes Exemplar – danach ist es weg' + (plusMap[id] ? ' (auch die +' + plusMap[id] + ')' : '') + '.</div>' : '<div class="tv-risk calm">Du hast es ' + n + '× – eins wird verwertet.</div>') +
+        '<button class="tv-btn big" data-salvage="' + esc(id) + '" ' + (worn || busy ? 'disabled' : '') + '>♻️ Verwerten</button>' : '<p class="tv-hint">Tippe links ein Teil an. Doppelte werden zu ✨ Essenz – manchmal springt ein 🧪 Glückstrank raus.</p>';
+      return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + all.map((x) => tvCell(x, { on: x === salvSel, attr: 'data-salvsel="' + esc(x) + '"' })).join('') + '</div></div></div>' +
+        '<div class="tv-anvil pnl">' + (id ? '<div class="tva-item">' + (BOX_ITEMS[id].slot === 'ding' ? bigWeapon(id, 0) : itemThumb(id, true)) + '</div>' : '<span class="tva-empty">♻️</span>') + '</div><div class="tv-side pnl">' + right + '</div></div>';
+    }
+    if (fmode === 'merge') {
+      const r0 = forge && forge[0] ? rarOf(forge[0]) : null; const ok = forge && forge.length === 2 && r0 && rarOf(forge[1]) === r0 && NEXT_RAR[r0] && (r0 !== 'legendaer' || forge[0] === forge[1]);
+      if (!forge) forge = [];
+      const pick = (k) => forge[k] ? '<span class="tvm-pick r-' + rarOf(forge[k]) + '">' + itemThumb(forge[k]) + '</span>' : '<span class="tvm-pick empty">?</span>';
+      return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { attr: 'data-mpick="' + esc(x) + '"', pick: forge.filter((y) => y === x).length || 0, on: forge.includes(x) })).join('') + '</div></div></div>' +
+        '<div class="tv-anvil pnl"><div class="tvm">' + pick(0) + '<b>+</b>' + pick(1) + '<b>→</b><span class="tvm-pick res' + (ok ? ' r-' + NEXT_RAR[r0] : ' empty') + '">' + (ok ? '✨' : '?') + '</span></div>' + (ok ? '<b class="tvm-out tvr r-' + NEXT_RAR[r0] + '">' + RNAME[NEXT_RAR[r0]] + '</b>' : '') + '</div>' +
+        '<div class="tv-side pnl"><h3>Verschmelzen</h3><p class="tv-hint">' + (forge.length < 2 ? '2 Gegenstände gleicher Seltenheit → 1 zufälliger der nächsten Seltenheit. Für 🌈 Mythisch: zweimal denselben legendären.' : ok ? 'Beide werden verbraucht – du bekommst zufällig einen ' + RARITIES[NEXT_RAR[r0]].name + '-Gegenstand.' : r0 === 'legendaer' ? 'Für Mythisch brauchst du zweimal DENSELBEN legendären Gegenstand.' : r0 === 'mythisch' ? 'Mythisch ist die höchste Seltenheit.' : 'Die beiden haben nicht dieselbe Seltenheit.') + '</p>' +
+        '<button class="tv-btn big" data-forge="go" ' + (ok && !busy ? '' : 'disabled') + '>🔀 Verschmelzen</button>' + (forge.length ? '<button class="tv-btn ghost" data-forge="clear">Auswahl leeren</button>' : '') + '</div></div>';
+    }
+    if (!dings.length) return '<div class="tv-sch">' + modes + '<p class="tv-hint">Du hast noch keine Gegenstände. Hol dir welche aus der 📦 Kuh-Kiste!</p></div>';
+    if (!fsel || !dings.includes(fsel)) fsel = outfit.ding && dings.includes(outfit.ding) ? outfit.ding : dings[0];
+    const p = plusMap[fsel] || 0; const it = itemInfo(fsel); const max = p >= 6;
+    const ch = max ? 0 : enhChance(p); const ess = max ? 0 : ENH.essenz[p]; const dub = max ? 0 : ENH.dub[p];
+    const can = !max && staub >= ess && balance >= dub && !busy && (!useLuck || luck > 0);
+    const right = max ? '<h3>🌈 +6 – Schmiedemeister!</h3><p class="tv-hint">Höher geht es nicht. Den Effekt kannst du in der Ausrüstung wählen.</p>'
+      : '<div class="tv-row big"><span>Erfolgschance</span><b>' + ch + ' %</b></div><div class="tv-bar"><i style="width:' + ch + '%"></i></div>' +
+        (luck ? '<button class="tv-toggle' + (useLuck ? ' on' : '') + '" data-useluck><span class="sw"></span><span><b>🧪 Glückstrank ' + (useLuck ? 'ist an' : 'einsetzen') + '</b><small>' + luck + ' übrig · +' + ENH.luck + ' % · kein Bruch</small></span></button>'
+          : '<button class="tv-toggle off" data-buyluck ' + (balance < 50 || busy ? 'disabled' : '') + '><span class="sw"></span><span><b>🧪 Kein Trank</b><small>Kaufen · 50 ' + DUB + '</small></span></button>') +
+        riskHtml(p) + '<div class="tv-row cost"><span>Kosten</span><b>' + dub + ' ' + DUB + ' · ' + ess + ' ✨</b></div>' +
+        '<button class="tv-btn big" data-enhance="' + esc(fsel) + '" ' + (can ? '' : 'disabled') + '>⚒️ Schmieden</button>' + (staub < ess ? '<small class="tv-need">Dir fehlen ' + (ess - staub) + ' ✨ – verwerte doppelte Teile</small>' : balance < dub ? '<small class="tv-need">Dir fehlen ' + (dub - balance) + ' Dublonen</small>' : '');
+    return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { on: x === fsel, attr: 'data-fsel="' + esc(x) + '"' })).join('') + '</div></div></div>' +
+      '<div class="tv-anvil pnl r-' + rarOf(fsel) + '"><h3>' + esc(it ? it.name : fsel) + ' <span class="pl-t pl-' + p + '">+' + p + '</span>' + (max ? '' : ' → <span class="pl-t pl-' + (p + 1) + '">+' + (p + 1) + '</span>') + '</h3><div class="tva-item"><span class="tva-floor"></span>' + bigWeapon(fsel, shownLevel(fsel, p)) + '</div>' +
+      '<div class="tva-ladder">' + [1, 2, 3, 4, 5, 6].map((k) => '<i class="' + (k <= p ? 'done ' : k === p + 1 ? 'next ' : '') + 'pl-' + k + '">+' + k + '</i>').join('') + '</div></div>' +
+      '<div class="tv-side pnl">' + right + '</div></div>';
   };
 
   function render() {
     const nAv = AVATARS.filter((x) => owned.has(x.id)).length, nSp = SHOP_SAYINGS.filter((x) => owned.has(x.id)).length + (owned.has(SHOP_CUSTOM.id) ? 1 : 0);
     const viewKey = tab + '|' + slot + '|' + only; const snap = viewKey === lastView ? snapScroll(root) : null; lastView = viewKey; // gleicher Reiter → Stelle halten
+    const unseen = [...inventory].some((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot !== 'design' && isNew(id));
+    const bk = bookStat(); const bkGot = new Set(typeof ctx.bookClaimed === 'function' ? ctx.bookClaimed() : []); const bkReady = BOOK.some(([l]) => bk.pct >= l && !bkGot.has(l));
+    const TABS = [['garderobe', '🧍', 'Ausrüstung', unseen || bkReady], ['kiste', '📦', 'Kuh-Kiste', !!boxFree()], ['schmiede', '⚒️', 'Schmiede', false], ['laden', '🛒', 'Laden', !!(offer && setPrice(offer.set, inventory))]];
     root.innerHTML =
-      '<section class="shop-shell" aria-label="Shop">' +
-        '<header class="shop-header"><h1>🛒 Shop</h1>' +
-        (only ? '<nav class="shop-tabs only"><b class="only-h">👕 Anziehen</b><button data-fullshop>🛒 Zum Shop</button></nav>' :
-        '<nav class="shop-tabs" role="tablist">' +
-          '<button role="tab" data-tab="start" class="' + (tab === 'start' ? 'on' : '') + '">🏠<span class="tl"> Start</span></button>' +
-          '<button role="tab" data-tab="kiste" class="kiste-tab ' + (tab === 'kiste' ? 'on' : '') + '">📦<span class="tl"> Kuh-Kiste</span></button>' +
-          '<button role="tab" data-tab="avatare" class="' + (tab === 'avatare' ? 'on' : '') + '">🐮<span class="tl"> Avatare</span> <small>' + nAv + '/' + AVATARS.length + '</small></button>' +
-          '<button role="tab" data-tab="garderobe" class="' + (tab === 'garderobe' ? 'on' : '') + '">👕<span class="tl"> Anziehen</span></button>' +
-          '<button role="tab" data-tab="schmiede" class="' + (tab === 'schmiede' ? 'on' : '') + '">⚒️<span class="tl"> Schmiede</span></button>' +
-          '<button role="tab" data-tab="sprueche" class="' + (tab === 'sprueche' || tab === 'emotes' ? 'on' : '') + '">💬 Sprüche</button>' +
-          '<button role="tab" data-tab="designs" class="' + (tab === 'designs' ? 'on' : '') + '">🎨<span class="tl"> Designs</span></button>' +
-        '</nav>') +
-        '<button class="shop-balance" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<strong>' + new Intl.NumberFormat('de-DE').format(balance) + '</strong><i class="dub-i">i</i></button>' +
-        (typeof ctx.enhance === 'function' ? '<span class="shop-staub" title="Schmiedestaub: aus doppelten Kisten-Funden und jeder Partie (+1, Sieg +3)">✨<strong>' + staub + '</strong>' + (luck ? '<em>🧪' + luck + '</em>' : '') + '</span>' : '') +
-        '<button class="shop-close" data-close aria-label="Shop schließen">×</button></header>' +
-        (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+2</b></li><li>🐄 Jedes Quartett <b>+5</b> (bis +25)</li><li>🏆 Sieg <b>+10</b></li><li>🎁 Jeden Tag 1 Kuh-Kiste gratis</li><li>📖 Sammelbuch: Belohnungen bei 25/50/75/100 %</li></ul><b>✨ Schmiedestaub</b><ul><li>♻️ Doppelte aus der Kiste: 1 / 2 / 5 / 15</li><li>🎲 Jede Partie <b>+1</b>, Sieg <b>+3</b></li><li>⚒️ Damit verstärkst du Gegenstände (+1 … +6): Teil im Kleiderschrank antippen</li></ul></div>' : '') +
-        (notice?'<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>':'') +
-        '<div class="shop-content">' +
-          (only ? garderobeTab() : tab === 'start' ? startTab() : tab === 'schmiede' ? forgeTab() : tab === 'kiste' ? kisteTab() : tab === 'garderobe' ? garderobeTab() : tab === 'designs' ? designsTab() : tab === 'emotes'
-            ? subTabs() + '<div class="shop-grid shop-emote-grid">' + SHOP_EMOTES.map(emoteCard).join('') + '</div>' +
-              '<p class="shop-hint">Im Spiel: auf deine Figur tippen → 💬 → Emote auswählen.</p>'
-            : tab === 'avatare'
-            ? '<div class="shop-split"><aside class="shop-stage">' + stageHtml() + '</aside><div class="shop-rows">' +
-              '<div class="wd-filter av-filter">' + [['alle', 'Alle'], ['offen', 'Noch nicht gekauft'], ['meine', 'Meine']].map(([k, l]) => '<button class="' + (avFilter === k ? 'on' : '') + '" data-avf="' + k + '">' + l + '</button>').join('') + '</div>' +
-              (TIERS.map((t) => { const its = t.items.filter((x) => avFilter === 'alle' || (avFilter === 'meine') === owned.has(x.id)); return its.length ? '<h3 class="shop-row-h t-' + t.id + '">' + esc(t.label) + ' <small>' + t.items.filter((x) => owned.has(x.id)).length + '/' + t.items.length + '</small></h3><div class="shop-grid shop-avatar-grid">' + its.map(avatarCard).join('') + '</div>' : ''; }).join('') || '<p class="shop-hint">' + (avFilter === 'offen' ? '🎉 Du hast alle Avatare!' : 'Noch keine eigenen Avatare.') + '</p>') +
-              '<p class="shop-hint">Antippen = anprobieren. Ein Avatar bringt Kopf, Brust und Beine für die Garderobe mit.</p></div></div>'
-            : subTabs() + (freeLeft > 0 && typeof ctx.claimFree === 'function' ? '<p class="shop-gift">🎁 Such dir <b>' + freeLeft + (freeLeft > 1 ? ' Sprüche' : ' Spruch') + '</b> gratis aus!</p>' : '') +
-              '<div class="shop-saying-list">' + customCard() + SHOP_SAYINGS.map(sayingCard).join('') + '</div>' +
-              '<p class="shop-hint">Gekaufte Sprüche findest du im Spiel unter 💬.</p>') +
-        '</div>' + forgeFxHtml() + enhFxHtml() + '</section>' // v1.4 (Alp): keine Fußzeile mehr;
+      '<section class="shop-shell tav" aria-label="Shop">' +
+        '<header class="tv-top"><nav class="tv-tabs" role="tablist">' + TABS.map(([k, i, l, dot]) => '<button role="tab" data-tab="' + k + '" class="tv-tab' + (tab === k ? ' on' : '') + '"><i>' + i + '</i><span class="tl">' + l + '</span>' + (dot ? '<b class="dot"></b>' : '') + '</button>').join('') + '</nav>' +
+        '<div class="tv-cur"><button class="tv-c" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<b>' + new Intl.NumberFormat('de-DE').format(balance) + '</b></button><span class="tv-c" title="Essenz: aus Verwerten, doppelten Kisten-Funden und jeder Partie">✨<b>' + staub + '</b></span><span class="tv-c" title="Glückstränke">🧪<b>' + luck + '</b></span></div>' +
+        '<button class="tv-x" data-close aria-label="Shop schließen">✕</button></header>' +
+        (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+2</b></li><li>🐄 Jedes Quartett <b>+5</b> (bis +25)</li><li>🏆 Sieg <b>+10</b></li><li>🎁 Jeden Tag 1 Kuh-Kiste gratis</li><li>📖 Sammelbuch: Belohnungen bei 25/50/75/100 %</li></ul><b>✨ Essenz</b><ul><li>♻️ Teile verwerten (Schmiede)</li><li>📦 Doppelte aus der Kiste: 1 / 2 / 5 / 15</li><li>🎲 Jede Partie <b>+1</b>, Sieg <b>+3</b></li><li>⚒️ Damit verstärkst du Waffen (+1 … +6)</li></ul></div>' : '') +
+        (notice ? '<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>' : '') +
+        '<div class="shop-content tv-content">' +
+          (tab === 'schmiede' ? schmiedeTab() : tab === 'kiste' ? kisteTab() : tab === 'laden' ? ladenTab() : garderobeTab()) +
+        '</div>' + forgeFxHtml() + enhFxHtml() + '</section>';
     restoreScroll(root, snap); // v0.99 Scroll-Stand bleiben
 
     root.querySelector('[data-close]')?.addEventListener('click', () => ctx.close());
     // v0.93: Gegenstands-Kacheln auf das Teil zuschneiden (jeder Gegenstand ist anders groß)
     root.querySelectorAll('.thumb-fig.slot-ding svg').forEach((svg) => { try { const g = svg.querySelector('.sa-ding'); const b = g && g.getBBox(); if (!b || !b.width) return; const m = Math.max(b.width, b.height) * 0.12 + 3; const w = Math.max(b.width, b.height * 0.75) + 2 * m; const h = Math.max(b.height, b.width / 1.1) + 2 * m; svg.setAttribute('viewBox', [b.x + b.width / 2 - w / 2, b.y + b.height / 2 - h / 2, w, h].map((x) => x.toFixed(1)).join(' ')); } catch { /* ohne Layout (Test) egal */ } });
-    root.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; notice = ''; if (tab === 'kiste') kView = 'box'; render(); }));
+    root.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { const t = b.dataset.tab; if (LADEN.includes(t)) { lsub = t; tab = 'laden'; } else tab = t; notice = ''; fxPick = false; render(); }));
+    root.querySelectorAll('[data-lsub]').forEach((b) => b.addEventListener('click', () => { lsub = b.dataset.lsub; tryOn = null; render(); }));
+    root.querySelectorAll('[data-ladengo]').forEach((b) => b.addEventListener('click', () => { tab = 'laden'; lsub = b.dataset.ladengo; render(); }));
+    root.querySelectorAll('[data-ladensel]').forEach((b) => b.addEventListener('click', () => { ladenSel = ladenSel === b.dataset.ladensel ? null : b.dataset.ladensel; render(); }));
+    root.querySelectorAll('[data-fmode]').forEach((b) => b.addEventListener('click', () => { fmode = b.dataset.fmode; forge = fmode === 'merge' ? [] : null; render(); }));
+    root.querySelectorAll('[data-salvsel]').forEach((b) => b.addEventListener('click', () => { salvSel = b.dataset.salvsel; markSeen(salvSel); render(); }));
+    root.querySelectorAll('[data-salvage]').forEach((b) => b.addEventListener('click', () => doSalvage(b.dataset.salvage)));
+    root.querySelectorAll('[data-mpick]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.mpick; forge = forge || []; const picked = forge.filter((x) => x === id).length; if (forge.length < 2 && picked < Math.min(2, cntOf(id))) forge.push(id); else if (picked) forge.splice(forge.lastIndexOf(id), 1); markSeen(id); render(); }));
+    root.querySelectorAll('[data-toforge]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.toforge; tab = 'schmiede'; fsel = id; const r = rarOf(id); fmode = cntOf(id) > 1 && NEXT_RAR[r] && !(plusMap[id] > 0) ? 'merge' : 'plus'; forge = fmode === 'merge' ? [id, id].slice(0, r === 'legendaer' ? 2 : 1) : null; render(); }));
+    root.querySelector('[data-fxpick]')?.addEventListener('click', () => { fxPick = true; render(); });
+    root.querySelectorAll('[data-fxset]').forEach((b) => b.addEventListener('click', () => doSetFx(infoId, Number(b.dataset.fxset))));
+    root.querySelector('[data-book-toggle]')?.addEventListener('click', () => { bookOn = !bookOn; render(); });
     root.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => buy(b.dataset.buy)));
     root.querySelectorAll('[data-usedesign]').forEach((b) => b.addEventListener('click', () => { if (typeof ctx.useDesign === 'function') ctx.useDesign(b.dataset.usedesign.replace(/^design-/, '')); notice = 'Spielfeld gewechselt ✓'; noticeKind = 'success'; render(); }));
     root.querySelectorAll('[data-free]').forEach(b => b.addEventListener('click', () => claim(b.dataset.free)));
@@ -479,7 +574,7 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-openbox]').forEach((b) => b.addEventListener('click', openBox));
     root.querySelectorAll('[data-openbox5]').forEach((b) => b.addEventListener('click', openBox5));
     // v2.3 Schmiede
-    root.querySelectorAll('[data-fsel]').forEach((b) => b.addEventListener('click', () => { fsel = b.dataset.fsel; render(); }));
+    root.querySelectorAll('[data-fsel]').forEach((b) => b.addEventListener('click', () => { fsel = b.dataset.fsel; markSeen(fsel); render(); }));
     root.querySelectorAll('[data-enhance]').forEach((b) => b.addEventListener('click', () => doEnhance(b.dataset.enhance)));
     root.querySelector('[data-useluck]')?.addEventListener('click', () => { useLuck = !useLuck; render(); });
     root.querySelector('[data-buyluck]')?.addEventListener('click', async () => { if (busy) return; busy = true; render();
@@ -493,7 +588,7 @@ export function renderShop(root, ctx) {
     root.querySelector('.box-stage.shake')?.addEventListener('click', () => { boxSkipReq = true; if (boxSkip) boxSkip(); });
     root.querySelectorAll('.box-reveal').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; el.classList.add('skip'); box.skip = true; }));
     root.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => { tryOn = b.dataset.try || null; render(); }));
-    root.querySelectorAll('[data-slot]').forEach((b) => b.addEventListener('click', () => { slot = b.dataset.slot; infoId = null; forge = null; giftPick = null; render(); }));
+    root.querySelectorAll('[data-slot]').forEach((b) => b.addEventListener('click', () => { slot = b.dataset.slot; bookOn = false; infoId = null; fxPick = false; giftPick = null; render(); }));
     root.querySelectorAll('[data-gift]').forEach((b) => b.addEventListener('click', () => { giftPick = b.dataset.gift || null; render(); }));
     root.querySelectorAll('[data-giftto]').forEach((b) => b.addEventListener('click', async () => { if (busy || !giftPick) return; const id = giftPick; busy = true; render();
       try { await ctx.giftItem(b.dataset.giftto, id); const c = ctx.invCount || (ctx.invCount = {}); c[id] = Math.max(1, (c[id] || 2) - 1); notice = '🎁 ' + (BOX_ITEMS[id]?.name || '') + ' verschenkt an ' + b.textContent + '!'; noticeKind = 'success'; giftPick = null; }
@@ -509,7 +604,7 @@ export function renderShop(root, ctx) {
       try { const r = await ctx.claimBook(Number(b.dataset.book)); if (r && r.dublonen) balance += r.dublonen; notice = '📖 Belohnung abgeholt: ' + (r && r.boxes ? r.boxes + ' Gratis-Kisten' : (r && r.dublonen) + ' ' + DUB) + '!'; noticeKind = 'success'; }
       catch (e) { notice = (e && e.message) || 'Abholen hat nicht geklappt.'; noticeKind = 'error'; }
       busy = false; render(); }));
-    root.querySelectorAll('[data-part]').forEach((b) => b.addEventListener('click', () => { if (forge && slot === 'ding') { const id = b.dataset.part; if (!id || b.dataset.lock) return; const picked = forge.filter((x) => x === id).length; if (forge.length < 2 && picked < Math.min(2, cntOf(id))) forge.push(id); else if (picked) forge.splice(forge.lastIndexOf(id), 1); infoId = id; return render(); } if (b.dataset.bookitem) { const id = b.dataset.part; const it = BOX_ITEMS[id]; if (it && it.slot !== 'design') { tab = 'garderobe'; slot = it.slot; infoId = id; onlyMine = false; draft = { ...draft, [it.slot]: id }; } return render(); } /* v2.1.2: Sammelbuch → Teil gleich anprobieren */ infoId = b.dataset.part || null; draft = { ...draft, [slot]: b.dataset.part || null }; if (!draft[slot]) delete draft[slot]; render(); }));
+    root.querySelectorAll('[data-part]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.bookitem) { const id = b.dataset.part; const it = BOX_ITEMS[id]; if (it && it.slot !== 'design') { bookOn = false; tab = 'garderobe'; slot = it.slot; infoId = id; draft = { ...draft, [it.slot]: id }; } return render(); } /* Sammelbuch → Teil gleich anprobieren */ infoId = b.dataset.part || null; fxPick = false; markSeen(infoId); draft = { ...draft, [slot]: b.dataset.part || null }; if (!draft[slot]) delete draft[slot]; render(); }));
     root.querySelector('[data-saveoutfit]')?.addEventListener('click', saveOutfit);
     root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { const k = Number(b.dataset.preset); presetSel = k;
       if (!presets[k]) { presets[k] = { ...draft }; savePresets(); notice = 'Outfit ' + (k + 1) + ' gespeichert.'; noticeKind = 'success'; return render(); }
@@ -518,7 +613,7 @@ export function renderShop(root, ctx) {
     root.querySelector('[data-ffok]')?.addEventListener('click', () => { forgeFx = null; render(); });
     root.querySelector('[data-ffwear]')?.addEventListener('click', () => { forgeFx = null; saveOutfit(); });
     if (notice) { clearTimeout(noticeT); noticeT = setTimeout(() => { notice = ''; root.querySelector('.shop-notice')?.remove(); }, 2800); } // Hinweis verschwindet von selbst
-    root.querySelectorAll('[data-forge]').forEach((b) => b.addEventListener('click', () => { const v = b.dataset.forge; if (v === 'on') { forge = []; onlyMine = true; } else if (v === 'off') forge = null; else return doForge(); render(); }));
+    root.querySelectorAll('[data-forge]').forEach((b) => b.addEventListener('click', () => { const v = b.dataset.forge; if (v === 'clear') forge = []; else if (v === 'go') return doForge(); render(); }));
     if (forged) { const f = root.querySelector('.wd-fig'); if (f) { f.classList.add('forged'); } forged = null; }
     root.querySelectorAll('[data-setfx]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.setfx; const d = { ...draft }; if (d.fx === id) delete d.fx; else d.fx = id; draft = d; saveOutfit(); }));
     root.querySelectorAll('[data-onlymine]').forEach((b) => b.addEventListener('click', () => { onlyMine = b.dataset.onlymine === '1'; render(); }));
@@ -558,7 +653,7 @@ export function renderShop(root, ctx) {
       boxSkip = null;
       for (const p of r.parts || [r.item]) inventory.add(p); balance = Number(r.balance); if (r.staub_total != null) staub = Number(r.staub_total);
       boxState = { since_legend: r.rarity === 'legendaer' ? 0 : (boxState.since_legend || 0) + 1, since_epic: ['episch', 'legendaer'].includes(r.rarity) ? 0 : (boxState.since_epic || 0) + 1 };
-      box = { st: 'open', res: r, skip: boxSkipReq };
+      recent.unshift(...(r.parts || [r.item])); box = { st: 'open', res: r, skip: boxSkipReq };
       if (typeof ctx.onBox === 'function') ctx.onBox(r);
     } catch (e) { box = { st: 'idle', res: null }; notice = e?.message || 'Die Kiste klemmt – nochmal versuchen.'; noticeKind = 'error'; }
     finally { busy = false; render(); }
@@ -571,7 +666,7 @@ export function renderShop(root, ctx) {
     try {
       for (let k = 0; k < 5; k++) { const r = await ctx.openBox(); list.push(r); for (const p of r.parts || [r.item]) inventory.add(p); balance = Number(r.balance); if (r.staub_total != null) staub = Number(r.staub_total);
         boxState = { since_legend: r.rarity === 'legendaer' ? 0 : (boxState.since_legend || 0) + 1, since_epic: ['episch', 'legendaer'].includes(r.rarity) ? 0 : (boxState.since_epic || 0) + 1 };
-        if (typeof ctx.onBox === 'function') ctx.onBox(r); }
+        recent.unshift(...(r.parts || [r.item])); if (typeof ctx.onBox === 'function') ctx.onBox(r); }
       await new Promise((ok) => setTimeout(ok, Math.max(0, 1200 - (Date.now() - t0))));
     } catch (e) { notice = e?.message || 'Die Kiste klemmt – nochmal versuchen.'; noticeKind = 'error'; }
     finally { box = list.length ? { st: 'multi', list } : { st: 'idle', res: null }; busy = false; render(); }
