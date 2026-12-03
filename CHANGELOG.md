@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.6.4 – Sammelbuch im Taverne-Stil, Kisten-Serie in der Kiste (Alp 03.12.)
+
+- [x] Sammelbuch (Ausrüstung → 📖): Belohnungen und alle Teile im Taverne-Stil, fehlende Teile dunkel mit 🔒.
+- [x] Kuh-Kiste zeigt deine 🔥 Serie und wie viele Tage noch bis zu den 5 Bonus-Kisten.
+
 ## v2.6.3 – Kuhhandel-Ergebnis und Bezahlen sauber dargestellt (Alp 03.12.)
 
 - [x] Kuhhandel-Ergebnis: Beim Tausch wechselt jetzt auch der Text („fordert heraus“/„Gegenangebot“ → „bekommt“); die Scheine verrutschen nicht mehr (vorher feste Pixel, auf dem iPad daneben).
