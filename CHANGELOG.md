@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.6.1 – Pergament auch beim Anmelden, im Warteraum und am Spielende (Alp 03.12.)
+
+- [x] Anmelden/Konto erstellen im Pergament-Rahmen, Reiter in Holz.
+- [x] Warteraum: Einstellungen auf Pergament, Spielart-Wahl in Holz, Knöpfe und Spiel-Code in Holz und Gold.
+- [x] Spielende: Siegerpodest, 4. Platz und Highlight-Karten auf Pergament, Knöpfe (Bericht, Rückblick, Start) in Holz.
+
 ## v2.6.0 – Pergament-Fenster + News-Laufband (Alp 03.12.)
 
 - [x] Neue Design-Sprache „Pergament im Holzrahmen“ für alle Fenster der Startseite: Einstellungen, Aussehen, Bestenliste, Statistik, Kasse, Regeln, Profil, Was ist neu, Admin …
