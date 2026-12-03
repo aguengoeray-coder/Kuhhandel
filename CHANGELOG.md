@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.4.1 – Waffen-Leuchten überall (Alp 03.12.)
+
+- [x] Fix: Deine Figur auf der Startseite und im Profil zeigt jetzt das Leuchten deiner Waffen-Stufe (vorher fehlten die Stufen).
+- [x] SQL-Härtung `supabase/v2.4.1-haertung.sql` (Trigger-Funktion nicht per RPC aufrufbar).
+
 ## v2.4.0 – Admin-Bereich ausgebaut (Alp 02.12.)
 
 - [x] **Spiel pausieren/fortsetzen** (Admin → Spiele): alle sehen „⏸ Pause“, Züge sind gesperrt, beim Fortsetzen werden alle Zeiten (Versteigerung, Uhren) um die Pausendauer verschoben.
