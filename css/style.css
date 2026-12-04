@@ -5996,3 +5996,12 @@ html[data-fx="aus"] .spexplo { display: none; }
 #stage.tdim { box-shadow: 0 0 0 200vmax rgba(5,5,20,.55); transition: box-shadow .35s; }
 #stage { transition: box-shadow .5s; }
 .stage .kasse.side { padding: 5px 8px 3px; gap: 3px; } .stage .kasse.side .kslots { min-height: 34px; } /* v2.19.5: e2e – Kasse ragte 5px auf den Knopf darunter */
+.reactpick .rp-acards { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+/* v2.20 Flächenschaden: Schrei + Ring, der über den ganzen Tisch rollt */
+.tprop.flscream { scale: 1; z-index: 75; }
+.flscream .tin { translate: -50% -100%; font: 900 22px var(--font-head); color: #fff; padding: 6px 12px; border-radius: 14px; background: #C8343A; border: 3px solid #2a2420; box-shadow: 0 4px 0 #2a2420; animation: flScream .16s steps(2) var(--t0) infinite alternate; white-space: nowrap; }
+@keyframes flScream { 0% { rotate: -4deg; scale: 1; } 100% { rotate: 4deg; scale: 1.12; } }
+.tprop.flwave { scale: 1; z-index: 68; }
+.flwave .tin > i { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%; border: 10px solid var(--gc); box-shadow: 0 0 30px var(--gc), inset 0 0 30px var(--gc); animation: flWave 1.2s cubic-bezier(.2,.7,.3,1) var(--t0) both; }
+.flwave .tin > i:nth-child(2) { animation-delay: calc(var(--t0) + .18s); border-width: 6px; } .flwave .tin > i:nth-child(3) { animation-delay: calc(var(--t0) + .36s); border-width: 3px; }
+@keyframes flWave { 0% { scale: .2; opacity: 1; } 100% { scale: 9; opacity: 0; } }

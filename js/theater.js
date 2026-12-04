@@ -13,8 +13,8 @@ export const MID_SCALE = 0.82;
 export const FIG_W = 72, FIG_H = 120;
 // Szenen, die jeder auslösen darf (Auswahl beim Antippen) – Prügeln läuft über das gekaufte Emote
 export const FREE_SCENES = ['laugh', 'schleim', 'verschwoerung', 'torte', 'baum', 'waffe', 'waffe2'];
-export const SCENE_KINDS = ['spezial', 'waffe', 'waffe2', 'kaching', 'punch', 'laugh', 'schleim', 'verschwoerung', 'torte', 'baum', 'cheer', 'pleite'];
-export const SCENE_LABEL = { laugh: '😂 Auslachen', schleim: '🍯 Schleimen', verschwoerung: '🤫 Verschwörung', torte: '🥧 Torte ins Gesicht', baum: '🌿 Baum-Runde', waffe: '⚔️ Nahkampf-Angriff', waffe2: '🎯 Fernkampf-Angriff', spezial: '💥 Spezialattacke' };
+export const SCENE_KINDS = ['flaeche', 'spezial', 'waffe', 'waffe2', 'kaching', 'punch', 'laugh', 'schleim', 'verschwoerung', 'torte', 'baum', 'cheer', 'pleite'];
+export const SCENE_LABEL = { laugh: '😂 Auslachen', schleim: '🍯 Schleimen', verschwoerung: '🤫 Verschwörung', torte: '🥧 Torte ins Gesicht', baum: '🌿 Baum-Runde', waffe: '⚔️ Nahkampf-Angriff', waffe2: '🎯 Fernkampf-Angriff', spezial: '💥 Spezialattacke', flaeche: '🌋 Flächenschaden' };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = (arr, seed, k = 0) => arr[Math.abs((seed | 0) + k * 7) % arr.length];
@@ -154,6 +154,40 @@ function sceneScript0(s) {
       ouch = [[to, 1300, 13000]];
     }
     return { ms, actors: [actor], props, ouch, ko: L >= 6 ? [to, L === 6 ? 3000 : 3700, 13000] : null };
+  }
+  if (s.kind === 'flaeche') {
+    // v2.20 (Alp: „Flächenschaden – alle Spieler werden angegriffen, der Charakter schreit, es vibriert und wackelt, danach ein gewaltiger Angriff auf alle anderen“)
+    const L = Math.max(0, Math.min(10, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.45, Number(s.k) || 1));
+    const COL = ['#FFFFFF', '#FFE45C', '#7CC8FF', '#FF7A1F', '#C04CFD', '#2E7BFF', '#FFD400', '#39FF6A', '#FF3CE0', '#FF2A00', '#9B4DFF'][L];
+    const ks = `--k:${k};--gc:${COL};`; const kb = `--k:${(k * 1.5).toFixed(2)};--gc:${COL};`;
+    const S0 = `seat:${from}`; const others = (s.order || []).filter((id) => id !== from);
+    const C = 2400, T = C + 700; // Schrei + Beben, dann Entladung
+    const qk = (t, q) => `<i class="tquake" data-qt="${t}" data-ql="${q}" data-hs="1" hidden></i>`;
+    const FL = `<svg class="spfl ${L === 9 ? 'h' : L === 5 ? 'b' : ''}" viewBox="0 0 60 70"><path class="f1" d="M8 70C2 52 10 40 14 30c2 10 6 12 8 14 0-12 6-24 12-34 2 14 10 22 12 34 2-6 4-10 4-16 6 10 8 22 6 42z"/><path class="f2" d="M16 70c-4-12 2-20 6-26 1 6 4 8 6 10 0-8 4-14 8-20 2 10 8 14 8 24 2-4 3-6 3-10 4 8 4 14 2 22z"/><path class="f3" d="M24 70c-2-6 1-10 4-14 1 4 3 5 4 6 1-4 2-7 5-10 1 6 4 8 4 12 1-2 2-3 2-5 2 4 2 8 1 11z"/></svg>`;
+    const scream = pick(['AAAAAARGH!!!', 'IHR ALLE!!!', 'JETZT REICHT’S!!!', 'RAAAAAH!!!'], seed);
+    let props = free('spdark', 'midx:0,0', 0, T + 900, '<i></i>', { style: ks })
+      + free('spcharge', S0, 0, C + 200, '<i></i><i></i><i></i><b></b>', { style: kb })
+      + free('flscream', `head:${S0}`, 200, C - 200, `<span>${esc(scream)}</span>`, { style: ks })
+      + free('spname', 'midx:0,-30', C - 500, 1400, ['DONNERSCHLAG!', 'BLITZGEWITTER!', 'EISSTURM!', 'FEUERSTURM!', 'GIFTREGEN!', 'BLAUES INFERNO!', 'WELTENBEBEN!', 'SEUCHENSTURM!', 'PLASMAFLUT!', 'HÖLLENSTURM!', 'SUPERNOVA!'][L], { style: ks })
+      + qk(500, 4) + qk(1300, 7) + qk(2000, 9) + qk(T, 13)
+      + free('flwave', `face:${S0}`, T, 1400, '<i></i><i></i><i></i>', { style: ks }) + free('spflash', 'midx:0,0', T, 500, '<i></i>', { style: ks });
+    const ouch = [];
+    others.forEach((id, n) => {
+      const S = `seat:${id}`, F = `face:seat:${id}`, t = T + 150 + n * 140;
+      props += free(`wbeam wb${Math.max(1, L)}`, `face:${S0}`, T, 1500, '<i></i>', { beam: F, style: ks })
+        + free(`spexplo e${Math.min(13, L + 3)}`, S, t, 1300, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: `--q:${Math.min(13, L + 3)};` })
+        + free('tbang big', `head:${F}`, t + 80, 1100, pick(['BOOM!', 'KRACH!', 'WUMMS!', 'ZACK!', 'PENG!'], seed, n + 2));
+      if (L === 2) props += free('wfreeze', S, t, 3400, '<i></i>', { style: kb });
+      else if ([3, 5, 9].includes(L)) props += free('spflames on', F, t, 3200, FL, { style: kb }) + free('spchar', S, t, 3200, '<i></i>', { style: kb });
+      else if (L === 4 || L === 7) props += free('sptoxcloud', S, t, 3200, '<i></i><i></i><i></i>', { style: kb });
+      else if (L === 1 || L === 6 || L === 8) props += free('wzap', F, t, 2600, '<i></i><i></i><i></i>', { style: kb });
+      else if (L === 10) props += free('w10portal', S, t, 3000, '<i></i><i></i>', { style: kb });
+      props += bubble(S, t + 1300, 1700, pick(['Was war DAS?!', 'Alle auf einmal?!', 'Mein Platz brennt!', 'Unfair!!', 'Ich seh Sterne…'], seed, n + 5), 'small');
+      ouch.push([id, t, t + 2600]);
+    });
+    const actors = [{ pid: from, track: [[0, 'seat', 'charge'], [C, 'seat', 'float'], [T + 1500, 'seat', 'stand']] },
+      ...others.map((id, n) => ({ pid: id, track: [[0, 'seat', 'stand'], [T + 150 + n * 140, 'seat', 'flyhit'], [T + 1300 + n * 140, 'seat', 'stand'], [T + 3200, 'seat', 'stand']] }))];
+    return { ms: T + 3400, actors, props: props + bubble(S0, T + 1800, 1600, pick(['Das war für alle!', 'Noch Fragen?', 'Hehe. Alle erwischt.'], seed), 'small'), ouch, ko: null, cls: `k-spez sp${L}` };
   }
   if (s.kind === 'spezial') {
     // v2.19 (Alp: „Spezialattacke – wesentlich spektakulärer, die Figur lädt sich auf, leuchtet in der Farbe der Waffe und führt dann ihren übertriebenen Angriff aus“)
