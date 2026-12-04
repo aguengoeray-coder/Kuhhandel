@@ -34,6 +34,18 @@ export const RECIPES = {
 // v2.19.2 (Alp Go #144): Zweihand-Waffen – zwei gleiche legendäre → mythische Zweihand-Waffe
 Object.assign(RECIPES, { 'ding:ritterwacht': 'ding:drachenwacht', 'ding:bauernkrieger': 'ding:drachenwacht', 'ding:zwillingsaexte': 'ding:drachenwacht', 'ding:zwillingsklingen': 'ding:sternenklingen', 'ding:schattendolche': 'ding:sternenklingen' });
 export const RECIPE_NEED = { episch: 4, legendaer: 2 };
+// v2.21 (Alp): mehrere Rezepte je Waffe – Liste { a, b, n, out }: a = b → n× dasselbe; a ≠ b → je 1× (Laser-Paare). = public.kh_recipes()
+export const RECIPE_EXTRA = [
+  { a: 'ding:katana', b: 'ding:katana', n: 4, out: 'ding:zwillingsklingen' }, { a: 'ding:kristallschwert', b: 'ding:kristallschwert', n: 4, out: 'ding:ritterwacht' },
+  { a: 'ding:gurkensaebel', b: 'ding:gurkensaebel', n: 4, out: 'ding:schattendolche' }, { a: 'ding:drachenaxt', b: 'ding:drachenaxt', n: 2, out: 'ding:zwillingsaexte' },
+  { a: 'ding:sense', b: 'ding:sense', n: 2, out: 'ding:bauernkrieger' },
+];
+export function recipeList() {
+  const base = Object.entries(RECIPES).map(([a, out]) => ({ a, b: a, n: RECIPE_NEED[BOX_ITEMS[a]?.rarity] || 2, out }));
+  const las = Object.entries(LASER2).map(([out, r]) => ({ a: r.a, b: r.b, n: r.a === r.b ? 2 : 1, out }));
+  return [...base, ...RECIPE_EXTRA, ...las];
+}
+export const recipesFor = (id) => recipeList().filter((r) => r.a === id || r.b === id);
 export const REPAIR = { gewoehnlich: 20, selten: 40, episch: 80, legendaer: 150, mythisch: 300 }; // v2.16 Wrack reparieren (= shop_repair)
 export const BOX_BONUS = { trank1: 6, trankGross: 1, dub: 8 }; // v2.18.5 (Alp: „viel zu oft Tränke“) – = supabase/v2.18.5-truhe.sql
 export const BOX_WEAPON = 45; // % der Gegenstände sind Waffen
@@ -459,6 +471,22 @@ const DING_OFF = {
   sternenklingen: sword('#1B1F5A', '#8FB7FF', '#2A2420', STARS),
   drachenwacht: heater('#7A1E2A', '#FFB02E', '<path d="M83 114q4-4 8 0q4-4 8 0M83 122q4-4 8 0q4-4 8 0M86 130q3-3 5 0q2-3 5 0" stroke="#FFB02E" stroke-width="1.6" fill="none"/><circle cx="91" cy="110" r="3" fill="#7CF5FF"/>'),
 };
+// v2.21 (Alp): Laser kombinieren – 2× Blau = zwei blaue im Rückhandgriff (nach hinten), 2× Rot = roter Doppel-Laser-Stab,
+// zwei verschiedene Farben = in jeder Hand einer; 2× Grün/Lila/Gold = zwei gleiche
+export const LASER_COL = { blau: ['ding:lasersaebel', 'Blau', '#7CF0FF', '#1FA8FF'], rot: ['ding:laser-rot', 'Rot', '#FF5A5A', '#D10F2F'], gruen: ['ding:laser-gruen', 'Grün', '#6BFF8E', '#12B544'], lila: ['ding:laser-lila', 'Lila', '#C58BFF', '#7A2CFF'], gold: ['ding:laser-gold', 'Gold', '#FFE27A', '#F0A800'] };
+export const LASER2 = {}; // id → { a, b, out-Name }
+{ const ks = Object.keys(LASER_COL); const rev = (art) => `<g transform="rotate(128 90 128)">${art}</g>`; // Rückhand: Klinge zeigt nach hinten unten, nach außen
+  ks.forEach((x, i) => ks.slice(i).forEach((y) => {
+    const id = x === y ? `laser2-${x}` : `laser2-${x}-${y}`; const A = LASER_COL[x], B = LASER_COL[y];
+    const rar = BOX_ITEMS[A[0]].rarity === 'legendaer' || BOX_ITEMS[B[0]].rarity === 'legendaer' ? 'legendaer' : 'episch';
+    const name = x === y ? (x === 'blau' ? 'Zwei Blaue (Rückhand)' : x === 'rot' ? 'Roter Laser-Stab' : `Zwei Laser ${A[1]}`) : `Laser ${A[1]} & ${B[1]}`;
+    BOX_ITEMS['ding:' + id] = { slot: 'ding', name, rarity: rar, forge: true, laser2: true }; // nur aus der Schmiede (nicht in Truhe/Sammelbuch)
+    LASERS.add('ding:' + id);
+    if (x === 'rot' && y === 'rot') DING_ART[id] = `${laser(A[2], A[3])}<g transform="rotate(180 92 124)">${laser(A[2], A[3])}</g>`; // Doppel-Stab
+    else if (x === 'blau' && y === 'blau') { DING_ART[id] = rev(laser(A[2], A[3])); DING_OFF[id] = rev(laser(A[2], A[3])); }
+    else { DING_ART[id] = laser(A[2], A[3]); DING_OFF[id] = laser(B[2], B[3]); }
+    LASER2['ding:' + id] = { a: A[0], b: B[0] };
+  })); }
 export function dingOff(id) { return DING_OFF[String(id || '').replace(/^ding:/, '')] || ''; }
 const DING_FIX = { donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
 // v2.9.6 (Alp): mythische Gegenstände tragen einen Regenbogen-Farbverlauf – man sieht sofort, dass sie mythisch sind
@@ -577,6 +605,7 @@ const wglow = (id, col, r, b) => `<filter id="${id}" x="-60%" y="-60%" width="22
 const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7BFF', 6: '#0B0B14', 7: '#B6FFC8', 8: '#2BD2FF', 9: '#FFB020', 10: 'url(#kosmos-rb)' }; // v2.12.1: +6 innen schwarz (Schwarz – Gelb – Schwarz + weiße Funken)
 const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.8, 10, 1.1], 3: [3.6, 15, .8], 4: [3.9, 15.5, .9], 5: [4.2, 17, .85], 6: [2.8, 12, .8], 7: [4.8, 16, .5], 8: [4.6, 18, .5], 9: [4.9, 20, .45], 10: [5.4, 22, .9] }; // v2.12.1: +6 schmaleres Gelb, breiterer schwarzer Blitzrand // Radius, Zerreißen, Takt (s)
 export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[108,40],'ding:kristallglocke':[91,91],'ding:fliegenklatsche':[107,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[101,45],'ding:lasersaebel':[120,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[111,52],'ding:sternenbogen':[111,44],'ding:sense':[112,48],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[109,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[107,45],'ding:katana':[107,58],'ding:flammenschwert':[104,50],'ding:laser-rot':[120,52],'ding:laser-gruen':[120,52],'ding:laser-lila':[120,52],'ding:laser-gold':[120,52],'ding:ritterwacht':[118,52],'ding:zwillingsklingen':[118,60],'ding:zwillingsaexte':[112,84],'ding:schattendolche':[107,88],'ding:bauernkrieger':[112,60],'ding:sternenklingen':[118,52],'ding:drachenwacht':[118,52]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
+for (const id of Object.keys(LASER2)) WTOP[id] = WTOP['ding:lasersaebel'] || [120, 52]; // v2.21 Doppel-Laser
 // ---------- v2.15 Sprite-Cache für Waffen-Auren ----------
 // Die animierten SVG-Filter (Rauschen, Verzerren) sind teuer: jedes Bild wird neu berechnet. Hier wird jede Aura einmal
 // als Bildstreifen mit N festen Zuständen gezeichnet (gleiche Filter, gleiche Werte) und dann nur noch verschoben – sieht gleich aus, kostet fast nichts.

@@ -15,13 +15,13 @@ import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES } from '
 import { WHATS_NEW } from './whatsnew.js';
 import { tutorialBody, TUT_STEPS } from './tutorial.js'; // v2.8 Tutorial (Börsen-Berta)
 import { shopAvatar, shopAvatarHead, shopAvatarFull, SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS } from './shopavatars.js';
-import { dingArt, RECIPES, RECIPE_NEED, BOX_ITEMS, RARITIES, BOX_PRICE, WAFFE_BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE, LUCK_PRICE, LUCK_BIG_PRICE } from './outfits.js';
+import { dingArt, recipeList, RECIPES, RECIPE_NEED, BOX_ITEMS, RARITIES, BOX_PRICE, WAFFE_BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE, LUCK_PRICE, LUCK_BIG_PRICE } from './outfits.js';
 // v1.3 Startseite: Set-Name nur, wenn man das Set komplett trägt – sonst der eigene Name
 function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {})); return st ? (BOX_SETS[st]?.name || SHOP_AVATARS.find((x) => x.id === st)?.name || me?.name || '') : (me?.name || a.name); }
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.20.0';
+export const APP_VERSION = '2.21.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1562,6 +1562,16 @@ async function openShop(startTab, only) {
       const parts = boxSetParts(id); const cnt = (shopMe.invCount = shopMe.invCount || {}); parts.forEach((p) => { cnt[p] = Math.max(1, cnt[p] || 0); });
       if (res && res.balance != null) shopMe.balance = res.balance;
       return res;
+    },
+    async combine2(a, b, out) { // v2.21: festes Rezept (auch zwei verschiedene Teile, z. B. Laser-Paare)
+      const cnt = (shopMe.invCount = shopMe.invCount || {}); const inv = (shopMe.inventory = shopMe.inventory || new Set());
+      const r = recipeList().find((q) => q.out === out && ((q.a === a && q.b === b) || (q.a === b && q.b === a))); if (!r) throw new Error('Dieses Rezept gibt es nicht.');
+      let data;
+      if (DEMO) data = { item: out, rarity: BOX_ITEMS[out]?.rarity, need: r.n };
+      else { const res = await sb.rpc('shop_combine2', { p_a: r.a, p_b: r.b, p_out: out }); if (res.error) throw err(res.error, 'Schmieden hat nicht geklappt.'); data = res.data; }
+      for (const x of r.a === r.b ? Array(r.n).fill(r.a) : [r.a, r.b]) { cnt[x] = (cnt[x] || 1) - 1; if (cnt[x] <= 0) { delete cnt[x]; inv.delete(x); if (shopMe.outfit && shopMe.outfit.ding === x) { const o = { ...shopMe.outfit }; delete o.ding; shopMe.outfit = o; } } }
+      inv.add(data.item); cnt[data.item] = (cnt[data.item] || 0) + 1;
+      return data;
     },
     async combine(a, b) {
       const cnt = (shopMe.invCount = shopMe.invCount || {}); const inv = (shopMe.inventory = shopMe.inventory || new Set());

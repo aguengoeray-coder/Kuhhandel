@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.21.0 – Schmiede: mehrere Rezepte, Doppel-Laser, Zweihand erschmieden (Alp Go 04.12.)
+
+- [x] Schmiede → Verschmelzen: tippt man eine Waffe an, stehen rechts ALLE Rezepte für sie (✓ = genug da) – eins wählen, schmieden.
+- [x] Laser kombinieren: 2× Blau → zwei blaue im Rückhandgriff, 2× Rot → roter Laser-Stab, 2× Grün/Lila/Gold → zwei gleiche, zwei verschiedene Farben → in jeder Hand einer (15 neue Laser, nur aus der Schmiede).
+- [x] Zweihand erschmieden: 4× Katana → Zwillingsklingen, 4× Kristallschwert → Schwert & Schild, 4× Gurken-Säbel → Schattendolche, 2× Drachenaxt → Zwillingsäxte, 2× Sense → Dreschflegel & Schild.
+- [x] Vorschaubilder von Zweihand-Waffen zeigen beide Teile.
+- [x] SQL `supabase/v2.21-rezepte.sql` (`kh_recipes`, `shop_combine2`).
+
 ## v2.20.0 – Flächenschaden, Zweihand-Feinschliff (Alp 04.12.)
 
 - [x] Neues Emote 🌋 Flächenschaden (einmalig 500 Dublonen): die Figur schreit, alles bebt dreimal immer stärker, dann ein Ring über den Tisch und Strahlen auf ALLE Mitspieler – jeder explodiert und fliegt; Art nach Waffenstufe (Feuer, Gift, Blitz, Kosmos …). Bei Eis erst ein Blizzard, dann Eis-Kometen auf jeden.

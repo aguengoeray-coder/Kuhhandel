@@ -230,3 +230,15 @@ test('v2.19: Spezialattacke – im Shop (600), Szene je Stufe', async () => {
   const { sceneScript } = await import('../js/theater.js');
   for (let L = 0; L <= 10; L++) { const sc = sceneScript({ kind: 'spezial', from: 'a', to: 'b', seed: 1, lvl: L, k: 1, order: ['a', 'b', 'c'] }); assert.ok(sc.ms >= 5000 && sc.ms <= 12000, `Stufe ${L}`); assert.ok(sc.props.includes('spcharge'), `Aufladen ${L}`); }
 });
+
+test('v2.21 Rezepte: App (recipeList) = Datenbank (kh_recipes), Doppel-Laser + Zweihand', async () => {
+  const fs = await import('node:fs'); const O = await import('../js/outfits.js');
+  const sql = fs.readFileSync(new URL('../supabase/v2.21-rezepte.sql', import.meta.url), 'utf8');
+  const inSql = [...sql.matchAll(/\('(ding:[a-z0-9-]+)', '(ding:[a-z0-9-]+)', (\d+), '(ding:[a-z0-9-]+)', '([a-z]+)'\)/g)].map((m) => `${m[1]}|${m[2]}|${m[3]}|${m[4]}|${m[5]}`).sort();
+  const inApp = O.recipeList().map((r) => `${r.a}|${r.b}|${r.n}|${r.out}|${O.BOX_ITEMS[r.out].rarity}`).sort();
+  assert.deepEqual(inSql, inApp);
+  assert.equal(Object.keys(O.LASER2).length, 15);
+  for (const id of Object.keys(O.LASER2)) { assert.ok(O.dingArt(id).length > 50, id); assert.ok(O.BOX_ITEMS[id].forge, id); }
+  assert.ok(O.recipesFor('ding:katana').some((r) => r.out === 'ding:zwillingsklingen'));
+  assert.ok(O.recipesFor('ding:laser-rot').some((r) => r.out === 'ding:laser2-rot' && r.n === 2));
+});
