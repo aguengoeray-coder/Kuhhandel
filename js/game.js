@@ -2873,7 +2873,8 @@ export function renderGame(root, ctx) {
     const list = ctx.reactionList, nE = ctx.reactionEmoji || 0, base = ctx.reactionBase ?? list.length;
     const to = local.reactTo, self = to === meId;
     const EMO = ctx.emojiList || [];
-    const tabs = [['say', '💬', 'Sprüche'], ...(ctx.scene ? [['act', '🎭', 'Aktionen']] : []), ['emo', '😀', 'Emojis'], ['cards', '🃏', 'Karten']]; // v2.12 (Alp): Sprüche zuerst, dann Aktionen
+    const wpns = self && typeof ctx.myWeapons === 'function' ? ctx.myWeapons() : [];
+    const tabs = [['say', '💬', 'Sprüche'], ...(ctx.scene ? [['act', '🎭', 'Aktionen']] : []), ...(wpns.length ? [['wpn', '⚔️', 'Waffe']] : []), ['emo', '😀', 'Emojis'], ['cards', '🃏', 'Karten']]; // v2.12 (Alp): Sprüche zuerst, dann Aktionen; v2.18.5: Waffe wechseln
     const tab = tabs.some((t) => t[0] === local.rpTab) ? local.rpTab : 'say';
     // v2.1.5 (Alp): Sprüche ausblenden (eigene Auswahl aufräumen) – gilt nur auf diesem Gerät
     const hid = hiddenSays(); const edit = !!local.sayEdit;
@@ -2888,6 +2889,7 @@ export function renderGame(root, ctx) {
     const body = tab === 'emo' ? `<div class="rp-emogrid">${EMO.map((e, i) => `<button type="button" class="rp-e" data-a="emoji" data-v="${i}" aria-label="${e} senden">${e}</button>`).join('')}</div>`
       : tab === 'say' ? `${sayBar}${own ? `<div class="rp-says own">${own}</div>` : ''}<div class="rp-says">${std || (own ? '' : '<small class="rp-empty">Alle Sprüche ausgeblendet – „Aufräumen“ zum Zurückholen.</small>')}</div>${hiddenHtml}`
       : tab === 'act' ? emoteTiles(to, self)
+      : tab === 'wpn' ? `<div class="rp-wpns">${[{ id: '', name: 'Keine', plus: 0, on: !wpns.some((w) => w.on) }, ...wpns].map((w) => `<button type="button" class="rp-wpn r-${w.rarity || 'none'} ${w.on ? 'on' : ''}" data-a="wearW" data-v="${esc(w.id)}" aria-pressed="${!!w.on}">${w.id ? `<svg viewBox="62 16 68 146" aria-hidden="true">${dingArt(w.id)}</svg>` : '<i>✋</i>'}${w.plus ? `<em>${w.plus > 6 ? '+?' : '+' + w.plus}</em>` : ''}<small>${esc(w.name)}</small></button>`).join('')}</div>`
       : playerDetail(v.players[idxOf(to)], self);
     return `<div class="reactpick v3 ${self ? 'self' : ''}" role="dialog" aria-label="${self ? 'Reaktion an alle' : `Reaktion an ${esc(nameOf(to))}`}">
       <div class="rphead"><span>${self ? '💬 An alle' : `💬 An ${esc(nameOf(to))}`}</span><button type="button" data-a="reactClose" aria-label="Schließen">✕</button></div>
@@ -2896,6 +2898,7 @@ export function renderGame(root, ctx) {
     </div>`;
   }
   H.rpTab = (k) => { local.rpTab = k; local.sayEdit = false; ctx.rerender(); };
+  H.wearW = (id) => { if (typeof ctx.wearWeapon === 'function') ctx.wearWeapon(id || null); }; // v2.18.5: Waffe im Spiel wechseln
   H.sayEdit = () => { local.sayEdit = !local.sayEdit; ctx.rerender(); };
   H.sayHide = (i) => { const r = ctx.reactionList[Number(i)]; if (r) setHiddenSays([...new Set([...hiddenSays(), r])]); ctx.rerender(); };
   H.sayShow = (i) => { const r = ctx.reactionList[Number(i)]; setHiddenSays(hiddenSays().filter((x) => x !== r)); ctx.rerender(); };

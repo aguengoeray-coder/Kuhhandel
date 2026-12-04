@@ -789,6 +789,16 @@ function renderPlaying() {
     playSound: (kind) => { if (soundOn() && !DEMO) playSound(kind); },
     reactions: activeReactions(),
     reactionList: myReactions(),
+    myWeapons: () => { const pl = shopMe.plus || {}; const cur = shopMe.outfit?.ding; const R = { mythisch: 5, legendaer: 4, episch: 3, selten: 2, gewoehnlich: 1 };
+      return [...(shopMe.inventory || [])].filter((id) => id.startsWith('ding:') && BOX_ITEMS[id]).map((id) => ({ id, name: BOX_ITEMS[id].name, rarity: BOX_ITEMS[id].rarity, plus: Number(pl[id]) || 0, on: id === cur }))
+        .sort((a, b) => (R[b.rarity] || 0) - (R[a.rarity] || 0) || b.plus - a.plus); },
+    wearWeapon: async (id) => { // v2.18.5 (Alp): eigene Figur antippen → Waffe wechseln, die anderen sehen es sofort
+      const o = { ...(shopMe.outfit || {}) }; if (id) o.ding = id; else delete o.ding;
+      try { const clean = Object.fromEntries(Object.entries(o).filter(([, v]) => v)); let v = clean;
+        if (!DEMO) { const { data, error } = await sb.rpc('shop_set_outfit', { p_outfit: clean }); if (error) throw error; v = data || clean; }
+        shopMe.outfit = v; syncMyOutfit(); render();
+        if (ui.game && !ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } });
+      } catch { toast('Wechseln hat nicht geklappt.'); } },
     reactionEmoji: 0,
     emojiList: REACT_EMOJI, // v0.88: Emojis im 💬-Fenster (Schnell-Emojis am Rand sind wieder weg)
     reactionBase: REACTIONS.length, // ab hier: gekaufte Shop-Sprüche
@@ -2183,6 +2193,12 @@ function watchRoom(id) {
       showGame(payload.new);
     })
     .on('broadcast', { event: 'nudge' }, ({ payload }) => gotNudge(payload))
+    .on('broadcast', { event: 'outfit' }, ({ payload }) => { // v2.18.5: Mitspieler hat im Spiel die Waffe gewechselt
+      const ids = ui.game?.state?.players?.map((p) => p.id) || [];
+      if (!payload || typeof payload.uid !== 'string' || !ids.includes(payload.uid) || payload.uid === me?.id || !payload.outfit || typeof payload.outfit !== 'object') return;
+      const o = {}; for (const k of ['kopf', 'brust', 'beine', 'ding']) if (typeof payload.outfit[k] === 'string' && BOX_ITEMS[payload.outfit[k]]) o[k] = payload.outfit[k];
+      if (payload.outfit.plus && typeof payload.outfit.plus === 'object') { const pl = {}; for (const [k, n] of Object.entries(payload.outfit.plus)) if (BOX_ITEMS[k] && Number(n) >= 1 && Number(n) <= 10) pl[k] = Number(n); if (Object.keys(pl).length) o.plus = pl; }
+      shopOutfits.set(payload.uid, o); render(); })
     .on('broadcast', { event: 'scene' }, ({ payload }) => {
       const ids = ui.game?.state?.players?.map((p) => p.id) || [];
       if (!payload || !SCENE_OK.includes(payload.kind) || !ids.includes(payload.from)) return;
