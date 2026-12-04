@@ -4,6 +4,7 @@
 
 - [x] Mit Glückstrank bricht weiterhin nichts. Ab +3 fällt die Waffe bei Fehlschlag aber mit 25 % eine Stufe (sonst bleibt sie). Hinweis in der Schmiede, im Tutorial und in „So verdienst du“.
 - [x] SQL `supabase/v2.9.6-uppen-trank.sql`.
+- [x] Mythische Gegenstände tragen einen Regenbogen-Farbverlauf. Rotes Glühen bei +6 wieder entfernt; +6 so groß wie +5, +4 etwas stärker.
 
 ## v2.9.5 – Seltenheit bestimmt die Wucht der Aura (Alp 04.12.)
 

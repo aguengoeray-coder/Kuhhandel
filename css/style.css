@@ -5360,3 +5360,7 @@ html[data-fx="aus"] .whot { animation: none; opacity: .8; }
 .pod .podhat { width: calc(var(--pfh, 54px) * .6); }
 .pod .podhat .rathat, .pod .podhat .pfig ~ .rathat { width: 26px !important; left: 50%; top: -9px !important; translate: -46% 0; }
 .pods.grow .pod.p1 .podhat .rathat { width: 30px !important; top: -11px !important; }
+/* v2.9.6 (Alp): Regenbogen-Verlauf auf mythischen Gegenständen (Farbe des Gegenstands bleibt als Helligkeit erhalten) */
+.wrbw, .wrbw * { fill: url(#rbw-myth) !important; stroke: url(#rbw-myth) !important; }
+.wrbw [fill="none"] { fill: none !important; }
+.wrbw { opacity: .72; pointer-events: none; }
