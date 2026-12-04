@@ -191,10 +191,13 @@ test('v2.16 Kiste neu, Wrack, Doppelte: App und SQL gleich', async () => {
   const sql = readFileSync(new URL('../supabase/v2.16-kiste-neu.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.17-grosser-trank.sql', import.meta.url), 'utf8');
   assert.match(sql, new RegExp(`v_cost := ${WAFFE_BOX_PRICE}`));
   assert.match(sql, /since_wlegend \+ 1 >= 15/);
-  assert.match(sql, new RegExp(`r < ${(BOX_BONUS.trank1 / 100).toFixed(2)}`));
-  assert.match(sql, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trank2) / 100).toFixed(2)}`));
-  assert.match(sql, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trank2 + BOX_BONUS.trankGross) / 100).toFixed(2)} then v_bonus := 'trankgross'`));
-  assert.match(sql, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trank2 + BOX_BONUS.trankGross + BOX_BONUS.dub) / 100).toFixed(2)} then v_bonus := 'dub'`));
+  { const t = readFileSync(new URL('../supabase/v2.18.5-truhe.sql', import.meta.url), 'utf8'); const { BOX_PRICE, BOX_WEAPON, RARITIES } = await import('../js/outfits.js'); // v2.18.5 eine Truhe
+    assert.match(t, new RegExp(`r < ${(BOX_BONUS.trank1 / 100).toFixed(2)} then v_bonus := 'trank'`));
+    assert.match(t, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trankGross) / 100).toFixed(2)} then v_bonus := 'trankgross'`));
+    assert.match(t, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trankGross + BOX_BONUS.dub) / 100).toFixed(2)} then v_bonus := 'dub'`));
+    assert.match(t, new RegExp(`v_cost int := ${BOX_PRICE};`)); assert.match(t, new RegExp(`random\\(\\) < ${(BOX_WEAPON / 100).toFixed(2)} then`));
+    const L = RARITIES.legendaer.chance / 100, E = L + RARITIES.episch.chance / 100, S = E + RARITIES.selten.chance / 100;
+    assert.match(t, new RegExp(`r < ${L.toFixed(2)} then 'legendaer' when r < ${E.toFixed(2)} then 'episch' when r < ${S.toFixed(2)} then 'selten'`)); }
   assert.match(sql, new RegExp(`inv.plus >= ${DUPE_MAX} then raise`));
   assert.match(sql, new RegExp(`'gewoehnlich' then ${REPAIR.gewoehnlich} when 'selten' then ${REPAIR.selten} when 'episch' then ${REPAIR.episch} when 'legendaer' then ${REPAIR.legendaer} else ${REPAIR.mythisch}`));
   assert.match(sql, /revoke all on function public\.shop_repair\(text\) from public, anon/);

@@ -1481,7 +1481,7 @@ async function openShop(startTab, only) {
     async openBox(kind = 'kuh') {
       const inv = (shopMe.inventory = shopMe.inventory || new Set()); const cnt = (shopMe.invCount = shopMe.invCount || {});
       let data;
-      if (DEMO && (kind === 'waffe' || params.get('boxbonus') || Math.random() < .4)) { // v2.16: Bonus-Ergebnisse und Waffen-Kiste im Demo
+      if (DEMO && (kind === 'waffe' || params.get('boxbonus') || Math.random() < .15)) { // v2.16: Bonus-Ergebnisse und Waffen-Kiste im Demo
         const daily = kind !== 'waffe' && shopMe.daily !== false; const cost = kind === 'waffe' ? WAFFE_BOX_PRICE : daily || (shopMe.freeBoxes || 0) > 0 ? 0 : BOX_PRICE;
         if ((shopMe.balance || 0) < cost) throw new Error('Zu wenig Dublonen (' + cost + ' nötig)');
         if (daily) shopMe.daily = false; else if (kind !== 'waffe' && !cost) shopMe.freeBoxes--; shopMe.balance -= cost;
