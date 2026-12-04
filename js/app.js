@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.18.4';
+export const APP_VERSION = '2.18.5';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1509,7 +1509,7 @@ async function openShop(startTab, only) {
         const daily = shopMe.daily !== false; if (daily) shopMe.daily = false; else if ((shopMe.freeBoxes || 0) > 0) shopMe.freeBoxes--; else shopMe.balance -= BOX_PRICE;
         shopMe.balance += data.refund || 0; Object.assign(data, { balance: shopMe.balance, free_boxes: shopMe.freeBoxes || 0, daily });
       } else {
-        const res = await sb.rpc('shop_open_box', { p_kind: kind }); if (res.error) throw err(res.error, 'Die Kiste klemmt – gleich nochmal versuchen.'); data = res.data;
+        const res = await sb.rpc('shop_open_box', { p_kind: kind }); if (res.error) throw err(res.error, 'Die Truhe klemmt – gleich nochmal versuchen.'); data = res.data;
         shopMe.balance = Number(data.balance); shopMe.freeBoxes = Number(data.free_boxes) || 0; if (data.daily) shopMe.daily = false; if (data.luck != null) shopMe.luck = Number(data.luck) || 0; if (data.luck_big != null) shopMe.luckBig = Number(data.luck_big) || 0;
       }
       for (const p of data.parts || (data.item ? [data.item] : [])) { inv.add(p); cnt[p] = (cnt[p] || 0) + 1; }
@@ -2574,8 +2574,8 @@ function renderModal() {
   if (modal.kind === 'bugs') body = bugsBody();
   if (modal.kind === 'gift') body = giftBody();
   if (modal.kind === 'kistepop') { const st = shopMe.streak || 0; const nx = 7 - (st % 7); const near = nearSets().filter((x) => !BOX_ITEMS[x.miss[0]]?.forge && x.id !== 'goldkuh').slice(0, 3);
-    body = `<div class="kpop"><div class="kpop-box" aria-hidden="true">🎁</div><h2>Deine Gratis-Kiste ist bereit!</h2>
-      <p class="kpop-streak">🔥 ${st ? `Serie: <b>${st} Tag${st === 1 ? '' : 'e'}</b> · ` : ''}${nx === 7 && st ? '<b>Heute gibt’s 5 Bonus-Kisten dazu!</b>' : `noch <b>${nx}</b> Tag${nx === 1 ? '' : 'e'} bis zu <b>5 Bonus-Kisten</b>`}</p>
+    body = `<div class="kpop"><div class="kpop-box" aria-hidden="true">🎁</div><h2>Deine Gratis-Truhe ist bereit!</h2>
+      <p class="kpop-streak">🔥 ${st ? `Serie: <b>${st} Tag${st === 1 ? '' : 'e'}</b> · ` : ''}${nx === 7 && st ? '<b>Heute gibt’s 5 Bonus-Truhen dazu!</b>' : `noch <b>${nx}</b> Tag${nx === 1 ? '' : 'e'} bis zu <b>5 Bonus-Truhen</b>`}</p>
       <div class="kpop-days">${[1, 2, 3, 4, 5, 6, 7].map((d) => `<i class="${d <= (st % 7 || (st ? 7 : 0)) ? 'on' : ''}">${d === 7 ? '🎁' : d}</i>`).join('')}</div>
       ${near.length ? `<div class="kpop-near">${near.map((x) => `<span>🧩 Nur noch 1 Teil zum <b>${esc(x.s.name)}</b>-Set!</span>`).join('')}</div>` : ''}
       <button type="button" class="abtn primary kpop-go" data-m="kisteGo">Jetzt öffnen</button><button type="button" class="abtn kpop-later" data-m="close">Später</button></div>`; }

@@ -788,3 +788,10 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 /* v2.18.4 Rezepte */
 .tav .tvm.rec .tvm-pick{position:relative}
 .tav .tvm-n{position:absolute;right:-6px;bottom:-6px;font:800 calc(var(--tv-fs)*.8)/1 Inter,system-ui;background:#2A2420;color:#FFE27A;border:1.5px solid #FFE27A;border-radius:999px;padding:3px 6px;font-style:normal}
+/* v2.18.5 Mystische Truhe */
+.tv-chest-svg.myst .kc-rune { animation: kcRune 2.4s ease-in-out infinite; }
+.tv-chest-svg.myst .kc-aura { animation: kcAura 3s ease-in-out infinite; transform-origin: 125px 110px; }
+.tv-chest-svg.myst .kc-lock { animation: kcRune 1.2s ease-in-out infinite; }
+@keyframes kcRune { 50% { opacity: .45; filter: drop-shadow(0 0 2px #9B4DFF); } 0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px #9B4DFF); } }
+@keyframes kcAura { 50% { opacity: .6; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .tv-chest-svg.myst .kc-rune, .tv-chest-svg.myst .kc-aura, .tv-chest-svg.myst .kc-lock { animation: none; } }
