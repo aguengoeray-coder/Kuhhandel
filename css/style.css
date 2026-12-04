@@ -5664,3 +5664,67 @@ html[data-fx="aus"] .w6z { display: none !important; }
 .meplate.hero9 .mefig::before { background: radial-gradient(ellipse, #FFB020, #FF2A00 50%, transparent 72%); animation: heroFire .5s ease-in-out infinite alternate; }
 .meplate.hero10 .mefig::before { background: radial-gradient(ellipse, #fff, #9B4DFF 40%, #2BD2FF 60%, transparent 74%); animation: heroCosmos 3s linear infinite; }
 html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mefig, .meplate.hero10 .mefig)::before { animation: none; }
+
+/* v2.18 (Alp, Profile Variante A): Figur steht AUSSEN neben dem Rahmen (links sitzende links, rechts sitzende rechts),
+   der Rahmen umschließt nur Namen + alle Tier-Sets – nichts überdeckt sich mehr. */
+.stage .gright > .prow { padding: 5px 5px 7px; border-radius: 14px; }
+.stage .gright > .prow .pid { position: static; }
+.stage .gright > .prow .pname { margin-left: 0; width: 100%; }
+.stage .gright > .prow .pname .ribbon-s { max-width: none; border-radius: 8px 8px 0 0; }
+.stage .gright > .prow .pid > .avatar.seatfig { position: absolute; bottom: 2px; z-index: 2; }
+.stage .gright > .prow.seat-l .pid > .avatar.seatfig, .stage .gright > .prow.seat-t .pid > .avatar.seatfig, .stage .gright > .prow.seat-tl .pid > .avatar.seatfig { right: calc(100% + 1px); }
+.stage .gright > .prow.seat-r .pid > .avatar.seatfig, .stage .gright > .prow.seat-tr .pid > .avatar.seatfig { left: calc(100% + 1px); }
+.stage .gright > .prow.seat-l { left: 46px; width: 108px; }
+.stage .gright > .prow.seat-r { right: 44px; width: 108px; }
+.stage .gright > .prow.seat-l .chips, .stage .gright > .prow.seat-r .chips { max-width: none; width: 100%; justify-content: flex-start; }
+.stage .gright > .prow .turnhint { left: -8px; top: -8px; }
+.stage .gright > .prow.seat-l .pid, .stage .gright > .prow.seat-r .pid { width: 100%; }
+.stage .gright > .prow.seat-l .pname > *, .stage .gright > .prow.seat-r .pname > * { width: 100%; box-sizing: border-box; }
+.stage .gright > .prow.seat-t .seatfig > .afull, .stage .gright > .prow.seat-t .seatfig > .agen,
+.stage .gright > .prow.seat-tl .seatfig > .afull, .stage .gright > .prow.seat-tl .seatfig > .agen,
+.stage .gright > .prow.seat-tr .seatfig > .afull, .stage .gright > .prow.seat-tr .seatfig > .agen { transform: scale(.5); }
+/* Sets: immer gleich groß, 5 pro Reihe; Figur mittig neben dem Rahmen */
+.stage .gright > .prow.seat-l .chips, .stage .gright > .prow.seat-r .chips, .stage .gright > .prow.seat-l .chips.c2, .stage .gright > .prow.seat-r .chips.c2, .stage .gright > .prow.seat-l .chips.c3, .stage .gright > .prow.seat-r .chips.c3 { zoom: 1; gap: 3px; row-gap: 8px; }
+.stage .gright > .prow.seat-l .chips .chip.card .mcard, .stage .gright > .prow.seat-r .chips .chip.card .mcard { width: 22px; height: 31px; }
+.stage .gright > .prow.seat-l .pid > .avatar.seatfig, .stage .gright > .prow.seat-r .pid > .avatar.seatfig { bottom: calc(50% - 30px); }
+.stage .gright > .prow .turnhint { left: -12px; top: -12px; }
+.stage .gright > .prow.seat-tl { left: 168px; }
+.stage .gright > .prow.seat-tr { right: 60px; }
+
+/* v2.18 (Alp, Variante A): Ruhmeshalle – Reiter, Podest mit ganzen Figuren, darunter die Liste */
+.hall-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.hall-tab { border: 2px solid rgba(42,36,32,.18); background: rgba(255,255,255,.55); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: 700 13px/1 var(--font-head, inherit); cursor: pointer; min-height: 34px; }
+.hall-tab.on { background: var(--gold); border-color: var(--ink); }
+.hall-pod { display: flex; justify-content: center; align-items: flex-end; gap: 10px; padding: 4px 0 0; }
+.hall-p { position: relative; display: flex; flex-direction: column; align-items: center; width: 128px; border: 0; background: none; padding: 0; font: inherit; color: var(--ink); cursor: pointer; }
+.hall-fig { width: 84px; height: 132px; display: flex; align-items: flex-end; justify-content: center; }
+.hall-fig .shop-avatar-full, .hall-fig .hall-full { width: 84px; height: 140px; }
+.hall-p.p1 .hall-fig { width: 96px; height: 152px; }
+.hall-p.p1 .hall-fig .shop-avatar-full, .hall-p.p1 .hall-fig .hall-full { width: 96px; height: 160px; }
+.hall-ava .avatar { width: 64px; height: 64px; }
+.hall-crown { position: absolute; top: -6px; left: 50%; translate: -50% 0; font-size: 22px; z-index: 2; filter: drop-shadow(0 2px 0 rgba(0,0,0,.25)); }
+.hall-step { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 1px; border-radius: 10px 10px 0 0; padding: 6px 4px 8px; font: 700 13px/1.15 var(--font-head, inherit); background: #D9D3C7; border: 2px solid var(--ink); border-bottom-width: 0; }
+.hall-step b { font-size: 15px; }
+.hall-step em { font-style: normal; font-size: 18px; font-weight: 800; }
+.hall-p.p1 .hall-step { background: linear-gradient(#FFE27A, #F5C542); min-height: 70px; }
+.hall-p.p2 .hall-step { background: linear-gradient(#EEF1F4, #C9CED6); min-height: 54px; }
+.hall-p.p3 .hall-step { background: linear-gradient(#F3C9A2, #D9955E); min-height: 44px; }
+.hall-pod + .hall-list { border-top: 3px solid var(--ink); }
+.hall-list { display: flex; flex-direction: column; }
+.hall-row { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-bottom: 1px solid rgba(42,36,32,.12); background: none; padding: 7px 6px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; min-height: 44px; }
+.hall-row.me { background: rgba(245,197,66,.28); }
+.hall-row > i { font-style: normal; font-weight: 800; width: 22px; color: var(--muted); }
+.hall-row > span { flex: 1; display: flex; flex-direction: column; font-weight: 700; }
+.hall-row > span small { font-weight: 500; color: var(--muted); font-size: 11.5px; }
+.hall-row > b { font-family: var(--font-head, inherit); font-size: 17px; }
+.mbox:has(.hall-pod) { width: min(760px, 94vw); }
+.hall-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.hall-tab { flex: none; padding: 5px 10px; font-size: 12.5px; min-height: 32px; }
+.hall-crown { top: -14px; }
+@media (max-height: 500px) {
+  .hall-fig { width: 70px; height: 104px; } .hall-fig .shop-avatar-full, .hall-fig .hall-full { width: 70px; height: 116px; }
+  .hall-p.p1 .hall-fig { width: 80px; height: 120px; } .hall-p.p1 .hall-fig .shop-avatar-full, .hall-p.p1 .hall-fig .hall-full { width: 80px; height: 132px; }
+  .hall-p { width: 116px; } .hall-step { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 5px; padding: 5px 4px 6px; }
+  .hall-step em { width: 100%; text-align: center; font-size: 16px; }
+  .hall-p.p1 .hall-step { min-height: 52px; } .hall-p.p2 .hall-step { min-height: 42px; } .hall-p.p3 .hall-step { min-height: 34px; }
+}
