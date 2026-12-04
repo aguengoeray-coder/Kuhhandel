@@ -1892,7 +1892,7 @@ export function renderGame(root, ctx) {
     const ik = `${state.phase}|${logNo(state)}|${state.turn}|${state.auction?.high?.amount ?? ''}`;
     if (local.idleKey !== ik) { local.idleKey = ik; local.idleAt = Date.now(); }
     const idle = Date.now() - local.idleAt >= 20000;
-    if (!idle) wakeLocal(local.idleAt + 20010);
+    void idle; // v2.14 (Alp): kein Aufploppen nach 20 s mehr – Schnick-Schnack-Schnuck startet man unter 💬 → Aktionen
     const r = ctx.rps();
     if (r && r.done && Date.now() - r.doneAt > 4200) { ctx.rpsClose(); return ''; }
     if (r && !r.done && Date.now() - r.at > 25000) { ctx.rpsClose(); return ''; }
@@ -1911,12 +1911,10 @@ export function renderGame(root, ctx) {
         <div class="rpsch">${Object.entries(RPS_IC).map(([k, ic]) => `<button type="button" data-a="rpsPick" data-v="${k}" aria-label="${k}">${ic}</button>`).join('')}</div>
         ${r.to === meId ? '<button type="button" class="rpsno" data-a="rpsNo">Keine Lust</button>' : ''}</div>`;
     }
-    if (!idle || busyUi) return '';
-    if (local.rpsOpen) return `<div class="rpsbox" role="dialog" aria-label="Gegen wen?"><b>Gegen wen? ✊✋✌️</b><div class="rpswho">${v.players.filter((p) => p.id !== meId).map((p) => `<button type="button" data-a="rpsAsk" data-v="${esc(p.id)}">${avatar(p, idxOf(p.id))}<span>${esc(p.name)}</span></button>`).join('')}</div><button type="button" class="rpsno" data-a="rpsOpen">Abbrechen</button></div>`;
-    return `<button type="button" class="rpsgo" data-a="rpsOpen" aria-label="Schnick-Schnack-Schnuck spielen">✊✋✌️ <span>Langweilig? Schnick-Schnack-Schnuck!</span></button>`;
+    void busyUi; return '';
   })();
   H.rpsOpen = () => { local.rpsOpen = !local.rpsOpen; ctx.rerender(); };
-  H.rpsAsk = (id) => { local.rpsOpen = false; ctx.rpsAsk(id); };
+  H.rpsAsk = (id) => { local.rpsOpen = false; local.reactTo = null; if (ctx.rps && ctx.rps() && !ctx.rps().done) return; ctx.rpsAsk(id); ctx.rerender(); };
   H.rpsPick = (k) => ctx.rpsPick(k);
   H.rpsNo = () => ctx.rpsNo();
   const setsPop = (() => {
@@ -2850,7 +2848,7 @@ export function renderGame(root, ctx) {
   function emoteTiles(to, self) {
     if (!ctx.scene) return '';
     const ok = ctx.sceneOk || [];
-    const tile = (kind, act, val, owned) => { const it = SHOP_EMOTES.find((x) => (kind === 'punch' ? x.id === 'emote-pruegel' : x.scene === kind)); if (!it) return '';
+    const tile = (kind, act, val, owned) => { if (kind === 'rps') return ctx.rpsAsk ? `<button type="button" class="rp-tile" data-a="rpsAsk" data-v="${esc(val)}"><i>✊</i><b>Schnick-Schnack-Schnuck</b></button>` : ''; const it = SHOP_EMOTES.find((x) => (kind === 'punch' ? x.id === 'emote-pruegel' : x.scene === kind)); if (!it) return '';
       return owned ? `<button type="button" class="rp-tile" data-a="${act}" data-v="${esc(val)}"><i>${it.icon}</i><b>${esc(it.name)}</b></button>`
         : `<button type="button" class="rp-tile locked" disabled title="Im Shop unter „Emotes“"><i>${it.icon}</i><b>${esc(it.name)}</b><small>🔒 ${it.price}</small></button>`; };
     // v2.0.3 (Alp): alles über die eigene Figur – Ziel hier wählen (Mitspieler antippen zeigt nur seine Tiere)
@@ -2858,7 +2856,7 @@ export function renderGame(root, ctx) {
       return `<div class="rp-targets"><span>Gegen:</span>${opp.map((p) => `<button type="button" class="${p.id === local.actTo ? 'on' : ''}" data-a="actTo" data-v="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button type="button" class="${local.actTo === '*' ? 'on' : ''}" data-a="actTo" data-v="*">🌳 Alle</button></div>`
         + (local.actTo === '*' ? `<div class="rp-tiles">${tile('baum', 'scene', 'baum|', ok.includes('baum'))}</div>` : emoteTiles(local.actTo, false).replace(/^<div class="rp-lbl">[^<]*<\/div>/, '')); }
     const kinds = ['punch', 'waffe', 'waffe2', 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
-    return `<div class="rp-lbl">Aktion mit ${esc(nameOf(to))}</div><div class="rp-tiles">${kinds.map((k) => k === 'punch' ? tile('punch', 'punch', to, !!ctx.canPunch) : tile(k, 'scene', `${k}|${to}`, ok.includes(k))).join('')}</div>${kinds.some((k) => k === 'punch' ? !ctx.canPunch : !ok.includes(k)) ? '<p class="rp-tip">🔒 Gesperrte Aktionen gibt’s im Shop unter „Emotes“.</p>' : ''}`;
+    return `<div class="rp-lbl">Aktion mit ${esc(nameOf(to))}</div><div class="rp-tiles">${kinds.map((k) => k === 'punch' ? tile('punch', 'punch', to, !!ctx.canPunch) : tile(k, 'scene', `${k}|${to}`, ok.includes(k))).join('')}${tile('rps', 'rpsAsk', to, true)}</div>${kinds.some((k) => k === 'punch' ? !ctx.canPunch : !ok.includes(k)) ? '<p class="rp-tip">🔒 Gesperrte Aktionen gibt’s im Shop unter „Emotes“.</p>' : ''}`;
   }
   // v0.88 (Alp): 💬-Fenster neu – Reiter statt langer Liste: Emojis (ein Tipp = weg), Sprüche, Aktionen, Karten
   function reactPicker() {
@@ -2955,7 +2953,7 @@ export function renderGame(root, ctx) {
     const b = e.target.closest('[data-a]');
     const same = b && b.dataset.a === d.a && b.dataset.v === d.v;
     if (!same || b.disabled) return; // Finger woanders losgelassen / Knopf inzwischen aus
-    if (b === d.el) return; // nichts neu gezeichnet: der normale Klick reicht
+    // v2.14 (Alp: „manchmal zweimal tippen“): immer schon beim Loslassen auslösen – der folgende Klick wird unten verworfen
     tapState.fired = { a: d.a, v: d.v, t: Date.now() };
     const fn = tapState.H[d.a];
     if (fn) fn(d.v);

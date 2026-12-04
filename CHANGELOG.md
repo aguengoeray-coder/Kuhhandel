@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.14.1 – Tippen ohne Doppelklick, Schnick-Schnack-Schnuck als Aktion (Alp 04.12.)
+
+- [x] 💬-Fenster und alle Knöpfe am Tisch reagieren schon beim Loslassen des Fingers – kein zweites Tippen mehr nötig.
+- [x] Schnick-Schnack-Schnuck ploppt nicht mehr nach 20 s auf. Man startet es unter 💬 → Aktionen gegen einen Mitspieler, der antwortet (oder „Keine Lust“).
+
 ## v2.14.0 – Geheime Stufen, neue Waffen-Looks, Nahkampf/Fernkampf (Alp 04.12.)
 
 - [x] Geheime Waffen-Stufen +7 bis +10 (nirgends angekündigt): +7 Giftgrün-Laser, +8 Plasma, +9 Höllenfeuer, +10 Kosmos. Kosten, Chance und Bruchgefahr wie bei +6. Die Schmiede zeigt ab +6 nur „+?“; im Laufband steht „hat eine geheime Stufe erreicht“.
