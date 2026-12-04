@@ -1,4 +1,4 @@
-import { SLOTS, RARITIES, BOX_ITEMS, BOX_PRICE, PITY_LEGEND, PITY_EPIC, itemInfo, ownedParts, fullOutfit, setOf, SET_FX, partName, BOX_SETS, setPrice, boxSetOf, boxSetProgress, boxSetParts, dingArt, weaponAura, ENH, SALVAGE, RAR_ORDER, LUCK_PRICE, EARN, WAFFE_BOX_PRICE, BOX_BONUS, DUPE_MAX, REPAIR } from './outfits.js';
+import { SLOTS, RARITIES, BOX_ITEMS, BOX_PRICE, PITY_LEGEND, PITY_EPIC, itemInfo, ownedParts, fullOutfit, setOf, SET_FX, partName, BOX_SETS, setPrice, boxSetOf, boxSetProgress, boxSetParts, dingArt, weaponAura, ENH, SALVAGE, RAR_ORDER, LUCK_PRICE, EARN, WAFFE_BOX_PRICE, BOX_BONUS, DUPE_MAX, REPAIR, LUCK_BIG_PRICE } from './outfits.js';
 import { snapScroll, restoreScroll } from './keepscroll.js';
 import { SHOP_DESIGNS } from './theme.js';
 import { SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS, shopAvatarFull } from './shopavatars.js';
@@ -86,7 +86,7 @@ export function renderShop(root, ctx) {
   addAvatarCss();
   let balance = Math.max(0, Number(ctx.balance) || 0);
   // v2.7 (Alp 03.12.): nur noch Dublonen + Glückstränke (Essenz entfällt); Plus und gewählter Leuchteffekt je Gegenstand
-  let luck = Number(ctx.luck) || 0; let useLuck = false; let ladPrev = null; let askNoLuck = null; let dupePrev = false; let keepLeg = true; // v2.9.3 Schmiede: Stufen-Vorschau (v2.14 Fix: Variablen standen versehentlich im Kommentar)
+  let luck = Number(ctx.luck) || 0; let useLuck = false; let luckBig = Number(ctx.luckBig) || 0; let useBig = false; /* v2.17 großer Trank */ let ladPrev = null; let askNoLuck = null; let dupePrev = false; let keepLeg = true; // v2.9.3 Schmiede: Stufen-Vorschau (v2.14 Fix: Variablen standen versehentlich im Kommentar)
   const plusMap = { ...(ctx.plusMap || {}) }; const fxMap = { ...(ctx.fxMap || {}) };
   const shownPlus = () => { const m = {}; for (const [id, p] of Object.entries(plusMap)) { const f = fxMap[id] != null ? Math.min(fxMap[id], p) : p; if (f > 0) m[id] = f; } return m; };
   let enhFx = null; // { st: 'smith' | 'done', id, res }
@@ -129,10 +129,11 @@ export function renderShop(root, ctx) {
     const src = ch === null ? '🛒 Avatar' : ch === -1 ? '⚒️ nur Schmiede (2× gleiches Legendär)' : ch === 0 ? '📦 nur im ' + MONTHS[it.month - 1] : '📦 ' + (ch * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
     return '<div class="wd-info r-' + rarOf(id) + '"><b>' + esc(it ? it.name : partName(id, avName)) + '</b><span>' + (it ? RNAME[it.rarity] || '' : 'Avatar-Teil') + (st ? ' · ' + BOX_SETS[st].icon + ' ' + esc(BOX_SETS[st].name) : '') + ' · ' + (has ? (n > 1 ? n + '× ✓' : '✓') : '🔒') + ' · ' + src + '</span>' + giftHtml(id, n) + '</div>'; };
   // v2.5 Schmiede: Verstärken (Chance, Bruch, Trank), Verwerten, Leuchteffekt wählen
-  const enhChance = (p) => Math.min(100, ENH.chance[p] + (useLuck ? ENH.luck : 0));
+  const enhChance = (p) => Math.min(100, ENH.chance[p] + (useLuck ? ENH.luck : 0) + (useBig ? ENH.luckBig : 0));
   const bigWeapon = (id, lvl) => { const art = dingArt(id); const w = lvl ? weaponAura(lvl, art, id) : null;
     return '<span class="bigw"><svg viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient>' + (w ? w.defs : '') + '</defs><g class="sa-ding' + (lvl ? ' plus-glow pl-' + lvl : '') + '">' + (w ? w.back : '') + art + (w ? w.front : '') + '</g></svg></span>'; };
   const riskHtml = (p) => {
+    if (useBig) return '<div class="tv-risk ok">⚗️ <b>Großer Trank:</b> +' + ENH.luckBig + ' %' + (useLuck ? ' (mit kleinem +' + (ENH.luck + ENH.luckBig) + ' %)' : '') + ' – bei Fehlschlag bleibt die Stufe sicher. Nichts bricht, nichts fällt.</div>';
     if (useLuck) return p >= ENH.luckDropFrom ? '<div class="tv-risk mid">🧪 <b>Mit Trank:</b> +' + ENH.luck + ' %, nichts bricht – aber bei Fehlschlag fällt die Waffe mit ' + ENH.luckDrop + ' % eine Stufe (+' + p + ' → +' + (p - 1) + ').</div>' : '<div class="tv-risk ok">🧪 <b>Mit Trank:</b> +' + ENH.luck + ' % und bei Fehlschlag bleibt die Stufe. Nichts geht kaputt.</div>';
     if (!ENH.brk[p]) return '<div class="tv-risk calm">Bei Fehlschlag bleibt die Stufe. Kein Bruch.</div>';
     return '<div class="tv-risk bad">💥 <b>Ohne Trank: ' + ENH.brk[p] + ' % Bruchgefahr</b> bei Fehlschlag – ' + (cntOf(fsel) > 1 ? 'ein Exemplar ist dann weg.' : 'die Waffe ist dann weg!') + '</div>';
@@ -154,7 +155,7 @@ export function renderShop(root, ctx) {
     if (!enhFx) return '';
     const p0 = enhFx.from;
     if (enhFx.st === 'smith') return '<div class="tv-smith" data-enhskip><div class="tvs-stage"><div class="tvs-glow"></div><div class="tvs-w">' + bigWeapon(enhFx.id, 0) + '</div><span class="tvs-anvil"></span><span class="tvs-hammer">🔨</span><span class="tvs-sparks">' + Array.from({ length: 14 }, (_, k) => '<i style="--a:' + (k * 26) + 'deg;--d:' + ((k % 3) * 40) + 'ms"></i>').join('') + '</span>' +
-      '<b class="tvs-txt">+' + p0 + ' → +' + (p0 + 1) + ' · ' + enhFx.ch + ' %' + (enhFx.luck ? ' · 🧪' : '') + '</b></div></div>';
+      '<b class="tvs-txt">+' + p0 + ' → +' + (p0 + 1) + ' · ' + enhFx.ch + ' %' + (enhFx.luck ? ' · 🧪' : '') + (enhFx.big ? ' · ⚗️' : '') + '</b></div></div>';
     const r = enhFx.res; const info = itemInfo(enhFx.id); const lvl = r.result === 'break' ? 0 : r.plus;
     return '<div class="tv-smith done r-' + r.result + '" data-enhok><div class="tvs-stage"><div class="tvs-glow"></div><div class="tvs-w' + (r.result === 'break' ? ' broken' : '') + '">' + bigWeapon(enhFx.id, lvl) + (r.result === 'break' ? '<span class="tvs-shards">' + Array.from({ length: 10 }, (_, k) => '<i style="--a:' + (k * 36) + 'deg"></i>').join('') + '</span>' : '') + '</div>' +
       '<b class="tvs-title">' + ENH_TXT[r.result] + '</b><span class="tvs-name">' + esc(info ? info.name : enhFx.id) + (r.result === 'break' ? (r.left > 0 ? ' · noch ' + r.left + '× übrig (+0)' : ' ist weg') : ' <b class="plus-badge pl-' + lvl + '">+' + lvl + '</b>') + (r.result === 'down' ? ' (vorher +' + p0 + ')' : '') + '</span>' +
@@ -163,15 +164,15 @@ export function renderShop(root, ctx) {
   const shownLevel = (id, p) => { const f = fxMap[id]; return f != null && f < p ? f : p; };
   async function doEnhance(id, sure = false) {
     if (busy || typeof ctx.enhance !== 'function') return;
-    if (!sure && !useLuck && (plusMap[id] || 0) >= 3) { askNoLuck = id; render(); return; } // v2.14.2 (Alp): ab +3 nachfragen, wenn ohne Trank
+    if (!sure && !useLuck && !useBig && (plusMap[id] || 0) >= 3) { askNoLuck = id; render(); return; } // v2.14.2 (Alp): ab +3 nachfragen, wenn ohne Trank
     askNoLuck = null;
-    const p = plusMap[id] || 0; const ch = enhChance(p); const lk = useLuck; ladPrev = null;
-    busy = true; notice = ''; enhFx = { st: 'smith', id, ch, from: p, luck: lk }; render(); const t0 = Date.now();
+    const p = plusMap[id] || 0; const ch = enhChance(p); const lk = useLuck; const bg = useBig; ladPrev = null;
+    busy = true; notice = ''; enhFx = { st: 'smith', id, ch, from: p, luck: lk, big: bg }; render(); const t0 = Date.now();
     [300, 800, 1300].forEach((ms, k) => setTimeout(() => { if (enhFx?.st !== 'smith') return; sfx('hit'); buzz(k === 2 ? 60 : 30); root.querySelector('.tv-smith')?.classList.remove('hit'); void root.querySelector('.tv-smith')?.offsetWidth; root.querySelector('.tv-smith')?.classList.add('hit'); }, ms));
-    try { const res = await ctx.enhance(id, lk); luck = Number(res.luck) || 0; if (res.balance != null) balance = Number(res.balance);
+    try { const res = await ctx.enhance(id, lk, bg); luck = Number(res.luck) || 0; if (res.luck_big != null) luckBig = Number(res.luck_big) || 0; if (res.balance != null) balance = Number(res.balance);
       if (res.result === 'break') { delete plusMap[id]; delete fxMap[id]; const c = ctx.invCount || (ctx.invCount = {}); c[id] = Math.max(0, (c[id] || 1) - 1); if (!c[id]) { inventory.delete(id); if (outfit.ding === id) { outfit = { ...outfit }; delete outfit.ding; draft = { ...draft }; delete draft.ding; } } }
       else { if (res.plus) plusMap[id] = res.plus; else delete plusMap[id]; if (fxMap[id] != null && fxMap[id] > (res.plus || 0)) delete fxMap[id]; }
-      if (!luck) useLuck = false;
+      if (!luck) useLuck = false; if (!luckBig) useBig = false;
       await new Promise((ok) => setTimeout(ok, Math.max(0, 1750 - (Date.now() - t0)))); enhFx = { st: 'done', id, res, from: p };
       sfx(res.result === 'safe' ? 'fail' : res.result); buzz(res.result === 'ok' ? [40, 60, 120] : res.result === 'break' ? [200, 80, 300] : 80); }
     catch (e) { enhFx = null; notice = e?.message || 'Uppen hat nicht geklappt.'; noticeKind = 'error'; }
@@ -280,16 +281,16 @@ export function renderShop(root, ctx) {
     return '<div class="tv-streak"><div class="tv-row"><span>🔥 Serie</span><b>' + st + ' Tag' + (st === 1 ? '' : 'e') + '</b></div><div class="tv-bar st"><i style="width:' + Math.round(100 * (st % 7) / 7) + '%"></i></div><small class="tv-hint">' + (nx === 7 && st ? 'Heute gibt’s 5 Bonus-Kisten!' : 'Noch ' + nx + ' Tag' + (nx === 1 ? '' : 'e') + ' bis 5 Bonus-Kisten') + '</small></div>'; };
   const kisteSide = () => { const left = Math.max(1, PITY_LEGEND - (boxState.since_legend || 0)); const leftE = Math.max(1, PITY_EPIC - (boxState.since_epic || 0));
     const odds = Object.entries(RARITIES).sort((a, b) => (RAR_ORDER[b[0]] || 0) - (RAR_ORDER[a[0]] || 0)).map(([k, v]) => '<div class="tv-row"><span class="tvr r-' + k + '">● ' + v.name + '</span><small>' + (v.chance ? v.chance + ' %' : 'nur Schmiede') + '</small></div>').join('');
-    return ['<div class="tv-side pnl"><h3>Was steckt drin?</h3>' + odds + '<div class="tv-row"><span>🧪 Glückstrank</span><small>' + BOX_BONUS.trank1 + ' %</small></div><div class="tv-row"><span>🧪🧪 2 Tränke</span><small>' + BOX_BONUS.trank2 + ' %</small></div><div class="tv-row"><span>🪙 30–80 Dublonen</span><small>' + BOX_BONUS.dub + ' %</small></div><div class="tv-row"><span class="tvr r-legendaer">⚔️ Legendäre Waffe</span><small>' + BOX_BONUS.legWaffe + ' %</small></div><small class="tv-hint">Gegenstände: Seltenheit wie oben. Doppelte geben ' + DUB + ' zurück. ⚔️ Waffen-Kiste: nur Waffen ab Episch (23 % Legendär, 1 % Mythisch).</small>' + streakHtml() + '</div>',
+    return ['<div class="tv-side pnl"><h3>Was steckt drin?</h3>' + odds + '<div class="tv-row"><span>🧪 Glückstrank</span><small>' + BOX_BONUS.trank1 + ' %</small></div><div class="tv-row"><span>🧪🧪 2 Tränke</span><small>' + BOX_BONUS.trank2 + ' %</small></div><div class="tv-row"><span>⚗️ Großer Trank</span><small>' + BOX_BONUS.trankGross + ' %</small></div><div class="tv-row"><span>🪙 30–80 Dublonen</span><small>' + BOX_BONUS.dub + ' %</small></div><div class="tv-row"><span class="tvr r-legendaer">⚔️ Legendäre Waffe</span><small>' + BOX_BONUS.legWaffe + ' %</small></div><small class="tv-hint">Gegenstände: Seltenheit wie oben. Doppelte geben ' + DUB + ' zurück. ⚔️ Waffen-Kiste: nur Waffen ab Episch (10 % Legendär, 1 % Mythisch, 3 % großer Trank, spätestens jede 15. Legendär).</small>' + streakHtml() + '</div>',
       '<div class="tv-side pnl"><h3>Garantiert</h3><div class="tv-row"><span class="tvr r-episch">Episch</span><small>spätestens in ' + leftE + '</small></div><div class="tv-bar e"><i style="width:' + Math.round(100 * (boxState.since_epic || 0) / PITY_EPIC) + '%"></i></div>' +
       '<div class="tv-row"><span class="tvr r-legendaer">Legendär</span><small>spätestens in ' + left + '</small></div><div class="tv-bar l"><i style="width:' + Math.round(100 * (boxState.since_legend || 0) / PITY_LEGEND) + '%"></i></div>' +
       (recent.length ? '<h3>Zuletzt gezogen</h3><div class="tv-recent">' + recent.slice(0, 6).map((id) => '<span class="tv-cell mini r-' + rarOf(id) + '">' + itemThumb(id) + '</span>').join('') + '</div>' : '') + '</div>']; };
   const kisteTab = () => {
     const r = box.res; const info = r ? itemInfo(r.item) : null;
     const left = Math.max(1, PITY_LEGEND - (boxState.since_legend || 0));
-    const bonusTxt = (x) => x.bonus === 'trank' ? '🧪 ' + x.amount + ' Glückstr' + (x.amount === 1 ? 'ank' : 'änke') : x.bonus === 'dub' ? '+' + x.amount + ' ' + DUB : '';
+    const bonusTxt = (x) => x.bonus === 'trankgross' ? '⚗️ Großer Glückstrank' : x.bonus === 'trank' ? '🧪 ' + x.amount + ' Glückstr' + (x.amount === 1 ? 'ank' : 'änke') : x.bonus === 'dub' ? '+' + x.amount + ' ' + DUB : '';
     const stage = box.st === 'open' && r && r.bonus ? '<div class="box-reveal bonus r-' + (r.bonus === 'trank' ? 'episch' : 'selten') + (box.skip ? ' skip' : '') + '" style="--rc:' + RARITIES[r.bonus === 'trank' ? 'episch' : 'selten'].color + ';--rg:' + RARITIES[r.bonus === 'trank' ? 'episch' : 'selten'].glow + '"><div class="br-rays" aria-hidden="true"></div><i class="br-flash" aria-hidden="true"></i>' +
-        '<div class="br-item br-bonus">' + (r.bonus === 'trank' ? '🧪'.repeat(r.amount) : '🪙') + '</div><div class="br-text"><span class="br-jackpot">' + (r.bonus === 'trank' ? (r.amount > 1 ? 'DOPPEL-TRANK!' : 'GLÜCKSTRANK!') : 'DUBLONEN!') + '</span><b>' + bonusTxt(r) + '</b><small>' + (r.bonus === 'trank' ? 'Für sicheres Uppen in der Schmiede' : 'Direkt in deinen Beutel') + '</small></div><div class="br-actions">' + boxBtn('', true) + '</div></div>'
+        '<div class="br-item br-bonus">' + (r.bonus === 'trankgross' ? '⚗️' : r.bonus === 'trank' ? '🧪'.repeat(r.amount) : '🪙') + '</div><div class="br-text"><span class="br-jackpot">' + (r.bonus === 'trankgross' ? 'GROSSER TRANK!' : r.bonus === 'trank' ? (r.amount > 1 ? 'DOPPEL-TRANK!' : 'GLÜCKSTRANK!') : 'DUBLONEN!') + '</span><b>' + bonusTxt(r) + '</b><small>' + (r.bonus === 'trankgross' ? '+40 % und kein Rückfall beim Uppen' : r.bonus === 'trank' ? 'Für sicheres Uppen in der Schmiede' : 'Direkt in deinen Beutel') + '</small></div><div class="br-actions">' + boxBtn('', true) + '</div></div>'
       : box.st === 'multi' ? multiHtml(box.list) : box.st === 'open' && r
       ? '<div class="box-reveal r-' + r.rarity + (box.skip ? ' skip' : '') + '" style="--rc:' + RARITIES[r.rarity].color + ';--rg:' + RARITIES[r.rarity].glow + '">' +
           '<div class="br-rays" aria-hidden="true"></div><i class="br-flash" aria-hidden="true"></i>' + (r.rarity === 'episch' || r.rarity === 'legendaer' ? '<span class="br-confetti" aria-hidden="true">' + Array.from({ length: r.rarity === 'legendaer' ? 26 : 14 }, (_, k) => '<i style="--x:' + ((k * 37) % 100) + '%;--d:' + ((k * 53) % 700) + 'ms;--h:' + ((k * 67) % 360) + '"></i>').join('') + '</span>' : '') + '<div class="br-item">' + (r.set ? shopAvatarFull(activeAvatar || 'noergler', 'reveal-fig', { ...outfit, kopf: r.parts[0], brust: r.parts[1], beine: r.parts[2] }) : itemThumb(r.item, true)) + '</div>' +
@@ -526,8 +527,14 @@ export function renderShop(root, ctx) {
   }
   // v2.5 Schmiede: links deine Gegenstände (nach Seltenheit), Mitte groß die Waffe, rechts Chance/Trank/Risiko/Kosten
   const schmiedeTab = () => {
-    const modes = '<div class="tv-modes">' + [['plus', '⬆️ Uppen'], ['merge', '🔀 Verschmelzen'], ['salv', '♻️ Verwerten']].map(([k, l]) => '<button class="tv-chip' + (fmode === k ? ' on' : '') + '" data-fmode="' + k + '">' + l + '</button>').join('') + '</div>';
+    const modes = '<div class="tv-modes">' + [['plus', '⬆️ Uppen'], ['merge', '🔀 Verschmelzen'], ['salv', '♻️ Verwerten'], ['wreck', '🔧 Zerbrochen']].map(([k, l]) => '<button class="tv-chip' + (fmode === k ? ' on' : '') + '" data-fmode="' + k + '">' + l + '</button>').join('') + '</div>';
     const dings = sortItems([...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot === 'ding'));
+    if (fmode === 'wreck') { // v2.16.1 (Alp): Zerbrochenes als eigener Reiter neben „Verwerten“
+      const wr = typeof ctx.wrecks === 'function' ? ctx.wrecks() : {}; const ids = Object.keys(wr).filter((x) => wr[x] > 0);
+      const list = ids.length ? ids.map((x) => { const c = REPAIR[rarOf(x)] || 20; return '<div class="tv-wreck"><span class="tv-cell mini wreck r-' + rarOf(x) + '">' + itemThumb(x) + '</span><span class="tvw-t"><b>' + esc(itemInfo(x)?.name || x) + (wr[x] > 1 ? ' ×' + wr[x] : '') + '</b><small>' + esc(RARITIES[rarOf(x)]?.name || '') + ' · reparieren macht sie wieder +0</small></span><button class="tv-btn" data-repair="' + esc(x) + '" ' + (balance < c || busy ? 'disabled' : '') + '>🔧 ' + c + ' ' + DUB + '</button></div>'; }).join('')
+        : '<p class="tv-hint">Nichts kaputt – gut so! Zerbricht beim Uppen eine Waffe, landet sie hier und du kannst sie reparieren.</p>';
+      return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '</div><div class="tv-anvil pnl"><h3>🔧 Zerbrochene Waffen</h3><div class="tv-wrecks big">' + list + '</div></div><div class="tv-side pnl"><h3>Reparieren</h3>' + Object.entries(REPAIR).map(([r, c]) => '<div class="tv-row"><span class="tvr r-' + r + '">● ' + RARITIES[r].name + '</span><small>' + c + ' ' + DUB + '</small></div>').join('') + '<small class="tv-hint">Reparierte Waffen starten wieder bei +0.</small></div></div>';
+    }
     if (fmode === 'salv') {
       const all = sortItems([...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot !== 'design'));
       if (salvSel && !inventory.has(salvSel)) salvSel = null;
@@ -552,11 +559,12 @@ export function renderShop(root, ctx) {
     if (!fsel || !dings.includes(fsel)) fsel = outfit.ding && dings.includes(outfit.ding) ? outfit.ding : dings[0];
     const p = plusMap[fsel] || 0; const it = itemInfo(fsel); const max = p >= ENH.max; const secretNext = p >= ENH.shown; // v2.14: über +6 nur „+?“
     const ch = max ? 0 : enhChance(p); const dub = max ? 0 : ENH.dub[p];
-    const can = !max && balance >= dub && !busy && (!useLuck || luck > 0);
+    const can = !max && balance >= dub && !busy && (!useLuck || luck > 0) && (!useBig || luckBig > 0);
     const right = max ? '<h3>🌌 +10 – Legende!</h3><p class="tv-hint">Du hast alles entdeckt. Den Effekt kannst du in der Ausrüstung wählen.</p>'
       : '<div class="tv-row big"><span>Erfolgschance</span><b>' + ch + ' %</b></div><div class="tv-bar"><i style="width:' + ch + '%"></i></div>' +
         (luck ? '<button class="tv-toggle' + (useLuck ? ' on' : '') + '" data-useluck><span class="sw"></span><span><b>🧪 Glückstrank ' + (useLuck ? 'ist an' : 'einsetzen') + '</b><small>' + luck + ' übrig · +' + ENH.luck + ' % · ' + (p >= ENH.luckDropFrom ? 'kein Bruch' : 'Stufe bleibt sicher') + '</small></span></button>'
           : '<button class="tv-toggle off" data-buyluck ' + (balance < LUCK_PRICE || busy ? 'disabled' : '') + '><span class="sw"></span><span><b>🧪 Kein Trank</b><small>Kaufen · ' + LUCK_PRICE + ' ' + DUB + '</small></span></button>') +
+        (luckBig ? '<button class="tv-toggle big' + (useBig ? ' on' : '') + '" data-usebig><span class="sw"></span><span><b>⚗️ Großer Trank ' + (useBig ? 'ist an' : 'einsetzen') + '</b><small>' + luckBig + ' übrig · +' + ENH.luckBig + ' % · nie Rückfall</small></span></button>' : '<button class="tv-toggle off big" data-buybig ' + (balance < LUCK_BIG_PRICE || busy ? 'disabled' : '') + '><span class="sw"></span><span><b>⚗️ Großer Trank</b><small>Kaufen · ' + LUCK_BIG_PRICE + ' ' + DUB + ' · +' + ENH.luckBig + ' %</small></span></button>') +
         riskHtml(p) + '<div class="tv-row cost"><span>Kosten</span><b>' + dub + ' ' + DUB + '</b></div>' +
         '<button class="tv-btn big" data-enhance="' + esc(fsel) + '" ' + (can ? '' : 'disabled') + '>⚒️ Uppen</button>' + (balance < dub ? '<small class="tv-need">Dir fehlen ' + (dub - balance) + ' Dublonen</small>' : '');
     // v2.16: doppelte Waffe → sicher +1 (bis +3) · Wracks reparieren
@@ -568,7 +576,7 @@ export function renderShop(root, ctx) {
     return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { on: x === fsel, attr: 'data-fsel="' + esc(x) + '"' })).join('') + '</div></div></div>' +
       '<div class="tv-anvil pnl r-' + rarOf(fsel) + '"><h3>' + esc(it ? it.name : fsel) + ' <span class="pl-t pl-' + p + '">+' + p + '</span>' + (max ? '' : secretNext ? ' → <span class="pl-t pl-q">+?</span>' : ' → <span class="pl-t pl-' + (p + 1) + '">+' + (p + 1) + '</span>') + '</h3><div class="tva-item"><span class="tva-floor"></span>' + (enhFx ? '' : bigWeapon(fsel, ladPrev != null ? ladPrev : shownLevel(fsel, p))) + '</div>' +
       '<div class="tva-ladder">' + Array.from({ length: Math.max(ENH.shown, Math.min(ENH.max, p)) }, (_, i) => i + 1).map((k) => '<button class="' + (k <= p ? 'done ' : k === p + 1 ? 'next ' : '') + (ladPrev === k ? 'look ' : '') + 'pl-' + k + '" data-ladder="' + k + '" title="So sieht +' + k + ' aus">+' + k + '</button>').join('') + (secretNext && !max ? '<button class="secret" disabled title="Was kommt wohl danach?">?</button>' : '') + '</div>' + (ladPrev != null && ladPrev !== p ? '<small class="tva-prev">👁 Vorschau +' + ladPrev + (ladPrev > p ? ' – noch nicht erreicht' : '') + ' · nochmal tippen = zurück</small>' : '') + '</div>' +
-      '<div class="tv-side pnl">' + (ask || right + dupeUp) + wrecksHtml + '</div></div>';
+      '<div class="tv-side pnl">' + (ask || right + dupeUp) + '</div></div>';
   };
 
   function render() {
@@ -580,7 +588,7 @@ export function renderShop(root, ctx) {
     root.innerHTML =
       '<section class="shop-shell tav" aria-label="Shop">' +
         '<header class="tv-top"><nav class="tv-tabs" role="tablist">' + TABS.map(([k, i, l, dot]) => '<button role="tab" data-tab="' + k + '" class="tv-tab' + (tab === k ? ' on' : '') + '"><i>' + i + '</i><span class="tl">' + l + '</span>' + (dot ? '<b class="dot"></b>' : '') + '</button>').join('') + '</nav>' +
-        '<div class="tv-cur">' + '<button class="tv-c" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<b>' + new Intl.NumberFormat('de-DE').format(balance) + '</b></button><span class="tv-c" title="Glückstränke">🧪<b>' + luck + '</b></span></div>' +
+        '<div class="tv-cur">' + '<button class="tv-c" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<b>' + new Intl.NumberFormat('de-DE').format(balance) + '</b></button><span class="tv-c" title="Glückstränke">🧪<b>' + luck + '</b></span>' + (luckBig ? '<span class="tv-c big" title="Große Glückstränke">⚗️<b>' + luckBig + '</b></span>' : '') + '</div>' +
         '<button class="tv-x" data-close aria-label="Shop schließen">✕</button></header>' +
         (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+' + EARN.partie + '</b></li><li>🐄 Jedes Quartett <b>+' + EARN.quartett + '</b> (bis +' + EARN.quartett * EARN.quartettMax + ')</li><li>🥈 Platz 2 <b>+' + EARN.platz2 + '</b> (ab 3 Spielern)</li><li>🏆 Sieg <b>+' + EARN.sieg + '</b> und 🧪 1 Glückstrank</li><li>☀️ Erste Partie des Tages <b>+' + EARN.tag + '</b></li><li>📦 Doppelte aus der Kiste & ♻️ Verwerten</li></ul><b>🧪 Glückstränke</b><ul><li>🏆 Jeder Sieg · 🔥 7 Tage Kisten-Serie · ♻️ mit Glück beim Verwerten</li><li>🛒 Kaufen für ' + LUCK_PRICE + ' ' + DUB + '</li><li>⚒️ Beim Uppen: +' + ENH.luck + ' %, nichts bricht (ab +' + ENH.luckDropFrom + ' kann sie mit ' + ENH.luckDrop + ' % eine Stufe fallen)</li></ul></div>' : '') +
         (notice ? '<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>' : '') +
@@ -630,6 +638,10 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-noluckuse]').forEach((b) => b.addEventListener('click', () => { askNoLuck = null; useLuck = true; render(); }));
     root.querySelectorAll('[data-noluckno]').forEach((b) => b.addEventListener('click', () => { askNoLuck = null; render(); }));
     root.querySelector('[data-useluck]')?.addEventListener('click', () => { useLuck = !useLuck; render(); });
+    root.querySelector('[data-usebig]')?.addEventListener('click', () => { useBig = !useBig; render(); });
+    root.querySelector('[data-buybig]')?.addEventListener('click', async () => { if (busy || typeof ctx.buyLuckBig !== 'function') return; busy = true; render();
+      try { const r = await ctx.buyLuckBig(); balance = Number(r.balance); luckBig = Number(r.luck_big); useBig = true; askNoLuck = null; notice = '⚗️ Großer Glückstrank gekauft!'; noticeKind = 'success'; }
+      catch (e) { notice = e?.message || 'Kaufen hat nicht geklappt.'; noticeKind = 'error'; } finally { busy = false; render(); } });
     root.querySelector('[data-buyluck]')?.addEventListener('click', async () => { if (busy) return; busy = true; render();
       try { const r = await ctx.buyLuck(); balance = Number(r.balance); luck = Number(r.luck); useLuck = true; askNoLuck = null; notice = '🧪 Glückstrank gekauft!'; noticeKind = 'success'; }
       catch (e) { notice = e?.message || 'Kaufen hat nicht geklappt.'; noticeKind = 'error'; } finally { busy = false; render(); } });
@@ -701,7 +713,7 @@ export function renderShop(root, ctx) {
     busy = true; notice = ''; boxSkipReq = false; box = { st: 'shake', res: null }; render();
     const t0 = Date.now();
     try {
-      const r = await ctx.openBox(kind); if (r.luck != null) luck = Number(r.luck) || 0;
+      const r = await ctx.openBox(kind); if (r.luck != null) luck = Number(r.luck) || 0; if (r.luck_big != null) luckBig = Number(r.luck_big) || 0;
       await new Promise((ok) => { const t = setTimeout(ok, boxSkipReq ? 0 : Math.max(0, 1400 - (Date.now() - t0))); boxSkip = () => { clearTimeout(t); ok(); }; }); // v2.1: Antippen überspringt
       boxSkip = null;
       for (const p of r.parts || (r.item ? [r.item] : [])) inventory.add(p); balance = Number(r.balance); 
@@ -717,7 +729,7 @@ export function renderShop(root, ctx) {
     busy = true; notice = ''; box = { st: 'shake', res: null }; render();
     const t0 = Date.now(); const list = [];
     try {
-      for (let k = 0; k < 5; k++) { const r = await ctx.openBox(); list.push(r); if (r.luck != null) luck = Number(r.luck) || 0; for (const p of r.parts || (r.item ? [r.item] : [])) inventory.add(p); balance = Number(r.balance); 
+      for (let k = 0; k < 5; k++) { const r = await ctx.openBox(); list.push(r); if (r.luck != null) luck = Number(r.luck) || 0; if (r.luck_big != null) luckBig = Number(r.luck_big) || 0; for (const p of r.parts || (r.item ? [r.item] : [])) inventory.add(p); balance = Number(r.balance); 
         boxState = { since_legend: r.rarity === 'legendaer' ? 0 : (boxState.since_legend || 0) + 1, since_epic: ['episch', 'legendaer'].includes(r.rarity) ? 0 : (boxState.since_epic || 0) + 1 };
         recent.unshift(...(r.parts || (r.item ? [r.item] : []))); if (typeof ctx.onBox === 'function') ctx.onBox(r); }
       await new Promise((ok) => setTimeout(ok, Math.max(0, 1200 - (Date.now() - t0))));
