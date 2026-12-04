@@ -548,7 +548,7 @@ export function renderShop(root, ctx) {
     const can = !max && balance >= dub && !busy && (!useLuck || luck > 0);
     const right = max ? '<h3>🌈 +6 – Schmiedemeister!</h3><p class="tv-hint">Höher geht es nicht. Den Effekt kannst du in der Ausrüstung wählen.</p>'
       : '<div class="tv-row big"><span>Erfolgschance</span><b>' + ch + ' %</b></div><div class="tv-bar"><i style="width:' + ch + '%"></i></div>' +
-        (luck ? '<button class="tv-toggle' + (useLuck ? ' on' : '') + '" data-useluck><span class="sw"></span><span><b>🧪 Glückstrank ' + (useLuck ? 'ist an' : 'einsetzen') + '</b><small>' + luck + ' übrig · +' + ENH.luck + ' % · ' + (p >= ENH.luckDropFrom ? 'kein Bruch' : 'Stufe bleibt sicher') + '</small>'</span></button>'
+        (luck ? '<button class="tv-toggle' + (useLuck ? ' on' : '') + '" data-useluck><span class="sw"></span><span><b>🧪 Glückstrank ' + (useLuck ? 'ist an' : 'einsetzen') + '</b><small>' + luck + ' übrig · +' + ENH.luck + ' % · ' + (p >= ENH.luckDropFrom ? 'kein Bruch' : 'Stufe bleibt sicher') + '</small></span></button>'
           : '<button class="tv-toggle off" data-buyluck ' + (balance < LUCK_PRICE || busy ? 'disabled' : '') + '><span class="sw"></span><span><b>🧪 Kein Trank</b><small>Kaufen · ' + LUCK_PRICE + ' ' + DUB + '</small></span></button>') +
         riskHtml(p) + '<div class="tv-row cost"><span>Kosten</span><b>' + dub + ' ' + DUB + '</b></div>' +
         '<button class="tv-btn big" data-enhance="' + esc(fsel) + '" ' + (can ? '' : 'disabled') + '>⚒️ Uppen</button>' + (balance < dub ? '<small class="tv-need">Dir fehlen ' + (dub - balance) + ' Dublonen</small>' : '');
