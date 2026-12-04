@@ -90,6 +90,12 @@ function main() {
   if (ag !== cl) { failed = true; console.error('✗ AGENTS.md und CLAUDE.md sind nicht identisch.'); }
   else console.log('✓ AGENTS.md = CLAUDE.md.');
 
+  // v2.18.3: keine Git-Konfliktmarkierungen in ausgelieferten Dateien
+  const shipped = ['js', 'css', 'src'].flatMap((d) => fs.readdirSync(path.join(root, d)).filter((f) => /\.(js|css)$/.test(f)).map((f) => path.join(d, f))).concat(['index.html']);
+  const marked = shipped.filter((f) => /^(<<<<<<<|>>>>>>>) /m.test(fs.readFileSync(path.join(root, f), 'utf8')));
+  if (marked.length) { failed = true; console.error('✗ Konfliktmarkierungen in: ' + marked.join(', ')); }
+  else console.log('✓ Keine Konfliktmarkierungen.');
+
   // package.json.version ist bewusst ausgenommen: 0.1.0 sind npm-Paketmetadaten,
   // keine Versionsnummer der ausgelieferten Browser-App.
   if (failed) process.exitCode = 1;

@@ -5736,3 +5736,16 @@ html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mef
 .stage .gright > .prow.seat-t .chips.c3, .stage .gright > .prow.seat-tl .chips.c3, .stage .gright > .prow.seat-tr .chips.c3 { zoom: 1; flex-wrap: wrap; max-width: 138px; gap: 3px; row-gap: 6px; justify-content: flex-start; }
 .stage .gright > .prow.seat-tr .chips { justify-content: flex-end; }
 .stage .gright > .prow.seat-t .chips .chip.card .mcard, .stage .gright > .prow.seat-tl .chips .chip.card .mcard, .stage .gright > .prow.seat-tr .chips .chip.card .mcard { width: 20px; height: 27px; }
+/* v2.18.3 (Alp: „Reiter in der Ruhmeshalle öffnen oft die Statistik“): Reiter liegen über den Podest-Figuren, Figuren fangen keine Tipps über ihrem Platz ab */
+.hall-tabs { position: relative; z-index: 5; padding-bottom: 4px; }
+.hall-pod { position: relative; z-index: 1; overflow: visible; padding-top: 22px; }
+.hall-fig { pointer-events: none; }
+.hall-p { pointer-events: auto; }
+.hall-fig .hall-king .rk-shine { animation: rkshine 3.2s ease-in-out infinite; }
+@keyframes rkshine { 0%, 55% { transform: translateX(-30px); opacity: 0; } 70% { opacity: .9; } 100% { transform: translateX(110px); opacity: 0; } }
+.hall-fig .hall-king .rk-glow { animation: rkglow 2.4s ease-in-out infinite; transform-origin: 60px 10px; }
+@keyframes rkglow { 50% { transform: scale(1.12); opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .hall-fig .hall-king .rk-shine, .hall-fig .hall-king .rk-glow { animation: none; } }
+/* v2.18.3 (Alp: „Stufen in der Schmiede nicht mehr anklickbar“): Leuchten, Dornen, Funken fangen nie Tipps ab */
+.wsheet, .wfa, .wgl, .wgs, .wthorn, .wsp, .plus-glow image, svg .wsheet image { pointer-events: none; }
+.shop-avatar-art .plus-glow > svg, .shop-avatar-art .plus-glow > g > svg { pointer-events: none; }

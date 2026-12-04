@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.18.3 – Krone, Ruhmeshallen-Reiter, Verschenken sicher, Uppen zuerst (Alp 04.12.)
+
+- [x] Ruhmeshalle: Platz 1 trägt eine gezeichnete goldene Krone mit Perlen, Edelsteinen und Glanz – sitzt auf dem Kopf.
+- [x] Ruhmeshalle: die Reiter reagieren zuverlässig (vorher fingen die Podest-Figuren den Tipp ab und öffneten die Statistik).
+- [x] Ausrüstung: „🎁 Verschenken“ steht rechts außen, weit weg von der Effekt-Leiste, und fragt „wirklich an … schenken?“.
+- [x] Ausrüstung: bei einer Waffe heißt der Hauptknopf jetzt „⚒️ Uppen +…“, Verschmelzen ist ein kleiner Knopf daneben.
+
 ## v2.18.2 – Waffen-Angriffe gehen wieder, Tier-Sets überlappen nicht mehr (Alp 04.12.)
 
 - [x] Nah- und Fernkampf-Angriff funktionieren wieder (ein Kommentar hatte eine Code-Zeile verschluckt).

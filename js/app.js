@@ -20,7 +20,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.18.2';
+export const APP_VERSION = '2.18.3';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1851,16 +1851,17 @@ function hallRows(rows, tab) {
     return { r, main, sub };
   });
 }
-function hallFig(id) {
+function hallFig(id, crown = false) {
   const isMe = id === me?.id; const av = isMe ? shopMe.active : shopAvatars.get(id);
-  if (!av) return `<div class="hall-ava">${avatarHtml(id, '', '')}</div>`;
-  return shopAvatarFull(av, 'hall-full', isMe ? myFit() : shopOutfits.get(id));
+  if (!av) return `<div class="hall-ava">${avatarHtml(id, '', '')}${crown ? '<span class="hall-crown">👑</span>' : ''}</div>`;
+  const fit = { ...(isMe ? myFit() : shopOutfits.get(id) || {}) }; if (crown) fit.kopf = 'kopf:ruhmkrone'; // v2.18.3: Platz 1 trägt die Ruhmeshallen-Krone statt seines Huts
+  return shopAvatarFull(av, 'hall-full' + (crown ? ' hall-king' : ''), fit);
 }
 function hallBody(rows) {
   const tab = modal.hallTab || 'wins'; const list = hallRows(rows, tab);
   const nm = (r) => esc(profiles.get(r.id)?.name || r.name);
   const top = list.slice(0, 3); const order = [1, 0, 2].filter((k) => top[k]);
-  const pod = `<div class="hall-pod">${order.map((k) => { const x = top[k]; return `<button type="button" class="hall-p p${k + 1}" data-m="statsOf" data-pid="${esc(x.r.id)}">${k === 0 ? '<span class="hall-crown">👑</span>' : ''}<div class="hall-fig">${hallFig(x.r.id)}</div><div class="hall-step"><b>${k + 1}.</b> ${nm(x.r)}<em>${x.main}</em></div></button>`; }).join('')}</div>`;
+  const pod = `<div class="hall-pod">${order.map((k) => { const x = top[k]; return `<button type="button" class="hall-p p${k + 1}" data-m="statsOf" data-pid="${esc(x.r.id)}"><div class="hall-fig">${hallFig(x.r.id, k === 0)}</div><div class="hall-step"><b>${k + 1}.</b> ${nm(x.r)}<em>${x.main}</em></div></button>`; }).join('')}</div>`;
   const rest = list.slice(3).map((x, i) => `<button type="button" class="hall-row ${x.r.id === me?.id ? 'me' : ''}" data-m="statsOf" data-pid="${esc(x.r.id)}"><i>${i + 4}.</i>${avatarHtml(x.r.id, x.r.name, 'tiny')}<span>${nm(x.r)}<small>${x.sub}</small></span><b>${x.main}</b></button>`).join('');
   const meIdx = list.findIndex((x) => x.r.id === me?.id);
   return `<div class="hall-tabs" role="tablist">${HALL_TABS.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === tab}" class="hall-tab ${k === tab ? 'on' : ''}" data-m="hallTab" data-v="${k}">${t}</button>`).join('')}</div>

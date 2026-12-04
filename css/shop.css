@@ -775,3 +775,13 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 /* v2.17 (Alp): bis zu 10 Stufen müssen in die Leiste passen – Knöpfe teilen sich die Breite */
 .tav .tva-ladder{flex-wrap:nowrap;justify-content:center;max-width:100%;padding:0 4px;box-sizing:border-box}
 .tav .tva-ladder button{flex:0 1 auto;min-width:0;padding:5px clamp(2px,1vw,8px);font-size:clamp(10px,1.9vw,calc(var(--tv-fs)*.78))}
+/* v2.18.3 (Alp: Verschenken nicht aus Versehen drücken): eigene Zeile, Knopf rechts außen mit Abstand, Bestätigung */
+.tav .tv-actrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.tav .tv-actrow .wd-gift.tv-giftbtn{margin-left:auto;width:auto;height:auto;border-radius:10px;padding:6px 10px;font:700 calc(var(--tv-fs)*.78)/1 Inter,system-ui;color:#F6E7C8;opacity:.85}
+.tav .tv-actrow .wd-giftto{margin-left:auto}
+.tav .wd-giftto.ask .yes{background:#3FA34D;color:#fff;border-color:#1E5E28;font-weight:800}
+.tav .tv-actrow{width:100%;box-sizing:border-box}
+.tav .wd-giftto.ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tav .wd-giftto.ask small{width:100%}
+.tav .wd-giftto.ask .x{display:inline-block!important;position:static!important;width:auto;height:auto;padding:6px 10px;border-radius:8px;font-weight:700;background:#0005;color:#F6E7C8;border:1.5px solid var(--tv-line)}
+.tav .tv-actrow .tv-btn.small{font-size:calc(var(--tv-fs)*.8);padding:6px 10px}
