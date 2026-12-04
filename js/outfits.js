@@ -492,13 +492,16 @@ export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:me
 export function weaponAura(level, art, id = null) {
   const L = Number(level) || 0; const A = AURA[L]; const G = GLOW[L]; const Q = AURA2[L]; if (!A || !G) return { defs: '', back: '', front: '' };
   const S1 = '1;4;8;2;6;3;9;5', S2 = '7;2;5;9;1;6;3;8';
-  const defs = wfilter('wa' + L, A.c, Q[0], Q[1], A.f, Q[2] * 8 / 8, S1, .7) + (L === 3 || L === 4 ? wfilter('wb' + L, A.core, Math.max(1.2, Q[0] - 1.6), Q[1] * .5, A.f * 1.4, Q[2] * 1.3, S2, .35) : '');
+  // v2.9.5 (Alp): Seltenheit bestimmt die Wucht – gleicher Effekt je Stufe, aber Größe/Wildheit/Tempo nach Seltenheit (grau +6 < mythisch +6)
+  const RK = { gewoehnlich: .45, selten: .62, episch: .8, legendaer: 1, mythisch: 1.22 }; const rar = (id && BOX_ITEMS[id]?.rarity) || 'legendaer'; const k = RK[rar] || 1; const sfx = rar.slice(0, 2);
+  const q0 = Q[0] * k, q1 = Q[1] * k, q2 = Q[2] / Math.min(1, k + .15);
+  const defs = wfilter('wa' + L + sfx, A.c, q0, q1, A.f, q2, S1, .7) + (L === 3 || L === 4 ? wfilter('wb' + L + sfx, A.core, Math.max(1.2, q0 - 1.6), q1 * .5, A.f * 1.4, q2 * 1.3, S2, .35) : '');
   // v2.9.2 (Alp): +5 zusätzlich ein weiter, hellblauer Außenschein; +6 schwarze Blitz-Umrandung außen (so erkennt man +6 sofort)
-  const outer = (L === 5 ? wfilter('wo5', '#7FC4FF', Q[0] + 3.2, Q[1] * 1.3, .03, 1.1, '3;7;1;9;5;2;8;4', 2.2) : L === 6 ? wfilter('wo6', '#0B0B14', Q[0] + 2.2, Q[1] * 1.3, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
+  const outer = (L === 5 ? wfilter('wo5' + sfx, '#7FC4FF', q0 + 3.2 * k, q1 * 1.3, .03, 1.1, '3;7;1;9;5;2;8;4', 2.2) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 2.2 * k, q1 * 1.3, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
     .replace('x="-35%" y="-20%" width="170%" height="140%"', 'x="-60%" y="-30%" width="220%" height="160%"'); // Außenschicht braucht mehr Platz
-  const W = [0, 1, 1.3, 1.6, 1.8, 2, 2.3][L];
+  const W = [0, 1, 1.3, 1.6, 1.8, 2, 2.3][L] * (.55 + .45 * k);
   const rim = `<g class="wgl" style="--gc:${G}">${[[9, .14], [6, .28], [3.2, .55]].map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
-  const aura = `<g class="wfa">${outer ? `<g filter="url(#wo${L})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L})">${art}</g>${L === 3 || L === 4 ? `<g filter="url(#wb${L})">${art}</g>` : ''}</g>`;
+  const aura = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}</g>`;
   const [tx, ty] = (id && WTOP[id]) || [100, 44];
   const flames = L === 5 ? `<g class="wflm">${WFL(tx - 9, ty + 6, .75, 'a', '#2E7BFF', '#BFE3FF')}${WFL(tx, ty + 2, 1.05, 'b', '#2E7BFF', '#EAF6FF')}${WFL(tx + 9, ty + 6, .75, 'c', '#2E7BFF', '#BFE3FF')}</g>` : '';
   const ground = ''; // v2.9.4 (Alp): kein runder Bodenschein mehr unter der Waffe

@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.9.5 – Seltenheit bestimmt die Wucht der Aura (Alp 04.12.)
+
+- [x] Gleicher Effekt je Stufe, aber Größe, Wildheit und Tempo nach Seltenheit: Gewöhnlich klein und ruhig → Mythisch riesig. Ein graues +6 sieht nicht mehr aus wie ein mythisches +6. Keine zusätzlichen Effekte.
+
 ## v2.9.4 – +6 glüht rot, Waffen nicht mehr über dem Kopf, Podest sauber (Alp 04.12.)
 
 - [x] +6: Die Waffe selbst glüht rot, darum Gold-Aura und schwarze Blitze – das Maximum.
