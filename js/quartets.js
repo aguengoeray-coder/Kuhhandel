@@ -34,17 +34,34 @@ export const quartetSound = (animal) => (SCENES[animal] || {}).sound || 'quartet
 const NAMES = { hahn: 'Hähne', gans: 'Gänse', katze: 'Katzen', hund: 'Hunde', schaf: 'Schafe', ziege: 'Ziegen', esel: 'Esel', schwein: 'Schweine', kuh: 'Kühe', pferd: 'Pferde' };
 
 // who = „Du“ oder Name, color = Platzfarbe des Spielers, delay = Start in ms (für die Taktung)
-export function quartetShow(animal, who, color, delay = 0, isMe = false, ms = QSHOW_MS) {
+// v2.13 (Alp): Der Spieler mit dem Quartett spielt selbst mit – je Tier eine eigene Szene mit seiner Figur (fig)
+// ride = er reitet auf dem ersten Tier, die anderen folgen · sonst steht seine Figur als „Held“ in der Szene
+const HERO = {
+  schwein: { ride: true, line: 'reitet durch den Stall – die anderen Schweine hinterher' },
+  pferd: { ride: true, line: 'galoppiert zum Derby-Sieg – die Herde hinterher' },
+  kuh: { line: 'wird von den Kühen auf Händen getragen' },
+  hahn: { line: 'dirigiert den Hahnen-Chor' },
+  gans: { line: 'führt die Gänse im Gleichschritt an' },
+  katze: { line: 'wird zum Katzenkönig umschmust', extra: '<i class="qh-crown"></i>' },
+  hund: { line: 'wirft das Stöckchen – und wird umgerannt', extra: '<i class="qh-stick"></i>' },
+  schaf: { line: 'schläft ein – die Schafe springen über ihn', extra: '<b class="qh-z">Z<i>z</i><i>z</i></b>' },
+  ziege: { line: 'wird von den Ziegen auf den Gipfel geschubst', extra: '<i class="qh-flag"></i>' },
+  esel: { line: 'fliegt hoch – die Esel werfen ihn in die Luft' },
+};
+export function quartetShow(animal, who, color, delay = 0, isMe = false, ms = QSHOW_MS, fig = '') {
   const s = SCENES[animal];
   if (!s) return '';
   const props = Array.from({ length: 14 }, (_, i) => `<i class="qs-p ${s.fx}" style="--i:${i};--x:${(i * 37) % 100}%;--r:${((i * 53) % 60) - 30}deg">${s.props[i % s.props.length]}</i>`).join('');
-  const beasts = [0, 1, 2, 3].map((k) => `<div class="qs-a m-${s.move}" style="--k:${k}">${animalBody(animal)}</div>`).join('');
+  const H = fig ? HERO[animal] : null;
+  const move = H ? `h-${animal}` : s.move;
+  const beasts = [0, 1, 2, 3].map((k) => `<div class="qs-a m-${move}" style="--k:${k}">${animalBody(animal)}${H && H.ride && k === 0 ? `<div class="qs-rider">${fig}</div>` : ''}</div>`).join('');
+  const hero = H && !H.ride ? `<div class="qs-hero hh-${animal}"><div class="qs-hfig">${fig}</div>${H.extra || ''}</div>` : '';
   return `<div class="qshow q-${animal}" role="status" aria-live="polite" style="--qbg:${s.bg};--qc:${color};--qd:${delay}ms;--qms:${ms}ms;--qrep:${ms > 4500 ? 2 : 1}">
     <div class="qs-bg"></div>${s.extra}
     <div class="qs-props">${props}</div>
-    <div class="qs-stage">${beasts}</div>
+    <div class="qs-stage${H ? ' withhero' : ''}">${beasts}${hero}</div>
     <b class="qs-shout">${s.shout}</b>
-    <div class="qs-title"><span class="qs-badge">QUARTETT!</span><span class="qs-who"><i class="qs-icon">${art(animal)}</i>${who} ${isMe ? 'hast' : 'hat'} alle 4 ${NAMES[animal]}</span><small>… und ${s.line}</small></div>
+    <div class="qs-title"><span class="qs-badge">QUARTETT!</span><span class="qs-who"><i class="qs-icon">${art(animal)}</i>${who} ${isMe ? 'hast' : 'hat'} alle 4 ${NAMES[animal]}</span><small>… und ${H ? H.line : s.line}</small></div>
   </div>`;
 }
 

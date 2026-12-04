@@ -20,7 +20,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.12.1';
+export const APP_VERSION = '2.13.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -2794,6 +2794,7 @@ function demo(kind) {
   if (params.get('shopav')) shopAvatars.set('u2', params.get('shopav'));
   if (params.get('fits')) { shopOutfits.set('u2', { brust: 'brust:goldruestung', beine: 'beine:raketenstiefel', ding: 'ding:donnerhammer' }); shopOutfits.set('u3', { ding: 'ding:gummihuhn' }); shopOutfits.set('u4', { kopf: 'kopf:krone', ding: 'ding:egitarre' }); ['u2', 'u3', 'u4'].forEach((id, k) => { if (!shopAvatars.get(id)) shopAvatars.set(id, ['boersen-gauner', 'opa-ratte', 'disco-kuh'][k]); }); } // v0.91 Demo
   if (params.get('titles')) { shopTitles = new Map([['u2', ['krone']], ['u3', ['rattenschwanz']], ['u4', ['geldregen']], ['u1', ['krone', 'geldregen']]]); }
+  if (params.get('podw')) { const [w, d, l] = params.get('podw').split(':'); shopOutfits.set(w, { ding: `ding:${d}`, plus: { [`ding:${d}`]: Number(l) } }); } // v2.13 Screenshots: ?podw=u2:donnerhammer:6
   if (params.get('allav')) [['u1', 'alp-quasselt'], ['u2', 'nico-schreit'], ['u3', 'bennet-verletzt'], ['u4', 'kuh-kaiser']].forEach(([id, av]) => shopAvatars.set(id, av));
   const demoProfiles = { u1: ['Alp', 'pferd', '#1D5FC2'], u2: ['Nico', 'schwein', '#B8285F'], u3: ['Bennet', 'esel', '#0B7A68'], u4: ['Mo', 'hahn', '#B58A00'] };
   Object.entries(demoProfiles).forEach(([id, [name, animal, color]]) => profiles.set(id, { id, name, animal, color }));

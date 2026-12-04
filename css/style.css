@@ -5482,3 +5482,96 @@ html[data-fx="aus"] .revealcard .gag { display: none; }
 .bigcard.wink .art .rlid { animation: rLid 1.3s ease-out var(--wk, 0ms) both; }
 @keyframes rLid { 0%, 10% { opacity: 0; } 14%, 70% { opacity: 1; } 76%, 100% { opacity: 0; } }
 .ratwink span { left: auto; right: 38px; top: -40px; border-radius: 10px 10px 2px 10px; }
+/* v2.13 (Alp): Quartett-Show mit der Figur des Spielers – je Tier eine eigene Szene */
+.qs-hero { position: absolute; left: 50%; bottom: 0; width: 72px; height: 120px; margin-left: -36px; z-index: 3; transform-origin: 50% 100%; }
+.qs-hfig, .qs-rider { transform-origin: 50% 100%; }
+.qs-hfig .afull, .qs-hfig .afull .shop-avatar-full, .qs-rider .afull, .qs-rider .afull .shop-avatar-full { display: block; width: 72px; height: 120px; } .qs-hfig .afull svg, .qs-rider .afull svg { width: 100%; height: 100%; }
+.qs-hfig { position: absolute; inset: 0; filter: drop-shadow(0 6px 6px rgba(0,0,0,.4)); }
+.withhero .qs-a { animation-iteration-count: 1 !important; }
+/* Reiten (Schwein, Pferd): Figur sitzt auf dem ersten Tier, alle ziehen einmal hin und zurück über die Bühne */
+.qs-rider { position: absolute; left: 50%; bottom: 52%; width: 60px; height: 100px; translate: -50% 0; z-index: 2; animation: qhride .3s ease-in-out infinite alternate; }
+.qs-rider .afull, .qs-rider .afull .shop-avatar-full { width: 60px; height: 100px; }
+@keyframes qhride { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-7px) rotate(3deg); } }
+.qs-a.m-h-schwein, .qs-a.m-h-pferd { left: -12%; animation: qhtrip calc(var(--qms) * .9) linear calc(var(--qd) + var(--k) * .42s) both; }
+.qs-a.m-h-pferd { animation-name: qhtripjump; }
+@keyframes qhtrip { 0% { transform: translateX(0); } 46% { transform: translateX(112vw); } 50% { transform: translateX(112vw) scaleX(-1); } 100% { transform: translateX(4vw) scaleX(-1); } }
+@keyframes qhtripjump { 0% { transform: translateX(0); } 12% { transform: translateX(28vw) translateY(-40px); } 24% { transform: translateX(56vw); } 36% { transform: translateX(84vw) translateY(-40px); } 46% { transform: translateX(112vw); } 50% { transform: translateX(112vw) scaleX(-1); } 75% { transform: translateX(58vw) translateY(-40px) scaleX(-1); } 100% { transform: translateX(4vw) scaleX(-1); } }
+.qs-a.m-h-schwein .lg, .qs-a.m-h-pferd .lg { animation-duration: .14s; }
+/* Kuh: die Kühe tragen ihn auf Händen und werfen ihn hoch */
+.qs-a.m-h-kuh { left: calc(22% + var(--k) * 12% + (var(--k) > 1) * 8%); animation: qhbounce .36s ease-in-out calc(var(--qd) + var(--k) * .09s) infinite alternate; }
+.qs-a.m-h-kuh:nth-child(1) { left: 20%; } .qs-a.m-h-kuh:nth-child(2) { left: 42%; } .qs-a.m-h-kuh:nth-child(3) { left: 58%; } .qs-a.m-h-kuh:nth-child(4) { left: 80%; }
+@keyframes qhbounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+.hh-kuh { bottom: 54px; animation: qhcarry var(--qms) ease-in-out var(--qd) both; }
+@keyframes qhcarry { 0% { transform: translateY(80px) scale(.6); opacity: 0; } 8% { opacity: 1; transform: translateY(0) rotate(-8deg); } 16% { transform: translateY(-10px) rotate(8deg); } 24% { transform: translateY(0) rotate(-8deg); } 32% { transform: translateY(-10px) rotate(8deg); } 44% { transform: translateY(0); } 58% { transform: translateY(-170px) rotate(360deg); } 70% { transform: translateY(0) rotate(360deg); } 78% { transform: translateY(-14px) rotate(354deg); } 86%, 100% { transform: translateY(0) rotate(360deg); } }
+/* Hahn: er dirigiert den Chor */
+.qs-a.m-h-hahn { animation: qscrow .5s ease-in-out calc(var(--qd) + var(--k) * .12s) 10 alternate both; }
+.qs-a.m-h-hahn:nth-child(1) { left: 14%; } .qs-a.m-h-hahn:nth-child(2) { left: 30%; } .qs-a.m-h-hahn:nth-child(3) { left: 70%; } .qs-a.m-h-hahn:nth-child(4) { left: 86%; }
+.hh-hahn .qs-hfig { animation: qhconduct .42s ease-in-out var(--qd) infinite alternate; }
+@keyframes qhconduct { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-8px); } }
+/* Gans: er marschiert vorneweg, die Gänse im Gleichschritt hinterher */
+.hh-gans { left: -8%; margin-left: 0; animation: qhmarch calc(var(--qms) * .92) linear var(--qd) both; }
+.qs-a.m-h-gans { left: -20%; animation: qhmarch calc(var(--qms) * .92) linear calc(var(--qd) + .5s + var(--k) * .38s) both; }
+@keyframes qhmarch { 0% { transform: translateX(0) translateY(0); } 10% { transform: translateX(12vw) translateY(-8px); } 20% { transform: translateX(24vw) translateY(0); } 30% { transform: translateX(36vw) translateY(-8px); } 40% { transform: translateX(48vw) translateY(0); } 50% { transform: translateX(60vw) translateY(-8px); } 60% { transform: translateX(72vw) translateY(0); } 70% { transform: translateX(84vw) translateY(-8px); } 80% { transform: translateX(96vw) translateY(0); } 100% { transform: translateX(125vw) translateY(0); } }
+/* Katze: die Katzen kreisen schmusend um ihn, er bekommt eine Krone */
+.qs-a.m-h-katze { left: 50%; animation: qhorbit 2s linear calc(var(--qd) - var(--k) * .5s) infinite; }
+@keyframes qhorbit { 0% { transform: translate(-150px, 0) scale(.9); z-index: 1; } 25% { transform: translate(0, 18px) scale(1.1); z-index: 4; } 50% { transform: translate(150px, 0) scale(.9); } 75% { transform: translate(0, -26px) scale(.75); z-index: 1; } 100% { transform: translate(-150px, 0) scale(.9); } }
+.hh-katze .qs-hfig { animation: qhpurr .6s ease-in-out var(--qd) infinite alternate; }
+@keyframes qhpurr { from { transform: rotate(-3deg); } to { transform: rotate(3deg) scale(1.03); } }
+.qh-crown { position: absolute; left: 50%; top: -18px; width: 40px; height: 26px; margin-left: -20px; background: #FFD34E; border: 3px solid #2B2B2B; clip-path: polygon(0 100%, 0 20%, 25% 55%, 50% 0, 75% 55%, 100% 20%, 100% 100%); animation: qhcrown .6s cubic-bezier(.3,1.5,.5,1) calc(var(--qd) + var(--qms) * .35) both; }
+@keyframes qhcrown { from { transform: translateY(-120px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Hund: Stöckchen werfen – die Hunde holen es und rennen ihn um */
+.hh-hund { left: 26%; animation: qhtoss var(--qms) ease-in-out var(--qd) both; }
+@keyframes qhtoss { 0% { transform: none; } 6% { transform: rotate(-12deg); } 12% { transform: rotate(14deg); } 18%, 74% { transform: none; } 80% { transform: translateX(-10px) rotate(-85deg); } 100% { transform: translateX(-10px) rotate(-85deg); } }
+.qh-stick { position: absolute; left: 60px; top: 20px; width: 46px; height: 8px; border-radius: 4px; background: #8B5A2B; border: 2px solid #2B2B2B; animation: qhstick var(--qms) ease-out var(--qd) both; }
+@keyframes qhstick { 0%, 10% { transform: translate(0, 0) rotate(0); opacity: 1; } 34% { transform: translate(60vw, -120px) rotate(900deg); opacity: 1; } 35%, 100% { opacity: 0; transform: translate(60vw, -120px); } }
+.qs-a.m-h-hund { left: calc(36% + var(--k) * 6%); animation: qhfetch var(--qms) ease-in-out calc(var(--qd) + var(--k) * .08s) both; }
+@keyframes qhfetch { 0%, 14% { transform: none; } 40% { transform: translateX(70vw); } 46% { transform: translateX(70vw) scaleX(-1); } 76% { transform: translateX(-10vw) scaleX(-1) rotate(10deg); } 82%, 100% { transform: translateX(-12vw) scaleX(-1) rotate(-6deg); } }
+/* Schaf: er schläft ein, die Schafe springen nacheinander über ihn */
+.qshow:has(.withhero) .qs-fence.mid { display: none; }
+.hh-schaf { bottom: -8px; } .hh-schaf .qs-hfig { animation: qhsleep var(--qms) ease-out var(--qd) both; }
+@keyframes qhsleep { 0% { transform: none; } 12%, 100% { transform: translateY(-30px) rotate(-90deg); } }
+.qh-z { position: absolute; left: 40px; top: 50px; font: 900 22px var(--font-head); color: #fff; text-shadow: 0 2px 0 #2B2B2B; animation: qhz 1.4s ease-out calc(var(--qd) + .8s) infinite; } .qh-z i { font-style: normal; font-size: .8em; }
+@keyframes qhz { from { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } to { transform: translate(20px, -40px); opacity: 0; } }
+.qs-a.m-h-schaf { left: 4%; animation: qsfence 1.5s ease-in-out calc(var(--qd) + .6s + var(--k) * .6s) both; }
+/* Ziege: die Ziegen schubsen ihn bis auf den Gipfel, dort weht seine Fahne */
+.hh-ziege { left: 30%; animation: qhpeak var(--qms) ease-out var(--qd) both; }
+@keyframes qhpeak { 0% { transform: none; } 50% { transform: translate(20vw, -105px); } 56% { transform: translate(20vw, -120px); } 62%, 100% { transform: translate(20vw, -105px); } }
+.qh-flag { position: absolute; left: 58px; top: 8px; width: 4px; height: 56px; background: #5A3A1E; animation: qhcrown .5s cubic-bezier(.3,1.5,.5,1) calc(var(--qd) + var(--qms) * .55) both; }
+.qh-flag::after { content: ''; position: absolute; left: 4px; top: 0; width: 34px; height: 22px; background: var(--qc); border: 2px solid #2B2B2B; animation: qhwave .4s ease-in-out infinite alternate; transform-origin: 0 50%; }
+@keyframes qhwave { from { transform: skewY(-6deg); } to { transform: skewY(6deg) scaleX(.9); } }
+.qs-a.m-h-ziege { animation: qsclimb calc(var(--qms) * .5) ease-out calc(var(--qd) + var(--k) * .12s) both; }
+/* Esel: die Esel werfen ihn in die Luft wie auf einem Trampolin */
+.qs-a.m-h-esel { animation: qskick .55s ease-in-out calc(var(--qd) + var(--k) * .14s) 9 alternate both; transform-origin: 30% 90%; }
+.qs-a.m-h-esel:nth-child(1) { left: 18%; } .qs-a.m-h-esel:nth-child(2) { left: 36%; } .qs-a.m-h-esel:nth-child(3) { left: 64%; } .qs-a.m-h-esel:nth-child(4) { left: 82%; }
+.hh-esel { bottom: 30px; animation: qhfly calc(var(--qms) / 3) cubic-bezier(.3,.6,.4,1) var(--qd) 3 both; }
+@keyframes qhfly { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-190px) rotate(200deg); } 55% { transform: translateY(-190px) rotate(250deg); } 99% { transform: translateY(0) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .qs-hero, .qs-hero *, .qs-rider { animation-duration: 1ms !important; } }
+/* v2.13 (Alp): Siegerehrung – Sieger hebt seine Waffe, Effekt je Stufe trifft Platz 2 und 3 (+2 abwechselnd einfrieren, +3 Feuerstrahl, +6 zwei Donner) */
+.pod:has(.podwfx) { z-index: 5; }
+.podwfx { position: absolute; left: 50%; top: -6px; width: 0; height: 0; z-index: 6; pointer-events: none; }
+.podw { position: absolute; left: 6px; top: -10px; width: 30px; height: 64px; overflow: visible; transform-origin: 50% 90%; opacity: 0; filter: drop-shadow(0 0 6px var(--bc, #FFD34E)); animation: podRaise 3.6s ease-out var(--pt) both; }
+@keyframes podRaise { 0% { opacity: 0; transform: translateY(30px) rotate(40deg); } 10% { opacity: 1; transform: translateY(-14px) rotate(-8deg) scale(1.2); } 18% { transform: translateY(-10px) rotate(0) scale(1.1); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+.podwfx.l1 { --bc: #FFD34E; } .podwfx.l2 { --bc: #7CC8FF; } .podwfx.l3 { --bc: #FF6A00; } .podwfx.l4 { --bc: #C04CFD; } .podwfx.l5 { --bc: #2E7BFF; } .podwfx.l6 { --bc: #FFD400; }
+.podflash { position: absolute; left: -120px; top: -140px; width: 260px; height: 200px; border-radius: 50%; background: radial-gradient(#FFF7B0, rgba(255,212,0,.5) 40%, transparent 70%); opacity: 0; animation: podFlash .5s ease-out calc(var(--pt) + 350ms) 2 both; }
+@keyframes podFlash { 0%, 100% { opacity: 0; } 30% { opacity: 1; } }
+.podbeam { position: absolute; width: 0; height: 0; z-index: 7; pointer-events: none; rotate: var(--ba, 0deg); transform-origin: 0 0; }
+.podbeam > i { position: absolute; left: 0; top: calc(var(--bh) / -2); width: var(--bl, 0); height: var(--bh); border-radius: 99px; background: linear-gradient(to bottom, transparent, var(--bc) 18%, var(--bcore) 42% 58%, var(--bc) 82%, transparent); transform-origin: 0 50%; opacity: 0; animation: podBeam var(--pd) linear calc(var(--pt) + 300ms) both; }
+@keyframes podBeam { 0% { opacity: 1; transform: scaleX(0); } 15% { transform: scaleX(1) scaleY(1.3); } 25% { transform: scaleX(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: scaleX(1) scaleY(0); } }
+.podhit { position: absolute; left: 50%; top: 18px; width: 0; height: 0; z-index: 6; pointer-events: none; }
+.podhit > * { position: absolute; opacity: 0; font-style: normal; animation: podHit 1.6s ease-out var(--pt) both; }
+@keyframes podHit { 0% { opacity: 0; transform: scale(.4); } 12% { opacity: 1; transform: scale(1.15); } 22% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+.podhit .ptx { left: -40px; top: -58px; width: 80px; text-align: center; font: 900 13px var(--font-head); color: #fff; text-shadow: 0 2px 0 #2A2420, 0 0 4px #000; animation-delay: calc(var(--pt) + 250ms); }
+.podhit .ptx.big { font-size: 17px; color: #FFD400; }
+.podhit .pz { left: -14px; top: -20px; width: 6px; height: 26px; background: #FFE45C; clip-path: polygon(40% 0, 100% 0, 60% 45%, 100% 45%, 0 100%, 30% 55%, 0 55%); }
+.podhit .pz:nth-child(2) { left: -2px; top: -30px; } .podhit .pz:nth-child(3) { left: 10px; }
+.podhit .pice { left: -30px; top: -34px; width: 60px; height: 82px; border-radius: 10px; background: linear-gradient(135deg, rgba(220,245,255,.8), rgba(120,200,255,.5)); border: 2px solid rgba(255,255,255,.9); box-shadow: inset 0 0 12px #fff; animation-duration: 2.4s; }
+.podhit .pfl { left: -30px; top: -20px; font-size: 22px; animation-duration: 2s; } .podhit .pfl:nth-child(2) { left: -10px; top: -36px; } .podhit .pfl:nth-child(3) { left: 10px; }
+.podhit .pfl.b { filter: hue-rotate(195deg) saturate(1.6); } .podhit .pfl.b + .pfl.b { left: 6px; top: -30px; }
+.podhit .pdz { left: -12px; top: -46px; font-size: 22px; animation: podHit 2s ease-out var(--pt) both, tspin 1s linear var(--pt) infinite; }
+.podhit .ptn { left: -42px; top: -50px; width: 26px; height: 64px; background: repeating-linear-gradient(170deg, rgba(120,190,255,.9) 0 5px, rgba(46,123,255,.6) 5px 10px); clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%); animation-duration: 2s; } .podhit .ptn + .ptn { left: 16px; }
+.podhit .pbolt { left: -24px; top: -110px; width: 34px; height: 100px; animation: podBolt 1s steps(1) calc(var(--pt) + 150ms) both; } .podhit .pbolt svg { width: 100%; height: 100%; }
+.podhit .pbolt.b { left: -4px; top: -120px; animation-delay: calc(var(--pt) + 650ms); }
+@keyframes podBolt { 0% { opacity: 1; } 20% { opacity: 0; } 30% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
+.podhit.l6 ~ .pfig, .pod:has(.podhit.l6) .pfig { animation: podhop .7s cubic-bezier(.3,.7,.4,1.4) both, podShake .12s linear calc(var(--pt, 2650ms)) 8; }
+@keyframes podShake { 0%, 100% { translate: 0 0; } 50% { translate: 3px -2px; } }
+html[data-fx="aus"] :is(.podwfx, .podbeam, .podhit) { display: none; }
