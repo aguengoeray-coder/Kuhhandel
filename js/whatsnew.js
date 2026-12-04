@@ -1,7 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
-  { v: '2.19.0', date: '04.12.', items: ['💥 Neu im Shop: die Spezialattacke – aufladen, leuchten, übertrieben angreifen', '🌋 Bei jedem Treffer bebt das Feld – je stärker die Waffe, desto mehr', '⚡ Im Spiel die Stufe deiner Waffe wechseln'] },
+  { v: '2.19.0', date: '04.12.', items: ['💥 Neu im Shop: die Spezialattacke – aufladen, leuchten, übertrieben angreifen', '🌋 Bei jedem Treffer bebt das Feld – je stärker die Waffe, desto mehr', '⚡ Im Spiel die Stufe deiner Waffe wechseln', '🐄 Kuhhandel für 50 oder weniger gewonnen? Dann gibt’s gratis eine Spezialattacke obendrauf'] },
   { v: '2.18.5', date: '04.12.', items: ['🔮 Neu: die Mystische Truhe – eine für alles, mehr Waffen, weniger Tränke', '⚔️ Im Spiel deine Figur antippen und die Waffe wechseln', '👤 Spieler-Profil zeigt Figur und Waffe neben den Zahlen'] },
   { v: '2.18.4', date: '04.12.', items: ['🏆 Siegerehrung: der Sieger holt aus – Gegner frieren ein, brennen oder werden vom Kosmos verschluckt', '🗡️ Laser-Säbel mit gerader Klinge – jetzt in Blau, Rot, Grün, Lila und Gold', '⏸ Während Angriffen steht die Spieluhr – fair für alle', '📜 Schmiede-Rezepte: du weißt vorher, was rauskommt'] },
   { v: '2.18.3', date: '04.12.', items: ['👑 Platz 1 der Ruhmeshalle trägt jetzt eine echte Königskrone', '🎁 Verschenken fragt vorher nach', '⚒️ Waffe antippen → direkt Uppen'] },

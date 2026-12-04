@@ -161,9 +161,9 @@ function sceneScript0(s) {
     const C = 1700; // Aufladen
     const say = (t0, d, lines) => bubble(S, t0, d, pick(lines, seed, 1), 'small');
     const FL = (cls) => `<svg class="spfl ${cls}" viewBox="0 0 60 70"><path class="f1" d="M8 70C2 52 10 40 14 30c2 10 6 12 8 14 0-12 6-24 12-34 2 14 10 22 12 34 2-6 4-10 4-16 6 10 8 22 6 42z"/><path class="f2" d="M16 70c-4-12 2-20 6-26 1 6 4 8 6 10 0-8 4-14 8-20 2 10 8 14 8 24 2-4 3-6 3-10 4 8 4 14 2 22z"/><path class="f3" d="M24 70c-2-6 1-10 4-14 1 4 3 5 4 6 1-4 2-7 5-10 1 6 4 8 4 12 1-2 2-3 2-5 2 4 2 8 1 11z"/></svg>`;
-    const charge = free('spcharge', S0, 0, C + 300, '<i></i><i></i><i></i><b></b>', { style: ks }) + bubble(S0, 250, 1300, pick(['10 Dublonen? Ist es mir wert!', 'Jetzt wird’s ernst!', 'Das hier geht auf mich!', 'Spürst du das?', 'Für dich zahl ich gern!'], seed), 'small')
+    const charge = free('spcharge', S0, 0, C + 300, '<i></i><i></i><i></i><b></b>', { style: ks }) + bubble(S0, 250, 1300, pick(s.auto ? ['So billig? Das muss gefeiert werden!', 'Danke für das Schnäppchen!', 'Für ein Butterbrot!', 'Zu billig – das tut weh!'] : ['10 Dublonen? Ist es mir wert!', 'Jetzt wird’s ernst!', 'Das hier geht auf mich!', 'Spürst du das?', 'Für dich zahl ich gern!'], seed), 'small')
       + free('spname', 'midx:0,-30', C - 300, 1300, ['FUNKENSTURM!', 'SUPERSTROM!', 'EISZEIT!', 'FEUERSPRUNG!', 'SCHATTENSTICH!', 'BLAUER WIRBEL!', 'DONNERSTURZ!', 'TODESLASER!', 'PLASMAREGEN!', 'HÖLLENTOR!', 'URKNALL!'][L], { style: ks });
-    const pay = free('sppay', `head:${S0}`, 150, 1800, '−10 <i class="dub" aria-label="Dublonen"></i>', { style: ks });
+    const pay = s.auto ? free('sppay', `head:${S0}`, 150, 1800, 'SCHNÄPPCHEN!', { style: ks }) : free('sppay', `head:${S0}`, 150, 1800, '−10 <i class="dub" aria-label="Dublonen"></i>', { style: ks }); // v2.19: automatisch nach billigem Kuhhandel = gratis
     const dark = free('spdark', 'midx:0,0', 0, C + 500, '<i></i>', { style: ks });
     const revenge = (t) => say(t, 1700, ['Das gibt Rache!', 'Na warte!', 'Das merk ich mir!', 'Das zahl ich dir heim!', 'Für 10 Dublonen?! Peinlich.']);
     if ((Math.abs(seed | 0) % 8) === 7) { // v2.19 (Alp „witzige Fehlschläge“): ab und zu geht der Angriff nach hinten los

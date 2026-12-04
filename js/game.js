@@ -2363,7 +2363,7 @@ export function renderGame(root, ctx) {
       }
     }
   }
-  for (const s of ctx.scenes || []) {
+  for (const s of [...(ctx.scenes || []), ...(local.autoSc || []).filter((x) => x.at <= Date.now())]) {
     const sig = `${s.kind}|${s.from}|${s.to || ''}|${s.at}`;
     local.sceneSeen = local.sceneSeen || [];
     if (local.sceneSeen.includes(sig)) continue;
@@ -2566,8 +2566,17 @@ export function renderGame(root, ctx) {
     if (le.type === 'auction_won' && le.animal) v.players.forEach((p) => { if (p.id !== le.buyer && (p.animals?.[le.animal] || 0) > 0) moodMark(p.id, 'angry', Date.now() + evDelay + 600, 2600); });
     if (le.type === 'trade') {
       const win = receiverOf(le); const lose = win === le.challenger ? le.target : le.challenger;
+      let autoAtk = false;
+      // v2.19 (Alp): Kuhhandel mit höchstens 50 effektiv gewonnen → der Gewinner demütigt den Verlierer automatisch mit seiner Spezialattacke (gratis)
+      const wo = avatarLookup(win)?.outfit;
+      if (le.animal !== RAT && typeof le.paid === 'number' && le.paid <= 50 && wo?.ding && idxOf(win) >= 0 && idxOf(lose) >= 0) {
+        const at = Date.now() + evDelay + 1400; local.autoSc = (local.autoSc || []).filter((x) => Date.now() - x.at < 15000);
+        local.autoSc.push({ kind: 'spezial', from: win, to: lose, seed: Number(le.n) || 0, lvl: Math.max(0, Math.min(10, Number(wo.fx?.[wo.ding] ?? wo.plus?.[wo.ding]) || 0)), k: 1.1, at, auto: true });
+        wakeLocal(at + 5); autoAtk = true;
+      }
       // v0.86: sehr günstig gewonnen → Gewinner jubelt (springt aus dem Bild), Verlierer ist traurig – nur bei den Beteiligten
-      if ((le.challenger === meId || le.target === meId) && cheapWin(le)) { keepFx(aliveGag(win, 'cheer', 0, 2300, evDelay + 900, true), evDelay + 3300); moodMark(win, 'happy', Date.now() + evDelay + 900, 4200); moodMark(lose, 'sad', Date.now() + evDelay + 900, 4200); }
+      if (autoAtk) moodMark(lose, 'sad', Date.now() + evDelay + 1400, 6000);
+      else if ((le.challenger === meId || le.target === meId) && cheapWin(le)) { keepFx(aliveGag(win, 'cheer', 0, 2300, evDelay + 900, true), evDelay + 3300); moodMark(win, 'happy', Date.now() + evDelay + 900, 4200); moodMark(lose, 'sad', Date.now() + evDelay + 900, 4200); }
       else moodMark(lose, 'angry', Date.now() + evDelay + 2200, 2400);
     }
     const kach = (pid, amount, extra = 0) => { if (idxOf(pid) >= 0) { keepFx(aliveGag(pid, 'kaching', 0, 2600, evDelay + 700 + extra, true, amount), evDelay + 3400 + extra); later.push(['kaching', evDelay + 1300 + extra]); } };
@@ -2575,7 +2584,7 @@ export function renderGame(root, ctx) {
     if (le.type === 'special_won' && le.payee && le.count > 0 && le.payee !== le.buyer) kach(le.payee, `+${le.count} Karte${le.count === 1 ? '' : 'n'}`);
     if (le.type === 'money_drawn' && le.value > 0) kach(le.player, `+${le.value}`, -500);
     if (le.type === 'rat_taken' && le.count > 0) kach(le.player, `+${le.count} Karte${le.count === 1 ? '' : 'n'}`, -300);
-    if (le.type === 'trade') { const win = receiverOf(le); const lose = win === le.challenger ? le.target : le.challenger; if (!((le.challenger === meId || le.target === meId) && cheapWin(le))) kach(lose, '💰', 600); }
+    if (le.type === 'trade') { const win = receiverOf(le); const lose = win === le.challenger ? le.target : le.challenger; if (!((le.challenger === meId || le.target === meId) && cheapWin(le)) && !(le.animal !== RAT && typeof le.paid === 'number' && le.paid <= 50 && avatarLookup(win)?.outfit?.ding)) kach(lose, '💰', 600); }
   }
   // Ratte aufgedeckt (v2.12, Alp): die Ratte springt aus der Karte, flitzt einmal quer über den Tisch (Zick-Zack an den Geldstapeln vorbei),
   // hüpft zurück in die Karte und zwinkert dir zu – kürzer als vorher (kein Schnüffeln an jedem Stapel)
