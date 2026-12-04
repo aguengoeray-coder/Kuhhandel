@@ -14,13 +14,13 @@ import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES } from '
 import { WHATS_NEW } from './whatsnew.js';
 import { tutorialBody, TUT_STEPS } from './tutorial.js'; // v2.8 Tutorial (Börsen-Berta)
 import { shopAvatar, shopAvatarHead, shopAvatarFull, SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS } from './shopavatars.js';
-import { BOX_ITEMS, RARITIES, BOX_PRICE, WAFFE_BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE, LUCK_PRICE } from './outfits.js';
+import { BOX_ITEMS, RARITIES, BOX_PRICE, WAFFE_BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE, LUCK_PRICE, LUCK_BIG_PRICE } from './outfits.js';
 // v1.3 Startseite: Set-Name nur, wenn man das Set komplett trägt – sonst der eigene Name
 function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {})); return st ? (BOX_SETS[st]?.name || SHOP_AVATARS.find((x) => x.id === st)?.name || me?.name || '') : (me?.name || a.name); }
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.16.1';
+export const APP_VERSION = '2.17.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1390,9 +1390,9 @@ async function loadShop(force = false) {
     let inv = await sb.from('shop_inventory').select('item_id, n, plus, fx').eq('user_id', me.id).then((r) => r, () => ({ error: true })); // v2.5: fx = gewählter Leuchteffekt
     if (inv?.error) inv = await sb.from('shop_inventory').select('item_id, n, plus').eq('user_id', me.id).then((r) => r, () => ({ error: true }));
     if (inv?.error) inv = await sb.from('shop_inventory').select('item_id, n').eq('user_id', me.id).then((r) => r, () => ({ data: null })); // v2.3: bis die Schmiede-Erweiterung da ist
-    let wo = await sb.from('shop_wallets').select('outfit, staub, luck').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ error: true }));
+    let wo = await sb.from('shop_wallets').select('outfit, staub, luck, luck_big').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ error: true }));
     if (wo?.error) wo = await sb.from('shop_wallets').select('outfit').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ data: null }));
-    shopMe.staub = Number(wo?.data?.staub) || 0; shopMe.luck = Number(wo?.data?.luck) || 0;
+    shopMe.staub = Number(wo?.data?.staub) || 0; shopMe.luck = Number(wo?.data?.luck) || 0; shopMe.luckBig = Number(wo?.data?.luck_big) || 0;
     shopMe.plus = Object.fromEntries((inv?.data || []).filter((x) => x.plus > 0 && String(x.item_id).startsWith('ding:')).map((x) => [x.item_id, x.plus])); shopMe.fx = Object.fromEntries((inv?.data || []).filter((x) => x.fx != null && x.plus > 0).map((x) => [x.item_id, x.fx]));
     const bs = await sb.from('shop_box_state').select('since_legend, since_epic').eq('user_id', me.id).maybeSingle().then((r) => r, () => ({ data: null }));
     shopMe.inventory = new Set((inv?.data || []).map((x) => x.item_id)); shopMe.invCount = Object.fromEntries((inv?.data || []).map((x) => [x.item_id, x.n || 1])); shopMe.outfit = wo?.data?.outfit || {}; sb.rpc('shop_box_status').then((r) => { if (r?.data) { shopMe.daily = !!r.data.daily; shopMe.freeBoxes = Number(r.data.free_boxes) || 0; shopMe.streak = Number(r.data.streak) || 0; kistePopMaybe(); } }, () => {}); sb.from('shop_wallets').select('outfit_presets').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.outfit_presets)) shopMe.presets = r.data.outfit_presets; }, () => {}); // v0.95 Outfits im Konto (ohne Spalte: Gerät)
@@ -1426,7 +1426,7 @@ async function openShop(startTab, only) {
     me: { id: me.id, name: me.name },
     balance: shopMe.balance, owned: shopMe.owned, activeAvatar: shopMe.active, freeLeft: shopMe.freeLeft, customText: shopMe.custom,
     inventory: shopMe.inventory || [], outfit: shopMe.outfit || {}, boxState: shopMe.boxState, tab: startTab || params.get('shoptab') || undefined, slot: params.get('shopslot') || undefined, only: only || undefined, invCount: shopMe.invCount || {}, presets: shopMe.presets || null,
-    staub: shopMe.staub || 0, luck: shopMe.luck || 0, plusMap: shopMe.plus || {}, fxMap: shopMe.fx || {},
+    staub: shopMe.staub || 0, luck: shopMe.luck || 0, luckBig: Number(params.get('luckbig')) || shopMe.luckBig || 0, plusMap: shopMe.plus || {}, fxMap: shopMe.fx || {},
     audio: () => (soundLevel() === 'off' ? null : audio()), // v2.5 Schmiede-Töne
     toggleFx() { theme = { ...theme, fx: theme.fx === 'aus' ? '' : 'aus' }; saveTheme(store, theme); applyTheme(theme); }, // v2.9 Effekte-Schalter in der Ausrüstung
     async dailyOffer() { if (DEMO) { const ks = Object.keys(BOX_SETS).filter((k) => setPrice(k, new Set()) && !BOX_ITEMS[boxSetParts(k)[0]]?.month); return { set: params.get('offer') || ks[new Date().getDate() % ks.length], pct: 30 }; }
@@ -1449,22 +1449,27 @@ async function openShop(startTab, only) {
     async setFx(id, lvl) { if (!DEMO) { const r = await sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }); if (r.error) throw err(r.error, 'Effekt konnte nicht gespeichert werden.'); }
       shopMe.fx = { ...(shopMe.fx || {}), [id]: lvl }; if (lvl === (shopMe.plus || {})[id]) delete shopMe.fx[id]; syncMyOutfit(); },
     // v2.3 Schmiede: Gegenstand verstärken (+1 … +6, v2.14 geheim bis +10) und Glückstrank kaufen
-    async enhance(id, luck) {
+    async enhance(id, luck, big = false) {
       let d;
-      if (DEMO) { const p = (shopMe.plus || {})[id] || 0; const ch = Math.min(100, ENH.chance[p] + (luck ? ENH.luck : 0));
+      if (DEMO) { const p = (shopMe.plus || {})[id] || 0; const ch = Math.min(100, ENH.chance[p] + (luck ? ENH.luck : 0) + (big ? ENH.luckBig : 0));
         if ((shopMe.balance || 0) < ENH.dub[p]) throw new Error('Zu wenig Dublonen (' + ENH.dub[p] + ' nötig)');
         const fr = params.get('forgeres'); const ok = fr ? fr === 'ok' : Math.random() * 100 < ch; const n = (shopMe.invCount || {})[id] || 1;
-        const res = ok ? 'ok' : luck ? (p >= ENH.luckDropFrom && (fr === 'down' || (!fr && Math.random() * 100 < ENH.luckDrop)) ? 'down' : 'safe') : (fr === 'break' || (!fr && Math.random() * 100 < ENH.brk[p])) ? 'break' : 'fail';
+        const res = ok ? 'ok' : big ? 'safe' : luck ? (p >= ENH.luckDropFrom && (fr === 'down' || (!fr && Math.random() * 100 < ENH.luckDrop)) ? 'down' : 'safe') : (fr === 'break' || (!fr && Math.random() * 100 < ENH.brk[p])) ? 'break' : 'fail';
         const np = res === 'ok' ? p + 1 : res === 'break' ? 0 : res === 'down' ? p - 1 : p;
-        shopMe.balance -= ENH.dub[p]; d = { result: res, plus: np, chance: ch, luck: (shopMe.luck || 0) - (luck ? 1 : 0), balance: shopMe.balance, left: res === 'break' ? n - 1 : n };
+        shopMe.balance -= ENH.dub[p]; d = { result: res, plus: np, chance: ch, luck_big: (shopMe.luckBig || 0) - (big ? 1 : 0), luck: (shopMe.luck || 0) - (luck ? 1 : 0), balance: shopMe.balance, left: res === 'break' ? n - 1 : n };
         if (res === 'break') { const cnt = (shopMe.invCount = shopMe.invCount || {}); cnt[id] = n - 1; } }
-      else { const r = await sb.rpc('shop_enhance', { p_item: id, p_luck: !!luck }); if (r.error) throw err(r.error, 'Uppen hat nicht geklappt.'); d = r.data; }
-      shopMe.luck = Number(d.luck) || 0; if (d.result === 'break') shopMe.wrecks = { ...(shopMe.wrecks || {}), [id]: ((shopMe.wrecks || {})[id] || 0) + 1 }; // v2.16 Wrack
+      else { const r = await sb.rpc('shop_enhance', { p_item: id, p_luck: !!luck, p_big: !!big }); if (r.error) throw err(r.error, 'Uppen hat nicht geklappt.'); d = r.data; }
+      shopMe.luck = Number(d.luck) || 0; if (d.luck_big != null) shopMe.luckBig = Number(d.luck_big) || 0; if (d.result === 'break') shopMe.wrecks = { ...(shopMe.wrecks || {}), [id]: ((shopMe.wrecks || {})[id] || 0) + 1 }; // v2.16 Wrack
       shopMe.plus = { ...(shopMe.plus || {}), [id]: d.plus }; if (!d.plus) delete shopMe.plus[id];
       if (d.balance != null) shopMe.balance = Number(d.balance); if (shopMe.fx && shopMe.fx[id] > (d.plus || 0)) delete shopMe.fx[id];
       if (d.result === 'break' && !d.left) { shopMe.inventory?.delete(id); if (shopMe.outfit?.ding === id) { shopMe.outfit = { ...shopMe.outfit }; delete shopMe.outfit.ding; } }
       syncMyOutfit();
       return d;
+    },
+    async buyLuckBig() { // v2.17 großer Glückstrank
+      if (DEMO) { if (shopMe.balance < LUCK_BIG_PRICE) throw new Error('Zu wenig Dublonen (' + LUCK_BIG_PRICE + ' nötig)'); shopMe.balance -= LUCK_BIG_PRICE; shopMe.luckBig = (shopMe.luckBig || 0) + 1; return { balance: shopMe.balance, luck_big: shopMe.luckBig }; }
+      const r = await sb.rpc('shop_buy_luck_big'); if (r.error) throw err(r.error, 'Kaufen hat nicht geklappt.');
+      shopMe.balance = Number(r.data.balance); shopMe.luckBig = Number(r.data.luck_big); return r.data;
     },
     async buyLuck() {
       if (DEMO) { if (shopMe.balance < LUCK_PRICE) throw new Error('Zu wenig Dublonen (' + LUCK_PRICE + ' nötig)'); shopMe.balance -= LUCK_PRICE; shopMe.luck = (shopMe.luck || 0) + 1; return { balance: shopMe.balance, luck: shopMe.luck }; }
@@ -1479,8 +1484,8 @@ async function openShop(startTab, only) {
         const daily = kind !== 'waffe' && shopMe.daily !== false; const cost = kind === 'waffe' ? WAFFE_BOX_PRICE : daily || (shopMe.freeBoxes || 0) > 0 ? 0 : BOX_PRICE;
         if ((shopMe.balance || 0) < cost) throw new Error('Zu wenig Dublonen (' + cost + ' nötig)');
         if (daily) shopMe.daily = false; else if (kind !== 'waffe' && !cost) shopMe.freeBoxes--; shopMe.balance -= cost;
-        if (kind === 'waffe') { const r0 = Math.random(); const rar = r0 < .01 ? 'mythisch' : r0 < .24 ? 'legendaer' : 'episch'; const c = Object.entries(BOX_ITEMS).filter(([id, it]) => it.rarity === rar && id.startsWith('ding:')); const [id] = c[Math.floor(Math.random() * c.length)]; const dupe = inv.has(id); data = { item: id, rarity: rar, dupe, refund: dupe ? ({ episch: 10, legendaer: 25, mythisch: 60 }[rar]) : 0 }; shopMe.balance += data.refund; }
-        else { const b = params.get('boxbonus') || (Math.random() < .66 ? 'trank' : 'dub'); data = b === 'dub' ? { bonus: 'dub', amount: 30 + Math.floor(Math.random() * 51) } : { bonus: 'trank', amount: b === 'trank2' ? 2 : 1 }; if (data.bonus === 'dub') shopMe.balance += data.amount; else shopMe.luck = (shopMe.luck || 0) + data.amount; data.rarity = data.bonus === 'dub' ? 'selten' : 'episch'; }
+        if (kind === 'waffe') { const r0 = Math.random(); const rar = r0 < .01 ? 'mythisch' : r0 < .11 ? 'legendaer' : 'episch'; const c = Object.entries(BOX_ITEMS).filter(([id, it]) => it.rarity === rar && id.startsWith('ding:')); const [id] = c[Math.floor(Math.random() * c.length)]; const dupe = inv.has(id); data = { item: id, rarity: rar, dupe, refund: dupe ? ({ episch: 10, legendaer: 25, mythisch: 60 }[rar]) : 0 }; shopMe.balance += data.refund; }
+        else { const b = params.get('boxbonus') || (Math.random() < .66 ? 'trank' : 'dub'); data = b === 'dub' ? { bonus: 'dub', amount: 30 + Math.floor(Math.random() * 51) } : b === 'gross' ? { bonus: 'trankgross', amount: 1 } : { bonus: 'trank', amount: b === 'trank2' ? 2 : 1 }; if (data.bonus === 'dub') shopMe.balance += data.amount; else if (data.bonus === 'trankgross') shopMe.luckBig = (shopMe.luckBig || 0) + 1; else shopMe.luck = (shopMe.luck || 0) + data.amount; data.luck_big = shopMe.luckBig || 0; data.rarity = data.bonus === 'dub' ? 'selten' : 'episch'; }
         Object.assign(data, { balance: shopMe.balance, free_boxes: shopMe.freeBoxes || 0, daily, luck: shopMe.luck || 0, kind });
         if (data.item) { inv.add(data.item); cnt[data.item] = (cnt[data.item] || 0) + 1; }
         return data;
@@ -1494,7 +1499,7 @@ async function openShop(startTab, only) {
         shopMe.balance += data.refund || 0; Object.assign(data, { balance: shopMe.balance, free_boxes: shopMe.freeBoxes || 0, daily });
       } else {
         const res = await sb.rpc('shop_open_box', { p_kind: kind }); if (res.error) throw err(res.error, 'Die Kiste klemmt – gleich nochmal versuchen.'); data = res.data;
-        shopMe.balance = Number(data.balance); shopMe.freeBoxes = Number(data.free_boxes) || 0; if (data.daily) shopMe.daily = false; if (data.luck != null) shopMe.luck = Number(data.luck) || 0;
+        shopMe.balance = Number(data.balance); shopMe.freeBoxes = Number(data.free_boxes) || 0; if (data.daily) shopMe.daily = false; if (data.luck != null) shopMe.luck = Number(data.luck) || 0; if (data.luck_big != null) shopMe.luckBig = Number(data.luck_big) || 0;
       }
       for (const p of data.parts || (data.item ? [data.item] : [])) { inv.add(p); cnt[p] = (cnt[p] || 0) + 1; }
       return data;

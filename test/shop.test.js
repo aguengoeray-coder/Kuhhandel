@@ -188,13 +188,24 @@ test('v2.9.6 Trank ab +3: Absturz-Chance in App und SQL gleich', async () => {
 
 test('v2.16 Kiste neu, Wrack, Doppelte: App und SQL gleich', async () => {
   const { WAFFE_BOX_PRICE, BOX_BONUS, DUPE_MAX, REPAIR } = await import('../js/outfits.js');
-  const sql = readFileSync(new URL('../supabase/v2.16-kiste-neu.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/v2.16-kiste-neu.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.17-grosser-trank.sql', import.meta.url), 'utf8');
   assert.match(sql, new RegExp(`v_cost := ${WAFFE_BOX_PRICE}`));
+  assert.match(sql, /since_wlegend \+ 1 >= 15/);
   assert.match(sql, new RegExp(`r < ${(BOX_BONUS.trank1 / 100).toFixed(2)}`));
   assert.match(sql, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trank2) / 100).toFixed(2)}`));
-  assert.match(sql, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trank2 + BOX_BONUS.dub) / 100).toFixed(2)}`));
+  assert.match(sql, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trank2 + BOX_BONUS.trankGross) / 100).toFixed(2)} then v_bonus := 'trankgross'`));
+  assert.match(sql, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trank2 + BOX_BONUS.trankGross + BOX_BONUS.dub) / 100).toFixed(2)} then v_bonus := 'dub'`));
   assert.match(sql, new RegExp(`inv.plus >= ${DUPE_MAX} then raise`));
   assert.match(sql, new RegExp(`'gewoehnlich' then ${REPAIR.gewoehnlich} when 'selten' then ${REPAIR.selten} when 'episch' then ${REPAIR.episch} when 'legendaer' then ${REPAIR.legendaer} else ${REPAIR.mythisch}`));
   assert.match(sql, /revoke all on function public\.shop_repair\(text\) from public, anon/);
   assert.match(sql, /revoke all on function public\.shop_upgrade_dupe\(text\) from public, anon/);
+});
+
+test('v2.17 großer Glückstrank: Preis und Bonus in App und SQL gleich', async () => {
+  const { LUCK_BIG_PRICE, ENH } = await import('../js/outfits.js');
+  const sql = readFileSync(new URL('../supabase/v2.17-grosser-trank.sql', import.meta.url), 'utf8');
+  assert.match(sql, new RegExp(`balance - ${LUCK_BIG_PRICE}, luck_big = luck_big \\+ 1`));
+  assert.match(sql, new RegExp(`case when p_big then ${ENH.luckBig} else 0 end`));
+  assert.match(sql, /elsif p_big then v_new := inv\.plus; v_res := 'safe'/);
+  assert.match(sql, /revoke all on function public\.shop_buy_luck_big\(\) from public, anon/);
 });

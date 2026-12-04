@@ -19,10 +19,12 @@ export const RARITIES = {
   mythisch: { name: 'Mythisch', color: '#FF4FD8', glow: 'rgba(255,79,216,.85)', chance: 0, refund: 60 },
 };
 export const BOX_PRICE = 40;
-export const WAFFE_BOX_PRICE = 80; // v2.16 Waffen-Kiste (nur Waffen, ab Episch) – gleich wie supabase/v2.16-kiste-neu.sql
+export const WAFFE_BOX_PRICE = 120; // v2.17 Waffen-Kiste (nur Waffen ab Episch, 10 % Legendär, Garantie nach 15) – = supabase/v2.17-grosser-trank.sql
+export const WAFFE_PITY = 15;
 export const DUPE_MAX = 3; // v2.16 doppelte Waffe einschmelzen: sicher +1 bis höchstens hierhin (= shop_upgrade_dupe)
 export const REPAIR = { gewoehnlich: 20, selten: 40, episch: 80, legendaer: 150, mythisch: 300 }; // v2.16 Wrack reparieren (= shop_repair)
-export const BOX_BONUS = { trank1: 20, trank2: 10, dub: 10, legWaffe: 1 }; // v2.16 Kuh-Kiste: Chancen in % (Rest = Gegenstand)
+export const BOX_BONUS = { trank1: 20, trank2: 10, trankGross: 2, dub: 10, legWaffe: 1 };
+export const LUCK_BIG_PRICE = 150; // v2.17 großer Glückstrank (+40 %, kein Rückfall, stapelbar) – = supabase/v2.17-grosser-trank.sql // v2.16 Kuh-Kiste: Chancen in % (Rest = Gegenstand)
 export const PITY_LEGEND = 25; // spätestens jede 25. Kiste legendär
 export const PITY_EPIC = 8; // spätestens jede 8. mindestens episch
 
@@ -580,7 +582,7 @@ function hiddenFx(L, art, sfx, id) {
 // v2.7 (Alp 03.12.): Wirtschaft nur mit Dublonen – gleich wie supabase/v2.7-wirtschaft.sql (Test prüft)
 // Uppen: Kosten je Versuch, Chance (%), Bruchgefahr ohne Trank (%). Trank: +20 %; bei Fehlschlag bleibt die Stufe – ab +3 fällt sie mit 25 % eine Stufe (v2.9.6).
 export const ENH = {
-  dub: [10, 20, 40, 60, 100, 150, 150, 150, 150, 150], chance: [90, 65, 50, 40, 25, 15, 15, 15, 15, 15], brk: [0, 0, 10, 20, 30, 50, 50, 50, 50, 50], luck: 20, luckDrop: 25, luckDropFrom: 3,
+  dub: [10, 20, 40, 60, 100, 150, 150, 150, 150, 150], chance: [90, 65, 50, 40, 25, 15, 15, 15, 15, 15], brk: [0, 0, 10, 20, 30, 50, 50, 50, 50, 50], luck: 20, luckBig: 40, luckDrop: 25, luckDropFrom: 3,
   shown: 6, max: 10, // v2.14 (Alp): +7 … +10 sind geheim – gleiche Kosten/Chancen wie +6, nirgends angekündigt
 };
 export const SALVAGE = { // Verwerten: Dublonen und Trank-Chance (%) je Seltenheit
