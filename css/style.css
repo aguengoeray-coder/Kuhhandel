@@ -5995,3 +5995,4 @@ html[data-fx="aus"] .spexplo { display: none; }
 /* Abdunkeln auch außerhalb des Spielfelds (Ränder auf breiten Handys) */
 #stage.tdim { box-shadow: 0 0 0 200vmax rgba(5,5,20,.55); transition: box-shadow .35s; }
 #stage { transition: box-shadow .5s; }
+.stage .kasse.side { padding: 5px 8px 3px; gap: 3px; } .stage .kasse.side .kslots { min-height: 34px; } /* v2.19.5: e2e – Kasse ragte 5px auf den Knopf darunter */
