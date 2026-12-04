@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.14.4 – Sense hängt nicht mehr übers Gesicht (Alp 04.12.)
+
+- [x] Goldene Sense: Stiel zeigt wieder nach außen, nur die Klinge zeigt nach rechts – nichts verdeckt mehr das Gesicht.
+
 ## v2.14.3 – Blitze direkt an der Waffe (Alp 04.12.)
 
 - [x] Kleine Blitze (+6 lila, +7 grün, +10 weiß-lila) zucken jetzt direkt an der Waffe statt daneben. +10 hat jetzt auch Blitze.
