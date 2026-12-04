@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.19.2 – Zweihand-Waffen (Alp „Merge go“ #144, 04.12.)
+
+- [x] 5 neue legendäre Zweihand-Waffen in der Truhe: Schwert & Schild, Zwillingsklingen, Zwillingsäxte, Schattendolche, Dreschflegel & Schild – die Figur hält in jeder Hand ein Teil, beide leuchten mit der Stufe.
+- [x] 2 neue mythische (nur Schmiede, 2× dasselbe legendäre): Drachenschwert & Schild (aus Schwert & Schild, Dreschflegel & Schild, Zwillingsäxten) und Sternenklingen (aus Zwillingsklingen, Schattendolchen).
+- [x] SQL `supabase/v2.19.2-kiste-zweihand.sql`.
+
 ## v2.19.1 – Ruhmeshalle: neue Listen, Monat/Allzeit, Waffen-Vitrine (Alp 04.12.)
 
 - [x] Ruhmeshalle-Reiter und Figuren reagieren beim ersten Tippen (vorher manchmal erst beim zweiten – das Fenster wurde genau beim Tippen neu gezeichnet).

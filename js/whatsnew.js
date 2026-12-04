@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.19.2', date: '04.12.', items: ['🛡️ Neu: Zweihand-Waffen – Schwert & Schild, Zwillingsklingen, Zwillingsäxte und mehr', '🐉 In der Schmiede: Drachenschwert & Schild und Sternenklingen (mythisch)'] },
   { v: '2.19.1', date: '04.12.', items: ['🏛️ Ruhmeshalle: neue Listen Handel, Demütiger und Pechvogel – und „Diesen Monat“', '⚔️ Spielerkarte zeigt die Waffen-Vitrine', '👆 Reiter reagieren beim ersten Tippen'] },
   { v: '2.19.0', date: '04.12.', items: ['💥 Neu im Shop: die Spezialattacke – aufladen, leuchten, übertrieben angreifen', '🌋 Bei jedem Treffer bebt das Feld – je stärker die Waffe, desto mehr', '⚡ Im Spiel die Stufe deiner Waffe wechseln', '🐄 Kuhhandel für 50 oder weniger gewonnen? Dann gibt’s gratis eine Spezialattacke obendrauf'] },
   { v: '2.18.5', date: '04.12.', items: ['🔮 Neu: die Mystische Truhe – eine für alles, mehr Waffen, weniger Tränke', '⚔️ Im Spiel deine Figur antippen und die Waffe wechseln', '👤 Spieler-Profil zeigt Figur und Waffe neben den Zahlen'] },

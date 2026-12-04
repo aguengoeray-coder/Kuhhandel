@@ -217,7 +217,7 @@ test('v2.17 großer Glückstrank: Preis und Bonus in App und SQL gleich', async 
 
 test('v2.18.4 Rezepte: App (RECIPES) = Datenbank (kh_recipe), Episch → Legendär, Legendär → Mythisch', async () => {
   const fs = await import('node:fs'); const O = await import('../js/outfits.js');
-  const sql = fs.readFileSync(new URL('../supabase/v2.18.4-rezepte.sql', import.meta.url), 'utf8');
+  const sql = fs.readFileSync(new URL('../supabase/v2.18.4-rezepte.sql', import.meta.url), 'utf8') + fs.readFileSync(new URL('../supabase/v2.19.2-kiste-zweihand.sql', import.meta.url), 'utf8'); // v2.19.2: + Zweihand-Rezepte
   const inSql = Object.fromEntries([...sql.matchAll(/when '(ding:[a-z-]+)' then '(ding:[a-z-]+)'/g)].map((m) => [m[1], m[2]]));
   assert.deepEqual(inSql, O.RECIPES);
   for (const [a, b] of Object.entries(O.RECIPES)) { const ra = O.BOX_ITEMS[a].rarity, rb = O.BOX_ITEMS[b].rarity; assert.ok((ra === 'episch' && rb === 'legendaer') || (ra === 'legendaer' && rb === 'mythisch'), a + ' → ' + b); }

@@ -1244,7 +1244,10 @@ test('v0.91: Kuh-Kiste – Katalog in der App passt zur Datenbank-Liste, Chancen
     assert.deepEqual(Object.fromEntries(rows), Object.fromEntries(Object.keys(O.BOX_SETS).map((k) => [k, O.boxSetParts(k)])), 'shop_box_sets = BOX_SETS');
     assert.match(sq, /revoke all on function public\.admin_gift\(uuid, int, int\) from public, anon/); assert.match(sq, /perform public\.require_admin\(\)/); }
   { const fs4 = await import('node:fs'); const sm = fs4.readFileSync(new URL('../supabase/v1.4-kiste-gegenstaende.sql', import.meta.url), 'utf8');
-    const myth = (sm.match(/v_mythic text\[\] := array\[([^\]]+)\]/) || [])[1].replace(/'/g, '').split(',').sort();
+    const myth0 = (sm.match(/v_mythic text\[\] := array\[([^\]]+)\]/) || [])[1].replace(/'/g, '').split(',').sort();
+    const sz = fs4.readFileSync(new URL('../supabase/v2.19.2-kiste-zweihand.sql', import.meta.url), 'utf8'); // v2.19.2: + Zweihand-Mythische
+    const add = ((sz.match(/'ding:einhornlanze',([^$]+)\$q\$\); -- MYTHISCH_NEU/) || [])[1] || '').replace(/'/g, '').split(',').filter(Boolean);
+    const myth = [...myth0, ...add].sort();
     assert.deepEqual(myth, Object.entries(O.BOX_ITEMS).filter(([, it]) => it.forge).map(([id]) => id).sort(), 'Mythisch: SQL = App');
     for (const id of myth) { assert.equal(O.BOX_ITEMS[id].rarity, 'mythisch'); assert.ok(O.dingArt(id).length > 50, 'Bild für ' + id); }
     for (const [id, it] of Object.entries(O.BOX_ITEMS)) if (it.slot === 'ding') assert.ok(O.dingArt(id).length > 50, 'Bild für ' + id); }
