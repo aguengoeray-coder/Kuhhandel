@@ -627,6 +627,21 @@ function syncLoops() {
 
 // v0.62 Laufwege mit mehreren Stationen: data-route="a;b;c", data-offs="0,.3,1" (optional), data-dur, data-delay (ms)
 // v2.13 (Alp): Siegerehrung – Strahlen vom Sieger zu Platz 2 und 3 messen (Länge/Winkel), damit sie genau treffen
+// v2.19 (e2e spät im Spiel): eigene Tierreihe schrumpft, falls sie sonst in die Mitte (Versteigerung, Kasse, Kuhhandel) ragt
+function shelfFit(root) {
+  const sh = root.querySelector('.stage .auslage.shelf'); if (!sh || !sh.children.length) return;
+  const mids = [...root.querySelectorAll('.aucard, .kasse, .tduel, .tpanel, .dbtn, .owners, .tpick')].filter((e) => e.offsetParent && !e.closest('.evcard'));
+  if (!mids.length) return;
+  for (let k = 0; k < 4; k++) {
+    const kids = [...sh.children].map((c) => c.getBoundingClientRect());
+    let worst = 0;
+    for (const m of mids) { const r = m.getBoundingClientRect(); for (const c of kids) { const ox = Math.min(r.right, c.right) - Math.max(r.left, c.left), oy = r.bottom - c.top; if (ox > 2 && oy > -4) worst = Math.max(worst, (oy + 6) / Math.max(1, c.height)); } }
+    if (!worst) return;
+    const cur = parseFloat(getComputedStyle(sh).getPropertyValue('--sc')) || 1;
+    const nx = Math.max(.55, cur * (1 - Math.min(.35, worst))); if (nx >= cur - .005) return;
+    sh.style.setProperty('--sc', nx.toFixed(3));
+  }
+}
 function podBeamFx(root) {
   root.querySelectorAll('.podbeam[data-to]').forEach((b) => {
     const src = b.closest('.pod')?.querySelector('.pfig'); const dst = root.querySelector(`.pod[data-v="${CSS.escape(b.dataset.to)}"] .pfig`);
@@ -1828,7 +1843,7 @@ export function renderGame(root, ctx) {
         : `<div class="deck ${v.deck === 0 ? 'empty' : ''} ${topCls}">${v.deck > 0 ? deckFace : ''}</div>`}
       <span class="deck-count ${v.deck > 0 && v.deck <= 5 ? 'low' : ''}">${v.deck > 0 ? `${v.deck} im Stapel${v.deck <= 5 ? ' – bald nur noch Kuhhandel' : ''}` : 'Stapel leer – nur Kuhhandel'}${isTurbo(state) ? '<b class="turbotag">⚡ Turbo</b>' : ''}${isBoerse(state) ? `<b class="turbotag boersetag">📈 Börse${state.hektik ? ` · ⚡ Hektik ${state.hektik}` : ''}${state.blind ? ` · 🙈 Blind ${state.blind}` : ''}</b>` : ''}${state.settings?.stake ? `<b class="turbotag staketag" title="Einsatz: Platz 1 bekommt den Topf">💶 Topf ${state.settings.stake * v.players.length} €</b>` : ''}${kursZettel(state)}</span>
     </div>`}</div>
-    <div class="auslage shelf ${local.tradeOpen && !local.tradePicked && state.phase !== 'trade' ? 'hide' : ''}${state.phase === 'trade' || (local.tradeOpen && local.tradePicked) ? ' intrade' : ''}" style="--sc:${Math.min(SHELF_MAX * 1.22, 470 / Math.max(1, myItems.length * 44)).toFixed(3)};--sg:${myItems.length > 8 ? 5 : 12}px" aria-label="Deine Karten">${myAnimals}</div>
+    <div class="auslage shelf ${local.tradeOpen && !local.tradePicked && state.phase !== 'trade' ? 'hide' : ''}${state.phase === 'trade' || (local.tradeOpen && local.tradePicked) ? ' intrade' : ''}" style="--sc:${Math.min(SHELF_MAX * 1.22, (myItems.length >= 8 ? 390 : myItems.length >= 6 ? 430 : 470) / Math.max(1, myItems.length * 44)).toFixed(3)};--sg:${myItems.length > 8 ? 5 : 12}px" aria-label="Deine Karten">${myAnimals}</div>
     ${'' /* v2.0.1 (Alp): beim Kuhhandel dieselbe Auslage wie immer statt eigener Leiste */}
     ${leftActionsHtml ? `<div class="dock">${leftActionsHtml}</div>` : ''}
     <div class="fan-wrap slots ${pickMode ? 'picking' : ''} ${iLead ? 'leading' : ''}" style="--ov:${fanOv}px" aria-label="Dein Geld: ${sum(me.money)} Taler">${fan}${handMoney.length ? `<span class="fansum wallet" aria-hidden="true"><b>${sum(handMoney)}<i class="taler"></i></b><small>${handMoney.length} Schein${handMoney.length === 1 ? '' : 'e'}</small>${(() => { // v2.1.8 (Alp): fester Platz links vom Fächer (nie mehr von Tieren/Knöpfen verdeckt) + Anzahl Scheine // v1.9.1 (Alp): nachdem du geboten hast – darunter ein gleich großes Kästchen: so viel Geld hättest du nach dem Bezahlen (ohne Wechselgeld)
@@ -2873,7 +2888,8 @@ export function renderGame(root, ctx) {
     const list = ctx.reactionList, nE = ctx.reactionEmoji || 0, base = ctx.reactionBase ?? list.length;
     const to = local.reactTo, self = to === meId;
     const EMO = ctx.emojiList || [];
-    const tabs = [['say', '💬', 'Sprüche'], ...(ctx.scene ? [['act', '🎭', 'Aktionen']] : []), ['emo', '😀', 'Emojis'], ['cards', '🃏', 'Karten']]; // v2.12 (Alp): Sprüche zuerst, dann Aktionen
+    const wpns = self && typeof ctx.myWeapons === 'function' ? ctx.myWeapons() : [];
+    const tabs = [['say', '💬', 'Sprüche'], ...(ctx.scene ? [['act', '🎭', 'Aktionen']] : []), ...(wpns.length ? [['wpn', '⚔️', 'Waffe']] : []), ['emo', '😀', 'Emojis'], ['cards', '🃏', 'Karten']]; // v2.12 (Alp): Sprüche zuerst, dann Aktionen; v2.18.5: Waffe wechseln
     const tab = tabs.some((t) => t[0] === local.rpTab) ? local.rpTab : 'say';
     // v2.1.5 (Alp): Sprüche ausblenden (eigene Auswahl aufräumen) – gilt nur auf diesem Gerät
     const hid = hiddenSays(); const edit = !!local.sayEdit;
@@ -2888,6 +2904,7 @@ export function renderGame(root, ctx) {
     const body = tab === 'emo' ? `<div class="rp-emogrid">${EMO.map((e, i) => `<button type="button" class="rp-e" data-a="emoji" data-v="${i}" aria-label="${e} senden">${e}</button>`).join('')}</div>`
       : tab === 'say' ? `${sayBar}${own ? `<div class="rp-says own">${own}</div>` : ''}<div class="rp-says">${std || (own ? '' : '<small class="rp-empty">Alle Sprüche ausgeblendet – „Aufräumen“ zum Zurückholen.</small>')}</div>${hiddenHtml}`
       : tab === 'act' ? emoteTiles(to, self)
+      : tab === 'wpn' ? `<div class="rp-wpns">${[{ id: '', name: 'Keine', plus: 0, on: !wpns.some((w) => w.on) }, ...wpns].map((w) => `<button type="button" class="rp-wpn r-${w.rarity || 'none'} ${w.on ? 'on' : ''}" data-a="wearW" data-v="${esc(w.id)}" aria-pressed="${!!w.on}">${w.id ? `<svg viewBox="62 16 68 146" aria-hidden="true">${dingArt(w.id)}</svg>` : '<i>✋</i>'}${w.plus ? `<em>${w.plus > 6 ? '+?' : '+' + w.plus}</em>` : ''}<small>${esc(w.name)}</small></button>`).join('')}</div>`
       : playerDetail(v.players[idxOf(to)], self);
     return `<div class="reactpick v3 ${self ? 'self' : ''}" role="dialog" aria-label="${self ? 'Reaktion an alle' : `Reaktion an ${esc(nameOf(to))}`}">
       <div class="rphead"><span>${self ? '💬 An alle' : `💬 An ${esc(nameOf(to))}`}</span><button type="button" data-a="reactClose" aria-label="Schließen">✕</button></div>
@@ -2896,6 +2913,7 @@ export function renderGame(root, ctx) {
     </div>`;
   }
   H.rpTab = (k) => { local.rpTab = k; local.sayEdit = false; ctx.rerender(); };
+  H.wearW = (id) => { if (typeof ctx.wearWeapon === 'function') ctx.wearWeapon(id || null); }; // v2.18.5: Waffe im Spiel wechseln
   H.sayEdit = () => { local.sayEdit = !local.sayEdit; ctx.rerender(); };
   H.sayHide = (i) => { const r = ctx.reactionList[Number(i)]; if (r) setHiddenSays([...new Set([...hiddenSays(), r])]); ctx.rerender(); };
   H.sayShow = (i) => { const r = ctx.reactionList[Number(i)]; setHiddenSays(hiddenSays().filter((x) => x !== r)); ctx.rerender(); };
@@ -3001,7 +3019,7 @@ export function renderGame(root, ctx) {
   fitSeats(root);
   aimFly(root);
   aimFx(root);
-  routeFx(root); podBeamFx(root);
+  routeFx(root); podBeamFx(root); shelfFit(root);
   KEEP_POPS.forEach((sel, k) => { const old = oldPops[k]; const np = old && root.querySelector(`#stage :not(#stage) ${sel}`); if (!np) return; patchNode(old, np); np.replaceWith(old); });
   KEEP_SCROLL.forEach((sel, i) => { const el = root.querySelector(sel); if (el && keptScroll[i]) el.scrollTop = keptScroll[i]; });
   // v0.69 Kurssprung-Blinken (nach der News-Karte, 2,4 s; negative Verzögerung, damit Neuzeichnen es nicht neu startet)

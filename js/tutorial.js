@@ -36,8 +36,8 @@ export const TUT_STEPS = [
   { mood: 'smug', title: 'Wo kommt die Kohle her? 🪙',
     say: 'Auch Verlierer kriegen was. Gewinner kriegen mehr. So ist die Börse.',
     body: () => `<ul class="tut-list">${chip('🎲', 'Jede Partie', '+' + EARN.partie)}${chip('🐄', 'Jedes Quartett', '+' + EARN.quartett + ' (bis +' + EARN.quartett * EARN.quartettMax + ')')}${chip('🥈', 'Platz 2 (ab 3 Spielern)', '+' + EARN.platz2)}${chip('🏆', 'Sieg', '+' + EARN.sieg + ' & 🧪', 'gold')}${chip('☀️', 'Erste Partie des Tages', '+' + EARN.tag, 'gold')}</ul><p class="tut-sm">Alles siehst du nach jeder Partie auf dem Siegerpodest.</p>` },
-  { mood: 'wink', title: 'Die Kuh-Kiste 📦',
-    say: 'Eine Kuh, die Kisten verschenkt. Ich hab auch nicht gefragt.',
+  { mood: 'wink', title: 'Die Mystische Truhe 🔮',
+    say: 'Eine Truhe voller Runen. Ich frag lieber nicht, wer die gebaut hat.',
     body: () => `<ul class="tut-list">${chip('🎁', 'Jeden Tag 1 Kiste gratis', '')}${chip('🔥', '7 Tage am Stück', '5 📦 + 🧪', 'gold')}${chip('♻️', 'Doppelte werden zu', '2–25 🪙')}${chip('📖', 'Sammelbuch: Belohnungen bei 25 / 50 / 75 / 100 %', '')}</ul><p class="tut-sm">Seltenheit: Gewöhnlich · Selten · Episch · <b>Legendär</b> – und ganz oben 🌈 Mythisch (nur aus der Schmiede).</p>` },
   { mood: 'wow', title: 'Oh mein Gott … die Schmiede ⚒️',
     say: 'Hier hat man schon erwachsene Männer weinen sehen.',
@@ -63,6 +63,6 @@ export function tutorialBody(step = 0) {
     <div class="tut-card"><h2>${s.title}</h2><div class="tut-body">${s.body()}</div>
       <div class="tut-nav"><div class="tut-dots">${TUT_STEPS.map((_, i) => `<i class="${i === k ? 'on' : i < k ? 'done' : ''}"></i>`).join('')}</div>
         ${k ? '<button type="button" class="abtn" data-m="tutPrev">‹ Zurück</button>' : '<button type="button" class="abtn ghost" data-m="tutDone">Überspringen</button>'}
-        ${last ? '<button type="button" class="abtn primary" data-m="tutKiste">📦 Zur Kuh-Kiste</button><button type="button" class="abtn" data-m="tutDone">Fertig</button>' : '<button type="button" class="abtn primary" data-m="tutNext">Weiter ›</button>'}
+        ${last ? '<button type="button" class="abtn primary" data-m="tutKiste">🔮 Zur Truhe</button><button type="button" class="abtn" data-m="tutDone">Fertig</button>' : '<button type="button" class="abtn primary" data-m="tutNext">Weiter ›</button>'}
       </div></div></div>`;
 }

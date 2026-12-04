@@ -23,6 +23,7 @@ function base() {
   set(2, { schaf: 3, kuh: 2 });
   set(3, { gans: 2, schwein: 1, ziege: 2, hahn: 4 });
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('voll')) [1, 2, 3].forEach((i) => set(i, { hahn: 1, gans: 2, katze: 1, hund: 1, schaf: 1, ziege: 3, esel: 1, schwein: 2, kuh: 1, pferd: 1 })); // v2.18.2 Test: alle 10 Tierarten
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('vollme')) set(0, { hahn: 2, gans: 1, katze: 2, hund: 1, schaf: 2, ziege: 1, esel: 3, schwein: 1, kuh: 2, pferd: 1 }); // v2.19 Test: du selbst mit allen 10 Tierarten (spät im Spiel)
   g.deck = g.deck.slice(0, 23);
   g.donkeysDrawn = 1;
   g.players[0].specials = ['hund'];

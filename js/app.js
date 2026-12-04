@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.18.4';
+export const APP_VERSION = '2.18.5';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -789,6 +789,16 @@ function renderPlaying() {
     playSound: (kind) => { if (soundOn() && !DEMO) playSound(kind); },
     reactions: activeReactions(),
     reactionList: myReactions(),
+    myWeapons: () => { const pl = shopMe.plus || {}; const cur = shopMe.outfit?.ding; const R = { mythisch: 5, legendaer: 4, episch: 3, selten: 2, gewoehnlich: 1 };
+      return [...(shopMe.inventory || [])].filter((id) => id.startsWith('ding:') && BOX_ITEMS[id]).map((id) => ({ id, name: BOX_ITEMS[id].name, rarity: BOX_ITEMS[id].rarity, plus: Number(pl[id]) || 0, on: id === cur }))
+        .sort((a, b) => (R[b.rarity] || 0) - (R[a.rarity] || 0) || b.plus - a.plus); },
+    wearWeapon: async (id) => { // v2.18.5 (Alp): eigene Figur antippen → Waffe wechseln, die anderen sehen es sofort
+      const o = { ...(shopMe.outfit || {}) }; if (id) o.ding = id; else delete o.ding;
+      try { const clean = Object.fromEntries(Object.entries(o).filter(([, v]) => v)); let v = clean;
+        if (!DEMO) { const { data, error } = await sb.rpc('shop_set_outfit', { p_outfit: clean }); if (error) throw error; v = data || clean; }
+        shopMe.outfit = v; syncMyOutfit(); render();
+        if (ui.game && !ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } });
+      } catch { toast('Wechseln hat nicht geklappt.'); } },
     reactionEmoji: 0,
     emojiList: REACT_EMOJI, // v0.88: Emojis im 💬-Fenster (Schnell-Emojis am Rand sind wieder weg)
     reactionBase: REACTIONS.length, // ab hier: gekaufte Shop-Sprüche
@@ -1481,7 +1491,7 @@ async function openShop(startTab, only) {
     async openBox(kind = 'kuh') {
       const inv = (shopMe.inventory = shopMe.inventory || new Set()); const cnt = (shopMe.invCount = shopMe.invCount || {});
       let data;
-      if (DEMO && (kind === 'waffe' || params.get('boxbonus') || Math.random() < .4)) { // v2.16: Bonus-Ergebnisse und Waffen-Kiste im Demo
+      if (DEMO && (kind === 'waffe' || params.get('boxbonus') || Math.random() < .15)) { // v2.16: Bonus-Ergebnisse und Waffen-Kiste im Demo
         const daily = kind !== 'waffe' && shopMe.daily !== false; const cost = kind === 'waffe' ? WAFFE_BOX_PRICE : daily || (shopMe.freeBoxes || 0) > 0 ? 0 : BOX_PRICE;
         if ((shopMe.balance || 0) < cost) throw new Error('Zu wenig Dublonen (' + cost + ' nötig)');
         if (daily) shopMe.daily = false; else if (kind !== 'waffe' && !cost) shopMe.freeBoxes--; shopMe.balance -= cost;
@@ -1499,7 +1509,7 @@ async function openShop(startTab, only) {
         const daily = shopMe.daily !== false; if (daily) shopMe.daily = false; else if ((shopMe.freeBoxes || 0) > 0) shopMe.freeBoxes--; else shopMe.balance -= BOX_PRICE;
         shopMe.balance += data.refund || 0; Object.assign(data, { balance: shopMe.balance, free_boxes: shopMe.freeBoxes || 0, daily });
       } else {
-        const res = await sb.rpc('shop_open_box', { p_kind: kind }); if (res.error) throw err(res.error, 'Die Kiste klemmt – gleich nochmal versuchen.'); data = res.data;
+        const res = await sb.rpc('shop_open_box', { p_kind: kind }); if (res.error) throw err(res.error, 'Die Truhe klemmt – gleich nochmal versuchen.'); data = res.data;
         shopMe.balance = Number(data.balance); shopMe.freeBoxes = Number(data.free_boxes) || 0; if (data.daily) shopMe.daily = false; if (data.luck != null) shopMe.luck = Number(data.luck) || 0; if (data.luck_big != null) shopMe.luckBig = Number(data.luck_big) || 0;
       }
       for (const p of data.parts || (data.item ? [data.item] : [])) { inv.add(p); cnt[p] = (cnt[p] || 0) + 1; }
@@ -2074,12 +2084,17 @@ function myStatsBody(all, pid) {
   const last = rows.slice(0, 12).reverse();
   const fact = (icon, label, val, sub = '') => `<div>${icon}<span><small>${label}</small><b>${val}</b>${sub ? `<em>${sub}</em>` : ''}</span></div>`;
   const ico = (t) => `<span class="mysvs">${t}</span>`;
+  // v2.18.5 (Alp: „Profil zeigt den Avatar mit seiner Waffe, Statistik sauber mit den wichtigsten Zahlen“): Spielerkarte – Figur links, Zahlen rechts
+  const fitOf = pid === me?.id ? myFit() : shopOutfits.get(pid); const avOf = pid === me?.id ? shopMe.active : shopAvatars.get(pid);
+  const wId = fitOf?.ding; const wPl = wId ? Number(fitOf?.plus?.[wId]) || 0 : 0;
+  const figHtml = avOf ? `<div class="mys-fig">${shopAvatarFull(avOf, 'mys-full', fitOf)}${wId ? `<span class="mys-w r-${BOX_ITEMS[wId]?.rarity || ''}">⚔️ ${esc(BOX_ITEMS[wId]?.name || '')}${wPl ? ` <b>${wPl > ENH.shown ? '+?' : '+' + wPl}</b>` : ''}</span>` : ''}</div>` : '';
   return `${pick}<div class="mys">
+    <div class="mys-top${figHtml ? ' withfig' : ''}">${figHtml}<div class="mys-right">
     ${titles.length ? `<div class="mys-badges">${titles.map((t) => `<span>${TITLE_NAME[t][0]} ${TITLE_NAME[t][1]}</span>`).join('')}</div>` : ''}
     <div class="mysnums">
       <div><b>${n}</b><small>Spiele</small></div><div><b>${wins}</b><small>Siege</small></div><div><b>${Math.round((wins / n) * 100)} %</b><small>Quote</small></div>
       <div><b>${best}</b><small>Rekord</small></div><div><b>${avg('score')}</b><small>Ø Punkte</small></div><div><b>${String(avg('quartets')).replace('.', ',')}</b><small>Ø Quartette</small></div>
-    </div>
+    </div></div></div>
     <h3>Letzte Spiele</h3>
     <div class="myslast">${last.map((r) => `<button type="button" class="${r.won ? 'w' : ''}" data-m="statsGame" data-gid="${esc(r.game_id)}" title="${r.score} Punkte – antippen für Details"><i style="height:${Math.max(8, Math.round((r.score / best) * 46))}px"></i><small>${r.won ? '🏆' : ''}</small></button>`).join('')}</div>
     <div class="mysfacts">
@@ -2183,6 +2198,12 @@ function watchRoom(id) {
       showGame(payload.new);
     })
     .on('broadcast', { event: 'nudge' }, ({ payload }) => gotNudge(payload))
+    .on('broadcast', { event: 'outfit' }, ({ payload }) => { // v2.18.5: Mitspieler hat im Spiel die Waffe gewechselt
+      const ids = ui.game?.state?.players?.map((p) => p.id) || [];
+      if (!payload || typeof payload.uid !== 'string' || !ids.includes(payload.uid) || payload.uid === me?.id || !payload.outfit || typeof payload.outfit !== 'object') return;
+      const o = {}; for (const k of ['kopf', 'brust', 'beine', 'ding']) if (typeof payload.outfit[k] === 'string' && BOX_ITEMS[payload.outfit[k]]) o[k] = payload.outfit[k];
+      if (payload.outfit.plus && typeof payload.outfit.plus === 'object') { const pl = {}; for (const [k, n] of Object.entries(payload.outfit.plus)) if (BOX_ITEMS[k] && Number(n) >= 1 && Number(n) <= 10) pl[k] = Number(n); if (Object.keys(pl).length) o.plus = pl; }
+      shopOutfits.set(payload.uid, o); render(); })
     .on('broadcast', { event: 'scene' }, ({ payload }) => {
       const ids = ui.game?.state?.players?.map((p) => p.id) || [];
       if (!payload || !SCENE_OK.includes(payload.kind) || !ids.includes(payload.from)) return;
@@ -2558,8 +2579,8 @@ function renderModal() {
   if (modal.kind === 'bugs') body = bugsBody();
   if (modal.kind === 'gift') body = giftBody();
   if (modal.kind === 'kistepop') { const st = shopMe.streak || 0; const nx = 7 - (st % 7); const near = nearSets().filter((x) => !BOX_ITEMS[x.miss[0]]?.forge && x.id !== 'goldkuh').slice(0, 3);
-    body = `<div class="kpop"><div class="kpop-box" aria-hidden="true">🎁</div><h2>Deine Gratis-Kiste ist bereit!</h2>
-      <p class="kpop-streak">🔥 ${st ? `Serie: <b>${st} Tag${st === 1 ? '' : 'e'}</b> · ` : ''}${nx === 7 && st ? '<b>Heute gibt’s 5 Bonus-Kisten dazu!</b>' : `noch <b>${nx}</b> Tag${nx === 1 ? '' : 'e'} bis zu <b>5 Bonus-Kisten</b>`}</p>
+    body = `<div class="kpop"><div class="kpop-box" aria-hidden="true">🎁</div><h2>Deine Gratis-Truhe ist bereit!</h2>
+      <p class="kpop-streak">🔥 ${st ? `Serie: <b>${st} Tag${st === 1 ? '' : 'e'}</b> · ` : ''}${nx === 7 && st ? '<b>Heute gibt’s 5 Bonus-Truhen dazu!</b>' : `noch <b>${nx}</b> Tag${nx === 1 ? '' : 'e'} bis zu <b>5 Bonus-Truhen</b>`}</p>
       <div class="kpop-days">${[1, 2, 3, 4, 5, 6, 7].map((d) => `<i class="${d <= (st % 7 || (st ? 7 : 0)) ? 'on' : ''}">${d === 7 ? '🎁' : d}</i>`).join('')}</div>
       ${near.length ? `<div class="kpop-near">${near.map((x) => `<span>🧩 Nur noch 1 Teil zum <b>${esc(x.s.name)}</b>-Set!</span>`).join('')}</div>` : ''}
       <button type="button" class="abtn primary kpop-go" data-m="kisteGo">Jetzt öffnen</button><button type="button" class="abtn kpop-later" data-m="close">Später</button></div>`; }

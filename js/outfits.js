@@ -11,14 +11,14 @@ export const SLOTS = [
 ];
 
 export const RARITIES = {
-  gewoehnlich: { name: 'Gewöhnlich', color: '#9CA3AF', glow: 'rgba(156,163,175,.6)', chance: 60, refund: 2 },
-  selten: { name: 'Selten', color: '#3B82F6', glow: 'rgba(59,130,246,.65)', chance: 27, refund: 5 },
-  episch: { name: 'Episch', color: '#A855F7', glow: 'rgba(168,85,247,.7)', chance: 10, refund: 10 },
+  gewoehnlich: { name: 'Gewöhnlich', color: '#9CA3AF', glow: 'rgba(156,163,175,.6)', chance: 55, refund: 2 },
+  selten: { name: 'Selten', color: '#3B82F6', glow: 'rgba(59,130,246,.65)', chance: 30, refund: 5 },
+  episch: { name: 'Episch', color: '#A855F7', glow: 'rgba(168,85,247,.7)', chance: 12, refund: 10 },
   legendaer: { name: 'Legendär', color: '#F59E0B', glow: 'rgba(245,158,11,.8)', chance: 3, refund: 25 },
   // v1.4 Stufe „bunt“: nicht in der Kiste – nur aus 2× demselben legendären Gegenstand in der Schmiede
   mythisch: { name: 'Mythisch', color: '#FF4FD8', glow: 'rgba(255,79,216,.85)', chance: 0, refund: 60 },
 };
-export const BOX_PRICE = 40;
+export const BOX_PRICE = 60; // v2.18.5 (Alp Go): eine Truhe für alles, dafür besser gefüllt
 export const WAFFE_BOX_PRICE = 120; // v2.17 Waffen-Kiste (nur Waffen ab Episch, 10 % Legendär, Garantie nach 15) – = supabase/v2.17-grosser-trank.sql
 export const WAFFE_PITY = 15;
 export const DUPE_MAX = 3; // v2.16 doppelte Waffe einschmelzen: sicher +1 bis höchstens hierhin (= shop_upgrade_dupe)
@@ -33,7 +33,8 @@ export const RECIPES = {
 };
 export const RECIPE_NEED = { episch: 4, legendaer: 2 };
 export const REPAIR = { gewoehnlich: 20, selten: 40, episch: 80, legendaer: 150, mythisch: 300 }; // v2.16 Wrack reparieren (= shop_repair)
-export const BOX_BONUS = { trank1: 20, trank2: 10, trankGross: 2, dub: 10, legWaffe: 1 };
+export const BOX_BONUS = { trank1: 6, trankGross: 1, dub: 8 }; // v2.18.5 (Alp: „viel zu oft Tränke“) – = supabase/v2.18.5-truhe.sql
+export const BOX_WEAPON = 45; // % der Gegenstände sind Waffen
 export const LUCK_BIG_PRICE = 150; // v2.17 großer Glückstrank (+40 %, kein Rückfall, stapelbar) – = supabase/v2.17-grosser-trank.sql // v2.16 Kuh-Kiste: Chancen in % (Rest = Gegenstand)
 export const PITY_LEGEND = 25; // spätestens jede 25. Kiste legendär
 export const PITY_EPIC = 8; // spätestens jede 8. mindestens episch
