@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.18.1 – Waffen-Stufen wachsen sichtbar, höchste Stufe noch präziser (Alp 04.12.)
+
+- [x] Jede Plus-Stufe ist jetzt sichtbar etwas größer als die davor (vorher wirkten +6, +8 und +9 kleiner als die Stufe darunter).
+- [x] Höchste Stufe: die schwarzen Dornen wachsen auf beiden Seiten direkt aus der Waffe und pulsieren nach außen, die schwarze Wolke liegt enger an.
+
 ## v2.18.0 – Ruhmeshalle und neue Spieler-Profile am Tisch (Alp 04.12., Variante A)
 
 - [x] Profile am Tisch: die Figur steht außen neben dem Rahmen (links sitzende links, rechts sitzende rechts), der Rahmen umschließt Namen und alle Tier-Sets – nichts überdeckt sich mehr. Sets überall gleich groß, 4 pro Reihe.

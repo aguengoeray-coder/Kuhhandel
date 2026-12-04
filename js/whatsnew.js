@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.18.1', date: '04.12.', items: ['⚔️ Jede Waffen-Stufe leuchtet jetzt sichtbar größer als die davor'] },
   { v: '2.18.0', date: '04.12.', items: ['🏛️ Neu: Ruhmeshalle – die Top 3 auf dem Podest, mit Siegen, Quote, Rekord, Waffen und Sammelbuch', '🪑 Mitspieler am Tisch aufgeräumt: Figur daneben, Name und Tiere im Rahmen'] },
   { v: '2.17.1', date: '04.12.', items: ['🖤 Die höchste Stufe sieht jetzt richtig böse aus …'] },
   { v: '2.17.0', date: '04.12.', items: ['⚗️ Neu: Großer Glückstrank – +40 % und deine Waffe fällt nie zurück', '⚔️ Waffen-Kiste: jetzt mit Garantie – spätestens jede 15. legendär', '⚒️ Schmiede: alle Stufen wieder antippbar'] },
