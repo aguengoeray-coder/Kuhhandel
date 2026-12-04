@@ -1,6 +1,9 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.16.0', date: '04.12.', items: ['📦 Kuh-Kiste mit Glückstränken, Dublonen und seltener legendärer Waffe', '⚔️ Neu: Waffen-Kiste – nur Waffen ab Episch', '🔧 Zerbrochene Waffen kannst du jetzt reparieren', '♻️ Doppelte Waffe einschmelzen: sicher +1 (bis +3)'] },
+  { v: '2.15.0', date: '04.12.', items: ['🚀 Waffen-Effekte laufen jetzt flüssig', '🔥 Wer eine geheime Waffe trägt, fällt am Tisch auf …'] },
+  { v: '2.14.4', date: '04.12.', items: ['🌾 Die Sense verdeckt nicht mehr das Gesicht'] },
   { v: '2.14.3', date: '04.12.', items: ['⚡ Blitze zucken direkt an der Waffe'] },
   { v: '2.14.2', date: '04.12.', items: ['🧪 Schmiede fragt ab +3 nach, bevor du ohne Trank uppst'] },
   { v: '2.14.1', date: '04.12.', items: ['👆 Knöpfe reagieren beim ersten Tippen', '✊ Schnick-Schnack-Schnuck jetzt unter 💬 → Aktionen'] },

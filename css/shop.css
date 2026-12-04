@@ -763,3 +763,11 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tav .pl-t.pl-q,.tav .tva-ladder .secret{background:#2A2420;color:#FFD34E;border:1px dashed #FFD34E}
 /* v2.14.2 Nachfrage: ohne Trank uppen? */
 .tav .tv-ask{display:flex;flex-direction:column;gap:8px}.tav .tv-ask h3{margin:0}.tav .tv-ask b{color:#FFB4A8}
+/* v2.16 Kiste: Bonus, Waffen-Kiste · Schmiede: Doppelte einschmelzen, Wracks */
+.tav .box-reveal.bonus .br-bonus{font-size:64px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));animation:brPop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes brPop{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.tav .shop-action.wbox{background:linear-gradient(180deg,#7A4BD0,#4B2A8A);color:#fff;border-color:#2A1650}
+.tav .dupeup small{opacity:.75;font-weight:600}
+.tav .tv-wrecks{margin-top:10px;border-top:1px dashed #ffffff33;padding-top:8px;display:flex;flex-direction:column;gap:6px}.tav .tv-wrecks h4{margin:0;font-size:13px}
+.tav .tv-wreck{display:flex;align-items:center;gap:8px}.tav .tv-wreck .tvw-t{flex:1;display:flex;flex-direction:column;min-width:0}.tav .tv-wreck small{opacity:.7;font-size:11px}
+.tav .tv-cell.wreck{filter:grayscale(1) brightness(.7)}

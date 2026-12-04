@@ -5646,3 +5646,21 @@ html[data-fx="aus"] .w6z { display: none !important; }
 .w7scan .sl { opacity: .9; }
 .wrbw { opacity: .82; } .wshine, .wshine * { fill: url(#rbw-shine) !important; stroke: url(#rbw-shine) !important; } .wshine [fill="none"] { fill: none !important; } .wshine { pointer-events: none; }
 .w10z .z { animation-duration: 1.6s; } /* v2.14.3: +10 öfter Blitze */
+/* v2.15 Sprite-Auren: Bildstreifen wird nur verschoben (kein Filter pro Bild) */
+.wsheet { animation-name: wSheet; animation-iteration-count: infinite; will-change: transform; }
+.wsheet.n8 { animation-timing-function: steps(8); } .wsheet.n12 { animation-timing-function: steps(12); }
+@keyframes wSheet { from { transform: translateX(0); } to { transform: translateX(var(--sw)); } }
+@media (prefers-reduced-motion: reduce) { .wsheet { animation: none; } }
+/* v2.14.5 (Alp): +9 Höllenfeuer / +10 Kosmos heben sich am Tisch ab */
+.prow.hero9 .pid, .prow.hero10 .pid { position: relative; }
+.prow.hero9 .pid::before, .prow.hero10 .pid::before { content: ''; position: absolute; inset: -4px; border-radius: 999px 14px 14px 999px; z-index: -1; pointer-events: none; }
+.prow.hero9 .pid::before { background: linear-gradient(0deg, #1A0000, #FF2A00 35%, #FFB020 70%, #FFF3A0); box-shadow: 0 0 10px #FF4A1C, 0 -6px 14px rgba(255,120,0,.7); animation: heroFire .5s ease-in-out infinite alternate; }
+@keyframes heroFire { from { opacity: .75; transform: scaleY(1); } to { opacity: 1; transform: scaleY(1.06) translateY(-1px); } }
+.prow.hero10 .pid::before { background: linear-gradient(90deg, #FF3CAC, #784BFF, #2BD2FF, #FF3CAC); box-shadow: 0 0 12px #9B4DFF, 0 0 24px rgba(43,210,255,.45); animation: heroCosmos 3s linear infinite; }
+@keyframes heroCosmos { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+.prow.hero10 .ribbon-s { background-image: linear-gradient(90deg, #FF3CAC, #784BFF, #2BD2FF, #FF3CAC) !important; background-size: 300% 100% !important; animation: heroName 4s linear infinite; color: #fff; text-shadow: 0 1px 2px #0A0220; }
+@keyframes heroName { from { background-position: 0% 0; } to { background-position: 300% 0; } }
+.meplate.hero9 .mefig::before, .meplate.hero10 .mefig::before { content: ''; position: absolute; left: 50%; bottom: 0; width: 88px; height: 26px; margin-left: -44px; border-radius: 50%; pointer-events: none; z-index: -1; }
+.meplate.hero9 .mefig::before { background: radial-gradient(ellipse, #FFB020, #FF2A00 50%, transparent 72%); animation: heroFire .5s ease-in-out infinite alternate; }
+.meplate.hero10 .mefig::before { background: radial-gradient(ellipse, #fff, #9B4DFF 40%, #2BD2FF 60%, transparent 74%); animation: heroCosmos 3s linear infinite; }
+html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mefig, .meplate.hero10 .mefig)::before { animation: none; }

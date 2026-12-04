@@ -23,6 +23,8 @@ Nächster Schritt / wer: …
 - v2.13 (Branch `claude/v2.13-shows`): `quartetShow(…, fig)` mit `HERO` je Tier in `js/quartets.js`; Siegerehrung `podWeapon/podTarget` + `podBeamFx()` in `js/game.js`. Demo: `?demo=won&pop=1&q4=1&qa=kuh&allav=1`, `?demo=ended&allav=1&podium=1&podw=u4:donnerhammer:6`.
 - v2.14 (`claude/v2.14-geheime`): `ENH.shown`=6/`ENH.max`=10, `hiddenFx()` + `flameFilter()` in `js/outfits.js`, `secretHit()` in `js/theater.js`; Stufen +7…+10 bewusst nirgends erklären (Alp).
 - v2.14.1: `root.onpointerup` löst jetzt immer aus (Klick danach wird über `tapState.fired` verworfen). K.O.-Liegen (`.prow.ko`/`.meplate.ko`) in Chromium geprüft ok – Alp meldet, es liegt nicht: Gerät/Stufe klären.
+- v2.15: Sprite-Cache `auraSprite()`/`freezeAt()` in `js/outfits.js` (Filter-Aura → Bildstreifen als SVG-Data-URL, `.wsheet` steps(N)); `setSprites(false)` = alte Live-Filter. `heroCls()` in `js/game.js` (+9/+10 Rahmen).
+- v2.16 (`claude/v2.16-kiste`): `shop_open_box(p_kind)` (kuh/waffe), `shop_wrecks` + `shop_repair`, `shop_upgrade_dupe` (bis +3), Konstanten `WAFFE_BOX_PRICE/BOX_BONUS/DUPE_MAX/REPAIR` in `js/outfits.js` (Test prüft gegen SQL). SQL nach Merge ausführen.
 - Offen (Alp-Wünsche): legendäre Waffen-Designs (erst zeigen), Ruhmeshalle A, Tisch-Profile A, Geschenk-Knopf, neue Items (Skateboard, Fahrzeuge von vorn), Shop-Vorschau der Angriffe.
 
 ## 04.12.2026 00:20 – Claude → Alp/Codex: v2.8–v2.9.2 (Tutorial, Waffen-Leuchten, Outfits)

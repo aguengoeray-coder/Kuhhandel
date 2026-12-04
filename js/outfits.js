@@ -19,6 +19,10 @@ export const RARITIES = {
   mythisch: { name: 'Mythisch', color: '#FF4FD8', glow: 'rgba(255,79,216,.85)', chance: 0, refund: 60 },
 };
 export const BOX_PRICE = 40;
+export const WAFFE_BOX_PRICE = 80; // v2.16 Waffen-Kiste (nur Waffen, ab Episch) – gleich wie supabase/v2.16-kiste-neu.sql
+export const DUPE_MAX = 3; // v2.16 doppelte Waffe einschmelzen: sicher +1 bis höchstens hierhin (= shop_upgrade_dupe)
+export const REPAIR = { gewoehnlich: 20, selten: 40, episch: 80, legendaer: 150, mythisch: 300 }; // v2.16 Wrack reparieren (= shop_repair)
+export const BOX_BONUS = { trank1: 20, trank2: 10, dub: 10, legWaffe: 1 }; // v2.16 Kuh-Kiste: Chancen in % (Rest = Gegenstand)
 export const PITY_LEGEND = 25; // spätestens jede 25. Kiste legendär
 export const PITY_EPIC = 8; // spätestens jede 8. mindestens episch
 
@@ -45,7 +49,7 @@ const DING_ART = {
   koenigszepter: `<g ${S}><path d="M90 136L110 64" stroke="#E0B23C" stroke-width="6" fill="none"/><circle cx="112" cy="58" r="9" fill="#C8243A"/><path d="M104 52l4-8 4 6 4-6 4 8z" fill="#F5C542"/><circle cx="96" cy="114" r="4" fill="#3B82F6"/></g>`,
   drachenaxt: `<g ${S}><path d="M88 136L108 66" stroke="#3A2A3A" stroke-width="6" fill="none"/><path d="M104 74q24-18 22 12q-8-8-20-2z" fill="#9AA3AA"/><path d="M104 74q-16-16-20 6q6-4 16-2z" fill="#9AA3AA"/><path d="M106 62l6-10 2 10z" fill="#3FA34D"/><path class="flick" d="M120 70q8-4 6-12" fill="none" stroke="#FF6A1C" stroke-width="3"/></g>`,
   sternenbogen: `<g ${S}><path d="M100 140q34-40 4-96" fill="none" stroke="#5B4A7A" stroke-width="5"/><path d="M100 140L104 44" stroke="#FFE98A" stroke-width="1.5"/><path class="spark" d="M112 66l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM116 118l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#FFE98A"/></g>`,
-  sense: `<g ${S}><path d="M90 140L112 48" stroke="#5B3A2E" stroke-width="5" fill="none"/><path d="M112 50q-30-10-46 14q20-8 44-6z" fill="#E9EEF2"/><path d="M110 52q-24-6-38 8" fill="none" stroke="#F5C542" stroke-width="2"/></g>`,
+  sense: `<g ${S}><path d="M90 140L112 48" stroke="#5B3A2E" stroke-width="5" fill="none"/><g transform="translate(112 50) scale(-.78 .78) translate(-112 -50)"><path d="M112 50q-30-10-46 14q20-8 44-6z" fill="#E9EEF2"/><path d="M110 52q-24-6-38 8" fill="none" stroke="#F5C542" stroke-width="2"/></g></g>`, // v2.14.4 (Alp): Stiel nach außen, nur die Klinge zeigt nach rechts – nichts hängt mehr übers Gesicht
   // Mythisch (bunt): Regenbogen-Glanz
   karotte: ['🥕', '🐰', '🥕'], auktionshammer: ['🔨', '💰', '🔨'], kuhglocke: ['🔔', '🎵', '🐄'], lasso: ['🤠', '💨', '🤠'], goldhammer: ['🔨', '🪙', '✨'],
   geldkoffer: ['💰', '💸', '💵'], gurkensaebel: ['🥒', '⚔️', '🥒'], kristallglocke: ['🔔', '💎', '✨'], holzschwert: ['🪵', '⚔️', '💨'], eisenschwert: ['⚔️', '✨', '⚔️'],
@@ -387,7 +391,7 @@ export function fxFront(fx, set) {
 }
 export function partArt(id) { return PARTS[id] || null; }
 // v2.9.4 (Alp): Gegenstände dürfen nicht über den Kopf ragen – Sense gespiegelt (Klinge nach rechts), Hammer/Axt etwas nach rechts
-const DING_FIX = { sense: 'translate(178 0) scale(-1 1)', donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
+const DING_FIX = { donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
 // v2.9.6 (Alp): mythische Gegenstände tragen einen Regenbogen-Farbverlauf – man sieht sofort, dass sie mythisch sind
 // v2.12.1 (Alp: Variante A): ein Band aus drei Farben (Pink → Lila → Cyan) wandert ruhig durch die Waffe – edler als der bunte Regenbogen
 // v2.14 (Alp): Mythisch – edler Farbverlauf, der langsam durch Blau → Rot → Lila wandert (jede Farbe geht weich in die nächste über)
@@ -502,7 +506,33 @@ const wglow = (id, col, r, b) => `<filter id="${id}" x="-60%" y="-60%" width="22
 // Darunter immer ein filterfreier Leuchtrand (sichtbar auch auf dem iPhone). „✨ Effekte aus“ blendet alles Bewegte aus.
 const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7BFF', 6: '#0B0B14', 7: '#B6FFC8', 8: '#2BD2FF', 9: '#FFB020', 10: 'url(#kosmos-rb)' }; // v2.12.1: +6 innen schwarz (Schwarz – Gelb – Schwarz + weiße Funken)
 const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.8, 10, 1.1], 3: [3.6, 15, .8], 4: [3.9, 15.5, .9], 5: [4.2, 17, .85], 6: [2.8, 12, .8], 7: [4.8, 16, .5], 8: [4.6, 18, .5], 9: [4.8, 19, .45], 10: [5.2, 20, .9] }; // v2.12.1: +6 schmaleres Gelb, breiterer schwarzer Blitzrand // Radius, Zerreißen, Takt (s)
-export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[108,40],'ding:kristallglocke':[91,91],'ding:fliegenklatsche':[107,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[101,45],'ding:lasersaebel':[104,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[111,52],'ding:sternenbogen':[111,44],'ding:sense':[89,47],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[109,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[107,45],'ding:katana':[107,58],'ding:flammenschwert':[104,50]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
+export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[108,40],'ding:kristallglocke':[91,91],'ding:fliegenklatsche':[107,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[101,45],'ding:lasersaebel':[104,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[111,52],'ding:sternenbogen':[111,44],'ding:sense':[112,48],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[109,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[107,45],'ding:katana':[107,58],'ding:flammenschwert':[104,50]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
+// ---------- v2.15 Sprite-Cache für Waffen-Auren ----------
+// Die animierten SVG-Filter (Rauschen, Verzerren) sind teuer: jedes Bild wird neu berechnet. Hier wird jede Aura einmal
+// als Bildstreifen mit N festen Zuständen gezeichnet (gleiche Filter, gleiche Werte) und dann nur noch verschoben – sieht gleich aus, kostet fast nichts.
+export let SPRITES = true; export function setSprites(on) { SPRITES = !!on; }
+const SPR = new Map(); const SX = 22, SY = -24, SW = 150, SH = 230; // Bereich um die Waffe (Waffen-Koordinaten)
+const num = (v) => String(v).trim().split(/[\s,]+/).map(Number);
+function freezeAt(str, frac, k) { // <animate> in Filtern auf einen festen Zeitpunkt setzen
+  return str.replace(/<(feTurbulence|feOffset)([^>]*)>(<animate [^>]*\/>)<\/\1>/g, (m, tag, attrs, an) => {
+    const g = (n) => (new RegExp(n + '="([^"]*)"').exec(an) || [])[1]; const name = g('attributeName'); const vals = (g('values') || '').split(';');
+    let v; if (g('calcMode') === 'discrete') v = vals[k % vals.length];
+    else { const f = frac * (vals.length - 1); const i = Math.min(vals.length - 2, Math.floor(f)); const t = f - i; const a = num(vals[i]), b = num(vals[i + 1]); v = a.map((x, q) => +(x + (b[q] - x) * t).toFixed(4)).join(' '); }
+    const re = new RegExp(`\\s${name}="[^"]*"`); const at = re.test(attrs) ? attrs.replace(re, ` ${name}="${v}"`) : `${attrs} ${name}="${v}"`;
+    return `<${tag}${at}/>`;
+  });
+}
+function auraSprite(key, defs, live, n, cyc) {
+  let url = SPR.get(key);
+  if (!url) {
+    const frames = Array.from({ length: n }, (_, k) => { const sfx = '_' + k; const d = freezeAt(defs, k / n, k).replace(/id="([^"]+)"/g, `id="$1${sfx}"`); const body = live.replace(/url\(#([^)]+)\)/g, (m, id) => (defs.includes(`id="${id}"`) ? `url(#${id}${sfx})` : m));
+      return `<defs>${d}</defs><g transform="translate(${k * SW - SX} ${-SY})">${body}</g>`; }).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SW * n * 2}" height="${SH * 2}" viewBox="0 0 ${SW * n} ${SH}"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${frames}</svg>`;
+    url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); SPR.set(key, url);
+  }
+  return `<g class="wfa"><svg class="wspr" x="${SX}" y="${SY}" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" overflow="hidden"><image class="wsheet n${n}" href="${url}" width="${SW * n}" height="${SH}" preserveAspectRatio="none" style="--sw:-${SW * n}px;animation-duration:${(+cyc).toFixed(2)}s"/></svg></g>`;
+}
+
 export function weaponAura(level, art, id = null) {
   const L = Number(level) || 0; const A = AURA[L]; const G = GLOW[L]; const Q = AURA2[L]; if (!A || !G) return { defs: '', back: '', front: '' };
   const S1 = '1;4;8;2;6;3;9;5', S2 = '7;2;5;9;1;6;3;8';
@@ -516,14 +546,16 @@ export function weaponAura(level, art, id = null) {
     .replace('x="-35%" y="-20%" width="170%" height="140%"', 'x="-60%" y="-30%" width="220%" height="160%"'); // Außenschicht braucht mehr Platz
   const W = [0, 1, 1.3, 1.6, 1.8, 2, 2.3, 2.2, 2.4, 2.4, 2.8][L] * (.55 + .45 * k);
   const rim = `<g class="wgl" style="--gc:${G}">${(L === 6 ? [[2.2, .95]] : L === 10 ? [[3.4, 1]] : L >= 7 ? [[2.6, .9]] : [[9, .14], [6, .28], [3.2, .55]]).map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
-  const aura = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 || L === 8 || L === 9 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}${L === 5 ? `<g filter="url(#wc5${sfx})">${art}</g>` : ''}</g>`;
+  const auraLive = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 || L === 8 || L === 9 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}${L === 5 ? `<g filter="url(#wc5${sfx})">${art}</g>` : ''}</g>`;
+  // v2.15 (Alp: „flüssig ohne Abstriche“): die Filter-Aura wird einmal in Einzelbilder vorgerechnet und nur noch abgespielt
+  const aura = SPRITES && typeof document !== 'undefined' ? auraSprite(`${L}|${rar}|${id || ''}`, defs + outer, auraLive, L === 5 ? 12 : 8, L === 5 ? 1.1 : q2) : auraLive;
   const [tx, ty] = (id && WTOP[id]) || [100, 44];
   const flames = ''; // v2.11 (Alp): keine drei Flammen oben mehr – stattdessen brennt die Aura selbst (s. AURA[5].f) mit aufsteigender blauer Glut
   const ground = ''; // v2.9.4 (Alp): kein runder Bodenschein mehr unter der Waffe
   const sparks = L === 5 || L === 9 ? `<g class="wsp${L === 5 ? ' blue' : ' hell'}">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${L === 5 ? (k % 3 ? '#BFE3FF' : '#2E7BFF') : (k % 3 ? '#FFB020' : '#FF4A1C')}"/>`).join('')}</g>` : '';
   // v2.14 geheime Stufen: Extras ohne Filter (laufen flüssig) – Scan-Laser, kreisendes Plasma, Sterne und Komet
   const hid = L >= 6 ? hiddenFx(L, art, sfx, id) : { defs: '', back: '' };
-  return { defs: defs + outer + hid.defs, back: (L >= 6 ? `${ground}${aura}${rim}${sparks}` : `${ground}${rim}${aura}${sparks}`) + hid.back, front: flames };
+  return { defs: (aura === auraLive ? defs + outer : '') + hid.defs, back: (L >= 6 ? `${ground}${aura}${rim}${sparks}` : `${ground}${rim}${aura}${sparks}`) + hid.back, front: flames };
 }
 const STAR4 = (x, y, r) => `M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}z`;
 // v2.14.3 (Alp): Blitze direkt an der Waffe – Punkte entlang Griff → Spitze, knapp neben der Silhouette
