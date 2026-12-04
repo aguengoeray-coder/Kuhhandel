@@ -5807,3 +5807,5 @@ html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mef
 /* v2.18.4 (Alp): Mythisch – die Waffe selbst bleibt im Regenbogen, die Plus-Effekte +1 … +9 behalten ihre gewohnten Farben.
    Nur Mythisch +10 (das Seltenste im Spiel) blinkt komplett in Regenbogenfarben. */
 .sa-ding.myth:has(.plus-glow:is(.pl-1, .pl-2, .pl-3, .pl-4, .pl-5, .pl-6, .pl-7, .pl-8, .pl-9)) { animation: none; filter: none; }
+.clockpause { position: absolute; left: 50%; top: 6px; translate: -50% 0; z-index: 40; pointer-events: none; padding: 3px 12px; border-radius: 999px; background: rgba(10,14,30,.82); color: #fff; font: 800 12px/1.4 var(--font-head); border: 1.5px solid rgba(255,255,255,.35); animation: cpIn .25s ease-out both; }
+@keyframes cpIn { from { opacity: 0; translate: -50% -8px; } }

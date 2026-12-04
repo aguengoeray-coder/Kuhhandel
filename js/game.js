@@ -844,6 +844,8 @@ export function renderGame(root, ctx) {
     const sc = sceneScript({ ...s, order: v.players.map((p) => p.id), moth: MOTH });
     if (!sc) return null;
     sc.actors.forEach((a) => outMark(a.pid, s.at, s.at + sc.ms));
+    { const pk = `${s.at}|${s.from}|${s.kind}`; local.pauseSeen = local.pauseSeen || {}; // v2.18.4: Kuhhandel-Uhr (läuft auf jedem Gerät) hält mit an
+      if (!local.pauseSeen[pk]) { local.pauseSeen[pk] = 1; if (state.phase === 'trade' && local.ttAt && Date.now() - s.at < 2000) local.ttAt += Math.min(6000, sc.ms); } }
     (sc.ouch || []).forEach(([pid, a, b2]) => ouchMark(pid, s.at + a, s.at + b2));
     if (sc.ko) koMark(sc.ko[0], s.at + sc.ko[1], s.at + sc.ko[2]);
     return { html: sceneHtml(s, sc, figOf, meId), ms: sc.ms };
@@ -2906,7 +2908,11 @@ export function renderGame(root, ctx) {
   const keptScroll = KEEP_SCROLL.map((sel) => { const el = root.querySelector(sel); return el ? el.scrollTop : 0; });
   // v0.77 (Alp): das 💬-Fenster bleibt beim Neuzeichnen dasselbe Element (sonst bricht Wischen/Scrollen auf dem Handy ab) –
   // nur geänderte Abschnitte darin werden ausgetauscht
+  // v2.18.4: während ein Angriff läuft, stehen die Uhren – kleines Schild oben in der Mitte
+  const pausedLeft = state.pausedUntil ? state.pausedUntil - ctx.now() : 0;
+  if (pausedLeft > 0) { if (!wake || wake > state.pausedUntil + 30) wake = state.pausedUntil + 30; }
   const stageHtml = `<div class="stage-wrap"><div class="stage p${v.players.length}" id="stage">
+    ${pausedLeft > 0 ? '<div class="clockpause" role="status">⏸ Uhr steht kurz</div>' : ''}
     ${left}
     ${table}
     ${(() => { // v0.56: dein Platz unten rechts – deine Figur (Shop-Avatar ganz, sonst dein Bild), 💬 als Sprechblase über dem Kopf

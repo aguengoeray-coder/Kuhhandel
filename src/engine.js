@@ -911,6 +911,28 @@ export function waitExtraMs(state, already = 0) { const full = auctionStartMs(st
 
 // Kuhhandel-Zeit (Einstellung): der Herausgeforderte darf einmal pro Kuhhandel verlängern (+ volle Kuhhandel-Zeit).
 // Kein Logeintrag – die Uhr läuft auf den Geräten ab dem Start des Kuhhandels.
+// v2.18.4 (Alp: „Animationen dürfen das Spiel nicht behindern – die Spieluhr wird angehalten“): ein Angriff hält alle laufenden Uhren
+// um seine Dauer an. Nicht stapelbar (nie mehr als PAUSE_MAX_MS am Stück), derselbe Spieler höchstens alle PAUSE_EVERY_MS.
+export const PAUSE_MAX_MS = 6000, PAUSE_EVERY_MS = 15000;
+export function pauseClocks(prev, playerId, ms, now) {
+  if (now == null || !prev || prev.phase === 'ended') return prev;
+  const add = Math.max(0, Math.min(PAUSE_MAX_MS, Math.round(Number(ms) || 0)));
+  if (!add) return prev;
+  const last = (prev.pauseBy && prev.pauseBy[playerId]) || 0;
+  if (last && now - last < PAUSE_EVERY_MS) return prev;
+  const shift = Math.max(0, now + add - Math.max(now, prev.pausedUntil || 0));
+  if (!shift) return prev;
+  const state = clone(prev);
+  const bump = (o, keys) => { if (o) for (const k of keys) if (typeof o[k] === 'number' && o[k] > now) o[k] += shift; };
+  bump(state.auction, ['opensAt', 'endsAt', 'holdUntil']);
+  bump(state.divide, ['endsAt']);
+  bump(state.special, ['startsAt']);
+  bump(state.start, ['until']);
+  state.pausedUntil = now + add;
+  state.pauseBy = { ...(state.pauseBy || {}), [playerId]: now };
+  return state;
+}
+
 export function tradeWait(prev, playerId) {
   const state = clone(prev);
   if (state.phase !== 'trade' || !state.trade) fail('Gerade läuft kein Kuhhandel.');

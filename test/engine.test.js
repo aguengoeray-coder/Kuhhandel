@@ -1308,3 +1308,14 @@ test('v2.2.2 Börsen-Chaos: Herausforderer zeigt einen Schein offen, nur dort er
   const vb = viewFor(g, 'b');
   assert.equal(vb.trade.offer, 2); assert.equal(vb.trade.shown, v50);
 });
+
+test('v2.18.4: Angriff hält die Spieluhren an (nicht stapelbar, je Spieler höchstens alle 15 s)', async () => {
+  const E = await import('../src/engine.js');
+  const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  let st = E.createGame({ players: P, seed: 3 }); st.phase = 'auction'; st.auction = { animal: 'kuh', auctioneer: 'a', high: null, caps: {}, passed: [], opensAt: 900, endsAt: 11000 };
+  const p1 = E.pauseClocks(st, 'b', 4000, 1000);
+  assert.equal(p1.auction.endsAt, 15000); assert.equal(p1.auction.opensAt, 900, 'schon vorbei → bleibt');
+  assert.equal(E.pauseClocks(p1, 'b', 4000, 2000), p1, 'derselbe Spieler sofort nochmal: nichts');
+  const p2 = E.pauseClocks(p1, 'c', 4000, 2000); assert.equal(p2.auction.endsAt, 16000, 'nur bis jetzt+4 s, nicht gestapelt');
+  assert.equal(E.pauseClocks(st, 'b', 60000, 1000).auction.endsAt, 11000 + E.PAUSE_MAX_MS, 'höchstens 6 s');
+});

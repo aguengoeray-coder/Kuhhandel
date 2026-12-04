@@ -1,7 +1,7 @@
 // Kuhhandel – Startseite, Lobby und Warteraum
 import { snapScroll, restoreScroll } from './keepscroll.js';
 import { SUPABASE_URL, SUPABASE_KEY, PUSH_PUBLIC_KEY } from './config.js';
-import { isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX } from '../src/engine.js';
+import { pauseClocks, isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX } from '../src/engine.js';
 import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showBusy } from './game.js';
 import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
@@ -10,6 +10,7 @@ import { audio, playSound, setVolume } from './sounds.js';
 import { art } from './animals.js';
 import { MODES, modeArt } from './modes.js';
 import { haptic } from './haptics.js';
+import { sceneScript } from './theater.js';
 import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES } from './shop.js';
 import { WHATS_NEW } from './whatsnew.js';
 import { tutorialBody, TUT_STEPS } from './tutorial.js'; // v2.8 Tutorial (Börsen-Berta)
@@ -1725,6 +1726,13 @@ function sendScene(kind, to, partner = null) {
   const s = { kind, from: seat, to: to || null, partner: partner || null, seed: Math.floor(Math.random() * 1000), ...extra };
   showScene(s);
   if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'scene', payload: s });
+  pauseForScene(s, seat);
+}
+// v2.18.4 (Alp): während einer Angriffs-Animation stehen alle Spieluhren still – niemand hat einen Vor- oder Nachteil
+function pauseForScene(s, seat) {
+  if ((DEMO && !ui.game?.local) || !ui.game?.state || ui.game.state.phase === 'ended') return;
+  let ms = 3500; try { ms = sceneScript({ ...s, order: ui.game.state.players.map((p) => p.id) })?.ms || ms; } catch { /* Standard */ }
+  act((st) => { const nx = pauseClocks(st, seat, ms, now()); return nx === st ? null : nx; }, { silent: true });
 }
 // v0.67: Szenen-Emotes muss man im Shop kaufen (Admins können alle)
 function canScene(kind) { return !!ui.isAdmin || shopMe.owned.has(SCENE_ITEM[kind]); }
@@ -1738,6 +1746,7 @@ function sendPunch(to) {
   if (!seat || seat === to) return;
   showPunch(seat, to);
   if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'punch', payload: { from: seat, to } });
+  pauseForScene({ kind: 'punch', from: seat, to }, seat);
 }
 
 // ---------- Erste-Runde-Hilfe ----------
@@ -2859,6 +2868,7 @@ function demo(kind) {
   if (params.get('allav')) [['u1', 'alp-quasselt'], ['u2', 'nico-schreit'], ['u3', 'bennet-verletzt'], ['u4', 'kuh-kaiser']].forEach(([id, av]) => shopAvatars.set(id, av));
   const demoProfiles = { u1: ['Alp', 'pferd', '#1D5FC2'], u2: ['Nico', 'schwein', '#B8285F'], u3: ['Bennet', 'esel', '#0B7A68'], u4: ['Mo', 'hahn', '#B58A00'] };
   Object.entries(demoProfiles).forEach(([id, [name, animal, color]]) => profiles.set(id, { id, name, animal, color }));
+  if (params.get('admin')) ui.isAdmin = true; // v2.18.4: auch im Testspiel (Screenshots/Tests)
   if (kind === 'testspiel' || kind === 'testspiel3') { me = { id: 'u1', name: 'Alp' }; return startLocalGame(kind === 'testspiel3' ? 3 : 4, params.get('teams') && kind === 'testspiel' ? { teams: true } : null); } // v0.85: &teams=1
   if (kind === 'testspiel2') { me = { id: 'u1', name: 'Alp' }; return startLocalGame(2, { duo: true }); } // v0.77 Zu zweit
   me = { id: 'u1', name: 'Alp' };

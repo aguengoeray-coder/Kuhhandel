@@ -1,7 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
-  { v: '2.18.4', date: '04.12.', items: ['🏆 Siegerehrung: der Sieger holt aus – Gegner frieren ein, brennen oder werden vom Kosmos verschluckt', '🗡️ Laser-Säbel mit gerader Laserklinge'] },
+  { v: '2.18.4', date: '04.12.', items: ['🏆 Siegerehrung: der Sieger holt aus – Gegner frieren ein, brennen oder werden vom Kosmos verschluckt', '🗡️ Laser-Säbel mit gerader Laserklinge', '⏸ Während Angriffen steht die Spieluhr – fair für alle'] },
   { v: '2.18.3', date: '04.12.', items: ['👑 Platz 1 der Ruhmeshalle trägt jetzt eine echte Königskrone', '🎁 Verschenken fragt vorher nach', '⚒️ Waffe antippen → direkt Uppen'] },
   { v: '2.18.2', date: '04.12.', items: ['⚔️ Waffen-Angriffe funktionieren wieder', '🐄 Viele Tiere bei Mitspielern: ordentlich in zwei Reihen'] },
   { v: '2.18.1', date: '04.12.', items: ['⚔️ Jede Waffen-Stufe leuchtet jetzt sichtbar größer als die davor'] },
