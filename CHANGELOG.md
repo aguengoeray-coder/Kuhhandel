@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.12.1 – Feinschliff: +6 Schwarz-Gelb-Schwarz, Regenbogen A, echte Kuh-Arme, Ratte zwinkert selbst (Alp 04.12.)
+
+- [x] +6-Waffe: innen schwarzer Rand, schmaleres Gelb, außen breiter schwarzer Blitzrand, dazu weiße Funken – weniger Gelb, klarer +6.
+- [x] Mythisch: statt buntem Regenbogen wandert ein edles Farbband (Pink → Lila → Cyan) durch die Waffe (Alps Variante A).
+- [x] Kuh reißt beim Aufdecken ihre eigenen gezeichneten Arme hoch (kein Emoji mehr), Pferd-Glitzer gezeichnet.
+- [x] Ratte zwinkert mit ihrem eigenen Auge aus der Karte (Lid + Funkeln), Sprechblase links.
+- [x] Waffen-Angriffe alle 5 Sekunden.
+
 ## v2.12.0 – Zielen mit der Waffe, Tier-Gags beim Aufdecken, besseres 💬-Fenster (Alp 04.12.)
 
 - [x] Waffen-Schaden +: Die Figur hält ihre echte Waffe in der Hand und zielt auf den Gegner, ruft einen Spruch („Feuer frei!“, „Sag Tschüss!“ …), dann kommt der Strahl aus der Waffenspitze und hält 2–3 s.

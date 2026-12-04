@@ -197,7 +197,7 @@ function blindCard() {
 const GAG_TXT = { hahn: 'KIKERIKI!', gans: 'SCHNATTER!', katze: 'FAUCH!', hund: 'WUFF! WUFF!', schaf: 'MÄÄÄH!', ziege: 'MECKER!', schwein: 'OINK! OINK!', kuh: 'JUHUUU!', pferd: 'BLING!' };
 function revealGag(id) {
   const t = GAG_TXT[id]; if (!t) return ''; // Esel hat schon seinen Bonus-Auftritt
-  const extra = id === 'kuh' ? '<i class="gh l">🙌</i><i class="gh r">🙌</i>' : id === 'katze' ? '<i class="gclaw"></i>' : id === 'pferd' ? '<i class="gteeth"></i><i class="gsp a">✨</i><i class="gsp b">✨</i>' : id === 'schaf' ? '<i class="gpuff a"></i><i class="gpuff b"></i><i class="gpuff c"></i>' : '';
+  const extra = id === 'kuh' ? '<i class="gh l"><svg viewBox="0 0 30 64"><path d="M9 62 7 22c0-6 4-10 8-10s8 4 8 10l-2 40z" fill="#fff" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/><path d="M10 34c3-2 7-1 8 3-2 4-7 4-9 1z" fill="#2B2B2B"/><path d="M6 14c0-8 4-12 9-12s9 4 9 12c-2 3-16 3-18 0z" fill="#4A4248" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/><path d="M15 4v8" stroke="#2B2B2B" stroke-width="2.4"/></svg></i><i class="gh r"><svg viewBox="0 0 30 64"><path d="M9 62 7 22c0-6 4-10 8-10s8 4 8 10l-2 40z" fill="#fff" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/><path d="M10 34c3-2 7-1 8 3-2 4-7 4-9 1z" fill="#2B2B2B"/><path d="M6 14c0-8 4-12 9-12s9 4 9 12c-2 3-16 3-18 0z" fill="#4A4248" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/><path d="M15 4v8" stroke="#2B2B2B" stroke-width="2.4"/></svg></i>' : id === 'katze' ? '<i class="gclaw"></i>' : id === 'pferd' ? '<i class="gteeth"></i><i class="gsp a"></i><i class="gsp b"></i>' : id === 'schaf' ? '<i class="gpuff a"></i><i class="gpuff b"></i><i class="gpuff c"></i>' : '';
   return `<span class="gag" aria-hidden="true">${extra}<b class="gtx">${t}</b></span>`;
 }
 function playCard(id, kind = 'animal') {
@@ -1201,7 +1201,7 @@ export function renderGame(root, ctx) {
     aucBanner = 'Rattenrunde';
     aucCenter = `<div class="auc aucmain"><div class="aucrow">
       <div class="aside l"><div class="ratnow ${turnId === meId ? 'me' : ''}">${turnId === meId ? 'Du bist dran' : `${esc(nameOf(turnId))} ist dran`}</div></div>
-      <div class="bigcard compact ${entered ? 'deal' : ''}">${playCard(RAT, 'rat')}</div>
+      <div class="bigcard compact ${entered ? 'deal' : ''}${local.ratWinkAt && Date.now() < local.ratWinkAt + 1400 ? ' wink' : ''}" style="--wk:${local.ratWinkAt ? local.ratWinkAt - Date.now() : 0}ms">${playCard(RAT, 'rat')}</div>
       <div class="aside r"><div class="potbox">${pot}<small>Gelegt: <b>${karten(potCount)}</b></small></div>${turnId === meId ? `<button type="button" class="tbtn counter sidebtn" data-a="ratTake"><small>RATTE NEHMEN</small><span class="amt in">+${karten(potCount)}</span></button>` : ''}</div>
     </div></div>`;
     if (turnId === meId) {
@@ -2519,8 +2519,9 @@ export function renderGame(root, ctx) {
     const ids = v.players.map((p) => p.id); const first = ids.find((id) => id !== meId) || ids[0]; const last = [...ids].reverse().find((id) => id !== meId) || ids[ids.length - 1];
     const route = ['@card', `@cash:${first}`, `@cash:${meId}`, `@cash:${last}`, '@card'];
     const START = 700, t = 1700;
+    local.ratWinkAt = Date.now() + START + t; wakeLocal(Date.now() + 40); // Karte neu zeichnen, damit sie zwinkern kann
     keepFx(`<div class="ratrun dash" data-route="${route.map(esc).join(';')}" data-offs="0,.27,.5,.73,1" data-dur="${t}" data-delay="${START}">${beast(RAT, 'rat')}</div>`, START + t + 60);
-    keepFx(`<div class="ratwink" data-route="@card" data-dur="1" data-delay="0" style="--wd:${START + t}ms"><b>😉</b><span>Psst… viel Glück!</span></div>`, START + t + 1500);
+    keepFx(`<div class="ratwink" data-route="@card" data-dur="1" data-delay="0" style="--wd:${START + t}ms"><span>Psst… viel Glück!</span></div>`, START + t + 1500);
     [0, 1, 2].forEach((k) => later.push(['tick', START + 420 * (k + 1)]));
   }
   // Quartett komplett: die 4 Tiere tanzen eine Polonaise über den Tisch und zurück

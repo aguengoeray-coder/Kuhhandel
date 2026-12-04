@@ -20,7 +20,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.12.0';
+export const APP_VERSION = '2.12.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -85,7 +85,7 @@ const scenes = [];
 let lastSceneAt = 0;
 const SCENE_COOLDOWN = 9000;
 const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte', 'waffe', 'waffe2'];
-const WAFFE_COOLDOWN = 20000; let lastWaffeAt = 0; // v2.12 (Alp): Waffen-Angriffe alle 20 s
+const WAFFE_COOLDOWN = 5000; let lastWaffeAt = 0; // v2.12.1 (Alp): Waffen-Angriffe alle 5 s
 const sceneFromSeen = new Map(); // Schutz gegen Dauerfeuer von einem Gerät
 let lastPunchAt = 0;
 const PUNCH_COOLDOWN = 5000; // Alp: alle 5 s darf geprügelt werden
@@ -1371,7 +1371,7 @@ async function loadShop(force = false) {
     Object.assign(shopMe, { inventory: new Set(invL.map(([id]) => id)), invCount: Object.fromEntries(invL.map(([id, n]) => [id, Number(n) || 1])), outfit: params.get('wear') ? Object.fromEntries(params.get('wear').split(',').map((x) => [x.split(':')[0], x])) : {}, boxState: { since_legend: 21, since_epic: 3 } }); // v2.4.1 Screenshot: ?wear=ding:donnerhammer
     Object.assign(shopMe, { state: 'ok', balance: params.get('dub') ? Number(params.get('dub')) : 105, active: av, owned: new Set([av, 'noergler', 'boersen-gauner', 'spruch-nico', 'spruch-gute-ideen', ...(params.get('eigen') ? ['spruch-eigener'] : [])]), freeLeft: params.get('free') === '0' ? 0 : 2, custom: params.get('eigen') || '' });
     if (params.get('freebox')) shopMe.freeBoxes = Number(params.get('freebox')); // Screenshot: 5× öffnen
-    Object.assign(shopMe, { staub: Number(params.get('staub') ?? 60), luck: Number(params.get('luck') ?? 1), plus: params.get('plus') ? { 'ding:donnerhammer': Number(params.get('plus')) } : {}, fx: {}, streak: Number(params.get('streak') ?? 3) }); // v2.3 Schmiede
+    Object.assign(shopMe, { staub: Number(params.get('staub') ?? 60), luck: Number(params.get('luck') ?? 1), plus: params.get('plus') ? { [(params.get('wear') || '').match(/ding:[a-z]+/)?.[0] || 'ding:donnerhammer']: Number(params.get('plus')) } : {}, fx: {}, streak: Number(params.get('streak') ?? 3) }); // v2.3 Schmiede
     if (params.get('eigen')) { customSayings.set(me.id, params.get('eigen')); customSayings.set('u2', 'Nico, schrei nicht!'); }
     shopAvatars.set(me.id, av);
     return;

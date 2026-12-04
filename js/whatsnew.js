@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.12.1', date: '04.12.', items: ['⚡ +6 jetzt Schwarz-Gelb-Schwarz mit weißen Funken', '💜 Mythische Waffen: edles Farbband statt Regenbogen', '🐄 Kuh jubelt mit eigenen Armen, Ratte zwinkert dir zu', '⚔️ Waffen-Angriffe alle 5 s'] },
   { v: '2.12.0', date: '04.12.', items: ['🎯 Zielen, Spruch, Feuer! Waffen-Schaden + schießt jetzt aus deiner Waffe – alle 20 s', '🐄 Jedes Tier macht beim Aufdecken seinen Move, die Ratte zwinkert dir zu', '💬 Sprüche zuerst, größere Knöpfe; Gegner-Profil überall antippbar'] },
   { v: '2.11.0', date: '04.12.', items: ['🎯 Neu im Shop: Waffen-Schaden + – Fernkampf vom Platz, Laserstrahl quer über den Tisch', '🔥 +5: die Aura brennt jetzt selbst in blauen Flammen'] },
   { v: '2.10.0', date: '04.12.', items: ['⚔️ Neu im Shop: Waffen-Schaden – greif mit deiner Waffe an, +6 schickt den Gegner 10 s K.O.'] },

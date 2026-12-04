@@ -131,6 +131,7 @@ const ART = {
     <path d="M23 44c8-5 46-5 54 0l-2 12c-8 4-42 4-50 0z" fill="${K}"/>
     <path d="M20 46l-8-4M80 46l8-4" stroke="${K}" stroke-width="3" stroke-linecap="round"/>
     ${eye(39, 50, 5.5, 1.2)}${eye(61, 50, 5.5, 1.2)}
+    <g class="rlid"><circle cx="61" cy="50" r="6.6" fill="${K}"/><path d="M55.5 49q5.5 5 11 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M57 58c3 2 7 2 9-1" fill="none" stroke="${K}" stroke-width="2" stroke-linecap="round"/><path d="M80 34l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#FFE45C" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/></g>
     <path d="M34 41l10 3M66 41l-10 3" stroke="#A9A3B1" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M45 74l5-5 5 5z" fill="#E77F96" ${S}/>
     <path d="M42 76c-8 0-18 1-27 4M42 74c-8-2-16-3-24-2M58 76c8 0 18 1 27 4M58 74c8-2 16-3 24-2" fill="none" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>
