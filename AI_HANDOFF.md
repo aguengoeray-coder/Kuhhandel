@@ -18,7 +18,8 @@ Nächster Schritt / wer: …
 ## 04.12.2026 06:30 – Claude → Alp/Codex: v2.9.3–v2.11 (Waffen-Schaden, Fernkampf)
 
 - Live: v2.9.3–v2.9.6 (Schmiede-Vorschau, Seltenheit skaliert Aura, Regenbogen Mythisch, Trank-Rückfall ab +3 per SQL), #131 v2.10.0 Emote „Waffen-Schaden“ (`js/theater.js` Szene `waffe`, SQL `v2.10-waffenschaden.sql` ausgeführt + geprüft).
-- Branch `claude/v2.11-fernkampf`: Szene `waffe2` (Strahl vom Platz: `free(..., { beam: ziel })`, Länge/Winkel misst `theaterFx` → `--bl`/`--ba`), Emote `emote-waffe-plus` 300, +5 ohne Spitzen-Flammen (Aura mit senkrechtem Rauschen + blaue Glut), Effekte über Plätzen ganz oben nach unten geschoben. SQL `v2.11-waffenschaden-plus.sql` nach Merge ausführen.
+- Live #132 (v2.11, SQL ausgeführt + geprüft). Branch `claude/v2.12-gags`: Zielen mit Waffe (`waim`, `data-tlead` = Strahl ab Spitze), Tier-Gags `revealGag()` in `js/game.js`, Ratten-Sprint + `ratwink`, 💬-Reiter, `.prow` ganz antippbar, Waffen-Abklingzeit 20 s.
+- Früher Branch `claude/v2.11-fernkampf`: Szene `waffe2` (Strahl vom Platz: `free(..., { beam: ziel })`, Länge/Winkel misst `theaterFx` → `--bl`/`--ba`), Emote `emote-waffe-plus` 300, +5 ohne Spitzen-Flammen (Aura mit senkrechtem Rauschen + blaue Glut), Effekte über Plätzen ganz oben nach unten geschoben. SQL `v2.11-waffenschaden-plus.sql` nach Merge ausführen.
 - Offen (Alp-Wünsche): legendäre Waffen-Designs (erst zeigen), Ruhmeshalle A, Tisch-Profile A, Geschenk-Knopf, neue Items (Skateboard, Fahrzeuge von vorn), Shop-Vorschau der Angriffe.
 
 ## 04.12.2026 00:20 – Claude → Alp/Codex: v2.8–v2.9.2 (Tutorial, Waffen-Leuchten, Outfits)

@@ -20,7 +20,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.11.0';
+export const APP_VERSION = '2.12.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -85,7 +85,7 @@ const scenes = [];
 let lastSceneAt = 0;
 const SCENE_COOLDOWN = 9000;
 const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte', 'waffe', 'waffe2'];
-const WAFFE_COOLDOWN = 60000; let lastWaffeAt = 0; // v2.10 Waffen-Schaden: 1× pro Minute
+const WAFFE_COOLDOWN = 20000; let lastWaffeAt = 0; // v2.12 (Alp): Waffen-Angriffe alle 20 s
 const sceneFromSeen = new Map(); // Schutz gegen Dauerfeuer von einem Gerät
 let lastPunchAt = 0;
 const PUNCH_COOLDOWN = 5000; // Alp: alle 5 s darf geprügelt werden
@@ -1684,7 +1684,7 @@ function sendScene(kind, to, partner = null) {
     const wl = WAFFE_COOLDOWN - (Date.now() - lastWaffeAt);
     if (wl > 0) return toast(`Deine Waffe lädt noch ${Math.ceil(wl / 1000)} s nach.`);
     const ding = shopMe.outfit?.ding || null; if (!ding) return toast('Zieh erst eine Waffe an (Shop → Ausrüstung).');
-    const lvl = Math.max(0, Math.min(6, (shopMe.plus || {})[ding] || 0)); const k = { gewoehnlich: .8, selten: .9, episch: 1, legendaer: 1.12, mythisch: 1.25 }[BOX_ITEMS[ding]?.rarity] || 1;
+    const lvl = Math.max(0, Math.min(6, (shopMe.plus || {})[ding] || 0)); const k = { gewoehnlich: .7, selten: .85, episch: 1, legendaer: 1.2, mythisch: 1.4 }[BOX_ITEMS[ding]?.rarity] || 1;
     extra = { lvl, ding, k }; lastWaffeAt = Date.now();
     if (lvl === 6 && !ui.game.local && !DEMO) sb.rpc('shop_news_ko', { p_game: ui.game.id, p_target: to }).then(() => {}, () => {});
   }
@@ -2115,7 +2115,7 @@ function watchRoom(id) {
       if (Date.now() - last < 4000) return; // höchstens alle 4 s eine Szene pro Spieler
       sceneFromSeen.set(payload.from, Date.now());
       const isW = payload.kind === 'waffe' || payload.kind === 'waffe2';
-      const wx = isW && /^ding:[a-z]+$/.test(String(payload.ding || '')) ? { lvl: Math.max(0, Math.min(6, Number(payload.lvl) | 0)), ding: payload.ding, k: Math.max(.6, Math.min(1.3, Number(payload.k) || 1)) } : {};
+      const wx = isW && /^ding:[a-z]+$/.test(String(payload.ding || '')) ? { lvl: Math.max(0, Math.min(6, Number(payload.lvl) | 0)), ding: payload.ding, k: Math.max(.6, Math.min(1.45, Number(payload.k) || 1)) } : {};
       if (isW && !wx.ding) return;
       showScene({ kind: payload.kind, from: payload.from, to: payload.to || null, partner: payload.partner || null, seed: Number(payload.seed) || 0, ...wx });
     })

@@ -25,7 +25,7 @@ const tp = (cls, t0, d, inner = '', style = '') => `<i class="tp ${cls}" style="
 const free = (cls, pos, t0, d, inner = '', extra = {}) => {
   const a = [`data-tpos="${esc(pos)}"`];
   if (extra.path) a.push(`data-tpath="${esc(extra.path.join('>'))}" data-tt="${extra.tt.join(',')}"`);
-  if (extra.beam) a.push(`data-tbeam="${esc(extra.beam)}"`); // v2.11: Strahl von pos bis beam (Länge/Winkel misst theaterFx)
+  if (extra.beam) a.push(`data-tbeam="${esc(extra.beam)}"${extra.lead ? ` data-tlead="${extra.lead}"` : ''}`); // v2.11: Strahl von pos bis beam (Länge/Winkel misst theaterFx)
   if (extra.dx || extra.dy) a.push(`data-tdx="${extra.dx || 0}" data-tdy="${extra.dy || 0}"`);
   return `<div class="tprop ${cls}" ${a.join(' ')} style="--t0:${t0}ms;--d:${d}ms;${extra.style || ''}">${inner ? `<span class="tin">${inner}</span>` : ''}</div>`;
 };
@@ -101,7 +101,7 @@ export function sceneScript(s) {
   }
   if (s.kind === 'waffe') {
     // v2.10 (Alp): „Waffen-Schaden“ – Angriff je nach Stufe der getragenen Waffe; Seltenheit (k) macht ihn größer. Nur Show.
-    const L = Math.max(0, Math.min(6, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.3, Number(s.k) || 1)); const ks = `--k:${k};`;
+    const L = Math.max(0, Math.min(6, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.45, Number(s.k) || 1)); const ks = `--k:${k};`;
     const W = s.ding ? `<svg class="wthrow-w" viewBox="62 16 68 146"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${dingArt(s.ding)}</svg>` : '🗡️';
     const H = `hand:near:${to}`, F = `face:seat:${to}`, S = `seat:${to}`, HD = `head:seat:${to}`;
     const shot = (cls, inner, t0 = 1080, t1 = 1330) => free(`wshot ${cls}`, H, t0, t1 - t0 + 60, inner, { path: [H, F], tt: [t0, t1], style: ks });
@@ -124,31 +124,37 @@ export function sceneScript(s) {
     return { ms, actors: [actor], props, ouch, ko: L === 6 ? [to, 3000, 13000] : null };
   }
   if (s.kind === 'waffe2') {
-    // v2.11 (Alp): „Waffen-Schaden +“ – Fernkampf: die Figur bleibt am Platz, lädt auf und schießt quer über den Tisch.
-    const L = Math.max(0, Math.min(6, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.3, Number(s.k) || 1)); const ks = `--k:${k};`;
+    // v2.11 (Alp): „Waffen-Schaden +“ – Fernkampf vom Platz. v2.12: Figur zielt mit der echten Waffe, sagt einen Spruch,
+    // dann kommt der Strahl aus der Waffenspitze und hält 2–3 s. Seltenheit (k) = dicker, länger, größerer Einschlag.
+    const L = Math.max(0, Math.min(6, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.45, Number(s.k) || 1)); const ks = `--k:${k};`;
     const W = s.ding ? `<svg class="wthrow-w" viewBox="62 16 68 146"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${dingArt(s.ding)}</svg>` : '🗡️';
     const O = `hand:seat:${from}`, F = `face:seat:${to}`, S = `seat:${to}`, HD = `head:seat:${to}`;
-    const FIRE = 950; const BEAM = [0, 800, 1000, 1200, 1500, 1800, 2000][L];
-    const ms = L === 6 ? 13000 : 3400 + BEAM;
-    const actor = { pid: from, track: [[0, 'seat', 'stand'], [150, 'seat', 'windup'], [FIRE, 'seat', 'punch'], [FIRE + Math.max(500, BEAM), 'seat', 'stand']] };
+    const FIRE = 1500; const BEAM = Math.round([0, 2000, 2200, 2400, 2600, 2800, 3000][L] * (0.8 + 0.2 * k));
+    const ms = L === 6 ? 14000 : FIRE + Math.max(1500, BEAM) + 2000;
+    const actor = { pid: from, track: [[0, 'seat', 'stand'], [150, 'seat', 'windup'], [FIRE + Math.max(900, BEAM), 'seat', 'stand']] };
     const say = (t0, d, lines, n = 1) => bubble(S, t0, d, pick(lines, seed, n), 'small');
-    const charge = L ? free(`wcharge wb${L}`, O, 200, FIRE - 150, '<i></i>', { style: ks }) : '';
-    const beam = L ? free(`wbeam wb${L}`, O, FIRE, BEAM, '<i></i>', { beam: F, style: ks }) + free(`wimpact wb${L}`, F, FIRE + 60, BEAM, '<i></i><i></i>', { style: ks }) : '';
+    const LINES = [['Fang!', 'Achtung, Bumerang!'], ['Bleib ganz ruhig…', 'Kleiner Stromschlag gefällig?'], ['Zeit für eine Abkühlung!', 'Bleib cool!'], ['Feuer frei!', 'Gleich wird’s heiß!'], ['Schau mal hier…', 'Ziel erfasst!'], ['Sag Tschüss!', 'Volle Ladung!'], ['Das war’s für dich!', 'Hasta la vista!']][L];
+    const aimEnd = L ? FIRE + BEAM : FIRE + 200;
+    // Waffe in der Hand, auf den Gegner gerichtet (Winkel misst theaterFx wie beim Strahl)
+    const gun = L ? free(`waim wb${L}`, O, 150, aimEnd - 150, `<span class="wgun">${W}</span>`, { beam: F, style: ks }) : '';
+    const shout = bubble(`seat:${from}`, 250, FIRE - 250, pick(LINES, seed));
+    const charge = L ? free(`wcharge wb${L}`, O, 800, FIRE - 750, '<i></i>', { beam: F, lead: 56, style: ks }) : '';
+    const beam = L ? free(`wbeam wb${L}`, O, FIRE, BEAM, '<i></i>', { beam: F, lead: 56, style: ks }) + free(`wimpact wb${L}`, F, FIRE + 60, BEAM, '<i></i><i></i>', { style: ks }) : '';
     const T = FIRE + 120; // Treffer
-    let props = charge + beam, ouch = [[to, T, T + BEAM + 1200]];
-    if (L === 0) props = free('wthrow boom', O, FIRE - 100, 1500, W, { path: [O, F, O], tt: [FIRE - 100, FIRE + 450, FIRE + 1300] }) + free('tbang', `head:${F}`, FIRE + 450, 700, 'KLONK!') + say(FIRE + 900, 1200, ['Aua! Von da drüben?!', 'Bumerang?!', 'Hey!']);
-    else if (L === 1) props += free('wzap', F, T, BEAM + 500, '<i></i><i></i><i></i>', { style: ks }) + say(T + 600, 1300, ['Bzzzzzt!', 'Meine Haare!', 'Ferngesteuert?!']);
-    else if (L === 2) props += free('wfreeze', S, T + 200, BEAM + 1800, '<i></i>', { style: ks }) + free('tsweat', HD, T + 400, 2200, '🥶') + say(T + 900, 1400, ['Br-br-brrr…', 'Eiszeit!', 'Ich spür nix mehr…']);
-    else if (L === 3) props += free('wburn', S, T, BEAM + 1600, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + free('wsmoke', HD, T + BEAM, 1600, '💨') + say(T + 500, 1400, ['Flammenwerfer?!', 'HEISS! HEISS!', 'Wasser!!']);
-    else if (L === 4) props += free('wdizzy', HD, T + 200, BEAM + 1700, '💫', { style: ks }) + free('wpuke', F, T + BEAM, 1900, '🤢<i></i><i></i><i></i>', { style: ks }) + say(T + 600, 1300, ['Mir ist schlecht…', 'Alles dreht sich…', 'Wo bin ich?']);
-    else if (L === 5) props += free('wtorn l', S, T + 100, BEAM + 1400, '<i></i>', { style: ks }) + free('wtorn r', S, T + 250, BEAM + 1300, '<i></i>', { style: ks }) + free('wburn blue', S, T, BEAM + 1700, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + say(T + 900, 1400, ['Blaues Feuer?!', 'Das ist unfair!', 'AAAAH!']);
+    let props = shout + gun + charge + beam, ouch = [[to, T, T + BEAM + 1200]];
+    if (L === 0) props = shout + free('wthrow boom', O, FIRE - 100, 1500, W, { path: [O, F, O], tt: [FIRE - 100, FIRE + 450, FIRE + 1300] }) + free('tbang', `head:${F}`, FIRE + 450, 700, 'KLONK!') + say(FIRE + 900, 1200, ['Aua! Von da drüben?!', 'Bumerang?!', 'Hey!']);
+    else if (L === 1) props += free('wzap', F, T, BEAM + 400, '<i></i><i></i><i></i>', { style: ks }) + say(T + 700, 1500, ['Bzzzzzt!', 'Meine Haare!', 'Ferngesteuert?!']);
+    else if (L === 2) props += free('wfreeze', S, T + 300, BEAM + 1500, '<i></i>', { style: ks }) + free('tsweat', HD, T + 500, 2400, '🥶') + say(T + 1000, 1500, ['Br-br-brrr…', 'Eiszeit!', 'Ich spür nix mehr…']);
+    else if (L === 3) props += free('wburn', S, T, BEAM + 1300, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + free('wsmoke', HD, T + BEAM, 1600, '💨') + say(T + 600, 1500, ['Flammenwerfer?!', 'HEISS! HEISS!', 'Wasser!!']);
+    else if (L === 4) props += free('wdizzy', HD, T + 200, BEAM + 1500, '💫', { style: ks }) + free('wpuke', F, T + BEAM - 400, 1900, '🤢<i></i><i></i><i></i>', { style: ks }) + say(T + 700, 1500, ['Mir ist schlecht…', 'Alles dreht sich…', 'Wo bin ich?']);
+    else if (L === 5) props += free('wtorn l', S, T + 100, BEAM + 1200, '<i></i>', { style: ks }) + free('wtorn r', S, T + 250, BEAM + 1100, '<i></i>', { style: ks }) + free('wburn blue', S, T, BEAM + 1400, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + say(T + 900, 1500, ['Blaues Feuer?!', 'Das ist unfair!', 'AAAAH!']);
     else {
-      props += free('wflash', S, T, 600, '') + [0, 1, 2, 3, 4, 5].map((n) => free('wbolt6', `head:${S}`, T + n * 150, 520, '<svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg>', { dx: (n - 2.5) * 14, style: ks })).join('')
-        + free('tbang', `head:${F}`, T + 200, 1000, 'KRAWUMM!') + bubble(S, T + BEAM, 1500, pick(['BUHUUUU! 😭', 'Waaaah! Mamaaa!', 'Das war zu viel… 😭'], seed, 1), 'small')
-        + free('wko', S, T + BEAM + 400, 13000 - (T + BEAM + 400), '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
-      ouch = [[to, T, 13000]];
+      props += free('wflash', S, T, 700, '') + free('wflash', S, T + BEAM - 500, 700, '') + [0, 1, 2, 3, 4, 5, 6, 7].map((n) => free('wbolt6', `head:${S}`, T + n * Math.round(BEAM / 8), 520, '<svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg>', { dx: ((n * 37) % 7 - 3) * 14, style: ks })).join('')
+        + free('tbang', `head:${F}`, T + 200, 1000, 'KRAWUMM!') + free('tbang', `head:${F}`, T + BEAM - 600, 900, 'BOOOM!') + bubble(S, T + BEAM, 1500, pick(['BUHUUUU! 😭', 'Waaaah! Mamaaa!', 'Das war zu viel… 😭'], seed, 1), 'small')
+        + free('wko', S, T + BEAM + 400, 14000 - (T + BEAM + 400), '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
+      ouch = [[to, T, 14000]];
     }
-    return { ms, actors: [actor], props, ouch, ko: L === 6 ? [to, T + BEAM + 400, 13000] : null };
+    return { ms, actors: [actor], props, ouch, ko: L === 6 ? [to, T + BEAM + 400, 14000] : null };
   }
   if (s.kind === 'pfaend') {
     // v0.65 Zwangsversteigerung: mit Gerichtsvollzieher-Hut hin, Kuckuck-Siegel aufs Tier, Hammer, zurück (≈ 3 s, dann wird geboten)
@@ -349,8 +355,10 @@ export function theaterFx(root) {
     const tin = el.querySelector('.tin');
     if (el.dataset.tbeam) { // v2.11: Strahl vom Platz quer über den Tisch
       const q = placePoint(root, S, el.dataset.tbeam, '');
-      el.style.setProperty('--bl', `${Math.round(Math.hypot(q.x - p.x - dx, q.y - p.y - dy))}px`);
-      el.style.setProperty('--ba', `${(Math.atan2(q.y - p.y - dy, q.x - p.x - dx) * 180 / Math.PI).toFixed(1)}deg`);
+      const ang = Math.atan2(q.y - p.y - dy, q.x - p.x - dx); const lead = Number(el.dataset.tlead) || 0; // lead: Strahl beginnt an der Waffenspitze
+      if (lead) { el.style.left = `${Math.round(p.x + dx + Math.cos(ang) * lead)}px`; el.style.top = `${Math.round(p.y + dy + Math.sin(ang) * lead)}px`; }
+      el.style.setProperty('--bl', `${Math.max(0, Math.round(Math.hypot(q.x - p.x - dx, q.y - p.y - dy) - lead))}px`);
+      el.style.setProperty('--ba', `${(ang * 180 / Math.PI).toFixed(1)}deg`);
     }
     if (tin && !el.dataset.tpath && !el.dataset.tbeam) {
       const r = tin.getBoundingClientRect(); const L = (r.left - S.sr.left) / S.sc, T = (r.top - S.sr.top) / S.sc, Rr = (r.right - S.sr.left) / S.sc;
