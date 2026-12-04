@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.19.3';
+export const APP_VERSION = '2.19.4';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -799,6 +799,7 @@ function renderPlaying() {
         shopMe.outfit = v; syncMyOutfit(); render();
         if (ui.game && !ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } });
       } catch { toast('Wechseln hat nicht geklappt.'); } },
+    cooldowns: () => ({ scene: [lastSceneAt, SCENE_COOLDOWN], waffe: [lastWaffeAt, WAFFE_COOLDOWN], punch: [lastPunchAt, PUNCH_COOLDOWN] }), // v2.19.4 Angriffs-Karten: Countdown
     weaponFx: async (id, lvl) => { // v2.19 (Alp): im Spiel die Stufe (= Effekt und Angriff) der Waffe wechseln
       const p = Number((shopMe.plus || {})[id]) || 0; lvl = Math.max(0, Math.min(p, lvl | 0));
       try { if (!DEMO) { const r = await sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }); if (r.error) throw r.error; }

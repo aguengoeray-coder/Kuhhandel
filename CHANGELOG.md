@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.19.4 – Angriffs-Karten (Alp: Variante B, 04.12.)
+
+- [x] 💬 → Aktionen: Angriffe (Verprügeln, Nahkampf, Fernkampf, Spezial) als große Karten im Rahmen der Farbe deiner Waffenstufe, Spezial pulsiert; darunter die Spaß-Aktionen.
+- [x] Countdown direkt auf der Karte: Leiste leert sich bis zum nächsten Angriff, Sekunden oben rechts.
+
 ## v2.19.3 – Spezialattacke gewaltiger, ohne Kosten pro Einsatz (Alp 04.12.)
 
 - [x] Spezialattacke kostet nur noch einmalig 400 Dublonen (etwas mehr als Fernkampf), kein Abzug mehr pro Einsatz.

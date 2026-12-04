@@ -2898,9 +2898,25 @@ export function renderGame(root, ctx) {
     // v2.0.3 (Alp): alles über die eigene Figur – Ziel hier wählen (Mitspieler antippen zeigt nur seine Tiere)
     if (self) { const opp = v.players.filter((p) => p.id !== meId); if (local.actTo !== '*' && !opp.some((p) => p.id === local.actTo)) local.actTo = opp[0]?.id; // v2.1.5 Fix: „Alle“ (Baum-Runde) wurde sofort wieder auf den ersten Gegner gesetzt
       return `<div class="rp-targets"><span>Gegen:</span>${opp.map((p) => `<button type="button" class="${p.id === local.actTo ? 'on' : ''}" data-a="actTo" data-v="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button type="button" class="${local.actTo === '*' ? 'on' : ''}" data-a="actTo" data-v="*">🌳 Alle</button></div>`
-        + (local.actTo === '*' ? `<div class="rp-tiles">${tile('baum', 'scene', 'baum|', ok.includes('baum'))}</div>` : emoteTiles(local.actTo, false).replace(/^<div class="rp-lbl">[^<]*<\/div>/, '')); }
-    const kinds = ['punch', 'waffe', 'waffe2', ...(ok.includes('spezial') ? ['spezial'] : []), 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
-    return `<div class="rp-lbl">Aktion mit ${esc(nameOf(to))}</div><div class="rp-tiles">${kinds.map((k) => k === 'punch' ? tile('punch', 'punch', to, !!ctx.canPunch) : tile(k, 'scene', `${k}|${to}`, ok.includes(k))).join('')}${tile('rps', 'rpsAsk', to, true)}</div>${kinds.some((k) => k === 'punch' ? !ctx.canPunch : !ok.includes(k)) ? '<p class="rp-tip">🔒 Gesperrte Aktionen gibt’s im Shop unter „Emotes“.</p>' : ''}`;
+        + (local.actTo === '*' ? `<div class="rp-tiles">${tile('baum', 'scene', 'baum|', ok.includes('baum'))}</div>` : emoteTiles(local.actTo, false)); }
+    const kinds = ['punch', 'waffe', 'waffe2', 'spezial', 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
+    // v2.19.4 (Alp, Variante B): Angriffe als große Karten in der Farbe der Waffenstufe, Countdown als Leiste, die sich leert
+    const cw = typeof ctx.myWeapons === 'function' ? ctx.myWeapons().find((w) => w.on) : null; const lv = cw ? Math.min(10, cw.fx || 0) : 0;
+    const LC = ['#9AA3AA', '#E0B400', '#38BDF8', '#FF7A1F', '#C04CFD', '#2E7BFF', '#E0B400', '#22C55E', '#FF3CE0', '#FF2A00', '#9B4DFF'][lv];
+    const cds = typeof ctx.cooldowns === 'function' ? ctx.cooldowns() : {}; const nowT = Date.now();
+    const cdOf = (k) => { const list = k === 'punch' ? [cds.punch] : [cds.scene, cds.waffe]; let best = null; for (const c of list) { if (!c) continue; const left = c[0] + c[1] - nowT; if (left > 0 && (!best || left > best.left)) best = { left, total: c[1] }; } return best; };
+    const ATK = { punch: ['🥊', 'Verprügeln', 'Faust drauf'], waffe: ['⚔️', 'Nahkampf', 'hinlaufen & zuschlagen'], waffe2: ['🎯', 'Fernkampf', 'vom Platz schießen'], spezial: ['💥', 'Spezial', 'aufladen & vernichten'] };
+    let soonest = 0;
+    const card = (k) => { const it = SHOP_EMOTES.find((x) => (k === 'punch' ? x.id === 'emote-pruegel' : x.scene === k)); if (!it) return '';
+      const owned = k === 'punch' ? !!ctx.canPunch : ok.includes(k); const [ic, nm, sub] = ATK[k]; const needW = k !== 'punch';
+      if (!owned) return `<button type="button" class="rp-acard locked" disabled title="Im Shop unter „Emotes“"><i>${ic}</i><b>${nm}</b><small>🔒 ${it.price}</small></button>`;
+      const cd = cdOf(k); if (cd) soonest = soonest ? Math.min(soonest, cd.left) : cd.left;
+      const noW = needW && !cw;
+      return `<button type="button" class="rp-acard ${k === 'spezial' ? 'big' : ''} ${cd ? 'cd' : ''} ${noW ? 'now' : ''}" data-a="${k === 'punch' ? 'punch' : 'scene'}" data-v="${esc(k === 'punch' ? to : `${k}|${to}`)}" style="--lc:${k === 'punch' ? '#C8343A' : LC}${cd ? `;--cdT:${cd.total}ms;--cdD:-${cd.total - cd.left}ms` : ''}"><i>${ic}</i><b>${nm}</b><small>${noW ? 'erst Waffe anziehen' : needW && lv ? `+${lv > 6 ? '?' : lv} · ${sub}` : sub}</small>${cd ? `<em>${Math.ceil(cd.left / 1000)} s</em>` : ''}<span class="cdbar"><u></u></span></button>`; };
+    const atk = ['punch', 'waffe', 'waffe2', 'spezial'].map(card).join('');
+    if (soonest > 0) { clearTimeout(local.rpCdT); local.rpCdT = setTimeout(() => { if (local.reactTo) ctx.rerender(); }, Math.min(soonest + 30, 10000)); }
+    const fun = kinds.filter((k) => !ATK[k]);
+    return `<div class="rp-lbl">Angriff auf ${esc(nameOf(to))}</div><div class="rp-acards">${atk}</div><div class="rp-lbl small">Spaß</div><div class="rp-tiles">${fun.map((k) => tile(k, 'scene', `${k}|${to}`, ok.includes(k))).join('')}${tile('rps', 'rpsAsk', to, true)}</div>${kinds.some((k) => k === 'punch' ? !ctx.canPunch : !ok.includes(k)) ? '<p class="rp-tip">🔒 Gesperrte Aktionen gibt’s im Shop unter „Emotes“.</p>' : ''}`;
   }
   // v0.88 (Alp): 💬-Fenster neu – Reiter statt langer Liste: Emojis (ein Tipp = weg), Sprüche, Aktionen, Karten
   function reactPicker() {
