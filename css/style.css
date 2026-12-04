@@ -5831,3 +5831,5 @@ html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mef
 .mys-w.r-episch { box-shadow: 0 0 0 2px #A855F7; } .mys-w.r-legendaer { box-shadow: 0 0 0 2px #F59E0B; } .mys-w.r-mythisch { box-shadow: 0 0 0 2px #FF4FD8; }
 .mys-top.withfig .mysnums { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 560px) { .mys-top.withfig { grid-template-columns: 1fr; } }
+/* v2.19 (e2e spät im Spiel): „Haben schon“ mit 4 Einträgen in zwei Spalten, damit die Liste nicht in deine Tierreihe ragt */
+.owners .olist:has(> :nth-child(4)) { display: grid; grid-template-columns: auto auto; gap: 4px 6px; }
