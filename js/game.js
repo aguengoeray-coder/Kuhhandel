@@ -799,6 +799,8 @@ export function renderGame(root, ctx) {
     return null;
   };
   const moodHtml = (pid) => { const k = moodOf(pid); return k ? `<i class="mood m-${k}" aria-hidden="true">${MOOD[k]}</i>` : ''; };
+  const koMark = (pid, from, until) => { local.ko = local.ko || {}; local.ko[pid] = { from, until }; wakeLocal(from); wakeLocal(until + 20); }; // v2.10 +6: ohnmächtig
+  const koOn = (pid) => { const o = local.ko && local.ko[pid]; return !!(o && o.from <= Date.now() && Date.now() < o.until); };
   const ouchOn = (pid) => { const o = local.ouch && local.ouch[pid]; return !!(o && o.from <= Date.now() && Date.now() < o.until); };
   const OUCH = '<i class="ouchh l" aria-hidden="true"></i><i class="ouchh r" aria-hidden="true"></i><i class="ouchs" aria-hidden="true">💫</i>';
   // aliveGag: el = schon vergangene Zeit, delay = Start später (ms), raw = ohne eigene Vorspul-Hülle (für keepFx)
@@ -818,6 +820,7 @@ export function renderGame(root, ctx) {
     if (!sc) return null;
     sc.actors.forEach((a) => outMark(a.pid, s.at, s.at + sc.ms));
     (sc.ouch || []).forEach(([pid, a, b2]) => ouchMark(pid, s.at + a, s.at + b2));
+    if (sc.ko) koMark(sc.ko[0], s.at + sc.ko[1], s.at + sc.ko[2]);
     return { html: sceneHtml(s, sc, figOf, meId), ms: sc.ms };
   };
   // Tier-Figur (Kopf = Kartenbild) für Ratte, Polonaise, Kuhhandel-Koffer
@@ -1014,7 +1017,7 @@ export function renderGame(root, ctx) {
     const om = state.phase === 'auction' && v.auction?.openMoney?.[p.id];
     const openMoney = om ? `<div class="openmoney" title="${esc(p.name)} hat offen gezeigt" aria-label="Offene Scheine: ${om.join(', ') || 'keine'}">${om.length ? om.map((m) => `<i style="--m:${MONEY_COLORS[m]}">${m}</i>`).join('') : '<em>keine Scheine</em>'}<b>= ${om.reduce((x, y) => x + y, 0)}</b></div>` : '';
     const ratPile = laidN ? `<div class="ratpile" aria-label="${laidN} gelegt">${Array.from({ length: Math.min(laidN, 6) }, () => '<i></i>').join('')}<b>${laidN}</b></div>` : '';
-    return `<div class="prow seat-${seatOf(p.id)}${state.phase === 'turn' && myTurn && local.tradeOpen && local.tradeTarget === p.id ? ' trtarget' : ''}${turnMark}${dim}${isLeader ? ' leader' : ''}${topRarity(avatarLookup(p.id)?.outfit) ? ` rar-${topRarity(avatarLookup(p.id)?.outfit)}` : ''}${local.out && local.out[p.id] && local.out[p.id].from <= Date.now() && Date.now() < local.out[p.id].until ? ' out' : ''}${ouchOn(p.id) ? ' ouch' : ''}" data-pid="${esc(p.id)}" style="--c:${SEAT_COLORS[i]}${flashing ? `;--fl:-${flashEl}ms` : ''}">${coin}${ratPile}${openMoney}${(() => { const hn = Array.isArray(state.hands?.[p.id]) ? state.hands[p.id].length : 0; return hn ? `<span class="handchip" title="${hn} Börsen-Karte${hn > 1 ? 'n' : ''} auf der Hand" aria-label="${hn} Karte${hn > 1 ? 'n' : ''} auf der Hand"><i></i>${hn > 1 ? `×${hn}` : ''}</span>` : ''; })()}
+    return `<div class="prow seat-${seatOf(p.id)}${state.phase === 'turn' && myTurn && local.tradeOpen && local.tradeTarget === p.id ? ' trtarget' : ''}${turnMark}${dim}${isLeader ? ' leader' : ''}${topRarity(avatarLookup(p.id)?.outfit) ? ` rar-${topRarity(avatarLookup(p.id)?.outfit)}` : ''}${local.out && local.out[p.id] && local.out[p.id].from <= Date.now() && Date.now() < local.out[p.id].until ? ' out' : ''}${ouchOn(p.id) ? ' ouch' : ''}${koOn(p.id) ? ' ko' : ''}" data-pid="${esc(p.id)}" style="--c:${SEAT_COLORS[i]}${flashing ? `;--fl:-${flashEl}ms` : ''}">${coin}${ratPile}${openMoney}${(() => { const hn = Array.isArray(state.hands?.[p.id]) ? state.hands[p.id].length : 0; return hn ? `<span class="handchip" title="${hn} Börsen-Karte${hn > 1 ? 'n' : ''} auf der Hand" aria-label="${hn} Karte${hn > 1 ? 'n' : ''} auf der Hand"><i></i>${hn > 1 ? `×${hn}` : ''}</span>` : ''; })()}
       ${bubble}${nudge}${pickTargets.includes(p.id) ? `<button type="button" class="seatpick ${local.tradeTarget === p.id ? 'on' : ''}" data-a="tTarget" data-v="${esc(p.id)}" aria-label="Kuhhandel mit ${esc(p.name)}"><span>${local.tradeTarget === p.id ? '✓ gewählt' : local.tradeTarget ? 'wechseln' : '👆 wählen'}</span></button>` : ''}
       <div class="pid" data-a="${isMe ? 'reactTo' : 'setsOf'}" data-v="${esc(p.id)}" role="button" aria-label="${esc(isMe ? 'Reaktion senden' : `Tiere von ${p.name} ansehen`)}">
         ${turnMark ? '<span class="turnhint" aria-label="ist dran">⏳</span>' : ''}<div class="avatar seatfig" style="--c:${SEAT_COLORS[i]};--bd:-${(i * 0.9).toFixed(1)}s" aria-hidden="true">${aliveFig(p, i, avatarLookup(p.id)?.shop)}${kingHat(p.id)}${moodHtml(p.id)}</div>${ouchOn(p.id) ? `<span class="ouchwrap">${OUCH}</span>` : ''}
@@ -2266,6 +2269,7 @@ export function renderGame(root, ctx) {
     schleim: [['step', 150], ['heart', 1200], ['coins', 2700], ['heart', 3100], ['step', 3900]],
     verschwoerung: [['step', 150], ['puff', 1300], ['puff', 1900], ['nudge', 3050], ['step', 5200]],
     torte: [['step', 150], ['thud', 1300], ['haha', 1500], ['step', 2900]],
+    waffe: [['step', 150]], // v2.10: Rest je Stufe unten
     baum: [['step', 120], ['flipcard', 1500], ['crumple', 2450], ['flipcard', 3500], ['lighter', 4500], ['puff', 5200], ['puff', 5900], ['puff', 6600], ['step', 7000]],
   };
   // v0.65 Neue Handkarte: beim ersten Mal (pro Gerät und Kartenart) kurz erklären
@@ -2296,6 +2300,7 @@ export function renderGame(root, ctx) {
     if (!r) continue;
     keepFx(r.html, r.ms, 'scene');
     (SCENE_SFX[s.kind] || []).forEach((x) => later.push(x));
+    if (s.kind === 'waffe') ({ 0: [['thud', 1400]], 1: [['zap', 1300]], 2: [['freeze', 1350]], 3: [['fire', 1330]], 4: [['laser', 1080], ['puke', 1900]], 5: [['laser', 1080], ['fire', 1330], ['fire', 1900]], 6: [['thunder', 1150], ['thunder', 1450], ['sob', 1750]] }[Math.max(0, Math.min(6, s.lvl | 0))] || []).forEach((x) => later.push(x));
   }
   if (state.phase === 'special') {
     const sp = v.special;
@@ -2810,7 +2815,7 @@ export function renderGame(root, ctx) {
     if (self) { const opp = v.players.filter((p) => p.id !== meId); if (local.actTo !== '*' && !opp.some((p) => p.id === local.actTo)) local.actTo = opp[0]?.id; // v2.1.5 Fix: „Alle“ (Baum-Runde) wurde sofort wieder auf den ersten Gegner gesetzt
       return `<div class="rp-targets"><span>Gegen:</span>${opp.map((p) => `<button type="button" class="${p.id === local.actTo ? 'on' : ''}" data-a="actTo" data-v="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button type="button" class="${local.actTo === '*' ? 'on' : ''}" data-a="actTo" data-v="*">🌳 Alle</button></div>`
         + (local.actTo === '*' ? `<div class="rp-tiles">${tile('baum', 'scene', 'baum|', ok.includes('baum'))}</div>` : emoteTiles(local.actTo, false).replace(/^<div class="rp-lbl">[^<]*<\/div>/, '')); }
-    const kinds = ['punch', 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
+    const kinds = ['punch', 'waffe', 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
     return `<div class="rp-lbl">Aktion mit ${esc(nameOf(to))}</div><div class="rp-tiles">${kinds.map((k) => k === 'punch' ? tile('punch', 'punch', to, !!ctx.canPunch) : tile(k, 'scene', `${k}|${to}`, ok.includes(k))).join('')}</div>${kinds.some((k) => k === 'punch' ? !ctx.canPunch : !ok.includes(k)) ? '<p class="rp-tip">🔒 Gesperrte Aktionen gibt’s im Shop unter „Emotes“.</p>' : ''}`;
   }
   // v0.88 (Alp): 💬-Fenster neu – Reiter statt langer Liste: Emojis (ein Tipp = weg), Sprüche, Aktionen, Karten
@@ -2860,7 +2865,7 @@ export function renderGame(root, ctx) {
       const pr = avatarLookup(meId); const now = Date.now(); const jub = DEMO_JUB || (local.meJubAt && now >= local.meJubAt && now < local.meJubAt + 1700);
       if (local.meJubAt && now < local.meJubAt + 1700) wakeLocal(now < local.meJubAt ? local.meJubAt : local.meJubAt + 1710);
       const meOut = local.out && local.out[meId] && local.out[meId].from <= now && now < local.out[meId].until;
-      return `<div class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<button type="button" class="hcard ${k}" data-a="vetoOpen" title="Einspruch: wann wird er genutzt?">🛡️${vetoMinOf(state, meId) ? `<small>≥${vetoMinOf(state, meId)}</small>` : ''}</button>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
+      return `<div class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<button type="button" class="hcard ${k}" data-a="vetoOpen" title="Einspruch: wann wird er genutzt?">🛡️${vetoMinOf(state, meId) ? `<small>≥${vetoMinOf(state, meId)}</small>` : ''}</button>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
         <span class="mefig ${jub ? 'swing' : ''} " ${ctx.reactionList ? `data-a="reactTo" data-v="${esc(meId)}" role="button" aria-label="Reaktion an alle (💬)"` : ''}>${pr?.shop ? shopAvatarFull(pr.shop, '', pr.outfit) : aliveFig(me, meIdx, null)}${kingHat(meId)}${ouchOn(meId) ? OUCH : ''}${moodHtml(meId)}${titleBits(pr)}</span><span class="mename">Du</span>${jub ? '<i class="mejubstar" aria-hidden="true">🎉</i>' : ''}</div>`;
     })()}
     <div class="gright">${playersCol}</div>

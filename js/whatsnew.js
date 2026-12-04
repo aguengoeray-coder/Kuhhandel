@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.10.0', date: '04.12.', items: ['⚔️ Neu im Shop: Waffen-Schaden – greif mit deiner Waffe an, +6 schickt den Gegner 10 s K.O.'] },
   { v: '2.9.6', date: '04.12.', items: ['⚒️ Ab +3 ist Uppen spannender: auch mit Trank kann die Waffe bei Fehlschlag eine Stufe fallen (25 %)', '🌈 Mythische Gegenstände leuchten im Regenbogen'] },
   { v: '2.9.5', date: '04.12.', items: ['💎 Je seltener die Waffe, desto wuchtiger ihr Leuchten – Mythisch +6 ist das Größte'] },
   { v: '2.9.4', date: '04.12.', items: ['🔥 +6: deine Waffe glüht rot', '🗡️ Sense & Co. ragen nicht mehr über den Kopf', '🏆 Podest: Figuren mittig, Rattenhut klein'] },

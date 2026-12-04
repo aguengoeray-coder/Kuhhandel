@@ -92,6 +92,14 @@ const SOUNDS = {
   heart: () => [988, 1319, 1568].forEach((f, i) => tone(f, i * 0.09, 0.14, { type: 'sine', vol: 0.07 })),
   lighter: () => { noise(0, 0.03, { freq: 4000, vol: 0.35 }); noise(0.05, 0.35, { freq: 900, vol: 0.12, q: 0.5 }); },
   puff: () => noise(0, 0.5, { freq: 500, vol: 0.12, q: 0.4 }),
+  // v2.10 Waffen-Schaden
+  zap: () => { [0, .05, .1, .15].forEach((d, i) => tone(1800 - i * 300, d, 0.06, { type: 'sawtooth', vol: 0.07, slide: -600 })); noise(0, 0.2, { freq: 3500, vol: 0.2 }); },
+  freeze: () => { noise(0, 0.3, { freq: 5000, vol: 0.18 }); [2093, 2637, 3136].forEach((f, i) => tone(f, 0.05 + i * 0.07, 0.25, { type: 'sine', vol: 0.06 })); },
+  fire: () => { noise(0, 0.8, { freq: 400, vol: 0.25, q: 0.3 }); noise(0.1, 0.6, { freq: 1200, vol: 0.12, q: 0.5 }); },
+  laser: () => tone(1400, 0, 0.35, { type: 'sawtooth', vol: 0.08, slide: -1100 }),
+  puke: () => { tone(180, 0, 0.4, { type: 'square', vol: 0.06, slide: -80 }); noise(0.15, 0.3, { freq: 600, vol: 0.12 }); },
+  thunder: () => { noise(0, 0.9, { freq: 160, vol: 0.5, q: 0.3 }); noise(0, 0.15, { freq: 2500, vol: 0.3 }); tone(60, 0, 0.6, { type: 'square', vol: 0.12, slide: -30 }); },
+  sob: () => [0, 0.35, 0.7].forEach((d) => tone(520, d, 0.3, { type: 'triangle', vol: 0.07, slide: -220 })),
 };
 
 // Eigene Aufnahmen (z. B. „Muh“ von Nico) haben Vorrang vor den erzeugten Tönen

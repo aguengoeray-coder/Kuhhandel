@@ -20,7 +20,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.9.6';
+export const APP_VERSION = '2.10.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -84,7 +84,8 @@ const punches = [];
 const scenes = [];
 let lastSceneAt = 0;
 const SCENE_COOLDOWN = 9000;
-const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte'];
+const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte', 'waffe'];
+const WAFFE_COOLDOWN = 60000; let lastWaffeAt = 0; // v2.10 Waffen-Schaden: 1× pro Minute
 const sceneFromSeen = new Map(); // Schutz gegen Dauerfeuer von einem Gerät
 let lastPunchAt = 0;
 const PUNCH_COOLDOWN = 5000; // Alp: alle 5 s darf geprügelt werden
@@ -246,10 +247,11 @@ function newsItem(n) {
   const t = n.kind === 'up' ? `⚒️ <b>${esc(n.name)}</b> hat ${esc(it)} auf <b class="pl${n.plus}">+${n.plus}</b> geuppt`
     : n.kind === 'break' ? `💥 <b>${esc(n.name)}</b>s ${esc(it)} <b class="pl${n.plus}">+${n.plus}</b> ist zerbrochen`
     : n.kind === 'myth' ? `🌈 <b>${esc(n.name)}</b> hat <b class="myth">${esc(it)}</b> geschmiedet`
+    : n.kind === 'ko' ? `⚡ <b>${esc(n.name)}</b> hat <b>${esc(n.target || 'jemanden')}</b> mit ${esc(it)} <b class="pl6">+6</b> ausgeknockt`
     : n.kind === 'win' ? `🏆 <b>${esc(n.name)}</b> gewinnt mit <b>${Number(n.score || 0).toLocaleString('de-DE')}</b> Punkten` : '';
   return t ? { news: t } : null;
 }
-const DEMO_NEWS = [{ kind: 'up', name: 'Nico', item: 'ding:drachenaxt', plus: 5 }, { kind: 'win', name: 'Mira', score: 15200 }, { kind: 'break', name: 'Tom', item: 'ding:lasersaebel', plus: 4 }, { kind: 'myth', name: 'Alp', item: 'ding:regenbogenklinge' }];
+const DEMO_NEWS = [{ kind: 'ko', name: 'Alp', target: 'Nico', item: 'ding:donnerhammer', plus: 6 }, { kind: 'up', name: 'Nico', item: 'ding:drachenaxt', plus: 5 }, { kind: 'win', name: 'Mira', score: 15200 }, { kind: 'break', name: 'Tom', item: 'ding:lasersaebel', plus: 4 }, { kind: 'myth', name: 'Alp', item: 'ding:regenbogenklinge' }];
 const DEMO_TICKER = [
   { player_id: 'u2', name: 'Nico', score: 4870, won: true, extras: { maxBuy: { animal: 'pferd', amount: 620 } } }, { player_id: 'u1', name: 'Alp', score: 3750, won: false },
   { player_id: 'u1', name: 'Alp', score: 7150, won: true }, { player_id: 'u2', name: 'Nico', score: 2100, won: false }, { player_id: 'u3', name: 'Bennet', score: 4200, won: true },
@@ -1677,8 +1679,17 @@ function sendScene(kind, to, partner = null) {
     partner = partner && others.includes(partner) ? partner : others[Math.floor(Math.random() * others.length)];
     if (!partner) return;
   }
+  let extra = {};
+  if (kind === 'waffe') { // v2.10: Stufe + Seltenheit der getragenen Waffe
+    const wl = WAFFE_COOLDOWN - (Date.now() - lastWaffeAt);
+    if (wl > 0) return toast(`Deine Waffe lädt noch ${Math.ceil(wl / 1000)} s nach.`);
+    const ding = shopMe.outfit?.ding || null; if (!ding) return toast('Zieh erst eine Waffe an (Shop → Ausrüstung).');
+    const lvl = Math.max(0, Math.min(6, (shopMe.plus || {})[ding] || 0)); const k = { gewoehnlich: .8, selten: .9, episch: 1, legendaer: 1.12, mythisch: 1.25 }[BOX_ITEMS[ding]?.rarity] || 1;
+    extra = { lvl, ding, k }; lastWaffeAt = Date.now();
+    if (lvl === 6 && !ui.game.local && !DEMO) sb.rpc('shop_news_ko', { p_game: ui.game.id, p_target: to }).then(() => {}, () => {});
+  }
   lastSceneAt = Date.now();
-  const s = { kind, from: seat, to: to || null, partner: partner || null, seed: Math.floor(Math.random() * 1000) };
+  const s = { kind, from: seat, to: to || null, partner: partner || null, seed: Math.floor(Math.random() * 1000), ...extra };
   showScene(s);
   if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'scene', payload: s });
 }
@@ -2103,7 +2114,9 @@ function watchRoom(id) {
       const last = sceneFromSeen.get(payload.from) || 0;
       if (Date.now() - last < 4000) return; // höchstens alle 4 s eine Szene pro Spieler
       sceneFromSeen.set(payload.from, Date.now());
-      showScene({ kind: payload.kind, from: payload.from, to: payload.to || null, partner: payload.partner || null, seed: Number(payload.seed) || 0 });
+      const wx = payload.kind === 'waffe' && /^ding:[a-z]+$/.test(String(payload.ding || '')) ? { lvl: Math.max(0, Math.min(6, Number(payload.lvl) | 0)), ding: payload.ding, k: Math.max(.6, Math.min(1.3, Number(payload.k) || 1)) } : {};
+      if (payload.kind === 'waffe' && !wx.ding) return;
+      showScene({ kind: payload.kind, from: payload.from, to: payload.to || null, partner: payload.partner || null, seed: Number(payload.seed) || 0, ...wx });
     })
     .on('broadcast', { event: 'punch' }, ({ payload }) => {
       const ids = ui.game?.state?.players?.map((p) => p.id) || [];
@@ -2786,7 +2799,7 @@ function demo(kind) {
   if (kind === 'testspiel' || kind === 'testspiel3') { me = { id: 'u1', name: 'Alp' }; return startLocalGame(kind === 'testspiel3' ? 3 : 4, params.get('teams') && kind === 'testspiel' ? { teams: true } : null); } // v0.85: &teams=1
   if (kind === 'testspiel2') { me = { id: 'u1', name: 'Alp' }; return startLocalGame(2, { duo: true }); } // v0.77 Zu zweit
   me = { id: 'u1', name: 'Alp' };
-  if (params.get('scene')) setTimeout(() => showScene({ kind: params.get('scene'), from: params.get('sfrom') || 'u1', to: params.get('sto') || null, partner: params.get('spartner') || null, seed: Number(params.get('seed')) || 0 }), Number(params.get('sdelay')) || 300); // Screenshots: Figuren-Theater
+  if (params.get('scene')) setTimeout(() => showScene({ kind: params.get('scene'), from: params.get('sfrom') || 'u1', to: params.get('sto') || null, partner: params.get('spartner') || null, seed: Number(params.get('seed')) || 0, lvl: Number(params.get('lvl')) || 0, ding: params.get('ding') || 'ding:donnerhammer', k: Number(params.get('k')) || 1 }), Number(params.get('sdelay')) || 300); // Screenshots: Figuren-Theater
   if (params.get('punch')) { ui.isAdmin = true; setTimeout(() => showPunch(params.get('pfrom') || 'u1', params.get('punch')), 300); } // Screenshots: Prügel-Animation
   if (kind === 'login' || kind === 'create') { ui.screen = 'login'; auth.mode = kind === 'create' ? 'create' : 'login'; me.name = ''; return render(); }
   if (params.get('react')) reactions.set(params.get('react'), { text: params.get('rtext') === 'ehrlich' ? EHRLICH : params.get('rtext') === 'unehrlich' ? UNEHRLICH : params.get('rtext') === 'mehr' ? REACTIONS[2] : params.get('rtext') === 'lach' ? '😂' : params.get('rtext') === 'nico' ? 'Nico, schrei nicht!' : 'Bluff!', from: params.get('reactfrom') || null, until: Date.now() + 600000 });
