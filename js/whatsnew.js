@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.19.3', date: '04.12.', items: ['💥 Spezialattacken viel gewaltiger – Feuerwand am Einschlag, Krater, Druckwellen', '🌋 Jeder Treffer explodiert, das Feld bebt stärker', '💰 Spezialattacke: einmalig 400, danach gratis'] },
   { v: '2.19.2', date: '04.12.', items: ['🛡️ Neu: Zweihand-Waffen – Schwert & Schild, Zwillingsklingen, Zwillingsäxte und mehr', '🐉 In der Schmiede: Drachenschwert & Schild und Sternenklingen (mythisch)'] },
   { v: '2.19.1', date: '04.12.', items: ['🏛️ Ruhmeshalle: neue Listen Handel, Demütiger und Pechvogel – und „Diesen Monat“', '⚔️ Spielerkarte zeigt die Waffen-Vitrine', '👆 Reiter reagieren beim ersten Tippen'] },
   { v: '2.19.0', date: '04.12.', items: ['💥 Neu im Shop: die Spezialattacke – aufladen, leuchten, übertrieben angreifen', '🌋 Bei jedem Treffer bebt das Feld – je stärker die Waffe, desto mehr', '⚡ Im Spiel die Stufe deiner Waffe wechseln', '🐄 Kuhhandel für 50 oder weniger gewonnen? Dann gibt’s gratis eine Spezialattacke obendrauf'] },

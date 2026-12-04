@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.19.2';
+export const APP_VERSION = '2.19.3';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1746,15 +1746,8 @@ function sendScene(kind, to, partner = null) {
     if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'scene', payload: s });
     pauseForScene(s, seat);
   };
-  // v2.19 (Alp): jede Spezialattacke kostet 10 Dublonen – „die Demütigung ist es wert“
-  if (kind === 'spezial' && !DEMO && !ui.game.local) {
-    sb.rpc('shop_pay_spezial').then(({ data, error }) => {
-      if (error) { lastSceneAt = 0; lastWaffeAt = 0; return toast(error.message?.includes('Dublonen') ? 'Zu wenig Dublonen für die Demütigung (10).' : 'Spezialattacke ging gerade nicht.'); }
-      if (typeof data === 'number') shopMe.balance = data;
-      go();
-    }, () => { lastSceneAt = 0; lastWaffeAt = 0; toast('Spezialattacke ging gerade nicht.'); });
-    return;
-  }
+  // v2.19.3 (Alp): Spezialattacke kostet pro Einsatz nichts – der Aufruf zählt nur für die Demütiger-Liste
+  if (kind === 'spezial' && !DEMO && !ui.game.local) sb.rpc('shop_pay_spezial').then(() => {}, () => {});
   go();
 }
 // v2.18.4 (Alp): während einer Angriffs-Animation stehen alle Spieluhren still – niemand hat einen Vor- oder Nachteil
