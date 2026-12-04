@@ -2913,7 +2913,7 @@ export function renderGame(root, ctx) {
       const cd = cdOf(k); if (cd) soonest = soonest ? Math.min(soonest, cd.left) : cd.left;
       const noW = needW && !cw;
       return `<button type="button" class="rp-acard ${k === 'spezial' || k === 'flaeche' ? 'big' : ''} ${cd ? 'cd' : ''} ${noW ? 'now' : ''}" data-a="${k === 'punch' ? 'punch' : 'scene'}" data-v="${esc(k === 'punch' ? to : k === 'flaeche' ? 'flaeche|' : `${k}|${to}`)}" style="--lc:${k === 'punch' ? '#C8343A' : LC}${cd ? `;--cdT:${cd.total}ms;--cdD:-${cd.total - cd.left}ms` : ''}"><i>${ic}</i><b>${nm}</b><small>${noW ? 'erst Waffe anziehen' : needW && lv ? `+${lv > 6 ? '?' : lv} · ${sub}` : sub}</small>${cd ? `<em>${Math.ceil(cd.left / 1000)} s</em>` : ''}<span class="cdbar"><u></u></span></button>`; };
-    const atk = ['punch', 'waffe', 'waffe2', 'spezial', ...(ok.includes('flaeche') ? ['flaeche'] : [])].map(card).join(''); // Fläche: bis zum Shop-Go nur Admins
+    const atk = ['punch', 'waffe', 'waffe2', 'spezial', 'flaeche'].map(card).join('');
     if (soonest > 0) { clearTimeout(local.rpCdT); local.rpCdT = setTimeout(() => { if (local.reactTo) ctx.rerender(); }, Math.min(soonest + 30, 10000)); }
     const fun = kinds.filter((k) => !ATK[k]);
     return `<div class="rp-lbl">Angriff auf ${esc(nameOf(to))}</div><div class="rp-acards">${atk}</div><div class="rp-lbl small">Spaß</div><div class="rp-tiles">${fun.map((k) => tile(k, 'scene', `${k}|${to}`, ok.includes(k))).join('')}${tile('rps', 'rpsAsk', to, true)}</div>${kinds.some((k) => k === 'punch' ? !ctx.canPunch : !ok.includes(k)) ? '<p class="rp-tip">🔒 Gesperrte Aktionen gibt’s im Shop unter „Emotes“.</p>' : ''}`;

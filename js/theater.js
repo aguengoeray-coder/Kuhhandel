@@ -171,13 +171,14 @@ function sceneScript0(s) {
       + free('spname', 'midx:0,-30', C - 500, 1400, ['DONNERSCHLAG!', 'BLITZGEWITTER!', 'EISSTURM!', 'FEUERSTURM!', 'GIFTREGEN!', 'BLAUES INFERNO!', 'WELTENBEBEN!', 'SEUCHENSTURM!', 'PLASMAFLUT!', 'HÖLLENSTURM!', 'SUPERNOVA!'][L], { style: ks })
       + qk(500, 4) + qk(1300, 7) + qk(2000, 9) + qk(T, 13)
       + free('flwave', `face:${S0}`, T, 1400, '<i></i><i></i><i></i>', { style: ks }) + free('spflash', 'midx:0,0', T, 500, '<i></i>', { style: ks });
+    if (L === 2) props += free('flblizzard', 'midx:0,0', C - 600, 2600 + 1600, Array.from({ length: 70 }, (_, m) => `<i style="--x:${(m * 53) % 100}%;--y:${(m * 37) % 100}%;--dl:${((m * 13) % 10) / 14}s;--sz:${6 + (m % 4) * 3}px"></i>`).join(''), { style: ks }); // v2.20 (Alp): bei Eis erst ein Blizzard
     const ouch = [];
     others.forEach((id, n) => {
       const S = `seat:${id}`, F = `face:seat:${id}`, t = T + 150 + n * 140;
       props += free(`wbeam wb${Math.max(1, L)}`, `face:${S0}`, T, 1500, '<i></i>', { beam: F, style: ks })
-        + free(`spexplo e${Math.min(13, L + 3)}`, S, t, 1300, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: `--q:${Math.min(13, L + 3)};` })
+        + free(`spexplo e${Math.min(13, L + 3)}${L === 2 ? ' ice' : ''}`, S, t, 1300, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: `--q:${Math.min(13, L + 3)};` })
         + free('tbang big', `head:${F}`, t + 80, 1100, pick(['BOOM!', 'KRACH!', 'WUMMS!', 'ZACK!', 'PENG!'], seed, n + 2));
-      if (L === 2) props += free('wfreeze', S, t, 3400, '<i></i>', { style: kb });
+      if (L === 2) props += free('flcomet', F, t - 420, 600, '<i></i><b></b>', { style: kb }) + free('wfreeze', S, t, 3400, '<i></i>', { style: kb }) + [0, 1, 2, 3, 4].map((m) => free('spice', S, t + m * 40, 3000, '<i></i>', { style: `${kb}--a:${-60 + m * 30}deg` })).join(''); // v2.20 (Alp): Eis-Kometen
       else if ([3, 5, 9].includes(L)) props += free('spflames on', F, t, 3200, FL, { style: kb }) + free('spchar', S, t, 3200, '<i></i>', { style: kb });
       else if (L === 4 || L === 7) props += free('sptoxcloud', S, t, 3200, '<i></i><i></i><i></i>', { style: kb });
       else if (L === 1 || L === 6 || L === 8) props += free('wzap', F, t, 2600, '<i></i><i></i><i></i>', { style: kb });

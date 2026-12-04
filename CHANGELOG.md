@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.20.0 – Flächenschaden, Zweihand-Feinschliff (Alp 04.12.)
+
+- [x] Neues Emote 🌋 Flächenschaden (einmalig 500 Dublonen): die Figur schreit, alles bebt dreimal immer stärker, dann ein Ring über den Tisch und Strahlen auf ALLE Mitspieler – jeder explodiert und fliegt; Art nach Waffenstufe (Feuer, Gift, Blitz, Kosmos …). Bei Eis erst ein Blizzard, dann Eis-Kometen auf jeden.
+- [x] Zweihand-Waffen: kein blaues Flackern/Strich mehr unter Schild und Waffe (Leuchteffekt wurde abgeschnitten, Bodenfunken entfernt).
+- [x] +10 am Schild: schwarze Zacken rundum am Schild statt nur an der Waffe.
+- [x] SQL `supabase/v2.20-flaechenschaden.sql`.
+
 ## v2.19.5 – Spezialattacke: Feuer auf der Figur, ganz dunkel, kein K.o.-Warten (Alp 04.12.)
 
 - [x] Flammen, Explosionen und Eis sitzen jetzt auf der getroffenen Figur (wurden bei Plätzen oben nach unten geschoben).
