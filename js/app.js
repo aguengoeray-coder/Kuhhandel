@@ -15,13 +15,13 @@ import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES } from '
 import { WHATS_NEW } from './whatsnew.js';
 import { tutorialBody, TUT_STEPS } from './tutorial.js'; // v2.8 Tutorial (Börsen-Berta)
 import { shopAvatar, shopAvatarHead, shopAvatarFull, SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS } from './shopavatars.js';
-import { RECIPES, RECIPE_NEED, BOX_ITEMS, RARITIES, BOX_PRICE, WAFFE_BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE, LUCK_PRICE, LUCK_BIG_PRICE } from './outfits.js';
+import { dingArt, RECIPES, RECIPE_NEED, BOX_ITEMS, RARITIES, BOX_PRICE, WAFFE_BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE, LUCK_PRICE, LUCK_BIG_PRICE } from './outfits.js';
 // v1.3 Startseite: Set-Name nur, wenn man das Set komplett trägt – sonst der eigene Name
 function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {})); return st ? (BOX_SETS[st]?.name || SHOP_AVATARS.find((x) => x.id === st)?.name || me?.name || '') : (me?.name || a.name); }
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.19.0';
+export const APP_VERSION = '2.19.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1858,34 +1858,50 @@ const DEMO_STATS = [
   { id: 'u4', name: 'Mo', games: 4, wins: 0, best: 1300, quartets: 6 },
 ];
 
-const DEMO_HALL = { u1: { best_plus: 6, best_item: 'ding:donnerhammer', book: 41 }, u2: { best_plus: 8, best_item: 'ding:regenbogenklinge', book: 33 }, u3: { best_plus: 3, best_item: 'ding:katana', book: 52 }, u4: { best_plus: 0, best_item: null, book: 12 } };
-async function loadStats() {
-  if (DEMO) { modal.stats = DEMO_STATS; modal.hall = DEMO_HALL; return render(); }
-  const { data, error } = await sb.from('game_results').select('player_id, name, score, quartets, won, created_at').order('created_at', { ascending: false }).limit(2000);
-  if (error) { modal.error = 'Bestenliste konnte nicht geladen werden.'; return render(); }
+const DEMO_RAW = () => { const now = Date.now(); const out = []; DEMO_STATS.forEach((p, i) => { for (let k = 0; k < p.games; k++) out.push({ game_id: `g${k}`, player_id: p.id, name: p.name, score: k === 0 ? p.best : Math.round(p.best * (.3 + ((k * 7 + i * 3) % 6) / 10)), quartets: Math.round(p.quartets / p.games), won: k < p.wins, created_at: new Date(now - (k * 9 + i) * 86400000).toISOString(), extras: { tradesWon: (k + i) % 4 } }); }); return out; };
+const DEMO_HALL = { u1: { best_plus: 6, best_item: 'ding:donnerhammer', book: 41, demuetig: 7 }, u2: { best_plus: 8, best_item: 'ding:regenbogenklinge', book: 33, demuetig: 12 }, u3: { best_plus: 3, best_item: 'ding:katana', book: 52, demuetig: 2 }, u4: { best_plus: 0, best_item: null, book: 12, demuetig: 0 } };
+// v2.19.1 (Alp): Monat/Allzeit + neue Listen – Bestenliste aus den Spielergebnissen (im Browser zusammengezählt)
+const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); };
+function aggStats(data, per) {
+  const since = per === 'month' ? monthStart().getTime() : 0;
+  const rows = data.filter((r) => !since || new Date(r.created_at).getTime() >= since);
+  const games = new Map(); rows.forEach((r) => { if (r.game_id) { const g = games.get(r.game_id) || []; g.push(r); games.set(r.game_id, g); } });
+  const lastOf = new Set(); for (const g of games.values()) if (g.length >= 3) { const lo = Math.min(...g.map((x) => x.score)); g.filter((x) => x.score === lo && !x.won).forEach((x) => lastOf.add(`${x.game_id}|${x.player_id}`)); }
   const by = new Map();
-  for (const r of data) {
-    const st = by.get(r.player_id) || { id: r.player_id, name: r.name, games: 0, wins: 0, best: 0, quartets: 0 };
+  for (const r of rows) {
+    const st = by.get(r.player_id) || { id: r.player_id, name: r.name, games: 0, wins: 0, best: 0, quartets: 0, trades: 0, last: 0 };
     st.games += 1; st.wins += r.won ? 1 : 0; st.best = Math.max(st.best, r.score); st.quartets += r.quartets;
+    st.trades += Number(r.extras?.tradesWon) || 0; st.last += lastOf.has(`${r.game_id}|${r.player_id}`) ? 1 : 0;
     by.set(r.player_id, st);
   }
-  modal.stats = [...by.values()].sort((a, b) => b.wins - a.wins || b.wins / b.games - a.wins / a.games || b.best - a.best);
-  loadProfiles(modal.stats.map((x) => x.id));
-  render();
-  // v2.18 Ruhmeshalle: höchste Waffe + Sammelbuch aller Spieler (eigene Funktion, fehlt sie noch, bleiben die zwei Reiter leer)
-  const h = await sb.rpc('shop_hall', { p_ids: modal.stats.map((x) => x.id) }).then((r) => r, () => ({ data: null }));
+  return [...by.values()].sort((a, b) => b.wins - a.wins || b.wins / b.games - a.wins / a.games || b.best - a.best);
+}
+async function loadHall() {
+  const ids = (modal.stats || []).map((x) => x.id); if (!ids.length) return;
+  const since = modal.hallPer === 'month' ? monthStart().toISOString() : null;
+  let h = await sb.rpc('shop_hall2', { p_ids: ids, p_since: since }).then((r) => r, () => ({ error: 1 }));
+  if (h?.error) h = await sb.rpc('shop_hall', { p_ids: ids }).then((r) => r, () => ({ data: null })); // SQL v2.19.1 noch nicht da
   if (modal?.kind === 'stats') { modal.hall = Object.fromEntries((h?.data || []).map((r) => [r.user_id, r])); render(); }
 }
+async function loadStats() {
+  if (DEMO) { modal.raw = DEMO_RAW(); modal.stats = aggStats(modal.raw, modal.hallPer); modal.hall = DEMO_HALL; return render(); }
+  const { data, error } = await sb.from('game_results').select('game_id, player_id, name, score, quartets, won, created_at, extras').order('created_at', { ascending: false }).limit(2000);
+  if (error) { modal.error = 'Bestenliste konnte nicht geladen werden.'; return render(); }
+  modal.raw = data; modal.stats = aggStats(data, modal.hallPer);
+  loadProfiles(modal.stats.map((x) => x.id));
+  render();
+  loadHall();
+}
 // v2.18 (Alp, Variante A): Ruhmeshalle – Reiter, Top 3 als ganze Figuren auf dem Podest, darunter die Liste
-const HALL_TABS = [['wins', '🏆 Siege'], ['rate', '📈 Quote'], ['best', '⭐ Rekord'], ['plus', '⚔️ Waffen +'], ['book', '📖 Sammelbuch']];
+const HALL_TABS = [['wins', '🏆 Siege'], ['rate', '📈 Quote'], ['best', '⭐ Rekord'], ['trade', '🐄 Handel'], ['demut', '💥 Demütiger'], ['pech', '🌧️ Pechvogel'], ['plus', '⚔️ Waffen'], ['book', '📖 Buch']];
 const plusTxt = (n) => (n > ENH.shown ? '+?' : '+' + n); // geheime Stufen bleiben geheim
 function hallRows(rows, tab) {
   const H = modal.hall || {}; const rate = (r) => r.wins / Math.max(1, r.games);
-  const val = { wins: (r) => r.wins, rate: (r) => (r.games >= 3 ? rate(r) : -1 + rate(r) / 10), best: (r) => r.best, plus: (r) => H[r.id]?.best_plus || 0, book: (r) => H[r.id]?.book || 0 }[tab];
+  const val = { wins: (r) => r.wins, rate: (r) => (r.games >= 3 ? rate(r) : -1 + rate(r) / 10), best: (r) => r.best, trade: (r) => r.trades || 0, demut: (r) => H[r.id]?.demuetig || 0, pech: (r) => r.last || 0, plus: (r) => H[r.id]?.best_plus || 0, book: (r) => H[r.id]?.book || 0 }[tab];
   return [...rows].sort((a, b) => val(b) - val(a) || b.wins - a.wins || b.best - a.best).map((r) => {
     const h = H[r.id] || {};
-    const main = { wins: `${r.wins}`, rate: `${Math.round(rate(r) * 100)} %`, best: `${r.best}`, plus: h.best_plus ? plusTxt(h.best_plus) : '–', book: `${h.book || 0}` }[tab];
-    const sub = { wins: `${r.games} Spiele`, rate: r.games >= 3 ? `${r.wins} von ${r.games}` : 'ab 3 Spielen', best: `Ø ${(r.quartets / r.games).toFixed(1).replace('.', ',')} Quartette`, plus: h.best_item ? esc(BOX_ITEMS[h.best_item]?.name || '') : 'keine Waffe', book: 'Teile gesammelt' }[tab];
+    const main = { wins: `${r.wins}`, rate: `${Math.round(rate(r) * 100)} %`, best: `${r.best}`, trade: `${r.trades || 0}`, demut: `${h.demuetig || 0}`, pech: `${r.last || 0}`, plus: h.best_plus ? plusTxt(h.best_plus) : '–', book: `${h.book || 0}` }[tab];
+    const sub = { wins: `${r.games} Spiele`, rate: r.games >= 3 ? `${r.wins} von ${r.games}` : 'ab 3 Spielen', best: `Ø ${(r.quartets / r.games).toFixed(1).replace('.', ',')} Quartette`, trade: 'Kuhhandel gewonnen', demut: 'Spezialattacken ausgeteilt', pech: `${r.last || 0}× Letzter in ${r.games} Spielen`, plus: h.best_item ? esc(BOX_ITEMS[h.best_item]?.name || '') : 'keine Waffe', book: 'Teile gesammelt' }[tab];
     return { r, main, sub };
   });
 }
@@ -1898,12 +1914,15 @@ function hallFig(id, crown = false) {
 function hallBody(rows) {
   const tab = modal.hallTab || 'wins'; const list = hallRows(rows, tab);
   const nm = (r) => esc(profiles.get(r.id)?.name || r.name);
+  const zero = ['trade', 'demut', 'pech'].includes(tab) && list.every((x) => x.main === '0'); // v2.19.1: noch niemand in dieser Liste
+  if (zero) list.length = 0;
   const top = list.slice(0, 3); const order = [1, 0, 2].filter((k) => top[k]);
   const pod = `<div class="hall-pod">${order.map((k) => { const x = top[k]; return `<button type="button" class="hall-p p${k + 1}" data-m="statsOf" data-pid="${esc(x.r.id)}"><div class="hall-fig">${hallFig(x.r.id, k === 0)}</div><div class="hall-step"><b>${k + 1}.</b> ${nm(x.r)}<em>${x.main}</em></div></button>`; }).join('')}</div>`;
   const rest = list.slice(3).map((x, i) => `<button type="button" class="hall-row ${x.r.id === me?.id ? 'me' : ''}" data-m="statsOf" data-pid="${esc(x.r.id)}"><i>${i + 4}.</i>${avatarHtml(x.r.id, x.r.name, 'tiny')}<span>${nm(x.r)}<small>${x.sub}</small></span><b>${x.main}</b></button>`).join('');
   const meIdx = list.findIndex((x) => x.r.id === me?.id);
   return `<div class="hall-tabs" role="tablist">${HALL_TABS.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === tab}" class="hall-tab ${k === tab ? 'on' : ''}" data-m="hallTab" data-v="${k}">${t}</button>`).join('')}</div>
-    ${(tab === 'plus' || tab === 'book') && !modal.hall ? '<p class="mtext small">Lädt …</p>' : ''}${pod}
+    ${['plus', 'book'].includes(tab) ? '' : `<div class="hall-per" role="group" aria-label="Zeitraum">${[['all', 'Allzeit'], ['month', 'Diesen Monat']].map(([k, t]) => `<button type="button" class="${(modal.hallPer || 'all') === k ? 'on' : ''}" data-m="hallPer" data-v="${k}" aria-pressed="${(modal.hallPer || 'all') === k}">${t}</button>`).join('')}</div>`}
+    ${(['plus', 'book', 'demut'].includes(tab)) && !modal.hall ? '<p class="mtext small">Lädt …</p>' : ''}${tab === 'pech' ? '<p class="mtext small hall-note">Zum Lachen: wer am öftesten Letzter wurde (ab 3 Spielern).</p>' : ''}${zero ? `<p class="mtext hall-empty">${{ trade: 'Noch kein Kuhhandel gewonnen', demut: 'Noch niemand gedemütigt – Spezialattacke im Shop 💥', pech: 'Noch kein Pechvogel – gut so!' }[tab]}${modal.hallPer === 'month' ? ' (diesen Monat)' : ''}.</p>` : pod}
     ${rest ? `<div class="hall-list">${rest}</div>` : ''}${meIdx >= 3 ? '' : ''}`;
 }
 
@@ -2066,6 +2085,19 @@ function duelBody(all, pid, oid) {
     <div class="mysgames">${both.slice(0, 12).map(([a, b]) => `<button type="button" class="mysg ${a.score > b.score ? 'w' : ''}" data-m="statsGame" data-gid="${esc(a.game_id)}"><span class="mysg-pl">${a.score > b.score ? '✅' : a.score < b.score ? '❌' : '='}</span><span class="mysg-t"><b>${fmtDay(a.created_at)}</b><small>${MODE_NAME[a.extras?.mode] || 'Spiel'}${a.won ? ' · 🏆 ' + esc(myName) : b.won ? ' · 🏆 ' + esc(oName) : ''}</small></span><span class="mysg-s"><b>${fmtN(a.score)} : ${fmtN(b.score)}</b><small>Punkte</small></span><i>›</i></button>`).join('')}</div>
   </div>`;
 }
+// v2.19.1 (Alp): Waffen-Vitrine in der Spielerkarte – alle Waffen des Spielers mit ihrer Stufe
+const DEMO_VIT = [{ item_id: 'ding:regenbogenklinge', plus: 8 }, { item_id: 'ding:donnerhammer', plus: 6 }, { item_id: 'ding:laser-lila', plus: 4 }, { item_id: 'ding:katana', plus: 2 }, { item_id: 'ding:gummihuhn', plus: 0 }, { item_id: 'ding:bumerang', plus: 0 }];
+function vitrineHtml(pid) {
+  modal.vit = modal.vit || {};
+  if (!(pid in modal.vit)) {
+    modal.vit[pid] = null;
+    if (DEMO) modal.vit[pid] = DEMO_VIT;
+    else sb.rpc('shop_vitrine', { p_user: pid }).then(({ data, error }) => { if (!modal?.vit) return; modal.vit[pid] = error ? [] : (data || []); render(); }, () => {});
+  }
+  const list = (modal.vit[pid] || []).filter((x) => BOX_ITEMS[x.item_id]);
+  if (!list.length) return modal.vit[pid] === null ? '' : '';
+  return `<h3>⚔️ Waffen-Vitrine <small>(${list.length})</small></h3><div class="mys-vit">${list.map((x) => `<span class="vit r-${BOX_ITEMS[x.item_id].rarity}" title="${esc(BOX_ITEMS[x.item_id].name)}"><svg viewBox="62 16 68 146" aria-hidden="true">${dingArt(x.item_id)}</svg>${x.plus ? `<b>${x.plus > ENH.shown ? '+?' : '+' + x.plus}</b>` : ''}<small>${esc(BOX_ITEMS[x.item_id].name)}</small></span>`).join('')}</div>`;
+}
 function myStatsBody(all, pid) {
   if (!all) return '<p class="mtext">Lädt …</p>';
   if (modal.gid) return gameDetailBody(all, modal.gid, pid);
@@ -2113,6 +2145,7 @@ function myStatsBody(all, pid) {
       <div><b>${n}</b><small>Spiele</small></div><div><b>${wins}</b><small>Siege</small></div><div><b>${Math.round((wins / n) * 100)} %</b><small>Quote</small></div>
       <div><b>${best}</b><small>Rekord</small></div><div><b>${avg('score')}</b><small>Ø Punkte</small></div><div><b>${String(avg('quartets')).replace('.', ',')}</b><small>Ø Quartette</small></div>
     </div></div></div>
+    ${vitrineHtml(pid)}
     <h3>Letzte Spiele</h3>
     <div class="myslast">${last.map((r) => `<button type="button" class="${r.won ? 'w' : ''}" data-m="statsGame" data-gid="${esc(r.game_id)}" title="${r.score} Punkte – antippen für Details"><i style="height:${Math.max(8, Math.round((r.score / best) * 46))}px"></i><small>${r.won ? '🏆' : ''}</small></button>`).join('')}</div>
     <div class="mysfacts">
@@ -2652,10 +2685,26 @@ function renderModal() {
   el.innerHTML = html;
   if (snapM) restoreScroll(el, snapM);
   if (sameKind && keep) { const box = el.querySelector('.mbox'); if (box) box.scrollTop = keep; }
+  // v2.19.1 (Alp: „Rekord, Waffen, Sammelbuch muss man doppelt klicken“): Die Figuren-Leuchteffekte werden kurz nach dem Zeichnen
+  // fertig gerechnet und das Fenster neu gezeichnet – fällt das zwischen Finger-runter und Finger-hoch, verschluckt iOS den Klick.
+  // Darum Reiter und Figuren schon beim Loslassen auswerten (das Fenster-Element selbst bleibt bestehen).
+  if (!el._fastTap) {
+    el._fastTap = true;
+    el.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-m="hallTab"], [data-m="statsOf"]'); el._tap = b ? { m: b.dataset.m, v: b.dataset.v, pid: b.dataset.pid, x: e.clientX, y: e.clientY } : null; });
+    el.addEventListener('pointerup', (e) => {
+      const t = el._tap; el._tap = null;
+      if (!t || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 10) return;
+      el._tapDone = Date.now();
+      if (t.m === 'hallTab') { if (modal) { modal.hallTab = t.v; render(); } return; }
+      if (t.m === 'statsOf' && t.pid) { if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = t.pid; modal.gid = null; modal.duel = null; modal.showAll = false; render(); }
+    });
+  }
   el.onclick = async (e) => {
     const b = e.target.closest('[data-m]');
     if (!b) return;
+    if ((b.dataset.m === 'hallTab' || b.dataset.m === 'statsOf') && Date.now() - (el._tapDone || 0) < 700) return; // schon beim Loslassen erledigt
     if (b.dataset.m === 'hallTab') { modal.hallTab = b.dataset.v; render(); return; } // v2.18 Ruhmeshalle-Reiter
+    if (b.dataset.m === 'hallPer') { modal.hallPer = b.dataset.v; if (modal.raw) modal.stats = aggStats(modal.raw, modal.hallPer); render(); if (!DEMO) loadHall(); return; } // v2.19.1 Monat/Allzeit
     if (b.dataset.m === 'statsOf') { const pid = b.dataset.pid; if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = pid; modal.gid = null; modal.duel = null; modal.showAll = false; return render(); }
     if (b.dataset.m === 'statsGame' && b.dataset.gid) { modal.gid = b.dataset.gid; render(); document.querySelector('.mbox')?.scrollTo?.(0, 0); return; } // v2.1.4
     if (b.dataset.m === 'statsBack') { if (modal.gid && modal.duel) modal.gid = null; else { modal.gid = null; modal.duel = null; } return render(); }
