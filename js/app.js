@@ -2084,12 +2084,17 @@ function myStatsBody(all, pid) {
   const last = rows.slice(0, 12).reverse();
   const fact = (icon, label, val, sub = '') => `<div>${icon}<span><small>${label}</small><b>${val}</b>${sub ? `<em>${sub}</em>` : ''}</span></div>`;
   const ico = (t) => `<span class="mysvs">${t}</span>`;
+  // v2.18.5 (Alp: „Profil zeigt den Avatar mit seiner Waffe, Statistik sauber mit den wichtigsten Zahlen“): Spielerkarte – Figur links, Zahlen rechts
+  const fitOf = pid === me?.id ? myFit() : shopOutfits.get(pid); const avOf = pid === me?.id ? shopMe.active : shopAvatars.get(pid);
+  const wId = fitOf?.ding; const wPl = wId ? Number(fitOf?.plus?.[wId]) || 0 : 0;
+  const figHtml = avOf ? `<div class="mys-fig">${shopAvatarFull(avOf, 'mys-full', fitOf)}${wId ? `<span class="mys-w r-${BOX_ITEMS[wId]?.rarity || ''}">⚔️ ${esc(BOX_ITEMS[wId]?.name || '')}${wPl ? ` <b>${wPl > ENH.shown ? '+?' : '+' + wPl}</b>` : ''}</span>` : ''}</div>` : '';
   return `${pick}<div class="mys">
+    <div class="mys-top${figHtml ? ' withfig' : ''}">${figHtml}<div class="mys-right">
     ${titles.length ? `<div class="mys-badges">${titles.map((t) => `<span>${TITLE_NAME[t][0]} ${TITLE_NAME[t][1]}</span>`).join('')}</div>` : ''}
     <div class="mysnums">
       <div><b>${n}</b><small>Spiele</small></div><div><b>${wins}</b><small>Siege</small></div><div><b>${Math.round((wins / n) * 100)} %</b><small>Quote</small></div>
       <div><b>${best}</b><small>Rekord</small></div><div><b>${avg('score')}</b><small>Ø Punkte</small></div><div><b>${String(avg('quartets')).replace('.', ',')}</b><small>Ø Quartette</small></div>
-    </div>
+    </div></div></div>
     <h3>Letzte Spiele</h3>
     <div class="myslast">${last.map((r) => `<button type="button" class="${r.won ? 'w' : ''}" data-m="statsGame" data-gid="${esc(r.game_id)}" title="${r.score} Punkte – antippen für Details"><i style="height:${Math.max(8, Math.round((r.score / best) * 46))}px"></i><small>${r.won ? '🏆' : ''}</small></button>`).join('')}</div>
     <div class="mysfacts">

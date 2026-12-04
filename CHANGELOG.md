@@ -4,6 +4,7 @@
 
 - [x] Aus Kuh-Kiste und Waffen-Kiste wird eine 🔮 Mystische Truhe (60 Dublonen): 6 % Glückstrank (vorher 30 %), 1 % großer Trank, 8 % Dublonen, sonst ein Gegenstand (55/30/12/3 %), fast jeder zweite eine Waffe. Garantie Episch/Legendär bleibt. Neues Aussehen mit leuchtenden Runen.
 - [x] Im Spiel: eigene Figur antippen → „⚔️ Waffe“ → Waffe wechseln, alle sehen es sofort.
+- [x] Spieler-Profil + Statistik zusammen: links die Figur mit ihrer ausgerüsteten, leuchtenden Waffe, rechts die wichtigsten Zahlen.
 - [x] SQL `supabase/v2.18.5-truhe.sql`.
 
 ## v2.18.4 – Siegerehrung mit echtem Treffer, gerades Laserschwert (Alp 04.12.)
