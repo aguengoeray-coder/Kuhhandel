@@ -5394,3 +5394,24 @@ html[data-fx="aus"] .whot { animation: none; opacity: .8; }
 @keyframes wZz { from { transform: translate(0, 0) scale(.7); opacity: 0; } 20% { opacity: 1; } to { transform: translate(14px, -26px) scale(1.2); opacity: 0; } }
 /* ohnmächtig: Figur kippt um und liegt */
 .prow.ko .seatfig > div, .meplate.ko .mefig > :not(i) { transform: rotate(-88deg) translate(-12%, 18%); transform-origin: 50% 90%; transition: transform .4s ease-in; filter: saturate(.6); }
+/* v2.11 +5: blaue Glut steigt schneller, die Aura züngelt (senkrechtes Rauschen) */
+.plus-glow .wsp.blue .sp { animation-duration: 2.6s; }
+/* v2.11 „Waffen-Schaden +“: Fernkampf vom Platz – Aufladen, Strahl quer über den Tisch, Einschlag. Nur transform/opacity animiert (flüssig auf dem iPhone). */
+.tprop.wbeam, .tprop.wcharge, .tprop.wimpact { scale: 1; }
+.tprop.wthrow.boom .tin { animation: tspin .25s linear infinite; }
+.wcharge .tin > i { display: block; width: calc(26px * var(--k, 1)); height: calc(26px * var(--k, 1)); border-radius: 50%; background: radial-gradient(#fff 0 22%, var(--bc) 40%, transparent 70%); animation: wCharge .22s ease-in-out infinite alternate; }
+@keyframes wCharge { from { transform: scale(.6); opacity: .7; } to { transform: scale(1.25); opacity: 1; } }
+.wbeam .tin { translate: 0 0; left: 0; top: 0; width: var(--bl, 0); height: 0; rotate: var(--ba, 0deg); transform-origin: 0 0; }
+.wbeam .tin > i { position: absolute; left: 0; top: calc(var(--bh) * var(--k, 1) / -2); width: 100%; height: calc(var(--bh) * var(--k, 1)); border-radius: 99px; background: linear-gradient(to bottom, transparent, var(--bc) 18%, var(--bcore) 42% 58%, var(--bc) 82%, transparent); transform-origin: 0 50%; animation: wBeamIn var(--d) linear var(--t0) both; }
+.wbeam .tin > i::after { content: ''; position: absolute; inset: 30% 0; border-radius: 99px; background: #fff; animation: wBeamFl .09s steps(2) infinite; }
+@keyframes wBeamIn { 0% { transform: scaleX(0) scaleY(.4); } 10% { transform: scaleX(1) scaleY(1.3); } 18% { transform: scaleX(1) scaleY(1); } 50% { transform: scaleX(1) scaleY(1.15); } 85% { transform: scaleX(1) scaleY(.9); opacity: 1; } 100% { transform: scaleX(1) scaleY(0); opacity: 0; } }
+@keyframes wBeamFl { from { opacity: .35; } to { opacity: 1; } }
+.wimpact .tin > i { position: absolute; left: 0; top: 0; width: calc(54px * var(--k, 1)); height: calc(54px * var(--k, 1)); margin: calc(-27px * var(--k, 1)) 0 0 calc(-27px * var(--k, 1)); border-radius: 50%; background: radial-gradient(#fff 0 18%, var(--bc) 38%, transparent 68%); animation: wImpact .18s ease-in-out infinite alternate; }
+.wimpact .tin > i + i { width: calc(90px * var(--k, 1)); height: calc(90px * var(--k, 1)); margin: calc(-45px * var(--k, 1)) 0 0 calc(-45px * var(--k, 1)); background: none; border: 3px dashed var(--bc); animation: tspin .6s linear infinite; opacity: .8; }
+@keyframes wImpact { from { transform: scale(.75); } to { transform: scale(1.2); } }
+.wb1 { --bc: #FFD34E; --bcore: #FFF6A8; --bh: 8px; } .wbeam.wb1 .tin > i { background: repeating-linear-gradient(90deg, #FFD34E 0 14px, #FFF6A8 14px 22px); }
+.wb2 { --bc: #7CC8FF; --bcore: #E6F7FF; --bh: 11px; }
+.wb3 { --bc: #FF6A00; --bcore: #FFD34E; --bh: 16px; } .wbeam.wb3 .tin > i { background: linear-gradient(to bottom, transparent, #FF3D00 15%, #FF8A00 35%, #FFE45C 50%, #FF8A00 65%, #FF3D00 85%, transparent); }
+.wb4 { --bc: #C04CFD; --bcore: #F3B8FF; --bh: 14px; }
+.wb5 { --bc: #2E7BFF; --bcore: #CFE6FF; --bh: 22px; }
+.wb6 { --bc: #FFD400; --bcore: #FFFBE0; --bh: 26px; } .wbeam.wb6 .tin > i { box-shadow: 0 0 0 3px #111; }
