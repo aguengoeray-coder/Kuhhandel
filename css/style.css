@@ -5908,3 +5908,11 @@ html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mef
 .pod.wsw.wl1 { --bc: #FFD34E; } .pod.wsw.wl2 { --bc: #7CC8FF; } .pod.wsw.wl3 { --bc: #FF6A00; } .pod.wsw.wl4 { --bc: #C04CFD; } .pod.wsw.wl5 { --bc: #2E7BFF; }
 .pod.wsw.wl6 { --bc: #FFD400; } .pod.wsw.wl7 { --bc: #39FF6A; } .pod.wsw.wl8 { --bc: #FF3CE0; } .pod.wsw.wl9 { --bc: #FF2A00; } .pod.wsw.wl10 { --bc: #9B4DFF; }
 @media (prefers-reduced-motion: reduce) { .pod.wsw .pfig .sa-ding { animation: none; } }
+/* v2.19 Spezialattacke: Bezahlen (−10 Dublonen fliegen nach oben weg) und dunkler Tisch beim Aufladen */
+.tprop.sppay { scale: 1; z-index: 73; }
+.sppay .tin { font: 900 17px var(--font-head); color: #FFD34E; text-shadow: 0 2px 0 #7a4a00, 0 0 6px rgba(0,0,0,.6); display: inline-flex; align-items: center; gap: 3px; translate: -50% -60%; animation: spPay 1.8s ease-out var(--t0) both; }
+.sppay .tin .dub { width: 16px; height: 16px; }
+@keyframes spPay { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1.15); } 70% { opacity: 1; transform: translateY(-26px) scale(1); } 100% { opacity: 0; transform: translateY(-46px) scale(.9); } }
+.tprop.spdark { scale: 1; z-index: 35; }
+.spdark .tin { width: 4000px; height: 4000px; background: radial-gradient(circle at 50% 50%, rgba(5,5,20,.25), rgba(0,0,10,.6)); animation: spDark 2.2s ease-in-out var(--t0) both; }
+@keyframes spDark { 0% { opacity: 0; } 25%, 75% { opacity: 1; } 100% { opacity: 0; } }

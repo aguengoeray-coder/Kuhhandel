@@ -3,9 +3,11 @@
 ## v2.19.0 – Spezialattacke, Beben, Stufe im Spiel wechseln (Alp 04.12.)
 
 - [x] Neues Emote 💥 Spezialattacke (600 Dublonen): die Figur lädt sich auf und leuchtet in der Farbe ihrer Waffenstufe, über dem Kopf erscheint der Angriffsname – dann je Stufe ein übertriebener Angriff (Sprung mit Eis/Feuer/Donner/Höllentor, Anschleichen mit Giftstich, Blitz-Sprint/Wirbel, Schweben mit Plasma/Kosmos).
+- [x] Spezialattacke kostet bei jedem Einsatz 10 Dublonen („die Demütigung ist es wert“) – Tisch wird beim Aufladen dunkel, Angriffsname als großes Banner, Zeitlupe beim Einschlag, der Getroffene wird durch die Luft geschleudert und schwört Rache; ab und zu geht's nach hinten los (PUFF!).
+- [x] Siegerehrung: keine zweite Waffe mehr – der Sieger schwingt seine eigene, der Strahl kommt aus ihr.
 - [x] Beim Einschlag bebt das ganze Spielfeld – je höher die Stufe, desto stärker; ab +8 zusätzlich ein heller Blitz.
 - [x] Im Spiel unter 💬 → ⚔️ Waffe: Stufe wählen (Aus, +1 …) – bestimmt Leuchteffekt und Angriff.
-- [x] SQL `supabase/v2.19-spezialattacke.sql` (Preisliste).
+- [x] SQL `supabase/v2.19-spezialattacke.sql` (Preisliste + `shop_pay_spezial`).
 
 ## v2.18.5 – Mystische Truhe, Waffe im Spiel wechseln (Alp 04.12.)
 

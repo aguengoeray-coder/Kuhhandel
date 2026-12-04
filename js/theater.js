@@ -54,10 +54,10 @@ function secretHit(L, to, T, dur, ks, seed) {
 // v2.19 (Alp): Beim Einschlag bebt das Spielfeld – je stärker die Waffe, desto stärker; die Spezialattacke noch eine Stufe mehr
 export function sceneScript(s) {
   const sc = sceneScript0(s);
-  if (sc && ['waffe', 'waffe2', 'spezial', 'punch'].includes(s.kind)) {
+  if (sc && ['waffe', 'waffe2', 'spezial', 'punch'].includes(s.kind) && sc.ouch && sc.ouch.length) {
     const L = s.kind === 'punch' ? 1 : Math.max(0, Math.min(10, s.lvl | 0)) + (s.kind === 'spezial' ? 2 : 0);
     const t = (sc.ouch && sc.ouch[0] && sc.ouch[0][1]) || 1300;
-    sc.props += `<i class="tquake" data-qt="${t}" data-ql="${L}" hidden></i>`;
+    sc.props += `<i class="tquake" data-qt="${t}" data-ql="${L}"${s.kind === 'spezial' ? ' data-hs="1"' : ''} hidden></i>`;
   }
   return sc;
 }
@@ -161,8 +161,22 @@ function sceneScript0(s) {
     const C = 1700; // Aufladen
     const say = (t0, d, lines) => bubble(S, t0, d, pick(lines, seed, 1), 'small');
     const FL = (cls) => `<svg class="spfl ${cls}" viewBox="0 0 60 70"><path class="f1" d="M8 70C2 52 10 40 14 30c2 10 6 12 8 14 0-12 6-24 12-34 2 14 10 22 12 34 2-6 4-10 4-16 6 10 8 22 6 42z"/><path class="f2" d="M16 70c-4-12 2-20 6-26 1 6 4 8 6 10 0-8 4-14 8-20 2 10 8 14 8 24 2-4 3-6 3-10 4 8 4 14 2 22z"/><path class="f3" d="M24 70c-2-6 1-10 4-14 1 4 3 5 4 6 1-4 2-7 5-10 1 6 4 8 4 12 1-2 2-3 2-5 2 4 2 8 1 11z"/></svg>`;
-    const charge = free('spcharge', S0, 0, C + 300, '<i></i><i></i><i></i><b></b>', { style: ks }) + bubble(S0, 250, 1300, pick(['Jetzt wird’s ernst!', 'Volle Kraft!', 'Spürst du das?', 'Das wird wehtun!'], seed), 'small')
+    const charge = free('spcharge', S0, 0, C + 300, '<i></i><i></i><i></i><b></b>', { style: ks }) + bubble(S0, 250, 1300, pick(['10 Dublonen? Ist es mir wert!', 'Jetzt wird’s ernst!', 'Das hier geht auf mich!', 'Spürst du das?', 'Für dich zahl ich gern!'], seed), 'small')
       + free('spname', 'midx:0,-30', C - 300, 1300, ['FUNKENSTURM!', 'SUPERSTROM!', 'EISZEIT!', 'FEUERSPRUNG!', 'SCHATTENSTICH!', 'BLAUER WIRBEL!', 'DONNERSTURZ!', 'TODESLASER!', 'PLASMAREGEN!', 'HÖLLENTOR!', 'URKNALL!'][L], { style: ks });
+    const pay = free('sppay', `head:${S0}`, 150, 1800, '−10 <i class="dub" aria-label="Dublonen"></i>', { style: ks });
+    const dark = free('spdark', 'midx:0,0', 0, C + 500, '<i></i>', { style: ks });
+    const revenge = (t) => say(t, 1700, ['Das gibt Rache!', 'Na warte!', 'Das merk ich mir!', 'Das zahl ich dir heim!', 'Für 10 Dublonen?! Peinlich.']);
+    if ((Math.abs(seed | 0) % 8) === 7) { // v2.19 (Alp „witzige Fehlschläge“): ab und zu geht der Angriff nach hinten los
+      const B = C + 250;
+      return { ms: 5600, cls: `k-spez sp${L}`, ouch: [], ko: null,
+        actors: [{ pid: from, track: [[0, 'seat', 'charge'], [B, 'seat', 'slam'], [B + 300, 'seat', 'sad'], [5600, 'seat', 'stand']] },
+          { pid: to, track: [[0, 'seat', 'stand'], [B + 500, 'seat', 'laugh'], [4600, 'seat', 'stand']] }],
+        props: dark + pay + free('spcharge', S0, 0, B, '<i></i><i></i><i></i><b></b>', { style: ks })
+          + free('spburst', S0, B, 900, '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>', { style: ks }) + free('spchar', S0, B, 4000, '', { style: ks })
+          + free('wsmoke', `head:${S0}`, B + 200, 1800, '💨') + free('tbang', `head:${S0}`, B + 50, 900, 'PUFF!')
+          + bubble(S0, B + 900, 1800, pick(['Das war so nicht geplant…', 'Zu viel aufgeladen…', 'Ups. Kurzschluss.', 'Ich bin angekokelt…'], seed), 'small')
+          + bubble(S, B + 1200, 1800, pick(['HAHAHA!', '10 Dublonen dafür?!', 'Volltreffer – bei dir selbst!'], seed, 2), 'small') };
+    }
     const T = C + 650; // Einschlag
     let track, props = '', ko = null, ms = 6400, ouch = [[to, T, T + 2600]];
     const home = (t) => [[t, N, 'walk'], [t + 900, 'seat', 'stand']];
@@ -189,7 +203,10 @@ function sceneScript0(s) {
       props += free('spaura', S0, C, 3400, '<i></i>', { style: ks }) + secretHit(L, to, T, L === 10 ? 2600 : 2000, ks, seed);
       ko = [to, T + 2400, T + 9000]; ms = 11000; ouch = [[to, T, T + 9000]];
     }
-    return { ms, actors: [{ pid: from, track }], props: charge + props, ouch, ko, cls: `k-spez sp${L}` };
+    // v2.19 (Alp): der Getroffene fliegt durch die Luft und landet wieder auf seinem Platz; danach schwört er Rache
+    const hitT = ouch[0][1], vic = [[0, 'seat', 'stand'], [hitT, 'seat', 'flyhit'], [hitT + 1100, 'seat', ko ? 'sad' : 'stand'], [ms, 'seat', 'stand']];
+    props += ko ? '' : revenge(Math.min(ms - 1800, hitT + 2300));
+    return { ms, actors: [{ pid: from, track }, { pid: to, track: vic }], props: dark + pay + charge + props, ouch, ko, cls: `k-spez sp${L}` };
   }
   if (s.kind === 'waffe2') {
     // v2.11 (Alp): „Waffen-Schaden +“ – Fernkampf vom Platz. v2.12: Figur zielt mit der echten Waffe, sagt einen Spruch,
@@ -339,6 +356,7 @@ function poseFrames(pose, t0, t1) {
     case 'dash': f.push([t0, 'skewX(-20deg) scaleX(1.25)'], [t1, 'skewX(-20deg) scaleX(1.25)']); break; // Blitz-Sprint
     case 'spin': step(90, 'rotate(0deg)', 'rotate(180deg)'); break;
     case 'float': step(400, 'translateY(-34px) rotate(-3deg)', 'translateY(-42px) rotate(3deg)'); break;
+    case 'flyhit': { const d = t1 - t0; f.push([t0, 'translateY(0) rotate(0)'], [t0 + d * .35, 'translateY(-110px) rotate(-260deg) scale(1.1)'], [t0 + d * .7, 'translateY(-40px) rotate(-520deg)'], [t0 + d * .88, 'translateY(4px) rotate(-720deg) scaleY(.8)'], [t1, 'translateY(0) rotate(-720deg)']); break; } // v2.19: weggeschleudert
     case 'slam': f.push([t0, 'translateY(0) scaleY(.7) scaleX(1.2)'], [t1, 'none']); break;
     default: f.push([t0, 'none'], [t1, 'none']);
   }
@@ -399,8 +417,13 @@ function quakeFx(root, S) {
     if (QUAKED.has(key)) return; QUAKED.add(key); if (QUAKED.size > 60) QUAKED.delete(QUAKED.values().next().value);
     const wait = at + t - Date.now(); if (wait < -150) return; // schon vorbei (z. B. nach Neuladen)
     try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch { /* egal */ }
+    const wrap = q.closest('[data-fxat]');
     setTimeout(() => {
       const st = document.querySelector('#stage'); if (!st) return;
+      if (q.dataset.hs && wrap && wrap.isConnected) { // v2.19: kurzer „Hit-Stop“ (fast Standbild) beim Einschlag der Spezialattacke
+        let an = []; try { an = wrap.getAnimations({ subtree: true }); an.forEach((a) => { a.playbackRate = .08; }); } catch { /* egal */ }
+        setTimeout(() => an.forEach((a) => { try { a.playbackRate = 1; } catch { /* egal */ } }), 300);
+      }
       const a = 1.5 + L * 1.15, ms = 320 + L * 75, n = 6 + Math.round(L * .8), kf = [];
       for (let i = 0; i <= n; i++) { const f = 1 - i / n, r = a * f * (i % 2 ? 1 : -1); kf.push({ translate: i === n ? '0 0' : `${(r).toFixed(1)}px ${(a * f * (Math.random() - .5) * 1.2).toFixed(1)}px` }); }
       try { st.animate(kf, { duration: ms, easing: 'ease-out' }); } catch { /* ältere Browser */ }

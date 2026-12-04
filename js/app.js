@@ -1741,9 +1741,21 @@ function sendScene(kind, to, partner = null) {
   }
   lastSceneAt = Date.now();
   const s = { kind, from: seat, to: to || null, partner: partner || null, seed: Math.floor(Math.random() * 1000), ...extra };
-  showScene(s);
-  if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'scene', payload: s });
-  pauseForScene(s, seat);
+  const go = () => {
+    showScene(s);
+    if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'scene', payload: s });
+    pauseForScene(s, seat);
+  };
+  // v2.19 (Alp): jede Spezialattacke kostet 10 Dublonen – „die Demütigung ist es wert“
+  if (kind === 'spezial' && !DEMO && !ui.game.local) {
+    sb.rpc('shop_pay_spezial').then(({ data, error }) => {
+      if (error) { lastSceneAt = 0; lastWaffeAt = 0; return toast(error.message?.includes('Dublonen') ? 'Zu wenig Dublonen für die Demütigung (10).' : 'Spezialattacke ging gerade nicht.'); }
+      if (typeof data === 'number') shopMe.balance = data;
+      go();
+    }, () => { lastSceneAt = 0; lastWaffeAt = 0; toast('Spezialattacke ging gerade nicht.'); });
+    return;
+  }
+  go();
 }
 // v2.18.4 (Alp): während einer Angriffs-Animation stehen alle Spieluhren still – niemand hat einen Vor- oder Nachteil
 function pauseForScene(s, seat) {
