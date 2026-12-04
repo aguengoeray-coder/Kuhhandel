@@ -20,7 +20,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.17.1';
+export const APP_VERSION = '2.18.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -369,7 +369,7 @@ function renderStart() {
   const nav = items.length > 1 ? `<button type="button" class="hb-nav l" data-hb="prev" aria-label="Vorheriges Spiel" ${ui.homeIdx ? '' : 'disabled'}>‹</button>
     <button type="button" class="hb-nav r" data-hb="next" aria-label="Nächstes Spiel" ${ui.homeIdx < items.length - 1 ? '' : 'disabled'}>›</button>
     <span class="hb-count">${ui.homeIdx + 1} / ${items.length}</span>` : '';
-  const dock = [['shop', '🛒', 'Shop'], ['design', '🎨', 'Aussehen'], ['stats', '🏆', 'Bestenliste'], ['mystats', '📊', 'Statistik'], ['kasse', '💶', 'Kasse'], ['rules', '📖', 'Regeln'], ['settings', '⚙️', 'Einstellungen']]
+  const dock = [['shop', '🛒', 'Shop'], ['design', '🎨', 'Aussehen'], ['stats', '🏛️', 'Ruhmeshalle'], ['mystats', '📊', 'Statistik'], ['kasse', '💶', 'Kasse'], ['rules', '📖', 'Regeln'], ['settings', '⚙️', 'Einstellungen']]
     .map(([k, i, l]) => `<button type="button" class="hb-dk" data-dock="${k}"><i>${i}</i>${l}</button>`).join('');
   // v0.73 (Alp): große Modus-Kacheln wie bei einem Konsolen-Spiel; erst nach dem Antippen kommen die Einstellungen
   const openN = (ui.games || []).length;
@@ -1820,8 +1820,9 @@ const DEMO_STATS = [
   { id: 'u4', name: 'Mo', games: 4, wins: 0, best: 1300, quartets: 6 },
 ];
 
+const DEMO_HALL = { u1: { best_plus: 6, best_item: 'ding:donnerhammer', book: 41 }, u2: { best_plus: 8, best_item: 'ding:regenbogenklinge', book: 33 }, u3: { best_plus: 3, best_item: 'ding:katana', book: 52 }, u4: { best_plus: 0, best_item: null, book: 12 } };
 async function loadStats() {
-  if (DEMO) { modal.stats = DEMO_STATS; return render(); }
+  if (DEMO) { modal.stats = DEMO_STATS; modal.hall = DEMO_HALL; return render(); }
   const { data, error } = await sb.from('game_results').select('player_id, name, score, quartets, won, created_at').order('created_at', { ascending: false }).limit(2000);
   if (error) { modal.error = 'Bestenliste konnte nicht geladen werden.'; return render(); }
   const by = new Map();
@@ -1833,6 +1834,38 @@ async function loadStats() {
   modal.stats = [...by.values()].sort((a, b) => b.wins - a.wins || b.wins / b.games - a.wins / a.games || b.best - a.best);
   loadProfiles(modal.stats.map((x) => x.id));
   render();
+  // v2.18 Ruhmeshalle: höchste Waffe + Sammelbuch aller Spieler (eigene Funktion, fehlt sie noch, bleiben die zwei Reiter leer)
+  const h = await sb.rpc('shop_hall', { p_ids: modal.stats.map((x) => x.id) }).then((r) => r, () => ({ data: null }));
+  if (modal?.kind === 'stats') { modal.hall = Object.fromEntries((h?.data || []).map((r) => [r.user_id, r])); render(); }
+}
+// v2.18 (Alp, Variante A): Ruhmeshalle – Reiter, Top 3 als ganze Figuren auf dem Podest, darunter die Liste
+const HALL_TABS = [['wins', '🏆 Siege'], ['rate', '📈 Quote'], ['best', '⭐ Rekord'], ['plus', '⚔️ Waffen +'], ['book', '📖 Sammelbuch']];
+const plusTxt = (n) => (n > ENH.shown ? '+?' : '+' + n); // geheime Stufen bleiben geheim
+function hallRows(rows, tab) {
+  const H = modal.hall || {}; const rate = (r) => r.wins / Math.max(1, r.games);
+  const val = { wins: (r) => r.wins, rate: (r) => (r.games >= 3 ? rate(r) : -1 + rate(r) / 10), best: (r) => r.best, plus: (r) => H[r.id]?.best_plus || 0, book: (r) => H[r.id]?.book || 0 }[tab];
+  return [...rows].sort((a, b) => val(b) - val(a) || b.wins - a.wins || b.best - a.best).map((r) => {
+    const h = H[r.id] || {};
+    const main = { wins: `${r.wins}`, rate: `${Math.round(rate(r) * 100)} %`, best: `${r.best}`, plus: h.best_plus ? plusTxt(h.best_plus) : '–', book: `${h.book || 0}` }[tab];
+    const sub = { wins: `${r.games} Spiele`, rate: r.games >= 3 ? `${r.wins} von ${r.games}` : 'ab 3 Spielen', best: `Ø ${(r.quartets / r.games).toFixed(1).replace('.', ',')} Quartette`, plus: h.best_item ? esc(BOX_ITEMS[h.best_item]?.name || '') : 'keine Waffe', book: 'Teile gesammelt' }[tab];
+    return { r, main, sub };
+  });
+}
+function hallFig(id) {
+  const isMe = id === me?.id; const av = isMe ? shopMe.active : shopAvatars.get(id);
+  if (!av) return `<div class="hall-ava">${avatarHtml(id, '', '')}</div>`;
+  return shopAvatarFull(av, 'hall-full', isMe ? myFit() : shopOutfits.get(id));
+}
+function hallBody(rows) {
+  const tab = modal.hallTab || 'wins'; const list = hallRows(rows, tab);
+  const nm = (r) => esc(profiles.get(r.id)?.name || r.name);
+  const top = list.slice(0, 3); const order = [1, 0, 2].filter((k) => top[k]);
+  const pod = `<div class="hall-pod">${order.map((k) => { const x = top[k]; return `<button type="button" class="hall-p p${k + 1}" data-m="statsOf" data-pid="${esc(x.r.id)}">${k === 0 ? '<span class="hall-crown">👑</span>' : ''}<div class="hall-fig">${hallFig(x.r.id)}</div><div class="hall-step"><b>${k + 1}.</b> ${nm(x.r)}<em>${x.main}</em></div></button>`; }).join('')}</div>`;
+  const rest = list.slice(3).map((x, i) => `<button type="button" class="hall-row ${x.r.id === me?.id ? 'me' : ''}" data-m="statsOf" data-pid="${esc(x.r.id)}"><i>${i + 4}.</i>${avatarHtml(x.r.id, x.r.name, 'tiny')}<span>${nm(x.r)}<small>${x.sub}</small></span><b>${x.main}</b></button>`).join('');
+  const meIdx = list.findIndex((x) => x.r.id === me?.id);
+  return `<div class="hall-tabs" role="tablist">${HALL_TABS.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === tab}" class="hall-tab ${k === tab ? 'on' : ''}" data-m="hallTab" data-v="${k}">${t}</button>`).join('')}</div>
+    ${(tab === 'plus' || tab === 'book') && !modal.hall ? '<p class="mtext small">Lädt …</p>' : ''}${pod}
+    ${rest ? `<div class="hall-list">${rest}</div>` : ''}${meIdx >= 3 ? '' : ''}`;
 }
 
 // Eigene Statistik (Startseite → „Meine Statistik“)
@@ -2524,15 +2557,8 @@ function renderModal() {
   else if (modal.kind === 'mystats') { const pid = modal.pid || me?.id; const nm = pid === me?.id ? 'Meine Statistik' : `Statistik: ${esc((modal.all || []).find((r) => r.player_id === pid)?.name || '')}`; body = `<h2>📊 ${nm}</h2>${myStatsBody(modal.all, pid)}`; }
   if (modal.kind === 'stats') {
     const rows = modal.stats;
-    body = `<h2>🏆 Bestenliste</h2>
-      ${!rows ? '<p class="mtext">Lädt …</p>' : !rows.length ? '<p class="mtext">Noch keine fertigen Spiele. Nach dem ersten Spielende steht hier, wer vorne liegt.</p>' : `
-      <table class="stats">
-        <thead><tr><th></th><th>Spieler</th><th>Siege</th><th>Spiele</th><th>Quote</th><th>Rekord</th><th>Ø Quartette</th></tr></thead>
-        <tbody>${rows.map((r, i) => `<tr class="${r.id === me.id ? 'me' : ''} tap" data-m="statsOf" data-pid="${esc(r.id)}"><td class="rank">${i + 1}</td>
-          <td class="who">${avatarHtml(r.id, r.name, 'tiny')}${esc(profiles.get(r.id)?.name || r.name)}</td>
-          <td><b>${r.wins}</b></td><td>${r.games}</td><td>${Math.round((r.wins / r.games) * 100)} %</td>
-          <td>${r.best}</td><td>${(r.quartets / r.games).toFixed(1).replace('.', ',')}</td></tr>`).join('')}</tbody>
-      </table>`}
+    body = `<h2>🏛️ Ruhmeshalle</h2>
+      ${!rows ? '<p class="mtext">Lädt …</p>' : !rows.length ? '<p class="mtext">Noch keine fertigen Spiele. Nach dem ersten Spielende steht hier, wer vorne liegt.</p>' : hallBody(rows)}
       ${modal.error ? `<div class="error">${esc(modal.error)}</div>` : ''}`;
   }
   if (modal.kind === 'news') {
@@ -2579,6 +2605,7 @@ function renderModal() {
   el.onclick = async (e) => {
     const b = e.target.closest('[data-m]');
     if (!b) return;
+    if (b.dataset.m === 'hallTab') { modal.hallTab = b.dataset.v; render(); return; } // v2.18 Ruhmeshalle-Reiter
     if (b.dataset.m === 'statsOf') { const pid = b.dataset.pid; if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = pid; modal.gid = null; modal.duel = null; modal.showAll = false; return render(); }
     if (b.dataset.m === 'statsGame' && b.dataset.gid) { modal.gid = b.dataset.gid; render(); document.querySelector('.mbox')?.scrollTo?.(0, 0); return; } // v2.1.4
     if (b.dataset.m === 'statsBack') { if (modal.gid && modal.duel) modal.gid = null; else { modal.gid = null; modal.duel = null; } return render(); }
@@ -2869,6 +2896,7 @@ function demo(kind) {
     ui.game = { id: 'g0', code: 'HOFX', host: 'u1', status: 'playing', version: 5, players: demoState.players, state: demoState };
   }
   if (params.get('modal')) { modal = { kind: params.get('modal'), gifts: [{ from: 'Nico', item: params.get('gift') || 'ding:egitarre' }], pin: '4821', stats: params.get('modal') === 'stats' ? DEMO_STATS : undefined }; }
+  if (params.get('modal') === 'stats') { modal.hall = DEMO_HALL; modal.hallTab = params.get('htab') || 'wins'; } // v2.18 Screenshots: ?modal=stats&htab=plus
   if (params.get('modal') === 'mystats') { modal.all = DEMO_ALLSTATS(); if (params.get('pid')) modal.pid = params.get('pid'); if (params.get('gid')) modal.gid = params.get('gid'); }
   if (params.get('modal') === 'kasse') modal.kasse = DEMO_KASSE;
   if (params.get('modal') === 'admin') { modal.tab = params.get('tab') || 'users'; modal.adminData = { ...ADMIN_DEMO }; modal.pwFor = params.get('pwfor') || null; modal.confirm = params.get('confirm') || null; }

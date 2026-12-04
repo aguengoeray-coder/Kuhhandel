@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.18.0 – Ruhmeshalle und neue Spieler-Profile am Tisch (Alp 04.12., Variante A)
+
+- [x] Profile am Tisch: die Figur steht außen neben dem Rahmen (links sitzende links, rechts sitzende rechts), der Rahmen umschließt Namen und alle Tier-Sets – nichts überdeckt sich mehr. Sets überall gleich groß, 4 pro Reihe.
+- [x] Neu: 🏛️ Ruhmeshalle statt Bestenliste – Reiter Siege, Quote, Rekord, Waffen +, Sammelbuch; die Top 3 stehen als ganze Figuren auf dem Podest, darunter die Liste. Antippen öffnet die Statistik des Spielers.
+- [x] SQL `supabase/v2.18-ruhmeshalle.sql` (`shop_hall`, nur lesen).
+
 ## v2.17.1 – +10 sieht böse aus (Alp 04.12.)
 
 - [x] +10: harte schwarze Kante mit lila Rand statt weichem Gekritzel, dazu schwarze Klingen, die entlang der Waffe herausbrechen und flackern.
