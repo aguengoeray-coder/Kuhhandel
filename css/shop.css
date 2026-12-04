@@ -761,3 +761,5 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tav .tb.pl-9,.tav .pl-t.pl-9,.tav .tva-ladder .pl-9.done{background:linear-gradient(180deg,#FF6A00,#8A0F00);color:#fff;box-shadow:0 0 10px #FF2A00}
 .tav .tb.pl-10,.tav .pl-t.pl-10,.tav .tva-ladder .pl-10.done{background:linear-gradient(90deg,#FF3CAC,#784BFF,#2BD2FF);color:#fff;border:1px solid #fff;box-shadow:0 0 12px #9B4DFF}
 .tav .pl-t.pl-q,.tav .tva-ladder .secret{background:#2A2420;color:#FFD34E;border:1px dashed #FFD34E}
+/* v2.14.2 Nachfrage: ohne Trank uppen? */
+.tav .tv-ask{display:flex;flex-direction:column;gap:8px}.tav .tv-ask h3{margin:0}.tav .tv-ask b{color:#FFB4A8}

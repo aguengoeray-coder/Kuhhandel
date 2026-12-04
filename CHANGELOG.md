@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.14.3 – Blitze direkt an der Waffe (Alp 04.12.)
+
+- [x] Kleine Blitze (+6 lila, +7 grün, +10 weiß-lila) zucken jetzt direkt an der Waffe statt daneben. +10 hat jetzt auch Blitze.
+- [x] +10: das kreisende Dreieck ist weg. +9: die wandernden roten Striche sind weg.
+
+## v2.14.2 – Schmiede fragt nach: „Sicher ohne Trank uppen?“ (Alp 04.12.)
+
+- [x] Ab +3 fragt die Schmiede vor dem Uppen ohne Glückstrank nach (mit Chance und Bruchgefahr) – „Ja, ohne Trank“, „Lieber mit Trank“ / „Trank kaufen“ oder „Abbrechen“.
+
 ## v2.14.1 – Tippen ohne Doppelklick, Schnick-Schnack-Schnuck als Aktion (Alp 04.12.)
 
 - [x] 💬-Fenster und alle Knöpfe am Tisch reagieren schon beim Loslassen des Fingers – kein zweites Tippen mehr nötig.
