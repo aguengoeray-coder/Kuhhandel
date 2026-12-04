@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SHOP_AVATARS, shopAvatar, shopAvatarFull, SHOP_AVATAR_FULL_CSS } from '../js/shopavatars.js';
-import { SHOP_SAYINGS, SHOP_EMOTES, SHOP_CUSTOM, renderShop } from '../js/shop.js';
+import { SHOP_SAYINGS, SHOP_EMOTES as ALL_EMOTES, SHOP_CUSTOM, renderShop } from '../js/shop.js';
+const SHOP_EMOTES = ALL_EMOTES.filter((x) => !x.draft); // v2.19: Entwürfe (nur Admins) sind noch nicht im Verkauf
+
 
 test('Shop enthält 23 eindeutige Avatare mit den vereinbarten Preisen', () => {
   assert.equal(SHOP_AVATARS.length, 26);
@@ -221,4 +223,10 @@ test('v2.18.4 Rezepte: App (RECIPES) = Datenbank (kh_recipe), Episch → Legend�
   for (const [a, b] of Object.entries(O.RECIPES)) { const ra = O.BOX_ITEMS[a].rarity, rb = O.BOX_ITEMS[b].rarity; assert.ok((ra === 'episch' && rb === 'legendaer') || (ra === 'legendaer' && rb === 'mythisch'), a + ' → ' + b); }
   assert.match(sql, /when 'episch' then 4 else 2/);
   assert.deepEqual(O.RECIPE_NEED, { episch: 4, legendaer: 2 });
+});
+
+test('v2.19: Spezialattacke – Entwurf nur für Admins, nicht im Shop, Szene je Stufe', async () => {
+  const d = ALL_EMOTES.find((x) => x.id === 'emote-spezial'); assert.ok(d && d.draft && d.scene === 'spezial');
+  const { sceneScript } = await import('../js/theater.js');
+  for (let L = 0; L <= 10; L++) { const sc = sceneScript({ kind: 'spezial', from: 'a', to: 'b', seed: 1, lvl: L, k: 1, order: ['a', 'b', 'c'] }); assert.ok(sc.ms >= 5000 && sc.ms <= 12000, `Stufe ${L}`); assert.ok(sc.props.includes('spcharge'), `Aufladen ${L}`); }
 });

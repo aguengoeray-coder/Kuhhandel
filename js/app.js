@@ -85,7 +85,7 @@ const punches = [];
 const scenes = [];
 let lastSceneAt = 0;
 const SCENE_COOLDOWN = 9000;
-const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte', 'waffe', 'waffe2'];
+const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte', 'waffe', 'waffe2', 'spezial'];
 const WAFFE_COOLDOWN = 5000; let lastWaffeAt = 0; // v2.12.1 (Alp): Waffen-Angriffe alle 5 s
 const sceneFromSeen = new Map(); // Schutz gegen Dauerfeuer von einem Gerät
 let lastPunchAt = 0;
@@ -1725,7 +1725,7 @@ function sendScene(kind, to, partner = null) {
     if (!partner) return;
   }
   let extra = {};
-  if (kind === 'waffe' || kind === 'waffe2') { // v2.10 (+ v2.11 Fernkampf): Stufe + Seltenheit der getragenen Waffe
+  if (kind === 'waffe' || kind === 'waffe2' || kind === 'spezial') { // v2.10 (+ v2.11 Fernkampf): Stufe + Seltenheit der getragenen Waffe
     const wl = WAFFE_COOLDOWN - (Date.now() - lastWaffeAt);
     if (wl > 0) return toast(`Deine Waffe lädt noch ${Math.ceil(wl / 1000)} s nach.`);
     const ding = shopMe.outfit?.ding || null; if (!ding) return toast('Zieh erst eine Waffe an (Shop → Ausrüstung).');
@@ -2212,7 +2212,7 @@ function watchRoom(id) {
       const last = sceneFromSeen.get(payload.from) || 0;
       if (Date.now() - last < 4000) return; // höchstens alle 4 s eine Szene pro Spieler
       sceneFromSeen.set(payload.from, Date.now());
-      const isW = payload.kind === 'waffe' || payload.kind === 'waffe2';
+      const isW = payload.kind === 'waffe' || payload.kind === 'waffe2' || payload.kind === 'spezial';
       const wx = isW && /^ding:[a-z]+$/.test(String(payload.ding || '')) ? { lvl: Math.max(0, Math.min(10, Number(payload.lvl) | 0)), ding: payload.ding, k: Math.max(.6, Math.min(1.45, Number(payload.k) || 1)) } : {};
       if (isW && !wx.ding) return;
       showScene({ kind: payload.kind, from: payload.from, to: payload.to || null, partner: payload.partner || null, seed: Number(payload.seed) || 0, ...wx });
