@@ -1,4 +1,4 @@
-import { RECIPES, RECIPE_NEED, SLOTS, RARITIES, BOX_ITEMS, BOX_PRICE, PITY_LEGEND, PITY_EPIC, itemInfo, ownedParts, fullOutfit, setOf, SET_FX, partName, BOX_SETS, setPrice, boxSetOf, boxSetProgress, boxSetParts, dingArt, weaponAura, ENH, SALVAGE, RAR_ORDER, LUCK_PRICE, EARN, WAFFE_BOX_PRICE, BOX_BONUS, DUPE_MAX, REPAIR, LUCK_BIG_PRICE } from './outfits.js';
+import { RECIPES, RECIPE_NEED, recipesFor, dingOff, SLOTS, RARITIES, BOX_ITEMS, BOX_PRICE, PITY_LEGEND, PITY_EPIC, itemInfo, ownedParts, fullOutfit, setOf, SET_FX, partName, BOX_SETS, setPrice, boxSetOf, boxSetProgress, boxSetParts, dingArt, weaponAura, ENH, SALVAGE, RAR_ORDER, LUCK_PRICE, EARN, WAFFE_BOX_PRICE, BOX_BONUS, DUPE_MAX, REPAIR, LUCK_BIG_PRICE } from './outfits.js';
 import { snapScroll, restoreScroll } from './keepscroll.js';
 import { SHOP_DESIGNS } from './theme.js';
 import { SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS, shopAvatarFull } from './shopavatars.js';
@@ -213,6 +213,7 @@ export function renderShop(root, ctx) {
   let lastView = '';
   let onlyMine = true;
   let forge = null; // v1.0 Schmiede: null = aus, sonst [ausgewählte Gegenstände]
+  let recOut = null; // v2.21: gewähltes Rezept (Ergebnis) für das angetippte Teil
   let forged = null;
   let forgeFx = null; // v1.0.1 Schmiede-Show: { st: 'smith' | 'reveal', picks, res }
   let noticeT = 0; // zuletzt geschmiedetes Teil (Aufblitzen)
@@ -231,7 +232,7 @@ export function renderShop(root, ctx) {
   const itemThumb = (id, full) => {
     const it = itemInfo(id);
     if (it && it.slot === 'design') return '<span class="it-design" data-design="' + esc(id) + '">🎨</span>';
-    if (it && it.slot === 'ding' && !full) return '<span class="shop-avatar-full thumb-fig slot-ding"><svg class="shop-avatar-art" viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs><g class="sa-ding">' + dingArt(id) + '</g></svg></span>'; // v0.93: Gegenstand allein
+    if (it && it.slot === 'ding' && !full) return '<span class="shop-avatar-full thumb-fig slot-ding"><svg class="shop-avatar-art" viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs><g class="sa-ding">' + (dingOff(id) ? '<g transform="translate(-14 0)"><g transform="translate(192 0) scale(-1 1)">' + dingOff(id) + '</g></g><g transform="translate(6 0)">' + dingArt(id) + '</g>' : dingArt(id)) + '</g></svg></span>'; // v0.93: Gegenstand allein; v2.21: Zweihand zeigt beide Teile
     const sl = it ? it.slot : String(id).split(':')[0];
     const o = { kopf: null, brust: null, beine: null, ding: null };
     o[sl] = id;
@@ -352,7 +353,9 @@ export function renderShop(root, ctx) {
     if (busy || !forge || forge.length !== 2 || typeof ctx.combine !== 'function') return;
     busy = true; notice = ''; render();
     const picks = forge.slice(); forgeFx = { st: 'smith', picks, res: null }; render(); const t0 = Date.now();
-    try { const res = await ctx.combine(forge[0], forge[1]); await new Promise((ok) => setTimeout(ok, Math.max(0, 1700 - (Date.now() - t0)))); forgeFx = { st: 'reveal', picks, res }; inventory.add(res.item); for (const x of forge) if (!(ctx.invCount || {})[x]) inventory.delete(x);
+    const R = forge[0] === forge[1] && (RECIPE_NEED[rarOf(forge[0])] || recipesFor(forge[0]).length) ? (recipesFor(forge[0]).find((q) => q.out === recOut) || recipesFor(forge[0])[0]) : null; // v2.21: gewähltes Rezept
+    if (R) { picks[0] = R.a; picks[1] = R.b; }
+    try { const res = R && typeof ctx.combine2 === 'function' ? await ctx.combine2(R.a, R.b, R.out) : await ctx.combine(forge[0], forge[1]); await new Promise((ok) => setTimeout(ok, Math.max(0, 1700 - (Date.now() - t0)))); forgeFx = { st: 'reveal', picks, res }; inventory.add(res.item); for (const x of (R ? [R.a, R.b] : forge)) if (!(ctx.invCount || {})[x]) inventory.delete(x); recOut = null;
       if (outfit.ding && !inventory.has(outfit.ding)) { outfit = { ...outfit }; delete outfit.ding; }
       draft = { ...draft, ding: res.item }; infoId = res.item; forged = res.item; forge = null;
     } catch (e) { forgeFx = null; notice = e?.message || 'Schmieden hat nicht geklappt.'; noticeKind = 'error'; }
@@ -389,7 +392,8 @@ export function renderShop(root, ctx) {
     return '<span class="tv-fxsel open"><small>⚡ Effekt</small>' + Array.from({ length: p + 1 }, (_, k) => '<button class="' + (k === cur ? 'on ' : '') + 'pl-' + k + '" data-fxset="' + k + '">' + (k ? '+' + k : 'Aus') + '</button>').join('') + '</span>'; };
   const ausInfo = () => { const id = infoId; if (!id) return '<div class="tv-info idle"><span>Tippe ein Teil an – du siehst es sofort an deiner Figur.</span></div>';
     const it = itemInfo(id); const has = inventory.has(id) || partsOwned().has(id); const n = cntOf(id); const st = boxSetOf(id); const r = rarOf(id);
-    const merge = it && it.slot === 'ding' && NEXT_RAR[r] && (RECIPE_NEED[r] ? n >= RECIPE_NEED[r] && !!RECIPES[id] : n > 1); // v2.18.4: ab Episch nach Rezept
+    const recOk = (q) => (q.a === q.b ? cntOf(q.a) >= q.n : cntOf(q.a) >= 1 && cntOf(q.b) >= 1); // v2.21: mehrere Rezepte je Teil
+    const merge = it && it.slot === 'ding' && (RECIPE_NEED[r] || recipesFor(id).length ? recipesFor(id).some(recOk) : NEXT_RAR[r] && n > 1);
     return '<div class="tv-info"><div class="ti-t"><b>' + esc(it ? it.name : partName(id, avName)) + (plusMap[id] ? ' <i class="tb pl pl-' + plusMap[id] + '">+' + plusMap[id] + '</i>' : '') + '</b><span><em class="rar r-' + r + '">' + (RNAME[r] || 'Avatar-Teil') + '</em>' + (st ? ' · ' + BOX_SETS[st].icon + ' ' + esc(BOX_SETS[st].name) : '') + (has ? (n > 1 ? ' · ' + n + '×' : '') : ' · 🔒 ' + (chanceOf(id) === -1 ? 'nur Schmiede' : 'aus der Truhe')) + '</span></div>' +
       fxRow(id) +
       '<div class="tv-actrow">' + (has && it && it.slot === 'ding' ? '<button class="tv-btn" data-toforge="' + esc(id) + '" data-fm="plus">⚒️ ' + ((plusMap[id] || 0) >= ENH.max ? 'In der Schmiede ansehen' : 'Uppen +' + ((plusMap[id] || 0) + 1 > ENH.shown ? '?' : (plusMap[id] || 0) + 1)) + '</button>' + (merge ? '<button class="tv-btn ghost small" data-toforge="' + esc(id) + '" data-fm="merge">🔀 Verschmelzen</button>' : '') : '') + giftHtml(id, n) + '</div></div>'; }; /* v2.18.3 (Alp): Uppen ist der Hauptweg, Verschmelzen klein daneben */ // v2.18.3: Verschenken rechts außen, weit weg von der Effekt-Leiste
@@ -556,14 +560,20 @@ export function renderShop(root, ctx) {
         '<div class="tv-anvil pnl">' + (id ? '<div class="tva-item">' + (BOX_ITEMS[id].slot === 'ding' ? bigWeapon(id, 0) : itemThumb(id, true)) + '</div>' : '<span class="tva-empty">♻️</span>') + '</div><div class="tv-side pnl">' + sideR + '</div></div>';
     }
     if (fmode === 'merge') {
-      const r0 = forge && forge[0] ? rarOf(forge[0]) : null; const need = r0 ? RECIPE_NEED[r0] || 0 : 0; // v2.18.4 Rezepte ab Episch
-      const ok = need ? forge[0] === forge[1] && cntOf(forge[0]) >= need && !!RECIPES[forge[0]] : forge && forge.length === 2 && r0 && rarOf(forge[1]) === r0 && NEXT_RAR[r0];
+      const r0 = forge && forge[0] ? rarOf(forge[0]) : null; const need = r0 && (RECIPE_NEED[r0] || recipesFor(forge[0]).length) ? 1 : 0; // v2.21: alle Teile mit Rezepten
+      const ok = need ? true : forge && forge.length === 2 && r0 && rarOf(forge[1]) === r0 && NEXT_RAR[r0];
       if (!forge) forge = [];
-      if (need) { const id = forge[0]; const out = RECIPES[id]; const have = cntOf(id);
+      if (need) { const id = forge[0]; const recs = recipesFor(id); const R = recs.find((q) => q.out === recOut) || recs[0];
+        if (!R) return '<div class="tv-sch">' + modes + '<p class="tv-hint">Für dieses Teil gibt es kein Rezept.</p></div>';
+        recOut = R.out; const okR = R.a === R.b ? cntOf(R.a) >= R.n : cntOf(R.a) >= 1 && cntOf(R.b) >= 1; const nm = (x) => esc(itemInfo(x)?.name || '');
+        const inp = R.a === R.b ? '<span class="tvm-pick r-' + rarOf(R.a) + '">' + itemThumb(R.a) + '<i class="tvm-n">' + cntOf(R.a) + '/' + R.n + '</i></span>'
+          : '<span class="tvm-pick r-' + rarOf(R.a) + '">' + itemThumb(R.a) + '<i class="tvm-n">' + Math.min(1, cntOf(R.a)) + '/1</i></span><b>+</b><span class="tvm-pick r-' + rarOf(R.b) + '">' + itemThumb(R.b) + '<i class="tvm-n">' + Math.min(1, cntOf(R.b)) + '/1</i></span>';
+        const rows = recs.map((q) => { const okq = q.a === q.b ? cntOf(q.a) >= q.n : cntOf(q.a) >= 1 && cntOf(q.b) >= 1;
+          return '<button class="tv-rec ' + (q.out === R.out ? 'on ' : '') + (okq ? 'ok' : '') + '" data-recout="' + esc(q.out) + '"><span class="tvr-in">' + (q.a === q.b ? q.n + '× ' + nm(q.a) : nm(q.a) + ' + ' + nm(q.b)) + '</span><span class="tvr-out r-' + rarOf(q.out) + '">→ ' + nm(q.out) + '</span><i>' + (okq ? '✓' : '') + '</i></button>'; }).join('');
         return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { attr: 'data-mpick="' + esc(x) + '"', on: x === id })).join('') + '</div></div></div>' +
-          '<div class="tv-anvil pnl"><div class="tvm rec">' + '<span class="tvm-pick r-' + r0 + '">' + itemThumb(id) + '<i class="tvm-n">' + have + '/' + need + '</i></span><b>→</b><span class="tvm-pick res r-' + (out ? rarOf(out) : r0) + '">' + (out ? itemThumb(out) : '?') + '</span></div>' + (out ? '<b class="tvm-out tvr r-' + rarOf(out) + '">' + esc(itemInfo(out)?.name || '') + '</b>' : '') + '</div>' +
-          '<div class="tv-side pnl"><h3>📜 Rezept</h3><p class="tv-hint"><b>' + need + '× ' + esc(itemInfo(id)?.name || '') + '</b> → <b>' + esc(itemInfo(out)?.name || '–') + '</b><br>' + (have >= need ? 'Alle ' + need + ' werden verbraucht.' : 'Dir fehlen noch ' + (need - have) + '.') + '</p>' +
-          '<button class="tv-btn big" data-forge="go" ' + (ok && !busy ? '' : 'disabled') + '>🔀 Schmieden</button><button class="tv-btn ghost" data-forge="clear">Auswahl leeren</button></div></div>'; }
+          '<div class="tv-anvil pnl"><div class="tvm rec">' + inp + '<b>→</b><span class="tvm-pick res r-' + rarOf(R.out) + '">' + itemThumb(R.out) + '</span></div><b class="tvm-out tvr r-' + rarOf(R.out) + '">' + nm(R.out) + '</b></div>' +
+          '<div class="tv-side pnl"><h3>📜 Rezepte (' + recs.length + ')</h3><div class="tv-recs">' + rows + '</div>' +
+          '<button class="tv-btn big" data-forge="go" ' + (okR && !busy ? '' : 'disabled') + '>🔀 Schmieden</button><button class="tv-btn ghost" data-forge="clear">Auswahl leeren</button></div></div>'; }
       const pick = (k) => forge[k] ? '<span class="tvm-pick r-' + rarOf(forge[k]) + '">' + itemThumb(forge[k]) + '</span>' : '<span class="tvm-pick empty">?</span>';
       return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { attr: 'data-mpick="' + esc(x) + '"', pick: forge.filter((y) => y === x).length || 0, on: forge.includes(x) })).join('') + '</div></div></div>' +
         '<div class="tv-anvil pnl"><div class="tvm">' + pick(0) + '<b>+</b>' + pick(1) + '<b>→</b><span class="tvm-pick res' + (ok ? ' r-' + NEXT_RAR[r0] : ' empty') + '">' + (ok ? '✨' : '?') + '</span></div>' + (ok ? '<b class="tvm-out tvr r-' + NEXT_RAR[r0] + '">' + RNAME[NEXT_RAR[r0]] + '</b>' : '') + '</div>' +
@@ -628,7 +638,8 @@ export function renderShop(root, ctx) {
     root.querySelector('[data-dupesno]')?.addEventListener('click', () => { dupePrev = false; render(); });
     root.querySelector('[data-keepleg]')?.addEventListener('click', () => { keepLeg = !keepLeg; render(); });
     root.querySelector('[data-dupesgo]')?.addEventListener('click', doDupes);
-    root.querySelectorAll('[data-mpick]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.mpick; forge = forge || []; if (RECIPE_NEED[rarOf(id)]) { forge = forge[0] === id ? [] : [id, id]; markSeen(id); render(); return; } if (forge[0] && RECIPE_NEED[rarOf(forge[0])]) forge = []; const picked = forge.filter((x) => x === id).length; if (forge.length < 2 && picked < Math.min(2, cntOf(id))) forge.push(id); else if (picked) forge.splice(forge.lastIndexOf(id), 1); markSeen(id); render(); }));
+    root.querySelectorAll('[data-recout]').forEach((b) => b.addEventListener('click', () => { recOut = b.dataset.recout; render(); })); // v2.21 Rezept wählen
+    root.querySelectorAll('[data-mpick]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.mpick; forge = forge || []; recOut = null; if (RECIPE_NEED[rarOf(id)] || recipesFor(id).length) { forge = forge[0] === id ? [] : [id, id]; markSeen(id); render(); return; } if (forge[0] && (RECIPE_NEED[rarOf(forge[0])] || recipesFor(forge[0]).length)) forge = []; const picked = forge.filter((x) => x === id).length; if (forge.length < 2 && picked < Math.min(2, cntOf(id))) forge.push(id); else if (picked) forge.splice(forge.lastIndexOf(id), 1); markSeen(id); render(); }));
     root.querySelectorAll('[data-toforge]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.toforge; tab = 'schmiede'; fsel = id; const r = rarOf(id); fmode = b.dataset.fm === 'merge' && cntOf(id) > 1 && NEXT_RAR[r] ? 'merge' : 'plus'; forge = fmode === 'merge' ? [id, id].slice(0, r === 'legendaer' ? 2 : 1) : null; render(); }));
     root.querySelector('[data-fxpick]')?.addEventListener('click', () => { fxPick = true; render(); });
     root.querySelectorAll('[data-fxset]').forEach((b) => b.addEventListener('click', () => doSetFx(infoId, Number(b.dataset.fxset))));

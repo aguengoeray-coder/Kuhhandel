@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.21.0', date: '04.12.', items: ['⚔️ Laser kombinieren: Doppel-Laser, Laser-Stab, zwei Farben gleichzeitig', '📜 Schmiede zeigt alle Rezepte einer Waffe – Zweihand-Waffen jetzt auch erschmiedbar'] },
   { v: '2.20.0', date: '04.12.', items: ['🌋 Neu im Shop: Flächenschaden – trifft alle Mitspieler auf einmal (bei Eis: Blizzard + Eis-Kometen)', '🛡️ Zweihand-Waffen: Schild leuchtet sauber, bei +10 mit Zacken'] },
   { v: '2.19.5', date: '04.12.', items: ['🔥 Spezialattacke: Flammen direkt auf dem Gegner, ganzer Bildschirm wird dunkel', '⏱️ Bei K.o. geht das Spiel gleich weiter'] },
   { v: '2.19.4', date: '04.12.', items: ['🃏 Angriffe als große Karten in der Farbe deiner Waffe – mit Countdown bis zum nächsten Angriff'] },

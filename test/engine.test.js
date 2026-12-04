@@ -1248,7 +1248,7 @@ test('v0.91: Kuh-Kiste – Katalog in der App passt zur Datenbank-Liste, Chancen
     const sz = fs4.readFileSync(new URL('../supabase/v2.19.2-kiste-zweihand.sql', import.meta.url), 'utf8'); // v2.19.2: + Zweihand-Mythische
     const add = ((sz.match(/'ding:einhornlanze',([^$]+)\$q\$\); -- MYTHISCH_NEU/) || [])[1] || '').replace(/'/g, '').split(',').filter(Boolean);
     const myth = [...myth0, ...add].sort();
-    assert.deepEqual(myth, Object.entries(O.BOX_ITEMS).filter(([, it]) => it.forge).map(([id]) => id).sort(), 'Mythisch: SQL = App');
+    assert.deepEqual(myth, Object.entries(O.BOX_ITEMS).filter(([, it]) => it.forge && it.rarity === 'mythisch').map(([id]) => id).sort(), 'Mythisch: SQL = App');
     for (const id of myth) { assert.equal(O.BOX_ITEMS[id].rarity, 'mythisch'); assert.ok(O.dingArt(id).length > 50, 'Bild für ' + id); }
     for (const [id, it] of Object.entries(O.BOX_ITEMS)) if (it.slot === 'ding') assert.ok(O.dingArt(id).length > 50, 'Bild für ' + id); }
   assert.ok(sql.includes('since_legend + 1 >= 25') && sql.includes('since_epic + 1 >= 8'), 'Pech-Schutz wie in der App');
