@@ -191,10 +191,12 @@ export function renderShop(root, ctx) {
     try { if (typeof ctx.setFx === 'function') await ctx.setFx(id, lvl); } catch (e) { notice = e?.message || 'Effekt konnte nicht gespeichert werden.'; noticeKind = 'error'; render(); }
   }
   // v1.7 Doppeltes verschenken: ab 2 Stück an einen Mitspieler
-  let giftPick = null;
+  let giftPick = null; let giftTo = null; // v2.18.3 (Alp): erst Empfänger wählen, dann ausdrücklich bestätigen
   const giftHtml = (id, n) => { if (n < 2 || typeof ctx.giftItem !== 'function' || !BOX_ITEMS[id]) return '';
-    if (giftPick !== id) return '<button class="wd-gift" data-gift="' + esc(id) + '" title="Doppeltes verschenken" aria-label="Doppeltes verschenken">🎁</button>';
+    if (giftPick !== id) return '<button class="wd-gift tv-giftbtn" data-gift="' + esc(id) + '" title="Doppeltes verschenken" aria-label="Doppeltes verschenken">🎁 Verschenken</button>';
     const ps = (typeof ctx.friends === 'function' ? ctx.friends() : []) || [];
+    const to = giftTo && ps.find((f) => f.id === giftTo);
+    if (to) return '<div class="wd-giftto ask"><small>🎁 <b>' + esc(BOX_ITEMS[id].name) + '</b> wirklich an <b>' + esc(to.name) + '</b> schenken?</small><button class="yes" data-giftok="' + esc(to.id) + '">Ja, schenken</button><button class="x" data-gift="">Abbrechen</button></div>';
     return '<div class="wd-giftto"><small>🎁 Doppeltes verschenken – an wen?</small>' + (ps.length ? ps.map((f) => '<button data-giftto="' + esc(f.id) + '">' + esc(f.name) + '</button>').join('') : '<small>Noch keine Mitspieler gefunden.</small>') + '<button class="x" data-gift="">✕</button></div>'; };
   const savePresets = () => { try { localStorage.setItem(PKEY, JSON.stringify(presets)); } catch { /* privat/gesperrt: nur für diese Sitzung */ } if (typeof ctx.savePresets === 'function') ctx.savePresets([0, 1, 2, 3, 4].map((k) => presets[k] || null)); }; // v2.9.1: 5 Plätze
   // v0.91 Kuh-Kiste + Garderobe
@@ -382,8 +384,8 @@ export function renderShop(root, ctx) {
     const it = itemInfo(id); const has = inventory.has(id) || partsOwned().has(id); const n = cntOf(id); const st = boxSetOf(id); const r = rarOf(id);
     const merge = it && it.slot === 'ding' && n > 1 && NEXT_RAR[r];
     return '<div class="tv-info"><div class="ti-t"><b>' + esc(it ? it.name : partName(id, avName)) + (plusMap[id] ? ' <i class="tb pl pl-' + plusMap[id] + '">+' + plusMap[id] + '</i>' : '') + '</b><span><em class="rar r-' + r + '">' + (RNAME[r] || 'Avatar-Teil') + '</em>' + (st ? ' · ' + BOX_SETS[st].icon + ' ' + esc(BOX_SETS[st].name) : '') + (has ? (n > 1 ? ' · ' + n + '×' : '') : ' · 🔒 ' + (chanceOf(id) === -1 ? 'nur Schmiede' : 'aus der Kuh-Kiste')) + '</span></div>' +
-      fxRow(id) + giftHtml(id, n) +
-      (has && it && it.slot === 'ding' ? '<button class="tv-btn ghost" data-toforge="' + esc(id) + '">⚒️ ' + (merge ? 'Verschmelzen möglich' : 'In die Schmiede') + '</button>' : '') + '</div>'; };
+      fxRow(id) +
+      '<div class="tv-actrow">' + (has && it && it.slot === 'ding' ? '<button class="tv-btn" data-toforge="' + esc(id) + '" data-fm="plus">⚒️ ' + ((plusMap[id] || 0) >= ENH.max ? 'In der Schmiede ansehen' : 'Uppen +' + ((plusMap[id] || 0) + 1 > ENH.shown ? '?' : (plusMap[id] || 0) + 1)) + '</button>' + (merge ? '<button class="tv-btn ghost small" data-toforge="' + esc(id) + '" data-fm="merge">🔀 Verschmelzen</button>' : '') : '') + giftHtml(id, n) + '</div></div>'; }; /* v2.18.3 (Alp): Uppen ist der Hauptweg, Verschmelzen klein daneben */ // v2.18.3: Verschenken rechts außen, weit weg von der Effekt-Leiste
   const figurList = () => { const mine = AVATARS.filter((a) => owned.has(a.id)).sort((a, b) => (RAR_ORDER[b.tier] || 6) - (RAR_ORDER[a.tier] || 6));
     return '<div class="tv-grid figs">' + mine.map((a) => '<button class="tv-cell fig r-' + (a.tier === 'kult' ? 'mythisch' : a.tier) + (a.id === activeAvatar ? ' on' : '') + '" data-select="' + esc(a.id) + '">' + shopAvatarFull(a.id, 'still thumb-fig slot-kopf') + (a.id === activeAvatar ? '<i class="tb wear">aktiv</i>' : '') + '<small>' + esc(a.name) + '</small></button>').join('') +
       '<button class="tv-cell more" data-ladengo="avatare">🛒<small>Neue Figuren im Laden</small></button></div>'; };
@@ -614,7 +616,7 @@ export function renderShop(root, ctx) {
     root.querySelector('[data-keepleg]')?.addEventListener('click', () => { keepLeg = !keepLeg; render(); });
     root.querySelector('[data-dupesgo]')?.addEventListener('click', doDupes);
     root.querySelectorAll('[data-mpick]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.mpick; forge = forge || []; const picked = forge.filter((x) => x === id).length; if (forge.length < 2 && picked < Math.min(2, cntOf(id))) forge.push(id); else if (picked) forge.splice(forge.lastIndexOf(id), 1); markSeen(id); render(); }));
-    root.querySelectorAll('[data-toforge]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.toforge; tab = 'schmiede'; fsel = id; const r = rarOf(id); fmode = cntOf(id) > 1 && NEXT_RAR[r] && !(plusMap[id] > 0) ? 'merge' : 'plus'; forge = fmode === 'merge' ? [id, id].slice(0, r === 'legendaer' ? 2 : 1) : null; render(); }));
+    root.querySelectorAll('[data-toforge]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.toforge; tab = 'schmiede'; fsel = id; const r = rarOf(id); fmode = b.dataset.fm === 'merge' && cntOf(id) > 1 && NEXT_RAR[r] ? 'merge' : 'plus'; forge = fmode === 'merge' ? [id, id].slice(0, r === 'legendaer' ? 2 : 1) : null; render(); }));
     root.querySelector('[data-fxpick]')?.addEventListener('click', () => { fxPick = true; render(); });
     root.querySelectorAll('[data-fxset]').forEach((b) => b.addEventListener('click', () => doSetFx(infoId, Number(b.dataset.fxset))));
     root.querySelector('[data-book-toggle]')?.addEventListener('click', () => { bookOn = !bookOn; render(); });
@@ -654,9 +656,10 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('.box-reveal').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button')) return; el.classList.add('skip'); box.skip = true; }));
     root.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => { tryOn = b.dataset.try || null; render(); }));
     root.querySelectorAll('[data-slot]').forEach((b) => b.addEventListener('click', () => { slot = b.dataset.slot; bookOn = false; infoId = null; fxPick = false; giftPick = null; render(); }));
-    root.querySelectorAll('[data-gift]').forEach((b) => b.addEventListener('click', () => { giftPick = b.dataset.gift || null; render(); }));
-    root.querySelectorAll('[data-giftto]').forEach((b) => b.addEventListener('click', async () => { if (busy || !giftPick) return; const id = giftPick; busy = true; render();
-      try { await ctx.giftItem(b.dataset.giftto, id); const c = ctx.invCount || (ctx.invCount = {}); c[id] = Math.max(1, (c[id] || 2) - 1); notice = '🎁 ' + (BOX_ITEMS[id]?.name || '') + ' verschenkt an ' + b.textContent + '!'; noticeKind = 'success'; giftPick = null; }
+    root.querySelectorAll('[data-gift]').forEach((b) => b.addEventListener('click', () => { giftPick = b.dataset.gift || null; giftTo = null; render(); }));
+    root.querySelectorAll('[data-giftto]').forEach((b) => b.addEventListener('click', () => { giftTo = b.dataset.giftto; render(); }));
+    root.querySelectorAll('[data-giftok]').forEach((b) => b.addEventListener('click', async () => { if (busy || !giftPick) return; const id = giftPick; const toName = ((typeof ctx.friends === 'function' ? ctx.friends() : []) || []).find((f) => f.id === b.dataset.giftok)?.name || ''; busy = true; render();
+      try { await ctx.giftItem(b.dataset.giftok, id); const c = ctx.invCount || (ctx.invCount = {}); c[id] = Math.max(1, (c[id] || 2) - 1); notice = '🎁 ' + (BOX_ITEMS[id]?.name || '') + ' verschenkt an ' + toName + '!'; noticeKind = 'success'; giftPick = null; giftTo = null; }
       catch (e) { notice = (e && e.message) || 'Verschenken hat nicht geklappt.'; noticeKind = 'error'; }
       busy = false; render(); }));
     root.querySelectorAll('[data-buyset]').forEach((b) => b.addEventListener('click', async () => { if (busy) return; const id = b.dataset.buyset; const set = BOX_SETS[id]; const pr = setPrice(id, inventory) || 0;
