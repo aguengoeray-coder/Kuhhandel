@@ -545,7 +545,7 @@ export function weaponAura(level, art, id = null) {
   const defs = (L === 5 ? flameFilter('wa5' + sfx, '#2E7BFF', q0 * 1.05, q1 * 1.35, .55) + flameFilter('wc5' + sfx, '#CFE6FF', Math.max(1.2, q0 * .45), q1 * .7, .4) : wfilter('wa' + L + sfx, A.c, q0, q1, A.f, q2, S1, .7)) + (L === 3 || L === 4 || L === 8 || L === 9 ? wfilter('wb' + L + sfx, A.core, Math.max(1.2, q0 - 1.6), q1 * .5, A.f * 1.4, q2 * 1.3, S2, .35) : '');
   // v2.9.2 (Alp): +5 zusätzlich ein weiter, hellblauer Außenschein; +6 schwarze Blitz-Umrandung außen (so erkennt man +6 sofort)
   const OUT = { 7: ['#0B7A2E', 4.4, 1.4, .06, .7, 1], 8: ['#2BD2FF', 4.2, 1.4, .04, .7, 1.6], 9: ['#1A0000', 4.4, 1.5, '.03 .12', .5, .4], 10: ['#0A0220', 6, 1.6, .02, 1.6, 1.4] }[L];
-  const outer = (OUT ? wfilter('wo' + L + sfx, OUT[0], q0 + OUT[1] * k, q1 * OUT[2], OUT[3], OUT[4], '3;7;1;9;5;2;8;4', OUT[5]) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 3.6 * k, q1 * 1.3, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
+  const outer = (L === 10 ? shardFilter('wo10' + sfx, '#05010C', q0 + 5.5 * k, q1 * 1.5) : OUT ? wfilter('wo' + L + sfx, OUT[0], q0 + OUT[1] * k, q1 * OUT[2], OUT[3], OUT[4], '3;7;1;9;5;2;8;4', OUT[5]) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 3.6 * k, q1 * 1.3, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
     .replace('x="-35%" y="-20%" width="170%" height="140%"', 'x="-60%" y="-30%" width="220%" height="160%"'); // Außenschicht braucht mehr Platz
   const W = [0, 1, 1.3, 1.6, 1.8, 2, 2.3, 2.2, 2.4, 2.4, 2.8][L] * (.55 + .45 * k);
   const rim = `<g class="wgl" style="--gc:${G}">${(L === 6 ? [[2.2, .95]] : L === 10 ? [[3.4, 1]] : L >= 7 ? [[2.6, .9]] : [[9, .14], [6, .28], [3.2, .55]]).map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
@@ -558,7 +558,21 @@ export function weaponAura(level, art, id = null) {
   const sparks = L === 5 || L === 9 ? `<g class="wsp${L === 5 ? ' blue' : ' hell'}">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${L === 5 ? (k % 3 ? '#BFE3FF' : '#2E7BFF') : (k % 3 ? '#FFB020' : '#FF4A1C')}"/>`).join('')}</g>` : '';
   // v2.14 geheime Stufen: Extras ohne Filter (laufen flüssig) – Scan-Laser, kreisendes Plasma, Sterne und Komet
   const hid = L >= 6 ? hiddenFx(L, art, sfx, id) : { defs: '', back: '' };
+  if (L === 10) hid.back = thorns(id, k) + hid.back;
   return { defs: (aura === auraLive ? defs + outer : '') + hid.defs, back: (L >= 6 ? `${ground}${aura}${rim}${sparks}` : `${ground}${rim}${aura}${sparks}`) + hid.back, front: flames };
+}
+// v2.17.1 (Alp: „+10 muss böse aussehen, kein Krikelkrakel“): harte schwarze Kante mit lila Rand …
+const shardFilter = (id, col, r, sc) => `<filter id="${id}" x="-60%" y="-30%" width="220%" height="160%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r.toFixed(1)}" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="2" result="n"><animate attributeName="seed" values="2;5;8;3" dur=".6s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="d" in2="n" scale="${sc.toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="a"/><feComponentTransfer in="a" result="h"><feFuncA type="discrete" tableValues="0 0 1 1"/></feComponentTransfer><feFlood flood-color="${col}"/><feComposite in2="h" operator="in" result="c"/><feMorphology in="h" operator="erode" radius="1" result="e"/><feComposite in="h" in2="e" operator="out" result="edge"/><feFlood flood-color="#7A2CFF"/><feComposite in2="edge" operator="in" result="ec"/><feMerge><feMergeNode in="c"/><feMergeNode in="ec"/></feMerge></filter>`;
+// … plus schwarze Klingen (Variante A+B): schwarze Zacken brechen entlang der Waffe heraus, 3 Bilder im Wechsel (ohne Filter)
+function thorns(id, k = 1) {
+  const [tx, ty] = (id && WTOP[id]) || [100, 44]; const gx = 90, gy = 150; const dx = tx - gx, dy = ty - gy, len = Math.hypot(dx, dy) || 1; const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const frame = (f) => { seed = 11 + f * 37; let d = '';
+    for (let i = 0; i < 10; i++) { const t = .1 + (i / 9) * .85; const side = i % 2 ? 1 : -1; const bx = gx + dx * t, by = gy + dy * t; const L2 = (18 + rnd() * 10) * k * (t > .6 ? 1.2 : 1); const lean = .55 + rnd() * .35; const w = 7 + rnd() * 3;
+      const px = bx + (nx * side + ux * lean) * L2, py = by + (ny * side + uy * lean) * L2;
+      d += `M${(bx - ux * w).toFixed(1)} ${(by - uy * w).toFixed(1)}L${px.toFixed(1)} ${py.toFixed(1)}L${(bx + ux * w).toFixed(1)} ${(by + uy * w).toFixed(1)}Z`; }
+    const tp = 26 * k; d += `M${(tx + nx * 5).toFixed(1)} ${(ty + ny * 5).toFixed(1)}L${(tx + ux * tp).toFixed(1)} ${(ty + uy * tp).toFixed(1)}L${(tx - nx * 5).toFixed(1)} ${(ty - ny * 5).toFixed(1)}Z`; return d; };
+  return `<g class="wthorn">${[0, 1, 2].map((f) => `<path d="${frame(f)}" fill="#05010C" stroke="#8A3BFF" stroke-width=".9" stroke-linejoin="miter" opacity="${f ? 0 : 1}"><animate attributeName="opacity" values="${['1;0;0', '0;1;0', '0;0;1'][f]}" dur=".5s" calcMode="discrete" repeatCount="indefinite"/></path>`).join('')}</g>`;
 }
 const STAR4 = (x, y, r) => `M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}z`;
 // v2.14.3 (Alp): Blitze direkt an der Waffe – Punkte entlang Griff → Spitze, knapp neben der Silhouette
