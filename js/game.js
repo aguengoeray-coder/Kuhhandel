@@ -15,7 +15,7 @@ import { quartetShow, qshowMs, quartetSound, ratKingShow, kingMs, ratHat } from 
 import { theaterFx, sceneScript, sceneHtml } from './theater.js';
 import { SHOP_EMOTES } from './shop.js';
 import { animalBody } from './beasts.js';
-import { itemGag, topRarity } from './outfits.js';
+import { itemGag, topRarity, dingArt } from './outfits.js';
 import { haptic } from './haptics.js';
 
 export const SEAT_COLORS = ['#C2570C', '#1D5FC2', '#B8285F', '#6D3FC0'];
@@ -624,6 +624,20 @@ function syncLoops() {
 }
 
 // v0.62 Laufwege mit mehreren Stationen: data-route="a;b;c", data-offs="0,.3,1" (optional), data-dur, data-delay (ms)
+// v2.13 (Alp): Siegerehrung – Strahlen vom Sieger zu Platz 2 und 3 messen (Länge/Winkel), damit sie genau treffen
+function podBeamFx(root) {
+  root.querySelectorAll('.podbeam[data-to]').forEach((b) => {
+    const src = b.closest('.pod')?.querySelector('.pfig'); const dst = root.querySelector(`.pod[data-v="${CSS.escape(b.dataset.to)}"] .pfig`);
+    if (!src || !dst) return;
+    const a = src.getBoundingClientRect(), c = dst.getBoundingClientRect(), box = b.parentElement.getBoundingClientRect();
+    const sc = box.width / (b.parentElement.offsetWidth || 1) || 1;
+    const x0 = (a.left + a.width / 2 - box.left) / sc, y0 = (a.top + a.height * .35 - box.top) / sc;
+    const dx = (c.left + c.width / 2 - a.left - a.width / 2) / sc, dy = (c.top + c.height * .45 - a.top - a.height * .35) / sc;
+    b.style.left = `${Math.round(x0)}px`; b.style.top = `${Math.round(y0)}px`;
+    b.style.setProperty('--bl', `${Math.round(Math.hypot(dx, dy))}px`); b.style.setProperty('--ba', `${(Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)}deg`);
+  });
+}
+
 function routeFx(root) {
   const stage = root.querySelector('#stage');
   if (!stage) return;
@@ -2049,12 +2063,28 @@ export function renderGame(root, ctx) {
     // v0.87 (Alp): Podest wächst – Höhe nach Punkten, der Letzte zuerst, der Sieger zuletzt
     const maxScore = Math.max(1, ...ranked.map((x) => x.score));
     const growOrder = [...order].sort((a, b) => a.score - b.score);
+    // v2.13 (Alp): Siegerehrung mit Waffe – der Sieger hebt seine Waffe, je nach Stufe trifft es Platz 2 und 3
+    const wOut = !teamsOn && order.length >= 3 && s[0].score > s[1].score ? avatarLookup(s[0].id)?.outfit : null;
+    const wL = wOut?.ding ? Math.max(0, Math.min(6, Number(wOut.plus?.[wOut.ding]) || 0)) : 0;
+    const losers = wL ? [top[1], top[2]].filter(Boolean) : [];
+    const PODT = 2400; // nach dem Wachsen des Podests
+    const podTarget = (r) => {
+      const k = losers.indexOf(r); if (k < 0) return '';
+      const t = PODT + (wL === 2 ? k * 1100 : 0) + 250; const st = `style="--pt:${t}ms"`;
+      const inner = { 1: '<i class="pz"></i><i class="pz"></i><i class="pz"></i>', 2: '<i class="pice"></i><b class="ptx">Brrr!</b>', 3: '<i class="pfl">🔥</i><i class="pfl">🔥</i><i class="pfl">🔥</i><b class="ptx">Heiß!</b>', 4: '<i class="pdz">💫</i><b class="ptx">Uff…</b>', 5: '<i class="ptn"></i><i class="ptn"></i><i class="pfl b">🔥</i><i class="pfl b">🔥</i>', 6: `<i class="pbolt"><svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></i><i class="pbolt b"><svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></i><b class="ptx big">KRAWUMM!</b>` }[wL];
+      return `<span class="podhit l${wL}" ${st} aria-hidden="true">${inner}</span>`;
+    };
+    const podWeapon = (r) => {
+      if (!wL || r !== top[0]) return '';
+      const beams = wL === 6 ? '' : losers.map((x, k) => `<i class="podbeam wb${wL}" data-to="${esc(x.id)}" style="--pt:${PODT + (wL === 2 ? k * 1100 : 0)}ms;--pd:${wL === 2 ? 1000 : 1500}ms"><i></i></i>`).join('');
+      return `<span class="podwfx l${wL}" style="--pt:${PODT}ms" aria-hidden="true"><svg class="podw" viewBox="62 16 68 146"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${dingArt(wOut.ding)}</svg>${wL === 6 ? '<i class="podflash"></i>' : ''}</span>${beams}`;
+    };
     const step = (r) => {
       const i = idxOf(r.id);
       const sh = Math.max(0.12, Math.min(1, r.score / maxScore)).toFixed(3);
       return `<button type="button" class="pod p${Math.min(r.place, 3)} ${local.scoreOpen === r.id ? 'open' : ''}" data-a="scoreOpen" data-v="${esc(r.id)}" style="--c:${SEAT_COLORS[i]};--sh:${sh};--gd:${growOrder.indexOf(r) * 550}ms">
         ${r.place === 1 ? '<span class="crown">👑</span>' : ''}${lastPlace(r) ? '<span class="raincloud" aria-hidden="true">🌧️</span>' : ''}${kingHat(r.id) ? `<span class="podhat">${figure(v.players[i], i, `hop${r.place === 1 ? ' win' : lastPlace(r) ? ' lose' : ''}`)}${kingHat(r.id)}</span>` : figure(v.players[i], i, `hop${r.place === 1 ? ' win' : lastPlace(r) ? ' lose' : ''}`)}
-        <span class="pname2">${esc(r.id === meId ? 'Du' : r.name)}</span>
+        ${podWeapon(r)}${podTarget(r)}<span class="pname2">${esc(r.id === meId ? 'Du' : r.name)}</span>
         <span class="pblock"><b>${r.score}</b><span class="picons">${iconsOf(r)}</span><i>${r.place}.</i></span><span class="pplinth" aria-hidden="true"></span>
         ${r.place === 1 && ctx.rewards && !ctx.myRewards ? '<span class="pdub">+25 <i class="dub" aria-label="Dublonen"></i></span>' : ''}</button>`;
     };
@@ -2531,7 +2561,7 @@ export function renderGame(root, ctx) {
     // v0.77 (Alp): eigene Szene je Tier für alle (Hähne krähen, Kühe springen über den Mond …) – nicht wegtippbar
     void pt;
     const qi = idxOf(pid);
-    keepFx(quartetShow(animal, esc(pid === meId ? 'Du' : nameOf(pid)), qi >= 0 ? SEAT_COLORS[qi] : '#FFD34E', delay, pid === meId, qMs()), delay + qMs() + 100, 'qshow');
+    keepFx(quartetShow(animal, esc(pid === meId ? 'Du' : nameOf(pid)), qi >= 0 ? SEAT_COLORS[qi] : '#FFD34E', delay, pid === meId, qMs(), qi >= 0 ? figOf(pid) : ''), delay + qMs() + 100, 'qshow');
     showUntilAt = Math.max(showUntilAt, Date.now() + delay + qMs() + 250);
     local.calmUntil = Math.max(local.calmUntil || 0, showUntilAt); // deine Knöpfe warten auch
     later.push([quartetSound(animal), delay + 1100]); later.push(['fanfare', delay + 150]);
@@ -2957,7 +2987,7 @@ export function renderGame(root, ctx) {
   fitSeats(root);
   aimFly(root);
   aimFx(root);
-  routeFx(root);
+  routeFx(root); podBeamFx(root);
   KEEP_POPS.forEach((sel, k) => { const old = oldPops[k]; const np = old && root.querySelector(`#stage :not(#stage) ${sel}`); if (!np) return; patchNode(old, np); np.replaceWith(old); });
   KEEP_SCROLL.forEach((sel, i) => { const el = root.querySelector(sel); if (el && keptScroll[i]) el.scrollTop = keptScroll[i]; });
   // v0.69 Kurssprung-Blinken (nach der News-Karte, 2,4 s; negative Verzögerung, damit Neuzeichnen es nicht neu startet)

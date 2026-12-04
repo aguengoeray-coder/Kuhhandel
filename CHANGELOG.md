@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.13.0 – Quartett-Show mit dir selbst, Siegerehrung mit Waffen-Effekt (Alp 04.12.)
+
+- [x] Quartett-Show: Die Figur des Spielers spielt mit – je Tier eine eigene Szene: auf dem Schwein durch den Stall reiten (die anderen Schweine hinterher), Pferde-Derby mit Sprüngen, von den Kühen auf Händen getragen und hochgeworfen, Hahnen-Chor dirigieren, Gänse im Gleichschritt anführen, Katzen schmusen um ihn und krönen ihn, Stöckchen werfen und von den Hunden umgerannt werden, einschlafen während die Schafe über ihn springen, von den Ziegen auf den Gipfel geschubst (Fahne in seiner Farbe), von den Eseln in die Luft geworfen.
+- [x] Siegerehrung: Der Sieger hebt seine getragene Waffe, je nach Stufe trifft es Platz 2 und 3 – +1 Blitz, +2 abwechselnd mit dem Eisstrahl eingefroren, +3 Feuerstrahl, +4 Lila-Laser (schwindelig), +5 blauer Laser mit Tornados, +6 zwei gewaltige Donner. Nur bei einem klaren Sieger (nicht bei Teams/Gleichstand); „Effekte aus“ blendet es aus.
+
 ## v2.12.1 – Feinschliff: +6 Schwarz-Gelb-Schwarz, Regenbogen A, echte Kuh-Arme, Ratte zwinkert selbst (Alp 04.12.)
 
 - [x] +6-Waffe: innen schwarzer Rand, schmaleres Gelb, außen breiter schwarzer Blitzrand, dazu weiße Funken – weniger Gelb, klarer +6.
