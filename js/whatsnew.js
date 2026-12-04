@@ -1,6 +1,8 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.20.0', date: '04.12.', items: ['🌋 Neu im Shop: Flächenschaden – trifft alle Mitspieler auf einmal (bei Eis: Blizzard + Eis-Kometen)', '🛡️ Zweihand-Waffen: Schild leuchtet sauber, bei +10 mit Zacken'] },
+  { v: '2.19.5', date: '04.12.', items: ['🔥 Spezialattacke: Flammen direkt auf dem Gegner, ganzer Bildschirm wird dunkel', '⏱️ Bei K.o. geht das Spiel gleich weiter'] },
   { v: '2.19.4', date: '04.12.', items: ['🃏 Angriffe als große Karten in der Farbe deiner Waffe – mit Countdown bis zum nächsten Angriff'] },
   { v: '2.19.3', date: '04.12.', items: ['💥 Spezialattacken viel gewaltiger – Feuerwand am Einschlag, Krater, Druckwellen', '🌋 Jeder Treffer explodiert, das Feld bebt stärker', '💰 Spezialattacke: einmalig 400, danach gratis'] },
   { v: '2.19.2', date: '04.12.', items: ['🛡️ Neu: Zweihand-Waffen – Schwert & Schild, Zwillingsklingen, Zwillingsäxte und mehr', '🐉 In der Schmiede: Drachenschwert & Schild und Sternenklingen (mythisch)'] },

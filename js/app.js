@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.19.4';
+export const APP_VERSION = '2.20.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -85,7 +85,7 @@ const punches = [];
 const scenes = [];
 let lastSceneAt = 0;
 const SCENE_COOLDOWN = 9000;
-const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte', 'waffe', 'waffe2', 'spezial'];
+const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte', 'waffe', 'waffe2', 'spezial', 'flaeche'];
 const WAFFE_COOLDOWN = 5000; let lastWaffeAt = 0; // v2.12.1 (Alp): Waffen-Angriffe alle 5 s
 const sceneFromSeen = new Map(); // Schutz gegen Dauerfeuer von einem Gerät
 let lastPunchAt = 0;
@@ -1732,7 +1732,7 @@ function sendScene(kind, to, partner = null) {
     if (!partner) return;
   }
   let extra = {};
-  if (kind === 'waffe' || kind === 'waffe2' || kind === 'spezial') { // v2.10 (+ v2.11 Fernkampf): Stufe + Seltenheit der getragenen Waffe
+  if (kind === 'waffe' || kind === 'waffe2' || kind === 'spezial' || kind === 'flaeche') { // v2.10 (+ v2.11 Fernkampf): Stufe + Seltenheit der getragenen Waffe
     const wl = WAFFE_COOLDOWN - (Date.now() - lastWaffeAt);
     if (wl > 0) return toast(`Deine Waffe lädt noch ${Math.ceil(wl / 1000)} s nach.`);
     const ding = shopMe.outfit?.ding || null; if (!ding) return toast('Zieh erst eine Waffe an (Shop → Ausrüstung).');
@@ -1754,7 +1754,9 @@ function sendScene(kind, to, partner = null) {
 // v2.18.4 (Alp): während einer Angriffs-Animation stehen alle Spieluhren still – niemand hat einen Vor- oder Nachteil
 function pauseForScene(s, seat) {
   if ((DEMO && !ui.game?.local) || !ui.game?.state || ui.game.state.phase === 'ended') return;
-  let ms = 3500; try { ms = sceneScript({ ...s, order: ui.game.state.players.map((p) => p.id) })?.ms || ms; } catch { /* Standard */ }
+  let ms = 3500; try { const sc = sceneScript({ ...s, order: ui.game.state.players.map((p) => p.id) }); ms = sc?.ms || ms;
+    // v2.19.5 (Alp: „Das Spiel kann weitergehen, während der Gegner K.o. ist“): nur bis kurz nach dem Einschlag pausieren
+    if (sc?.ko && sc.ouch?.[0]) ms = Math.min(ms, sc.ouch[0][1] + 1200); } catch { /* Standard */ }
   act((st) => { const nx = pauseClocks(st, seat, ms, now()); return nx === st ? null : nx; }, { silent: true });
 }
 // v0.67: Szenen-Emotes muss man im Shop kaufen (Admins können alle)
@@ -2257,7 +2259,7 @@ function watchRoom(id) {
       const last = sceneFromSeen.get(payload.from) || 0;
       if (Date.now() - last < 4000) return; // höchstens alle 4 s eine Szene pro Spieler
       sceneFromSeen.set(payload.from, Date.now());
-      const isW = payload.kind === 'waffe' || payload.kind === 'waffe2' || payload.kind === 'spezial';
+      const isW = ['waffe', 'waffe2', 'spezial', 'flaeche'].includes(payload.kind);
       const wx = isW && /^ding:[a-z]+$/.test(String(payload.ding || '')) ? { lvl: Math.max(0, Math.min(10, Number(payload.lvl) | 0)), ding: payload.ding, k: Math.max(.6, Math.min(1.45, Number(payload.k) || 1)) } : {};
       if (isW && !wx.ding) return;
       showScene({ kind: payload.kind, from: payload.from, to: payload.to || null, partner: payload.partner || null, seed: Number(payload.seed) || 0, ...wx });
