@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.18.2 – Waffen-Angriffe gehen wieder, Tier-Sets überlappen nicht mehr (Alp 04.12.)
+
+- [x] Nah- und Fernkampf-Angriff funktionieren wieder (ein Kommentar hatte eine Code-Zeile verschluckt).
+- [x] Viele Tier-Sets bei Mitspielern oben: höchstens 6 pro Reihe, dann zweite Reihe – nichts läuft mehr ineinander. Seitlich bleiben die Sets gleich groß.
+
 ## v2.18.1 – Waffen-Stufen wachsen sichtbar, höchste Stufe noch präziser (Alp 04.12.)
 
 - [x] Jede Plus-Stufe ist jetzt sichtbar etwas größer als die davor (vorher wirkten +6, +8 und +9 kleiner als die Stufe darunter).
