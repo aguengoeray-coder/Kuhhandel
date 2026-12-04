@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.18.0 – Zweihand-Waffen (Alp 04.12.)
+
+- [x] 5 neue legendäre Waffen mit einem Teil in jeder Hand: Schwert & Schild, Zwillingsklingen, Zwillingsäxte, Schattendolche, Dreschflegel & Schild (Kuh-Kiste, Waffen-Kiste, Schmiede).
+- [x] 2 neue mythische: Sternenklingen, Drachenschwert & Schild (Verschmelzen, Waffen-Kiste).
+- [x] Plus-Stufen leuchten an beiden Teilen.
+- [x] SQL `supabase/v2.18-kiste-zweihand.sql`: Liste der Mythischen nur noch an einer Stelle (`kh_mythic()`).
+
 ## v2.17.1 – +10 sieht böse aus (Alp 04.12.)
 
 - [x] +10: harte schwarze Kante mit lila Rand statt weichem Gekritzel, dazu schwarze Klingen, die entlang der Waffe herausbrechen und flackern.

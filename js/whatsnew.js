@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.18.0', date: '04.12.', items: ['⚔️ 5 neue legendäre Zweihand-Waffen – Schwert & Schild, Zwillingsklingen und mehr', '🌌 2 neue mythische Waffen zum Schmieden'] },
   { v: '2.17.1', date: '04.12.', items: ['🖤 Die höchste Stufe sieht jetzt richtig böse aus …'] },
   { v: '2.17.0', date: '04.12.', items: ['⚗️ Neu: Großer Glückstrank – +40 % und deine Waffe fällt nie zurück', '⚔️ Waffen-Kiste: jetzt mit Garantie – spätestens jede 15. legendär', '⚒️ Schmiede: alle Stufen wieder antippbar'] },
   { v: '2.16.1', date: '04.12.', items: ['🌈 Mythische Waffen leuchten jetzt auch auf dem iPhone im Farbverlauf', '🔧 Schmiede: eigener Reiter „Zerbrochen“'] },

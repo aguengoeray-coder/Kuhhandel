@@ -56,6 +56,7 @@ const DING_ART = {
   karotte: ['🥕', '🐰', '🥕'], auktionshammer: ['🔨', '💰', '🔨'], kuhglocke: ['🔔', '🎵', '🐄'], lasso: ['🤠', '💨', '🤠'], goldhammer: ['🔨', '🪙', '✨'],
   geldkoffer: ['💰', '💸', '💵'], gurkensaebel: ['🥒', '⚔️', '🥒'], kristallglocke: ['🔔', '💎', '✨'], holzschwert: ['🪵', '⚔️', '💨'], eisenschwert: ['⚔️', '✨', '⚔️'],
   lanze: ['🏇', '💨', '✨'], katana: ['🗡️', '🌸', '💨'],
+  ritterwacht: ['🛡️', '⚔️', '🛡️'], zwillingsklingen: ['⚔️', '🌸', '⚔️'], zwillingsaexte: ['🪓', '🪵', '🪓'], schattendolche: ['🗡️', '🌑', '🗡️'], bauernkrieger: ['🌾', '🛡️', '💥'], sternenklingen: ['🌌', '✨', '🌠'], drachenwacht: ['🐉', '🔥', '🛡️'],
   regenbogenklinge: `<g ${S}><defs><linearGradient id="rbw" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF4F4F"/><stop offset=".2" stop-color="#FFB02E"/><stop offset=".4" stop-color="#F5E642"/><stop offset=".6" stop-color="#4FD86A"/><stop offset=".8" stop-color="#4FA8FF"/><stop offset="1" stop-color="#B84FFF"/></linearGradient></defs><path d="M89 134l5-12" stroke="#2A2420" stroke-width="6"/><path d="M84 120l20 7" stroke="#F5C542" stroke-width="6"/><path d="M92 122L116 44l6 3-1 6-22 74z" fill="url(#rbw)"/><path class="spark" d="M124 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFFFFF"/></g>`,
   kosmoshammer: `<g ${S}><path d="M90 136L106 76" stroke="#2A2440" stroke-width="6" fill="none"/><rect x="92" y="52" width="34" height="22" rx="5" fill="#2A1B5C" transform="rotate(16 109 63)"/><circle cx="104" cy="60" r="2" fill="#FFFFFF"/><circle cx="114" cy="66" r="1.5" fill="#FFE98A"/><circle cx="120" cy="58" r="1.8" fill="#BFE6FF"/><path d="M96 56q14-8 30 6" fill="none" stroke="#B84FFF" stroke-width="2"/></g>`,
   einhornlanze: `<g ${S}><path d="M84 150L112 40" stroke="#FFFDF5" stroke-width="6" fill="none"/><path d="M112 40l3-18 4 20z" fill="#FFE98A"/><path d="M98 96l10 3M102 82l10 3M106 68l10 3" stroke="#FF9AD5" stroke-width="3"/><path d="M110 52q-10 6-16 0q8-2 12-8" fill="#B84FFF"/></g>`,
@@ -219,6 +220,14 @@ export const BOX_ITEMS = {
   'ding:kristallschwert': { slot: 'ding', name: 'Kristallschwert', rarity: 'episch' },
   'ding:katana': { slot: 'ding', name: 'Katana', rarity: 'episch' },
   'ding:flammenschwert': { slot: 'ding', name: 'Flammenschwert', rarity: 'legendaer' },
+  // v2.18 (Alp): Zweihand-Waffen – je Hand ein Teil
+  'ding:ritterwacht': { slot: 'ding', name: 'Schwert & Schild', rarity: 'legendaer' },
+  'ding:zwillingsklingen': { slot: 'ding', name: 'Zwillingsklingen', rarity: 'legendaer' },
+  'ding:zwillingsaexte': { slot: 'ding', name: 'Zwillingsäxte', rarity: 'legendaer' },
+  'ding:schattendolche': { slot: 'ding', name: 'Schattendolche', rarity: 'legendaer' },
+  'ding:bauernkrieger': { slot: 'ding', name: 'Dreschflegel & Schild', rarity: 'legendaer' },
+  'ding:sternenklingen': { slot: 'ding', name: 'Sternenklingen', rarity: 'mythisch', forge: true },
+  'ding:drachenwacht': { slot: 'ding', name: 'Drachenschwert & Schild', rarity: 'mythisch', forge: true },
   // v0.92 Rüstungs-Sets (Kopf + Brust + Beine desselben Sets → Set-Effekt); month = nur in diesem Monat in der Kiste
   'kopf:cowboyhut': { slot: 'kopf', name: 'Cowboyhut', rarity: 'gewoehnlich', head: 'alp-quasselt' },
   'kopf:kochmuetze': { slot: 'kopf', name: 'Kochmütze', rarity: 'gewoehnlich', head: 'spar-schwein' },
@@ -393,6 +402,30 @@ export function fxFront(fx, set) {
 }
 export function partArt(id) { return PARTS[id] || null; }
 // v2.9.4 (Alp): Gegenstände dürfen nicht über den Kopf ragen – Sense gespiegelt (Klinge nach rechts), Hammer/Axt etwas nach rechts
+// v2.18 (Alp): Zweihand-Waffen – Hauptteil rechts (DING_ART), zweites Teil in der linken Hand (DING_OFF, im Rechte-Hand-Rahmen gezeichnet und gespiegelt)
+const heater = (field, rim, extra = '') => `<g ${S}><path d="M76 104h30v12q0 18-15 27q-15-9-15-27z" fill="${field}"/><path d="M80 108h22v8q0 13-11 20q-11-7-11-20z" fill="none" stroke="${rim}" stroke-width="2"/>${extra}</g>`;
+const axe2 = (head, edge) => `<g ${S}><path d="M89 136L104 74" stroke="#5B3A2E" stroke-width="5" fill="none"/><path d="M101 80q22-8 21 16q-9-6-19-3z" fill="${head}"/><path d="M118 82q4 6 3 12" stroke="${edge}" stroke-width="2" fill="none"/></g>`;
+const dagger = (blade, edge, guard) => `<g ${S}><path d="M89 134l4-10" stroke="#2A2420" stroke-width="5"/><path d="M85 122l14 5" stroke="${guard}" stroke-width="4"/><path d="M93 121L105 86l4 2-1 4-11 30z" fill="${blade}"/><path d="M96 119L107 89" stroke="${edge}" stroke-width="1.3" fill="none"/></g>`;
+const STARS = '<g stroke="none" fill="#FFF3B0"><circle cx="104" cy="92" r="1.3"/><circle cx="110" cy="74" r="1.1"/><circle cx="100" cy="106" r="1"/><circle cx="114" cy="62" r="1.2"/></g>';
+Object.assign(DING_ART, {
+  ritterwacht: sword('#E9EEF2', '#9AA3AA', '#5B3A2E'),
+  zwillingsklingen: DING_ART.katana,
+  zwillingsaexte: axe2('#B8C0C6', '#FFFFFF'),
+  schattendolche: dagger('#3A2A5A', '#B07CFF', '#7A4BD6'),
+  bauernkrieger: `<g ${S}><path d="M88 136L101 94" stroke="#7A5230" stroke-width="5" fill="none"/><path d="M101 94l3-7 3-7 3-6" stroke="#6B6F75" stroke-width="2.5" stroke-dasharray="3 2" fill="none"/><path d="M112 58l3 6 6-1-3 6 5 4-6 2 1 6-6-3-4 5-2-6-6 1 3-6-5-4 6-2-1-6 6 3z" fill="#6B6F75"/><circle cx="112" cy="68" r="7" fill="#8A9096"/></g>`,
+  sternenklingen: sword('#1B1F5A', '#8FB7FF', '#2A2420', STARS),
+  drachenwacht: sword('#C8343A', '#FFB02E', '#2A2420', '<g class="flick"><path d="M110 80q8-8 4-16q8 6 4 16" fill="#FF6A1C" stroke="#B74A27" stroke-width="1.2"/></g>'),
+});
+const DING_OFF = {
+  ritterwacht: heater('#2B5BD7', '#F5C542', '<path d="M91 110v26M81 119h20" stroke="#F5C542" stroke-width="3.5" fill="none"/>'),
+  zwillingsklingen: DING_ART.katana,
+  zwillingsaexte: axe2('#B8C0C6', '#FFFFFF'),
+  schattendolche: dagger('#3A2A5A', '#B07CFF', '#7A4BD6'),
+  bauernkrieger: `<g ${S}><circle cx="91" cy="120" r="17" fill="#A8743C" stroke="#6B6F75" stroke-width="4"/><path d="M80 110v20M91 104v32M102 110v20" stroke="#7A5230" stroke-width="1.5" fill="none"/><circle cx="91" cy="120" r="4.5" fill="#8A9096"/></g>`,
+  sternenklingen: sword('#1B1F5A', '#8FB7FF', '#2A2420', STARS),
+  drachenwacht: heater('#7A1E2A', '#FFB02E', '<path d="M83 114q4-4 8 0q4-4 8 0M83 122q4-4 8 0q4-4 8 0M86 130q3-3 5 0q2-3 5 0" stroke="#FFB02E" stroke-width="1.6" fill="none"/><circle cx="91" cy="110" r="3" fill="#7CF5FF"/>'),
+};
+export function dingOff(id) { return DING_OFF[String(id || '').replace(/^ding:/, '')] || ''; }
 const DING_FIX = { donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
 // v2.9.6 (Alp): mythische Gegenstände tragen einen Regenbogen-Farbverlauf – man sieht sofort, dass sie mythisch sind
 // v2.12.1 (Alp: Variante A): ein Band aus drei Farben (Pink → Lila → Cyan) wandert ruhig durch die Waffe – edler als der bunte Regenbogen
@@ -509,7 +542,7 @@ const wglow = (id, col, r, b) => `<filter id="${id}" x="-60%" y="-60%" width="22
 // Darunter immer ein filterfreier Leuchtrand (sichtbar auch auf dem iPhone). „✨ Effekte aus“ blendet alles Bewegte aus.
 const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7BFF', 6: '#0B0B14', 7: '#B6FFC8', 8: '#2BD2FF', 9: '#FFB020', 10: 'url(#kosmos-rb)' }; // v2.12.1: +6 innen schwarz (Schwarz – Gelb – Schwarz + weiße Funken)
 const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.8, 10, 1.1], 3: [3.6, 15, .8], 4: [3.9, 15.5, .9], 5: [4.2, 17, .85], 6: [2.8, 12, .8], 7: [4.8, 16, .5], 8: [4.6, 18, .5], 9: [4.8, 19, .45], 10: [5.2, 20, .9] }; // v2.12.1: +6 schmaleres Gelb, breiterer schwarzer Blitzrand // Radius, Zerreißen, Takt (s)
-export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[108,40],'ding:kristallglocke':[91,91],'ding:fliegenklatsche':[107,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[101,45],'ding:lasersaebel':[104,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[111,52],'ding:sternenbogen':[111,44],'ding:sense':[112,48],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[109,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[107,45],'ding:katana':[107,58],'ding:flammenschwert':[104,50]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
+export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[108,40],'ding:kristallglocke':[91,91],'ding:fliegenklatsche':[107,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[101,45],'ding:lasersaebel':[104,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[111,52],'ding:sternenbogen':[111,44],'ding:sense':[112,48],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[109,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[107,45],'ding:katana':[107,58],'ding:flammenschwert':[104,50],'ding:ritterwacht':[118,52],'ding:zwillingsklingen':[118,60],'ding:zwillingsaexte':[112,84],'ding:schattendolche':[107,88],'ding:bauernkrieger':[112,60],'ding:sternenklingen':[118,52],'ding:drachenwacht':[118,52]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
 // ---------- v2.15 Sprite-Cache für Waffen-Auren ----------
 // Die animierten SVG-Filter (Rauschen, Verzerren) sind teuer: jedes Bild wird neu berechnet. Hier wird jede Aura einmal
 // als Bildstreifen mit N festen Zuständen gezeichnet (gleiche Filter, gleiche Werte) und dann nur noch verschoben – sieht gleich aus, kostet fast nichts.
@@ -536,7 +569,7 @@ function auraSprite(key, defs, live, n, cyc) {
   return `<g class="wfa"><svg class="wspr" x="${SX}" y="${SY}" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" overflow="hidden"><image class="wsheet n${n}" href="${url}" width="${SW * n}" height="${SH}" preserveAspectRatio="none" style="--sw:-${SW * n}px;animation-duration:${(+cyc).toFixed(2)}s"/></svg></g>`;
 }
 
-export function weaponAura(level, art, id = null) {
+export function weaponAura(level, art, id = null, tag = '') {
   const L = Number(level) || 0; const A = AURA[L]; const G = GLOW[L]; const Q = AURA2[L]; if (!A || !G) return { defs: '', back: '', front: '' };
   const S1 = '1;4;8;2;6;3;9;5', S2 = '7;2;5;9;1;6;3;8';
   // v2.9.5 (Alp): Seltenheit bestimmt die Wucht – gleicher Effekt je Stufe, aber Größe/Wildheit/Tempo nach Seltenheit (grau +6 < mythisch +6)
@@ -551,7 +584,7 @@ export function weaponAura(level, art, id = null) {
   const rim = `<g class="wgl" style="--gc:${G}">${(L === 6 ? [[2.2, .95]] : L === 10 ? [[3.4, 1]] : L >= 7 ? [[2.6, .9]] : [[9, .14], [6, .28], [3.2, .55]]).map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
   const auraLive = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 || L === 8 || L === 9 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}${L === 5 ? `<g filter="url(#wc5${sfx})">${art}</g>` : ''}</g>`;
   // v2.15 (Alp: „flüssig ohne Abstriche“): die Filter-Aura wird einmal in Einzelbilder vorgerechnet und nur noch abgespielt
-  const aura = SPRITES && typeof document !== 'undefined' ? auraSprite(`${L}|${rar}|${id || ''}`, defs + outer, auraLive, L === 5 ? 12 : 8, L === 5 ? 1.1 : q2) : auraLive;
+  const aura = SPRITES && typeof document !== 'undefined' ? auraSprite(`${L}|${rar}|${id || ''}${tag}`, defs + outer, auraLive, L === 5 ? 12 : 8, L === 5 ? 1.1 : q2) : auraLive;
   const [tx, ty] = (id && WTOP[id]) || [100, 44];
   const flames = ''; // v2.11 (Alp): keine drei Flammen oben mehr – stattdessen brennt die Aura selbst (s. AURA[5].f) mit aufsteigender blauer Glut
   const ground = ''; // v2.9.4 (Alp): kein runder Bodenschein mehr unter der Waffe
