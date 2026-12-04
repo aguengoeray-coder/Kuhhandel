@@ -629,15 +629,25 @@ function syncLoops() {
 // v2.13 (Alp): Siegerehrung – Strahlen vom Sieger zu Platz 2 und 3 messen (Länge/Winkel), damit sie genau treffen
 function podBeamFx(root) {
   root.querySelectorAll('.podbeam[data-to]').forEach((b) => {
-    const src = b.closest('.pod')?.querySelector('.pfig'); const dst = root.querySelector(`.pod[data-v="${CSS.escape(b.dataset.to)}"] .pfig`);
+    podBeamAim(root, b);
+    // v2.19: Figuren hüpfen/wachsen noch – kurz vor dem Schuss nochmal messen, damit der Strahl wirklich aus der Waffe kommt
+    const at = Number(b.closest('[data-fxat]')?.dataset.fxat) || 0, pt = parseFloat(b.style.getPropertyValue('--pt')) || 0;
+    const wait = at + pt - Date.now() - 40;
+    if (at && wait > 0 && !b._rm) { b._rm = 1; setTimeout(() => { if (b.isConnected) podBeamAim(root, b); }, wait); }
+  });
+}
+function podBeamAim(root, b) {
+  {
+    const pf = b.closest('.pod')?.querySelector('.pfig'); const src = pf; const fx0 = pf?.querySelector('.sa-ding') ? .74 : .5; const dst = root.querySelector(`.pod[data-v="${CSS.escape(b.dataset.to)}"] .pfig`);
     if (!src || !dst) return;
     const a = src.getBoundingClientRect(), c = dst.getBoundingClientRect(), box = b.parentElement.getBoundingClientRect();
     const sc = box.width / (b.parentElement.offsetWidth || 1) || 1;
-    const x0 = (a.left + a.width / 2 - box.left) / sc, y0 = (a.top + a.height * .35 - box.top) / sc;
-    const dx = (c.left + c.width / 2 - a.left - a.width / 2) / sc, dy = (c.top + c.height * .45 - a.top - a.height * .35) / sc;
+    const fy = fx0 > .5 ? .3 : .35; // v2.19: aus der Waffe in der rechten Hand
+    const x0 = (a.left + a.width * fx0 - box.left) / sc, y0 = (a.top + a.height * fy - box.top) / sc;
+    const dx = (c.left + c.width / 2 - a.left - a.width * fx0) / sc, dy = (c.top + c.height * .45 - a.top - a.height * fy) / sc;
     b.style.left = `${Math.round(x0)}px`; b.style.top = `${Math.round(y0)}px`;
     b.style.setProperty('--bl', `${Math.round(Math.hypot(dx, dy))}px`); b.style.setProperty('--ba', `${(Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)}deg`);
-  });
+  }
 }
 
 function routeFx(root) {
@@ -2086,13 +2096,13 @@ export function renderGame(root, ctx) {
     const podWeapon = (r) => {
       if (!wL || r !== top[0]) return '';
       const beams = wL === 6 ? '' : losers.map((x, k) => `<i class="podbeam wb${wL}" data-to="${esc(x.id)}" style="--pt:${PODT + PODW + k * PODGAP}ms;--pd:900ms"><i></i></i>`).join('');
-      return `<span class="podwfx l${wL}" style="--pt:${PODT}ms" aria-hidden="true"><i class="podcharge"></i><svg class="podw" viewBox="62 16 68 146"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${dingArt(wOut.ding)}</svg>${wL === 6 ? '<i class="podflash"></i>' : ''}</span>${beams}`;
+      return `<span class="podwfx l${wL}" style="--pt:${PODT}ms" aria-hidden="true"><i class="podcharge"></i>${wL === 6 ? '<i class="podflash"></i>' : ''}</span>${beams}`;
     };
     const step = (r) => {
       const i = idxOf(r.id);
       const sh = Math.max(0.12, Math.min(1, r.score / maxScore)).toFixed(3);
       const [phc, phv] = podState(r);
-      return `<button type="button" class="pod p${Math.min(r.place, 3)}${phc} ${local.scoreOpen === r.id ? 'open' : ''}" data-a="scoreOpen" data-v="${esc(r.id)}" style="--c:${SEAT_COLORS[i]};--sh:${sh};--gd:${growOrder.indexOf(r) * 550}ms${phv}">
+      return `<button type="button" class="pod p${Math.min(r.place, 3)}${phc}${wL && r === top[0] ? ` wsw wl${wL}` : ''} ${local.scoreOpen === r.id ? 'open' : ''}" data-a="scoreOpen" data-v="${esc(r.id)}" style="--c:${SEAT_COLORS[i]};--sh:${sh};--gd:${growOrder.indexOf(r) * 550}ms${phv}${wL && r === top[0] ? `;--pt:${PODT}ms` : ''}">
         ${r.place === 1 ? '<span class="crown">👑</span>' : ''}${lastPlace(r) ? '<span class="raincloud" aria-hidden="true">🌧️</span>' : ''}${kingHat(r.id) ? `<span class="podhat">${figure(v.players[i], i, `hop${r.place === 1 ? ' win' : lastPlace(r) ? ' lose' : ''}`)}${kingHat(r.id)}</span>` : figure(v.players[i], i, `hop${r.place === 1 ? ' win' : lastPlace(r) ? ' lose' : ''}`)}
         ${podWeapon(r)}${podTarget(r)}<span class="pname2">${esc(r.id === meId ? 'Du' : r.name)}</span>
         <span class="pblock"><b>${r.score}</b><span class="picons">${iconsOf(r)}</span><i>${r.place}.</i></span><span class="pplinth" aria-hidden="true"></span>

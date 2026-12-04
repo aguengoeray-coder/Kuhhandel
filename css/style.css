@@ -5894,3 +5894,17 @@ html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mef
 .rp-wfx > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .rp-wfx button { min-width: 44px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 2px solid rgba(42,36,32,.25); background: #fff; font: 800 14px var(--font-head); color: #2a2420; }
 .rp-wfx button.on { border-color: #E8A400; background: #FFE58A; box-shadow: 0 0 0 2px rgba(232,164,0,.35); }
+/* v2.19 (Alp): Siegerehrung ohne zweite Waffe – der Sieger schwingt seine eigene, der Strahl kommt aus ihr */
+.pod.wsw .pfig .sa-ding { transform-box: view-box; transform-origin: 93px 128px; animation: podSwing 5s ease-out var(--pt) both; }
+@keyframes podSwing {
+  0% { transform: rotate(0); }
+  8% { transform: rotate(-12deg); }
+  16% { transform: rotate(-70deg) scale(1.1); }   /* ausholen */
+  19% { transform: rotate(48deg) scale(1.2); }    /* zuschlagen */
+  23% { transform: rotate(18deg) scale(1.1); }
+  30%, 100% { transform: rotate(0) scale(1); }
+}
+.pod.wsw .pfig .sa-ding { filter: drop-shadow(0 0 4px var(--bc, #FFD34E)) drop-shadow(0 0 10px var(--bc, #FFD34E)); }
+.pod.wsw.wl1 { --bc: #FFD34E; } .pod.wsw.wl2 { --bc: #7CC8FF; } .pod.wsw.wl3 { --bc: #FF6A00; } .pod.wsw.wl4 { --bc: #C04CFD; } .pod.wsw.wl5 { --bc: #2E7BFF; }
+.pod.wsw.wl6 { --bc: #FFD400; } .pod.wsw.wl7 { --bc: #39FF6A; } .pod.wsw.wl8 { --bc: #FF3CE0; } .pod.wsw.wl9 { --bc: #FF2A00; } .pod.wsw.wl10 { --bc: #9B4DFF; }
+@media (prefers-reduced-motion: reduce) { .pod.wsw .pfig .sa-ding { animation: none; } }
