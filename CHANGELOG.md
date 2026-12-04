@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## v2.14.0 – Geheime Stufen, neue Waffen-Looks, Nahkampf/Fernkampf (Alp 04.12.)
+
+- [x] Geheime Waffen-Stufen +7 bis +10 (nirgends angekündigt): +7 Giftgrün-Laser, +8 Plasma, +9 Höllenfeuer, +10 Kosmos. Kosten, Chance und Bruchgefahr wie bei +6. Die Schmiede zeigt ab +6 nur „+?“; im Laufband steht „hat eine geheime Stufe erreicht“.
+- [x] Jede geheime Stufe hat eigene Angriffe (Nahkampf und Fernkampf, mit K.O.) und eine eigene Siegerehrung (+10: Kosmos-Portal und „BIG BANG!“).
+- [x] Emotes umbenannt: „Waffen-Schaden“ heißt jetzt Nahkampf-Angriff, „Waffen-Schaden +“ heißt Fernkampf-Angriff.
+- [x] +5: enge, kräftige blaue Flammen statt Gekritzel. +6: statt weißer Funken ab und zu kleine lila Entladungen.
+- [x] Mythisch: edler Farbverlauf Blau → Rot → Lila wandert durch die Waffe, dazu ab und zu ein Glanzstreifen.
+- [x] Fix: Der in der Ausrüstung gewählte Waffen-Effekt bestimmt jetzt auch den Angriff (vorher immer die echte Stufe).
+- [x] Fix: Schmiede – zwei Einstellungen (Duplikate verwerten) waren versehentlich nicht angelegt.
+- [x] SQL `supabase/v2.14-geheime-stufen.sql` (Uppen bis +10, Admin-Stufe bis +10).
+
 ## v2.13.0 – Quartett-Show mit dir selbst, Siegerehrung mit Waffen-Effekt (Alp 04.12.)
 
 - [x] Quartett-Show: Die Figur des Spielers spielt mit – je Tier eine eigene Szene: auf dem Schwein durch den Stall reiten (die anderen Schweine hinterher), Pferde-Derby mit Sprüngen, von den Kühen auf Händen getragen und hochgeworfen, Hahnen-Chor dirigieren, Gänse im Gleichschritt anführen, Katzen schmusen um ihn und krönen ihn, Stöckchen werfen und von den Hunden umgerannt werden, einschlafen während die Schafe über ihn springen, von den Ziegen auf den Gipfel geschubst (Fahne in seiner Farbe), von den Eseln in die Luft geworfen.

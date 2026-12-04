@@ -390,9 +390,11 @@ export function partArt(id) { return PARTS[id] || null; }
 const DING_FIX = { sense: 'translate(178 0) scale(-1 1)', donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
 // v2.9.6 (Alp): mythische Gegenstände tragen einen Regenbogen-Farbverlauf – man sieht sofort, dass sie mythisch sind
 // v2.12.1 (Alp: Variante A): ein Band aus drei Farben (Pink → Lila → Cyan) wandert ruhig durch die Waffe – edler als der bunte Regenbogen
-const RBW = '<linearGradient id="rbw-myth" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="60" y1="20" x2="130" y2="90"><stop offset="0" stop-color="#FF3CAC"/><stop offset=".33" stop-color="#784BFF"/><stop offset=".66" stop-color="#2BD2FF"/><stop offset="1" stop-color="#FF3CAC"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="70 70" dur="2.4s" repeatCount="indefinite"/></linearGradient>';
+// v2.14 (Alp): Mythisch – edler Farbverlauf, der langsam durch Blau → Rot → Lila wandert (jede Farbe geht weich in die nächste über)
+const RBW = '<linearGradient id="rbw-myth" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="70" y1="30" x2="120" y2="80"><stop offset="0" stop-color="#2F5BFF"/><stop offset=".5" stop-color="#E0115F"/><stop offset="1" stop-color="#8A2BE2"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="100 100" dur="5s" repeatCount="indefinite"/></linearGradient>';
+const SHINE = '<linearGradient id="rbw-shine" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="160" y2="180"><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-150 -190;-150 -190;150 190" keyTimes="0;.7;1" dur="4s" repeatCount="indefinite"/></linearGradient>'; // seltener Glanz-Streifen
 export function dingArt(id) { const k = String(id || '').replace(/^ding:/, ''); let a = DING_ART[k] || ''; if (a && DING_FIX[k]) a = `<g transform="${DING_FIX[k]}">${a}</g>`;
-  if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') a += `<g class="wrbw"><defs>${RBW}</defs>${a}</g>`;
+  if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') a += `<g class="wrbw"><defs>${RBW}${SHINE}</defs>${a}</g><g class="wshine">${a}</g>`;
   return a; }
 export function itemInfo(id) { return BOX_ITEMS[id] || null; }
 export function boxPool(rarity) { return Object.entries(BOX_ITEMS).filter(([, it]) => it.rarity === rarity).map(([id]) => id); }
@@ -473,7 +475,7 @@ export function weaponFx(level) {
   else if (L === 3) body = [[74, 150], [92, 158], [110, 150], [84, 140], [102, 142]].map(([x, y], k) => WD(x, y, k % 2 ? 2.2 : 3, 'ember e' + k, k % 2 ? '#FFD23F' : '#FF5A1F')).join('') + '<ellipse class="wdrip" cx="76" cy="112" rx="2" ry="3.2" fill="#FF7A1F"/><ellipse class="wdrip d2" cx="110" cy="118" rx="2" ry="3.2" fill="#FF4A1C"/>';
   else if (L === 4) body = [[70, 96], [116, 104], [62, 136], [122, 140], [94, 72], [104, 164]].map(([x, y], k) => WD(x, y, k % 2 ? 1.8 : 2.4, 'spk s' + (k % 3), k % 2 ? '#7DF9FF' : '#E040FB')).join(''); // v2.9.1: Funkeln statt Kreis
   else if (L === 5) body = ''; // v2.9.2: Flammen sitzen jetzt an der Spitze (weaponAura)
-  else body = [[78, 140], [108, 148], [60, 120], [124, 100], [96, 168]].map(([x, y], k) => WD(x, y, 1.8, 'spk s' + (k % 3), '#FFF3B0')).join('');
+  else body = ''; // v2.14 (Alp): kein Funkeln mehr bei +6; +7 … +10 haben eigene Extras (hiddenFx)
   return `<g class="wfx wf-${L}" transform="translate(114 84) scale(1.5) translate(-92 -122)">${body}</g>`;
 }
 
@@ -485,14 +487,21 @@ const AURA = {
   4: { c: '#E040FB', core: '#7DF9FF', r: 3.2, sc: 9, f: .06, dur: .5, glow: '#B57BFF' },
   5: { c: '#2E7BFF', core: '#CFE6FF', r: 3.4, sc: 11, f: '.03 .13', dur: .4, glow: '#3B82F6' }, // v2.11: senkrechte Zungen = Flammen-Aura
   6: { c: '#FFD34E', core: '#FFFFFF', r: 3.6, sc: 10, f: .07, dur: .3, glow: '#FFE9A0' }, // v2.9.2: golden
+  // v2.14 (Alp): geheime Stufen – +7 Giftgrün-Laser, +8 Plasma, +9 Höllenfeuer, +10 Kosmos (übertrifft alles)
+  7: { c: '#39FF6A', core: '#E9FFE0', f: .09 },
+  8: { c: '#FF3CE0', core: '#FFFFFF', f: .05 },
+  9: { c: '#FF2A00', core: '#FFD23F', f: '.03 .14' },
+  10: { c: '#9B4DFF', core: '#FFFFFF', f: .03 },
 };
 const wfilter = (id, col, r, sc, f, dur, seeds, blur) => `<filter id="${id}" x="-35%" y="-20%" width="170%" height="140%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="ring"/><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="1" seed="1" result="n"><animate attributeName="seed" values="${seeds}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="ring" in2="n" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="arc"/><feFlood flood-color="${col}"/><feComposite in2="arc" operator="in" result="col"/><feGaussianBlur in="col" stdDeviation="${blur}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="col"/></feMerge></filter>`;
+// v2.14 (Alp): +5 enge, kräftige blaue Flammen – Zungen nach oben, weich flackernd (kein Sprung-Rauschen = kein „Gekritzel“)
+const flameFilter = (id, col, r, sc, dur) => `<filter id="${id}" x="-40%" y="-30%" width="180%" height="150%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r.toFixed(2)}" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.11 0.028" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" values="0.11 0.028;0.13 0.036;0.1 0.03;0.11 0.028" dur="${dur * 2}s" repeatCount="indefinite"/></feTurbulence><feOffset in="n" dy="0" result="nn"><animate attributeName="dy" values="0;-6;0" dur="${dur}s" repeatCount="indefinite"/></feOffset><feDisplacementMap in="d" in2="nn" scale="${sc.toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="f"/><feFlood flood-color="${col}"/><feComposite in2="f" operator="in" result="c"/><feGaussianBlur in="c" stdDeviation=".6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="c"/></feMerge></filter>`;
 const wglow = (id, col, r, b) => `<filter id="${id}" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}"/><feGaussianBlur stdDeviation="${b}"/><feFlood flood-color="${col}"/><feComposite in2="SourceAlpha" operator="in" result="x"/><feFlood flood-color="${col}" flood-opacity=".85"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
 // v2.9.2 (Alp 03.12. 22:17): wieder die knalligen bewegten Auren – aber Stufe für Stufe stärker.
 // +1 eine schmale Aura, langsam; +2 breiter; +3 dazu heißer Kern; +4 groß; +5 dazu blaue Flammen an der Spitze + Bodenlicht; +6 golden, riesig, aufsteigende Funken.
 // Darunter immer ein filterfreier Leuchtrand (sichtbar auch auf dem iPhone). „✨ Effekte aus“ blendet alles Bewegte aus.
-const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7BFF', 6: '#0B0B14' }; // v2.12.1: +6 innen schwarz (Schwarz – Gelb – Schwarz + weiße Funken)
-const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.8, 10, 1.1], 3: [3.6, 15, .8], 4: [3.9, 15.5, .9], 5: [4.2, 17, .85], 6: [2.8, 12, .8] }; // v2.12.1: +6 schmaleres Gelb, breiterer schwarzer Blitzrand // Radius, Zerreißen, Takt (s)
+const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7BFF', 6: '#0B0B14', 7: '#B6FFC8', 8: '#2BD2FF', 9: '#FFB020', 10: 'url(#kosmos-rb)' }; // v2.12.1: +6 innen schwarz (Schwarz – Gelb – Schwarz + weiße Funken)
+const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.8, 10, 1.1], 3: [3.6, 15, .8], 4: [3.9, 15.5, .9], 5: [4.2, 17, .85], 6: [2.8, 12, .8], 7: [4.8, 16, .5], 8: [4.6, 18, .5], 9: [4.8, 19, .45], 10: [5.2, 20, .9] }; // v2.12.1: +6 schmaleres Gelb, breiterer schwarzer Blitzrand // Radius, Zerreißen, Takt (s)
 export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[108,40],'ding:kristallglocke':[91,91],'ding:fliegenklatsche':[107,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[101,45],'ding:lasersaebel':[104,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[111,52],'ding:sternenbogen':[111,44],'ding:sense':[89,47],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[109,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[107,45],'ding:katana':[107,58],'ding:flammenschwert':[104,50]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
 export function weaponAura(level, art, id = null) {
   const L = Number(level) || 0; const A = AURA[L]; const G = GLOW[L]; const Q = AURA2[L]; if (!A || !G) return { defs: '', back: '', front: '' };
@@ -500,24 +509,39 @@ export function weaponAura(level, art, id = null) {
   // v2.9.5 (Alp): Seltenheit bestimmt die Wucht – gleicher Effekt je Stufe, aber Größe/Wildheit/Tempo nach Seltenheit (grau +6 < mythisch +6)
   const RK = { gewoehnlich: .45, selten: .62, episch: .8, legendaer: 1, mythisch: 1.22 }; const rar = (id && BOX_ITEMS[id]?.rarity) || 'legendaer'; const k = RK[rar] || 1; const sfx = rar.slice(0, 2);
   const q0 = Q[0] * k, q1 = Q[1] * k, q2 = Q[2] / Math.min(1, k + .15);
-  const defs = wfilter('wa' + L + sfx, A.c, q0, q1, A.f, q2, S1, .7) + (L === 3 || L === 4 ? wfilter('wb' + L + sfx, A.core, Math.max(1.2, q0 - 1.6), q1 * .5, A.f * 1.4, q2 * 1.3, S2, .35) : '');
+  const defs = (L === 5 ? flameFilter('wa5' + sfx, '#2E7BFF', q0 * 1.05, q1 * 1.35, .55) + flameFilter('wc5' + sfx, '#CFE6FF', Math.max(1.2, q0 * .45), q1 * .7, .4) : wfilter('wa' + L + sfx, A.c, q0, q1, A.f, q2, S1, .7)) + (L === 3 || L === 4 || L === 8 || L === 9 ? wfilter('wb' + L + sfx, A.core, Math.max(1.2, q0 - 1.6), q1 * .5, A.f * 1.4, q2 * 1.3, S2, .35) : '');
   // v2.9.2 (Alp): +5 zusätzlich ein weiter, hellblauer Außenschein; +6 schwarze Blitz-Umrandung außen (so erkennt man +6 sofort)
-  const outer = (L === 5 ? wfilter('wo5' + sfx, '#7FC4FF', q0 + 3.2 * k, q1 * 1.3, .03, 1.1, '3;7;1;9;5;2;8;4', 2.2) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 3.6 * k, q1 * 1.3, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
+  const OUT = { 7: ['#0B7A2E', 4.4, 1.4, .06, .7, 1], 8: ['#2BD2FF', 4.2, 1.4, .04, .7, 1.6], 9: ['#1A0000', 4.4, 1.5, '.03 .12', .5, .4], 10: ['#0A0220', 6, 1.6, .02, 1.6, 1.4] }[L];
+  const outer = (OUT ? wfilter('wo' + L + sfx, OUT[0], q0 + OUT[1] * k, q1 * OUT[2], OUT[3], OUT[4], '3;7;1;9;5;2;8;4', OUT[5]) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 3.6 * k, q1 * 1.3, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
     .replace('x="-35%" y="-20%" width="170%" height="140%"', 'x="-60%" y="-30%" width="220%" height="160%"'); // Außenschicht braucht mehr Platz
-  const W = [0, 1, 1.3, 1.6, 1.8, 2, 2.3][L] * (.55 + .45 * k);
-  const rim = `<g class="wgl" style="--gc:${G}">${(L === 6 ? [[2.2, .95]] : [[9, .14], [6, .28], [3.2, .55]]).map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
-  const aura = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}</g>`;
+  const W = [0, 1, 1.3, 1.6, 1.8, 2, 2.3, 2.2, 2.4, 2.4, 2.8][L] * (.55 + .45 * k);
+  const rim = `<g class="wgl" style="--gc:${G}">${(L === 6 ? [[2.2, .95]] : L === 10 ? [[3.4, 1]] : L >= 7 ? [[2.6, .9]] : [[9, .14], [6, .28], [3.2, .55]]).map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
+  const aura = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 || L === 8 || L === 9 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}${L === 5 ? `<g filter="url(#wc5${sfx})">${art}</g>` : ''}</g>`;
   const [tx, ty] = (id && WTOP[id]) || [100, 44];
   const flames = ''; // v2.11 (Alp): keine drei Flammen oben mehr – stattdessen brennt die Aura selbst (s. AURA[5].f) mit aufsteigender blauer Glut
   const ground = ''; // v2.9.4 (Alp): kein runder Bodenschein mehr unter der Waffe
-  const sparks = L >= 5 ? `<g class="wsp${L === 5 ? ' blue' : ''}">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${L === 5 ? (k % 3 ? '#BFE3FF' : '#2E7BFF') : (k % 3 ? '#FFFFFF' : '#E6F0FF')}" ${L === 6 ? 'stroke="#0B0B14" stroke-width=".8"' : ''}/>`).join('')}</g>` : '';
-  return { defs: defs + outer, back: L === 6 ? `${ground}${aura}${rim}${sparks}` : `${ground}${rim}${aura}${sparks}`, front: flames }; // v2.9.6: rotes Glühen wieder raus (Alp)
+  const sparks = L === 5 || L === 9 ? `<g class="wsp${L === 5 ? ' blue' : ' hell'}">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${L === 5 ? (k % 3 ? '#BFE3FF' : '#2E7BFF') : (k % 3 ? '#FFB020' : '#FF4A1C')}"/>`).join('')}</g>` : '';
+  // v2.14 geheime Stufen: Extras ohne Filter (laufen flüssig) – Scan-Laser, kreisendes Plasma, Sterne und Komet
+  const hid = L >= 6 ? hiddenFx(L, art, sfx) : { defs: '', back: '' };
+  return { defs: defs + outer + hid.defs, back: (L >= 6 ? `${ground}${aura}${rim}${sparks}` : `${ground}${rim}${aura}${sparks}`) + hid.back, front: flames };
+}
+const STAR4 = (x, y, r) => `M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}z`;
+function hiddenFx(L, art, sfx) {
+  if (L === 6) return { defs: '', back: `<g class="w6z">${[[82, 70, -40, 1], [112, 84, 30, 0], [84, 120, -70, 1], [110, 136, 50, 0], [98, 44, -10, 1], [100, 154, 80, 0]].map(([x, y, r, f], k) => `<path class="z z${k}" transform="translate(${x} ${y}) rotate(${r}) scale(${f ? -1 : 1} 1)" d="M0 0l5 -6 3 5 7 -9 2 6 8 -7" fill="none" stroke="#C04CFD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>` }; // v2.14 (Alp): ab und zu kleine lila Entladungen
+  if (L === 7) return { defs: `<mask id="wm7${sfx}" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><g class="wmask">${art}</g></mask>`,
+    back: `<g class="w7scan" mask="url(#wm7${sfx})"><rect class="sl" x="40" y="10" width="120" height="3" fill="#E9FFE0"/><rect class="sl b" x="40" y="10" width="120" height="2" fill="#39FF6A"/></g>`
+      + `<g class="w7z">${[[70, 70, -30], [122, 96, 25], [66, 132, -60], [126, 150, 40], [100, 40, -5]].map(([x, y, r], k) => `<path class="z z${k}" transform="translate(${x} ${y}) rotate(${r})" d="M0 0l6 -4 2 5 9 -6" fill="none" stroke="#39FF6A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>` };
+  if (L === 8) return { defs: '', back: `<g class="w8orb">${[0, 1, 2, 3, 4].map((k) => `<circle class="o o${k}" cx="${96 + Math.cos(k * 1.2566) * 44}" cy="${92 + Math.sin(k * 1.2566) * 58}" r="${k % 2 ? 3 : 4.2}" fill="#fff" stroke="${k % 2 ? '#2BD2FF' : '#FF3CE0'}" stroke-width="2.2"/>`).join('')}</g>` };
+  if (L === 9) return { defs: '', back: `<g class="w9heat">${[78, 92, 106, 120].map((x, k) => `<path class="h h${k}" d="M${x} 170c-4 -10 4 -18 0 -28s4 -18 0 -28" fill="none" stroke="#FF6A00" stroke-width="2" stroke-linecap="round" opacity=".55"/>`).join('')}</g>` };
+  return { defs: `<linearGradient id="kosmos-rb" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="60" y1="20" x2="130" y2="90"><stop offset="0" stop-color="#FF3CAC"/><stop offset=".33" stop-color="#784BFF"/><stop offset=".66" stop-color="#2BD2FF"/><stop offset="1" stop-color="#FF3CAC"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="70 70" dur="2s" repeatCount="indefinite"/></linearGradient>`,
+    back: `<g class="w10st">${[[56, 40, 5], [138, 54, 4], [62, 150, 4], [134, 156, 5.5], [98, 18, 4.5], [48, 98, 3.5], [146, 108, 4], [118, 26, 3]].map(([x, y, r], k) => `<path class="st s${k % 4}" d="${STAR4(x, y, r)}" fill="#fff"/>`).join('')}</g><g class="w10com"><circle cx="150" cy="92" r="4" fill="#fff"/><path d="M150 92l-22 -8 4 8 -4 8z" fill="#B9A6FF" opacity=".7"/></g>` };
 }
 
 // v2.7 (Alp 03.12.): Wirtschaft nur mit Dublonen – gleich wie supabase/v2.7-wirtschaft.sql (Test prüft)
 // Uppen: Kosten je Versuch, Chance (%), Bruchgefahr ohne Trank (%). Trank: +20 %; bei Fehlschlag bleibt die Stufe – ab +3 fällt sie mit 25 % eine Stufe (v2.9.6).
 export const ENH = {
-  dub: [10, 20, 40, 60, 100, 150], chance: [90, 65, 50, 40, 25, 15], brk: [0, 0, 10, 20, 30, 50], luck: 20, luckDrop: 25, luckDropFrom: 3,
+  dub: [10, 20, 40, 60, 100, 150, 150, 150, 150, 150], chance: [90, 65, 50, 40, 25, 15, 15, 15, 15, 15], brk: [0, 0, 10, 20, 30, 50, 50, 50, 50, 50], luck: 20, luckDrop: 25, luckDropFrom: 3,
+  shown: 6, max: 10, // v2.14 (Alp): +7 … +10 sind geheim – gleiche Kosten/Chancen wie +6, nirgends angekündigt
 };
 export const SALVAGE = { // Verwerten: Dublonen und Trank-Chance (%) je Seltenheit
   dub: { gewoehnlich: 2, selten: 5, episch: 10, legendaer: 25, mythisch: 60 },

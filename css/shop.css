@@ -755,3 +755,9 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tav .tva-ladder button.done{color:#fff} .tav .tva-ladder button.next{color:#fff;border-color:#ffd76a;animation:tvNext 1.2s ease-in-out infinite}
 .tav .tva-ladder button.look{outline:2px solid #fff;outline-offset:2px;transform:scale(1.12);color:#fff}
 .tav .tv-risk.mid{background:#ffb34722;border:1.5px solid #ffb347;color:#ffe3b8}
+/* v2.14 geheime Stufen */
+.tav .tb.pl-7,.tav .pl-t.pl-7,.tav .tva-ladder .pl-7.done{background:#1FA84A;color:#fff;box-shadow:0 0 10px #39FF6A}
+.tav .tb.pl-8,.tav .pl-t.pl-8,.tav .tva-ladder .pl-8.done{background:linear-gradient(90deg,#FF3CE0,#2BD2FF);color:#fff;box-shadow:0 0 10px #FF3CE0}
+.tav .tb.pl-9,.tav .pl-t.pl-9,.tav .tva-ladder .pl-9.done{background:linear-gradient(180deg,#FF6A00,#8A0F00);color:#fff;box-shadow:0 0 10px #FF2A00}
+.tav .tb.pl-10,.tav .pl-t.pl-10,.tav .tva-ladder .pl-10.done{background:linear-gradient(90deg,#FF3CAC,#784BFF,#2BD2FF);color:#fff;border:1px solid #fff;box-shadow:0 0 12px #9B4DFF}
+.tav .pl-t.pl-q,.tav .tva-ladder .secret{background:#2A2420;color:#FFD34E;border:1px dashed #FFD34E}

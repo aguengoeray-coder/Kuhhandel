@@ -20,7 +20,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.13.0';
+export const APP_VERSION = '2.14.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -244,10 +244,11 @@ function tickerItems(rows) {
 }
 function newsItem(n) {
   const it = n.item ? (BOX_ITEMS[n.item]?.name || n.item) : '';
-  const t = n.kind === 'up' ? `⚒️ <b>${esc(n.name)}</b> hat ${esc(it)} auf <b class="pl${n.plus}">+${n.plus}</b> geuppt`
-    : n.kind === 'break' ? `💥 <b>${esc(n.name)}</b>s ${esc(it)} <b class="pl${n.plus}">+${n.plus}</b> ist zerbrochen`
+  const t = n.kind === 'up' && n.plus > ENH.shown ? `🔮 <b>${esc(n.name)}</b> hat mit ${esc(it)} eine <b class="plq">geheime Stufe</b> erreicht!` // v2.14: geheim bleibt geheim
+    : n.kind === 'up' ? `⚒️ <b>${esc(n.name)}</b> hat ${esc(it)} auf <b class="pl${n.plus}">+${n.plus}</b> geuppt`
+    : n.kind === 'break' ? `💥 <b>${esc(n.name)}</b>s ${esc(it)} <b class="pl${Math.min(n.plus, ENH.shown)}">${n.plus > ENH.shown ? 'geheime Waffe' : '+' + n.plus}</b> ist zerbrochen`
     : n.kind === 'myth' ? `🌈 <b>${esc(n.name)}</b> hat <b class="myth">${esc(it)}</b> geschmiedet`
-    : n.kind === 'ko' ? `⚡ <b>${esc(n.name)}</b> hat <b>${esc(n.target || 'jemanden')}</b> mit ${esc(it)} <b class="pl6">+6</b> ausgeknockt`
+    : n.kind === 'ko' ? `⚡ <b>${esc(n.name)}</b> hat <b>${esc(n.target || 'jemanden')}</b> mit ${esc(it)} <b class="pl6">${n.plus > 6 ? 'Geheimwaffe' : '+6'}</b> ausgeknockt`
     : n.kind === 'win' ? `🏆 <b>${esc(n.name)}</b> gewinnt mit <b>${Number(n.score || 0).toLocaleString('de-DE')}</b> Punkten` : '';
   return t ? { news: t } : null;
 }
@@ -1446,7 +1447,7 @@ async function openShop(startTab, only) {
       shopMe.balance = Number(d.balance) || 0; shopMe.luck = Number(d.luck) || 0; return d; },
     async setFx(id, lvl) { if (!DEMO) { const r = await sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }); if (r.error) throw err(r.error, 'Effekt konnte nicht gespeichert werden.'); }
       shopMe.fx = { ...(shopMe.fx || {}), [id]: lvl }; if (lvl === (shopMe.plus || {})[id]) delete shopMe.fx[id]; syncMyOutfit(); },
-    // v2.3 Schmiede: Gegenstand verstärken (+1 … +6) und Glückstrank kaufen
+    // v2.3 Schmiede: Gegenstand verstärken (+1 … +6, v2.14 geheim bis +10) und Glückstrank kaufen
     async enhance(id, luck) {
       let d;
       if (DEMO) { const p = (shopMe.plus || {})[id] || 0; const ch = Math.min(100, ENH.chance[p] + (luck ? ENH.luck : 0));
@@ -1684,9 +1685,9 @@ function sendScene(kind, to, partner = null) {
     const wl = WAFFE_COOLDOWN - (Date.now() - lastWaffeAt);
     if (wl > 0) return toast(`Deine Waffe lädt noch ${Math.ceil(wl / 1000)} s nach.`);
     const ding = shopMe.outfit?.ding || null; if (!ding) return toast('Zieh erst eine Waffe an (Shop → Ausrüstung).');
-    const lvl = Math.max(0, Math.min(6, (shopMe.plus || {})[ding] || 0)); const k = { gewoehnlich: .7, selten: .85, episch: 1, legendaer: 1.2, mythisch: 1.4 }[BOX_ITEMS[ding]?.rarity] || 1;
+    const lvl = Math.max(0, Math.min(ENH.max, shownPlus()[ding] || 0)); // v2.14 Fix (Alp): der in der Ausrüstung gewählte Effekt bestimmt auch den Angriff const k = { gewoehnlich: .7, selten: .85, episch: 1, legendaer: 1.2, mythisch: 1.4 }[BOX_ITEMS[ding]?.rarity] || 1;
     extra = { lvl, ding, k }; lastWaffeAt = Date.now();
-    if (lvl === 6 && !ui.game.local && !DEMO) sb.rpc('shop_news_ko', { p_game: ui.game.id, p_target: to }).then(() => {}, () => {});
+    if (lvl >= 6 && !ui.game.local && !DEMO) sb.rpc('shop_news_ko', { p_game: ui.game.id, p_target: to }).then(() => {}, () => {});
   }
   lastSceneAt = Date.now();
   const s = { kind, from: seat, to: to || null, partner: partner || null, seed: Math.floor(Math.random() * 1000), ...extra };
@@ -2115,7 +2116,7 @@ function watchRoom(id) {
       if (Date.now() - last < 4000) return; // höchstens alle 4 s eine Szene pro Spieler
       sceneFromSeen.set(payload.from, Date.now());
       const isW = payload.kind === 'waffe' || payload.kind === 'waffe2';
-      const wx = isW && /^ding:[a-z]+$/.test(String(payload.ding || '')) ? { lvl: Math.max(0, Math.min(6, Number(payload.lvl) | 0)), ding: payload.ding, k: Math.max(.6, Math.min(1.45, Number(payload.k) || 1)) } : {};
+      const wx = isW && /^ding:[a-z]+$/.test(String(payload.ding || '')) ? { lvl: Math.max(0, Math.min(10, Number(payload.lvl) | 0)), ding: payload.ding, k: Math.max(.6, Math.min(1.45, Number(payload.k) || 1)) } : {};
       if (isW && !wx.ding) return;
       showScene({ kind: payload.kind, from: payload.from, to: payload.to || null, partner: payload.partner || null, seed: Number(payload.seed) || 0, ...wx });
     })
