@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.9.6 – Uppen ab +3: auch mit Trank kann es eine Stufe runtergehen (Alp 04.12.)
+
+- [x] Mit Glückstrank bricht weiterhin nichts. Ab +3 fällt die Waffe bei Fehlschlag aber mit 25 % eine Stufe (sonst bleibt sie). Hinweis in der Schmiede, im Tutorial und in „So verdienst du“.
+- [x] SQL `supabase/v2.9.6-uppen-trank.sql`.
+
 ## v2.9.5 – Seltenheit bestimmt die Wucht der Aura (Alp 04.12.)
 
 - [x] Gleicher Effekt je Stufe, aber Größe, Wildheit und Tempo nach Seltenheit: Gewöhnlich klein und ruhig → Mythisch riesig. Ein graues +6 sieht nicht mehr aus wie ein mythisches +6. Keine zusätzlichen Effekte.

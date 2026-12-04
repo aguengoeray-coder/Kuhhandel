@@ -20,7 +20,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.9.5';
+export const APP_VERSION = '2.9.6';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1450,8 +1450,8 @@ async function openShop(startTab, only) {
       if (DEMO) { const p = (shopMe.plus || {})[id] || 0; const ch = Math.min(100, ENH.chance[p] + (luck ? ENH.luck : 0));
         if ((shopMe.balance || 0) < ENH.dub[p]) throw new Error('Zu wenig Dublonen (' + ENH.dub[p] + ' nötig)');
         const fr = params.get('forgeres'); const ok = fr ? fr === 'ok' : Math.random() * 100 < ch; const n = (shopMe.invCount || {})[id] || 1;
-        const res = ok ? 'ok' : luck ? 'safe' : (fr === 'break' || (!fr && Math.random() * 100 < ENH.brk[p])) ? 'break' : 'fail';
-        const np = res === 'ok' ? p + 1 : res === 'break' ? 0 : p;
+        const res = ok ? 'ok' : luck ? (p >= ENH.luckDropFrom && (fr === 'down' || (!fr && Math.random() * 100 < ENH.luckDrop)) ? 'down' : 'safe') : (fr === 'break' || (!fr && Math.random() * 100 < ENH.brk[p])) ? 'break' : 'fail';
+        const np = res === 'ok' ? p + 1 : res === 'break' ? 0 : res === 'down' ? p - 1 : p;
         shopMe.balance -= ENH.dub[p]; d = { result: res, plus: np, chance: ch, luck: (shopMe.luck || 0) - (luck ? 1 : 0), balance: shopMe.balance, left: res === 'break' ? n - 1 : n };
         if (res === 'break') { const cnt = (shopMe.invCount = shopMe.invCount || {}); cnt[id] = n - 1; } }
       else { const r = await sb.rpc('shop_enhance', { p_item: id, p_luck: !!luck }); if (r.error) throw err(r.error, 'Uppen hat nicht geklappt.'); d = r.data; }

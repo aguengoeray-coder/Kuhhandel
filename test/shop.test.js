@@ -178,3 +178,9 @@ test('v2.8 Tutorial: alle Karten rendern, letzte hat Fertig, keine Spielregeln',
   assert.match(tutorialBody(7), /data-m="tutDone"/);
   assert.match(tutorialBody(0), /Überspringen/);
 });
+
+test('v2.9.6 Trank ab +3: Absturz-Chance in App und SQL gleich', async () => {
+  const { ENH } = await import('../js/outfits.js');
+  const sql = readFileSync(new URL('../supabase/v2.9.6-uppen-trank.sql', import.meta.url), 'utf8');
+  assert.match(sql, new RegExp('p_luck and inv.plus >= ' + ENH.luckDropFrom + ' and random\\(\\) \\* 100 < ' + ENH.luckDrop));
+});

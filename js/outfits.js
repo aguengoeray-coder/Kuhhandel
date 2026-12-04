@@ -511,9 +511,9 @@ export function weaponAura(level, art, id = null) {
 }
 
 // v2.7 (Alp 03.12.): Wirtschaft nur mit Dublonen – gleich wie supabase/v2.7-wirtschaft.sql (Test prüft)
-// Uppen: Kosten je Versuch, Chance (%), Bruchgefahr ohne Trank (%). Trank: +20 % und bei Fehlschlag bleibt die Stufe.
+// Uppen: Kosten je Versuch, Chance (%), Bruchgefahr ohne Trank (%). Trank: +20 %; bei Fehlschlag bleibt die Stufe – ab +3 fällt sie mit 25 % eine Stufe (v2.9.6).
 export const ENH = {
-  dub: [10, 20, 40, 60, 100, 150], chance: [90, 65, 50, 40, 25, 15], brk: [0, 0, 10, 20, 30, 50], luck: 20,
+  dub: [10, 20, 40, 60, 100, 150], chance: [90, 65, 50, 40, 25, 15], brk: [0, 0, 10, 20, 30, 50], luck: 20, luckDrop: 25, luckDropFrom: 3,
 };
 export const SALVAGE = { // Verwerten: Dublonen und Trank-Chance (%) je Seltenheit
   dub: { gewoehnlich: 2, selten: 5, episch: 10, legendaer: 25, mythisch: 60 },

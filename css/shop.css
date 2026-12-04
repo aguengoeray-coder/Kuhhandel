@@ -754,3 +754,4 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tav .tva-ladder button{font:700 calc(var(--tv-fs)*.78)/1 Inter,system-ui;padding:5px 8px;border-radius:6px;background:#0006;color:#8d7650;border:1px solid var(--tv-line2)}
 .tav .tva-ladder button.done{color:#fff} .tav .tva-ladder button.next{color:#fff;border-color:#ffd76a;animation:tvNext 1.2s ease-in-out infinite}
 .tav .tva-ladder button.look{outline:2px solid #fff;outline-offset:2px;transform:scale(1.12);color:#fff}
+.tav .tv-risk.mid{background:#ffb34722;border:1.5px solid #ffb347;color:#ffe3b8}
