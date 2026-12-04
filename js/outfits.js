@@ -389,7 +389,8 @@ export function partArt(id) { return PARTS[id] || null; }
 // v2.9.4 (Alp): Gegenstände dürfen nicht über den Kopf ragen – Sense gespiegelt (Klinge nach rechts), Hammer/Axt etwas nach rechts
 const DING_FIX = { sense: 'translate(178 0) scale(-1 1)', donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
 // v2.9.6 (Alp): mythische Gegenstände tragen einen Regenbogen-Farbverlauf – man sieht sofort, dass sie mythisch sind
-const RBW = '<linearGradient id="rbw-myth" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="80" y1="30" x2="112" y2="90"><stop offset="0" stop-color="#FF4D4D"/><stop offset=".2" stop-color="#FFB347"/><stop offset=".4" stop-color="#FFF35C"/><stop offset=".6" stop-color="#4DFF88"/><stop offset=".8" stop-color="#4DC3FF"/><stop offset="1" stop-color="#B84DFF"/></linearGradient>';
+// v2.12.1 (Alp: Variante A): ein Band aus drei Farben (Pink → Lila → Cyan) wandert ruhig durch die Waffe – edler als der bunte Regenbogen
+const RBW = '<linearGradient id="rbw-myth" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="60" y1="20" x2="130" y2="90"><stop offset="0" stop-color="#FF3CAC"/><stop offset=".33" stop-color="#784BFF"/><stop offset=".66" stop-color="#2BD2FF"/><stop offset="1" stop-color="#FF3CAC"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="70 70" dur="2.4s" repeatCount="indefinite"/></linearGradient>';
 export function dingArt(id) { const k = String(id || '').replace(/^ding:/, ''); let a = DING_ART[k] || ''; if (a && DING_FIX[k]) a = `<g transform="${DING_FIX[k]}">${a}</g>`;
   if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') a += `<g class="wrbw"><defs>${RBW}</defs>${a}</g>`;
   return a; }
@@ -490,8 +491,8 @@ const wglow = (id, col, r, b) => `<filter id="${id}" x="-60%" y="-60%" width="22
 // v2.9.2 (Alp 03.12. 22:17): wieder die knalligen bewegten Auren – aber Stufe für Stufe stärker.
 // +1 eine schmale Aura, langsam; +2 breiter; +3 dazu heißer Kern; +4 groß; +5 dazu blaue Flammen an der Spitze + Bodenlicht; +6 golden, riesig, aufsteigende Funken.
 // Darunter immer ein filterfreier Leuchtrand (sichtbar auch auf dem iPhone). „✨ Effekte aus“ blendet alles Bewegte aus.
-const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7BFF', 6: '#FFD34E' };
-const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.8, 10, 1.1], 3: [3.6, 15, .8], 4: [3.9, 15.5, .9], 5: [4.2, 17, .85], 6: [4.2, 17, .8] }; // Radius, Zerreißen, Takt (s)
+const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7BFF', 6: '#0B0B14' }; // v2.12.1: +6 innen schwarz (Schwarz – Gelb – Schwarz + weiße Funken)
+const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.8, 10, 1.1], 3: [3.6, 15, .8], 4: [3.9, 15.5, .9], 5: [4.2, 17, .85], 6: [2.8, 12, .8] }; // v2.12.1: +6 schmaleres Gelb, breiterer schwarzer Blitzrand // Radius, Zerreißen, Takt (s)
 export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[108,40],'ding:kristallglocke':[91,91],'ding:fliegenklatsche':[107,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[101,45],'ding:lasersaebel':[104,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[111,52],'ding:sternenbogen':[111,44],'ding:sense':[89,47],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[109,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[107,45],'ding:katana':[107,58],'ding:flammenschwert':[104,50]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
 export function weaponAura(level, art, id = null) {
   const L = Number(level) || 0; const A = AURA[L]; const G = GLOW[L]; const Q = AURA2[L]; if (!A || !G) return { defs: '', back: '', front: '' };
@@ -501,16 +502,16 @@ export function weaponAura(level, art, id = null) {
   const q0 = Q[0] * k, q1 = Q[1] * k, q2 = Q[2] / Math.min(1, k + .15);
   const defs = wfilter('wa' + L + sfx, A.c, q0, q1, A.f, q2, S1, .7) + (L === 3 || L === 4 ? wfilter('wb' + L + sfx, A.core, Math.max(1.2, q0 - 1.6), q1 * .5, A.f * 1.4, q2 * 1.3, S2, .35) : '');
   // v2.9.2 (Alp): +5 zusätzlich ein weiter, hellblauer Außenschein; +6 schwarze Blitz-Umrandung außen (so erkennt man +6 sofort)
-  const outer = (L === 5 ? wfilter('wo5' + sfx, '#7FC4FF', q0 + 3.2 * k, q1 * 1.3, .03, 1.1, '3;7;1;9;5;2;8;4', 2.2) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 2.2 * k, q1 * 1.3, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
+  const outer = (L === 5 ? wfilter('wo5' + sfx, '#7FC4FF', q0 + 3.2 * k, q1 * 1.3, .03, 1.1, '3;7;1;9;5;2;8;4', 2.2) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 3.6 * k, q1 * 1.3, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
     .replace('x="-35%" y="-20%" width="170%" height="140%"', 'x="-60%" y="-30%" width="220%" height="160%"'); // Außenschicht braucht mehr Platz
   const W = [0, 1, 1.3, 1.6, 1.8, 2, 2.3][L] * (.55 + .45 * k);
-  const rim = `<g class="wgl" style="--gc:${G}">${[[9, .14], [6, .28], [3.2, .55]].map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
+  const rim = `<g class="wgl" style="--gc:${G}">${(L === 6 ? [[2.2, .95]] : [[9, .14], [6, .28], [3.2, .55]]).map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
   const aura = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}</g>`;
   const [tx, ty] = (id && WTOP[id]) || [100, 44];
   const flames = ''; // v2.11 (Alp): keine drei Flammen oben mehr – stattdessen brennt die Aura selbst (s. AURA[5].f) mit aufsteigender blauer Glut
   const ground = ''; // v2.9.4 (Alp): kein runder Bodenschein mehr unter der Waffe
-  const sparks = L >= 5 ? `<g class="wsp${L === 5 ? ' blue' : ''}">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${L === 5 ? (k % 3 ? '#BFE3FF' : '#2E7BFF') : (k % 3 ? '#FFF6D0' : '#FFD34E')}"/>`).join('')}</g>` : '';
-  return { defs: defs + outer, back: `${ground}${rim}${aura}${sparks}`, front: flames }; // v2.9.6: rotes Glühen wieder raus (Alp)
+  const sparks = L >= 5 ? `<g class="wsp${L === 5 ? ' blue' : ''}">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${L === 5 ? (k % 3 ? '#BFE3FF' : '#2E7BFF') : (k % 3 ? '#FFFFFF' : '#E6F0FF')}" ${L === 6 ? 'stroke="#0B0B14" stroke-width=".8"' : ''}/>`).join('')}</g>` : '';
+  return { defs: defs + outer, back: L === 6 ? `${ground}${aura}${rim}${sparks}` : `${ground}${rim}${aura}${sparks}`, front: flames }; // v2.9.6: rotes Glühen wieder raus (Alp)
 }
 
 // v2.7 (Alp 03.12.): Wirtschaft nur mit Dublonen – gleich wie supabase/v2.7-wirtschaft.sql (Test prüft)
