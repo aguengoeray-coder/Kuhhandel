@@ -209,3 +209,13 @@ test('v2.17 großer Glückstrank: Preis und Bonus in App und SQL gleich', async 
   assert.match(sql, /elsif p_big then v_new := inv\.plus; v_res := 'safe'/);
   assert.match(sql, /revoke all on function public\.shop_buy_luck_big\(\) from public, anon/);
 });
+
+test('v2.18.4 Rezepte: App (RECIPES) = Datenbank (kh_recipe), Episch → Legendär, Legendär → Mythisch', async () => {
+  const fs = await import('node:fs'); const O = await import('../js/outfits.js');
+  const sql = fs.readFileSync(new URL('../supabase/v2.18.4-rezepte.sql', import.meta.url), 'utf8');
+  const inSql = Object.fromEntries([...sql.matchAll(/when '(ding:[a-z-]+)' then '(ding:[a-z-]+)'/g)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(inSql, O.RECIPES);
+  for (const [a, b] of Object.entries(O.RECIPES)) { const ra = O.BOX_ITEMS[a].rarity, rb = O.BOX_ITEMS[b].rarity; assert.ok((ra === 'episch' && rb === 'legendaer') || (ra === 'legendaer' && rb === 'mythisch'), a + ' → ' + b); }
+  assert.match(sql, /when 'episch' then 4 else 2/);
+  assert.deepEqual(O.RECIPE_NEED, { episch: 4, legendaer: 2 });
+});

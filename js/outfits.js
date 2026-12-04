@@ -22,6 +22,16 @@ export const BOX_PRICE = 40;
 export const WAFFE_BOX_PRICE = 120; // v2.17 Waffen-Kiste (nur Waffen ab Episch, 10 % Legendär, Garantie nach 15) – = supabase/v2.17-grosser-trank.sql
 export const WAFFE_PITY = 15;
 export const DUPE_MAX = 3; // v2.16 doppelte Waffe einschmelzen: sicher +1 bis höchstens hierhin (= shop_upgrade_dupe)
+// v2.18.4 (Alp: „Legendäres craften schwieriger – 4× derselbe Gegenstand; man soll wissen, was rauskommt“): feste Rezepte
+// Episch → Legendär: 4× dasselbe epische Teil. Legendär → Mythisch: 2× dasselbe legendäre Teil. (= kh_recipe in supabase/v2.18.4-rezepte.sql, Test prüft)
+export const RECIPES = {
+  'ding:goldhammer': 'ding:donnerhammer', 'ding:geldkoffer': 'ding:koenigszepter', 'ding:gurkensaebel': 'ding:sense', 'ding:dreizack': 'ding:drachenaxt',
+  'ding:egitarre': 'ding:kristallglocke', 'ding:kristallschwert': 'ding:kristallglocke', 'ding:lasersaebel': 'ding:flammenschwert', 'ding:katana': 'ding:flammenschwert',
+  'ding:bumerang': 'ding:sternenbogen',
+  'ding:donnerhammer': 'ding:kosmoshammer', 'ding:koenigszepter': 'ding:kosmoshammer', 'ding:flammenschwert': 'ding:regenbogenklinge', 'ding:sense': 'ding:regenbogenklinge',
+  'ding:drachenaxt': 'ding:regenbogenklinge', 'ding:sternenbogen': 'ding:einhornlanze', 'ding:kristallglocke': 'ding:einhornlanze',
+};
+export const RECIPE_NEED = { episch: 4, legendaer: 2 };
 export const REPAIR = { gewoehnlich: 20, selten: 40, episch: 80, legendaer: 150, mythisch: 300 }; // v2.16 Wrack reparieren (= shop_repair)
 export const BOX_BONUS = { trank1: 20, trank2: 10, trankGross: 2, dub: 10, legWaffe: 1 };
 export const LUCK_BIG_PRICE = 150; // v2.17 großer Glückstrank (+40 %, kein Rückfall, stapelbar) – = supabase/v2.17-grosser-trank.sql // v2.16 Kuh-Kiste: Chancen in % (Rest = Gegenstand)
