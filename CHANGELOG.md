@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.17.1 – +10 sieht böse aus (Alp 04.12.)
+
+- [x] +10: harte schwarze Kante mit lila Rand statt weichem Gekritzel, dazu schwarze Klingen, die entlang der Waffe herausbrechen und flackern.
+
 ## v2.17.0 – Großer Glückstrank, Waffen-Kiste angepasst, Stufen-Leiste passt (Alp 04.12.)
 
 - [x] Neu: ⚗️ Großer Glückstrank (150 Dublonen, selten auch in Kisten): +40 % Erfolg und die Waffe fällt bei Fehlschlag nie zurück und zerbricht nie. Mit kleinem Trank stapelbar.
