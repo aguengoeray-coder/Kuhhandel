@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.14.3', date: '04.12.', items: ['⚡ Blitze zucken direkt an der Waffe'] },
   { v: '2.14.2', date: '04.12.', items: ['🧪 Schmiede fragt ab +3 nach, bevor du ohne Trank uppst'] },
   { v: '2.14.1', date: '04.12.', items: ['👆 Knöpfe reagieren beim ersten Tippen', '✊ Schnick-Schnack-Schnuck jetzt unter 💬 → Aktionen'] },
   { v: '2.14.0', date: '04.12.', items: ['🔥 +5 brennt jetzt in echten blauen Flammen, +6 mit lila Entladungen', '💜 Mythische Waffen: edler Farbverlauf Blau → Rot → Lila', '⚔️ Neue Namen: Nahkampf-Angriff & Fernkampf-Angriff', '🔮 Gerüchte sagen, nach +6 ist noch nicht Schluss …'] },

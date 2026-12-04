@@ -5645,3 +5645,4 @@ html[data-fx="aus"] :is(.w7scan, .w7z, .w8orb, .w9heat, .w10st, .w10com) { displ
 html[data-fx="aus"] .w6z { display: none !important; }
 .w7scan .sl { opacity: .9; }
 .wrbw { opacity: .82; } .wshine, .wshine * { fill: url(#rbw-shine) !important; stroke: url(#rbw-shine) !important; } .wshine [fill="none"] { fill: none !important; } .wshine { pointer-events: none; }
+.w10z .z { animation-duration: 1.6s; } /* v2.14.3: +10 öfter Blitze */

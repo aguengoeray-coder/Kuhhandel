@@ -522,19 +522,26 @@ export function weaponAura(level, art, id = null) {
   const ground = ''; // v2.9.4 (Alp): kein runder Bodenschein mehr unter der Waffe
   const sparks = L === 5 || L === 9 ? `<g class="wsp${L === 5 ? ' blue' : ' hell'}">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${L === 5 ? (k % 3 ? '#BFE3FF' : '#2E7BFF') : (k % 3 ? '#FFB020' : '#FF4A1C')}"/>`).join('')}</g>` : '';
   // v2.14 geheime Stufen: Extras ohne Filter (laufen flüssig) – Scan-Laser, kreisendes Plasma, Sterne und Komet
-  const hid = L >= 6 ? hiddenFx(L, art, sfx) : { defs: '', back: '' };
+  const hid = L >= 6 ? hiddenFx(L, art, sfx, id) : { defs: '', back: '' };
   return { defs: defs + outer + hid.defs, back: (L >= 6 ? `${ground}${aura}${rim}${sparks}` : `${ground}${rim}${aura}${sparks}`) + hid.back, front: flames };
 }
 const STAR4 = (x, y, r) => `M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}z`;
-function hiddenFx(L, art, sfx) {
-  if (L === 6) return { defs: '', back: `<g class="w6z">${[[82, 70, -40, 1], [112, 84, 30, 0], [84, 120, -70, 1], [110, 136, 50, 0], [98, 44, -10, 1], [100, 154, 80, 0]].map(([x, y, r, f], k) => `<path class="z z${k}" transform="translate(${x} ${y}) rotate(${r}) scale(${f ? -1 : 1} 1)" d="M0 0l5 -6 3 5 7 -9 2 6 8 -7" fill="none" stroke="#C04CFD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>` }; // v2.14 (Alp): ab und zu kleine lila Entladungen
+// v2.14.3 (Alp): Blitze direkt an der Waffe – Punkte entlang Griff → Spitze, knapp neben der Silhouette
+function zapPts(id, n) {
+  const [tx, ty] = (id && WTOP[id]) || [100, 44]; const gx = 90, gy = 150; const dx = tx - gx, dy = ty - gy, len = Math.hypot(dx, dy) || 1; const nx = -dy / len, ny = dx / len;
+  return Array.from({ length: n }, (_, k) => { const t = .12 + (k / Math.max(1, n - 1)) * .85; const side = k % 2 ? 1 : -1; const off = 9 + (k % 3) * 2;
+    return [gx + dx * t + nx * off * side, gy + dy * t + ny * off * side, Math.atan2(ny * side, nx * side) * 180 / Math.PI, side > 0 ? 0 : 1]; });
+}
+const ZAP = (pts, col2, col1 = col2, w = 1.5) => pts.map(([x, y, r, f], k) => `<path class="z z${k % 6}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)}) scale(${f ? -1 : 1} 1)" d="M0 0l3 -4 2 3 4 -6 1 4 5 -5" fill="none" stroke="${k % 2 ? col1 : col2}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+function hiddenFx(L, art, sfx, id) {
+  if (L === 6) return { defs: '', back: `<g class="w6z">${ZAP(zapPts(id, 6), '#C04CFD')}</g>` }; // v2.14 (Alp): ab und zu kleine lila Entladungen, direkt an der Waffe
   if (L === 7) return { defs: `<mask id="wm7${sfx}" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><g class="wmask">${art}</g></mask>`,
     back: `<g class="w7scan" mask="url(#wm7${sfx})"><rect class="sl" x="40" y="10" width="120" height="3" fill="#E9FFE0"/><rect class="sl b" x="40" y="10" width="120" height="2" fill="#39FF6A"/></g>`
-      + `<g class="w7z">${[[70, 70, -30], [122, 96, 25], [66, 132, -60], [126, 150, 40], [100, 40, -5]].map(([x, y, r], k) => `<path class="z z${k}" transform="translate(${x} ${y}) rotate(${r})" d="M0 0l6 -4 2 5 9 -6" fill="none" stroke="#39FF6A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>` };
+      + `<g class="w7z">${ZAP(zapPts(id, 5), '#39FF6A', '#B6FFC8', 1.6)}</g>` };
   if (L === 8) return { defs: '', back: `<g class="w8orb">${[0, 1, 2, 3, 4].map((k) => `<circle class="o o${k}" cx="${96 + Math.cos(k * 1.2566) * 44}" cy="${92 + Math.sin(k * 1.2566) * 58}" r="${k % 2 ? 3 : 4.2}" fill="#fff" stroke="${k % 2 ? '#2BD2FF' : '#FF3CE0'}" stroke-width="2.2"/>`).join('')}</g>` };
-  if (L === 9) return { defs: '', back: `<g class="w9heat">${[78, 92, 106, 120].map((x, k) => `<path class="h h${k}" d="M${x} 170c-4 -10 4 -18 0 -28s4 -18 0 -28" fill="none" stroke="#FF6A00" stroke-width="2" stroke-linecap="round" opacity=".55"/>`).join('')}</g>` };
+  if (L === 9) return { defs: '', back: '' }; // v2.14.3 (Alp): keine wandernden roten Striche mehr – Glut steigt weiter auf (wsp hell)
   return { defs: `<linearGradient id="kosmos-rb" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="60" y1="20" x2="130" y2="90"><stop offset="0" stop-color="#FF3CAC"/><stop offset=".33" stop-color="#784BFF"/><stop offset=".66" stop-color="#2BD2FF"/><stop offset="1" stop-color="#FF3CAC"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="70 70" dur="2s" repeatCount="indefinite"/></linearGradient>`,
-    back: `<g class="w10st">${[[56, 40, 5], [138, 54, 4], [62, 150, 4], [134, 156, 5.5], [98, 18, 4.5], [48, 98, 3.5], [146, 108, 4], [118, 26, 3]].map(([x, y, r], k) => `<path class="st s${k % 4}" d="${STAR4(x, y, r)}" fill="#fff"/>`).join('')}</g><g class="w10com"><circle cx="150" cy="92" r="4" fill="#fff"/><path d="M150 92l-22 -8 4 8 -4 8z" fill="#B9A6FF" opacity=".7"/></g>` };
+    back: `<g class="w10st">${[[56, 40, 5], [138, 54, 4], [62, 150, 4], [134, 156, 5.5], [98, 18, 4.5], [48, 98, 3.5], [146, 108, 4], [118, 26, 3]].map(([x, y, r], k) => `<path class="st s${k % 4}" d="${STAR4(x, y, r)}" fill="#fff"/>`).join('')}</g><g class="w6z w10z">${ZAP(zapPts(id, 8), '#C9A6FF', '#FFFFFF', 1.7)}</g>` };
 }
 
 // v2.7 (Alp 03.12.): Wirtschaft nur mit Dublonen – gleich wie supabase/v2.7-wirtschaft.sql (Test prüft)
