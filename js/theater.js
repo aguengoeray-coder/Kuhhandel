@@ -51,7 +51,17 @@ function secretHit(L, to, T, dur, ks, seed) {
 
 // ---------- Die Szenen ----------
 // s = { kind, from, to, seed, order (alle Spieler-IDs im Uhrzeigersinn) }; liefert { ms, actors, props }
+// v2.19 (Alp): Beim Einschlag bebt das Spielfeld – je stärker die Waffe, desto stärker; die Spezialattacke noch eine Stufe mehr
 export function sceneScript(s) {
+  const sc = sceneScript0(s);
+  if (sc && ['waffe', 'waffe2', 'spezial', 'punch'].includes(s.kind)) {
+    const L = s.kind === 'punch' ? 1 : Math.max(0, Math.min(10, s.lvl | 0)) + (s.kind === 'spezial' ? 2 : 0);
+    const t = (sc.ouch && sc.ouch[0] && sc.ouch[0][1]) || 1300;
+    sc.props += `<i class="tquake" data-qt="${t}" data-ql="${L}" hidden></i>`;
+  }
+  return sc;
+}
+function sceneScript0(s) {
   const { from, to, seed = 0 } = s;
   if (s.kind === 'punch') {
     return {
@@ -381,9 +391,27 @@ export function placePoint(root, S, place, actorPid) {
   return { x: S.W / 2, y: S.H / 2, s: MID_SCALE };
 }
 
+const QUAKED = new Set();
+function quakeFx(root, S) {
+  root.querySelectorAll('.tquake').forEach((q) => {
+    const at = Number(q.closest('[data-fxat]')?.dataset.fxat) || 0; if (!at) return;
+    const t = Number(q.dataset.qt) || 0, L = Math.max(0, Math.min(12, Number(q.dataset.ql) || 0)), key = `${at}:${t}`;
+    if (QUAKED.has(key)) return; QUAKED.add(key); if (QUAKED.size > 60) QUAKED.delete(QUAKED.values().next().value);
+    const wait = at + t - Date.now(); if (wait < -150) return; // schon vorbei (z. B. nach Neuladen)
+    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch { /* egal */ }
+    setTimeout(() => {
+      const st = document.querySelector('#stage'); if (!st) return;
+      const a = 1.5 + L * 1.15, ms = 320 + L * 75, n = 6 + Math.round(L * .8), kf = [];
+      for (let i = 0; i <= n; i++) { const f = 1 - i / n, r = a * f * (i % 2 ? 1 : -1); kf.push({ translate: i === n ? '0 0' : `${(r).toFixed(1)}px ${(a * f * (Math.random() - .5) * 1.2).toFixed(1)}px` }); }
+      try { st.animate(kf, { duration: ms, easing: 'ease-out' }); } catch { /* ältere Browser */ }
+      if (L >= 8) { const fl = document.createElement('div'); fl.className = 'tquakeflash'; fl.style.setProperty('--ql', L); st.appendChild(fl); setTimeout(() => fl.remove(), 500); }
+    }, Math.max(0, wait));
+  });
+}
 export function theaterFx(root) {
   const S = stageOf(root);
   if (!S) return;
+  quakeFx(root, S);
   root.querySelectorAll('.actor[data-track]').forEach((el) => {
     let track; try { track = JSON.parse(el.dataset.track); } catch { return; }
     const ms = Number(el.dataset.ms) || track[track.length - 1][0] || 1000;

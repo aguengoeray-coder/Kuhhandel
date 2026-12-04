@@ -2889,7 +2889,7 @@ export function renderGame(root, ctx) {
     const body = tab === 'emo' ? `<div class="rp-emogrid">${EMO.map((e, i) => `<button type="button" class="rp-e" data-a="emoji" data-v="${i}" aria-label="${e} senden">${e}</button>`).join('')}</div>`
       : tab === 'say' ? `${sayBar}${own ? `<div class="rp-says own">${own}</div>` : ''}<div class="rp-says">${std || (own ? '' : '<small class="rp-empty">Alle Sprüche ausgeblendet – „Aufräumen“ zum Zurückholen.</small>')}</div>${hiddenHtml}`
       : tab === 'act' ? emoteTiles(to, self)
-      : tab === 'wpn' ? `<div class="rp-wpns">${[{ id: '', name: 'Keine', plus: 0, on: !wpns.some((w) => w.on) }, ...wpns].map((w) => `<button type="button" class="rp-wpn r-${w.rarity || 'none'} ${w.on ? 'on' : ''}" data-a="wearW" data-v="${esc(w.id)}" aria-pressed="${!!w.on}">${w.id ? `<svg viewBox="62 16 68 146" aria-hidden="true">${dingArt(w.id)}</svg>` : '<i>✋</i>'}${w.plus ? `<em>${w.plus > 6 ? '+?' : '+' + w.plus}</em>` : ''}<small>${esc(w.name)}</small></button>`).join('')}</div>`
+      : tab === 'wpn' ? `<div class="rp-wpns">${[{ id: '', name: 'Keine', plus: 0, on: !wpns.some((w) => w.on) }, ...wpns].map((w) => `<button type="button" class="rp-wpn r-${w.rarity || 'none'} ${w.on ? 'on' : ''}" data-a="wearW" data-v="${esc(w.id)}" aria-pressed="${!!w.on}">${w.id ? `<svg viewBox="62 16 68 146" aria-hidden="true">${dingArt(w.id)}</svg>` : '<i>✋</i>'}${w.plus ? `<em>${w.plus > 6 ? '+?' : '+' + w.plus}</em>` : ''}<small>${esc(w.name)}</small></button>`).join('')}</div>${(() => { const cw = wpns.find((w) => w.on); return cw && cw.plus > 0 && typeof ctx.weaponFx === 'function' ? `<div class="rp-wfx"><span>⚡ Stufe <small>(Effekt + Angriff)</small></span><div>${Array.from({ length: cw.plus + 1 }, (_, k) => `<button type="button" class="pl-${k} ${k === cw.fx ? 'on' : ''}" data-a="wpnFx" data-v="${k}" aria-pressed="${k === cw.fx}">${k ? '+' + k : 'Aus'}</button>`).join('')}</div></div>` : ''; })()}`
       : playerDetail(v.players[idxOf(to)], self);
     return `<div class="reactpick v3 ${self ? 'self' : ''}" role="dialog" aria-label="${self ? 'Reaktion an alle' : `Reaktion an ${esc(nameOf(to))}`}">
       <div class="rphead"><span>${self ? '💬 An alle' : `💬 An ${esc(nameOf(to))}`}</span><button type="button" data-a="reactClose" aria-label="Schließen">✕</button></div>
@@ -2898,6 +2898,7 @@ export function renderGame(root, ctx) {
     </div>`;
   }
   H.rpTab = (k) => { local.rpTab = k; local.sayEdit = false; ctx.rerender(); };
+  H.wpnFx = (k) => { const cw = (typeof ctx.myWeapons === 'function' ? ctx.myWeapons() : []).find((w) => w.on); if (cw) ctx.weaponFx(cw.id, Number(k) || 0); }; // v2.19
   H.wearW = (id) => { if (typeof ctx.wearWeapon === 'function') ctx.wearWeapon(id || null); }; // v2.18.5: Waffe im Spiel wechseln
   H.sayEdit = () => { local.sayEdit = !local.sayEdit; ctx.rerender(); };
   H.sayHide = (i) => { const r = ctx.reactionList[Number(i)]; if (r) setHiddenSays([...new Set([...hiddenSays(), r])]); ctx.rerender(); };

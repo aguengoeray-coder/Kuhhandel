@@ -790,7 +790,7 @@ function renderPlaying() {
     reactions: activeReactions(),
     reactionList: myReactions(),
     myWeapons: () => { const pl = shopMe.plus || {}; const cur = shopMe.outfit?.ding; const R = { mythisch: 5, legendaer: 4, episch: 3, selten: 2, gewoehnlich: 1 };
-      return [...(shopMe.inventory || [])].filter((id) => id.startsWith('ding:') && BOX_ITEMS[id]).map((id) => ({ id, name: BOX_ITEMS[id].name, rarity: BOX_ITEMS[id].rarity, plus: Number(pl[id]) || 0, on: id === cur }))
+      return [...(shopMe.inventory || [])].filter((id) => id.startsWith('ding:') && BOX_ITEMS[id]).map((id) => ({ id, name: BOX_ITEMS[id].name, rarity: BOX_ITEMS[id].rarity, plus: Number(pl[id]) || 0, fx: shownPlus()[id] || 0, on: id === cur }))
         .sort((a, b) => (R[b.rarity] || 0) - (R[a.rarity] || 0) || b.plus - a.plus); },
     wearWeapon: async (id) => { // v2.18.5 (Alp): eigene Figur antippen → Waffe wechseln, die anderen sehen es sofort
       const o = { ...(shopMe.outfit || {}) }; if (id) o.ding = id; else delete o.ding;
@@ -799,6 +799,12 @@ function renderPlaying() {
         shopMe.outfit = v; syncMyOutfit(); render();
         if (ui.game && !ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } });
       } catch { toast('Wechseln hat nicht geklappt.'); } },
+    weaponFx: async (id, lvl) => { // v2.19 (Alp): im Spiel die Stufe (= Effekt und Angriff) der Waffe wechseln
+      const p = Number((shopMe.plus || {})[id]) || 0; lvl = Math.max(0, Math.min(p, lvl | 0));
+      try { if (!DEMO) { const r = await sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }); if (r.error) throw r.error; }
+        shopMe.fx = { ...(shopMe.fx || {}), [id]: lvl }; if (lvl === p) delete shopMe.fx[id]; syncMyOutfit(); render();
+        if (ui.game && !ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } });
+      } catch { toast('Stufe wechseln hat nicht geklappt.'); } },
     reactionEmoji: 0,
     emojiList: REACT_EMOJI, // v0.88: Emojis im 💬-Fenster (Schnell-Emojis am Rand sind wieder weg)
     reactionBase: REACTIONS.length, // ab hier: gekaufte Shop-Sprüche

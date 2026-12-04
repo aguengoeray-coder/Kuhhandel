@@ -5885,3 +5885,12 @@ html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mef
 .spaura .tin > i { position: absolute; left: -50px; top: -150px; width: 100px; height: 150px; border-radius: 50%; background: radial-gradient(closest-side, var(--gc), transparent); opacity: .55; animation: spAura .5s ease-in-out infinite alternate; }
 @keyframes spAura { 0% { scale: .9; opacity: .4; } 100% { scale: 1.1; opacity: .75; } }
 @media (prefers-reduced-motion: reduce) { .actor.k-spez .abody, .spcharge .tin > i, .spfl, .sptox .tin > i, .spaura .tin > i { animation: none; } }
+/* v2.19 Beben: ab +8 zusätzlich ein kurzer heller Blitz über dem Feld */
+.tquakeflash { position: absolute; inset: 0; z-index: 90; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 70%); animation: tQflash .45s ease-out both; }
+@keyframes tQflash { 0% { opacity: 1; } 100% { opacity: 0; } }
+/* v2.19 Waffe antippen → Stufe wählen (bestimmt Leuchteffekt und Angriff) */
+.rp-wfx { margin: 8px 4px 2px; padding: 8px; border-radius: 12px; background: rgba(42,36,32,.08); display: flex; flex-direction: column; gap: 6px; }
+.rp-wfx > span { font: 800 13px var(--font-head); } .rp-wfx > span small { font-weight: 600; opacity: .65; }
+.rp-wfx > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-wfx button { min-width: 44px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 2px solid rgba(42,36,32,.25); background: #fff; font: 800 14px var(--font-head); color: #2a2420; }
+.rp-wfx button.on { border-color: #E8A400; background: #FFE58A; box-shadow: 0 0 0 2px rgba(232,164,0,.35); }
