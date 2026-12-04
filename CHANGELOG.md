@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.19.1 – Ruhmeshalle: neue Listen, Monat/Allzeit, Waffen-Vitrine (Alp 04.12.)
+
+- [x] Ruhmeshalle-Reiter und Figuren reagieren beim ersten Tippen (vorher manchmal erst beim zweiten – das Fenster wurde genau beim Tippen neu gezeichnet).
+- [x] Neue Listen: 🐄 Handel (meiste gewonnene Kuhhandel), 💥 Demütiger (meiste Spezialattacken), 🌧️ Pechvogel (am öftesten Letzter, zum Lachen).
+- [x] Schalter „Allzeit / Diesen Monat“ – auch Neue haben jeden Monat eine Chance.
+- [x] Spielerkarte: ⚔️ Waffen-Vitrine mit allen Waffen des Spielers und ihrer Stufe.
+- [x] SQL `supabase/v2.19.1-halle.sql` (`shop_spezial_log`, `shop_hall2`, `shop_vitrine`).
+
 ## v2.19.0 – Spezialattacke, Beben, Stufe im Spiel wechseln (Alp 04.12.)
 
 - [x] Neues Emote 💥 Spezialattacke (600 Dublonen): die Figur lädt sich auf und leuchtet in der Farbe ihrer Waffenstufe, über dem Kopf erscheint der Angriffsname – dann je Stufe ein übertriebener Angriff (Sprung mit Eis/Feuer/Donner/Höllentor, Anschleichen mit Giftstich, Blitz-Sprint/Wirbel, Schweben mit Plasma/Kosmos).
