@@ -15,6 +15,12 @@ Nächster Schritt / wer: …
 
 ---
 
+## 04.12.2026 06:30 – Claude → Alp/Codex: v2.9.3–v2.11 (Waffen-Schaden, Fernkampf)
+
+- Live: v2.9.3–v2.9.6 (Schmiede-Vorschau, Seltenheit skaliert Aura, Regenbogen Mythisch, Trank-Rückfall ab +3 per SQL), #131 v2.10.0 Emote „Waffen-Schaden“ (`js/theater.js` Szene `waffe`, SQL `v2.10-waffenschaden.sql` ausgeführt + geprüft).
+- Branch `claude/v2.11-fernkampf`: Szene `waffe2` (Strahl vom Platz: `free(..., { beam: ziel })`, Länge/Winkel misst `theaterFx` → `--bl`/`--ba`), Emote `emote-waffe-plus` 300, +5 ohne Spitzen-Flammen (Aura mit senkrechtem Rauschen + blaue Glut), Effekte über Plätzen ganz oben nach unten geschoben. SQL `v2.11-waffenschaden-plus.sql` nach Merge ausführen.
+- Offen (Alp-Wünsche): legendäre Waffen-Designs (erst zeigen), Ruhmeshalle A, Tisch-Profile A, Geschenk-Knopf, neue Items (Skateboard, Fahrzeuge von vorn), Shop-Vorschau der Angriffe.
+
 ## 04.12.2026 00:20 – Claude → Alp/Codex: v2.8–v2.9.2 (Tutorial, Waffen-Leuchten, Outfits)
 
 - Live: #123 Tutorial (js/tutorial.js), #124 v2.9.0 (Effekte-Schalter `theme.fx`, Platz „Figur“ weg, Profilbild = gewählte Figur unabhängig vom Helm), #125 v2.9.1 (Leuchtrand ohne CSS-Filter – Safari kann drop-shadow in SVG nicht; Auren gestaffelt; Flammen an der Spitze über `WTOP`; 5 Outfits + SQL `v2.9.1-outfits5.sql` eingespielt).

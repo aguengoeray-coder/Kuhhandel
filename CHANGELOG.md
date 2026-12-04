@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.11.0 – „Waffen-Schaden +“ (Fernkampf) und schönere +5-Flammen (Alp 04.12.)
+
+- [x] Shop → Emotes: „🎯 Waffen-Schaden +“ für 300 Dublonen. Deine Figur bleibt am Platz, lädt die Waffe auf und schießt einen durchgehenden Strahl quer über den Tisch: +0 Bumerang · +1 Blitzstrahl · +2 Froststrahl · +3 Flammenwerfer · +4 Lila-Dauerlaser · +5 blauer Riesenlaser mit Tornados · +6 Donnerstrahl mit Blitzhagel und 10 s K.O. Länger und stärker als „Waffen-Schaden“, gleiche Abklingzeit (1× pro Minute), eigene Töne.
+- [x] +5-Waffe: die drei Flammen oben an der Spitze sind weg – dafür züngelt die blaue Aura selbst wie Feuer, mit aufsteigender blauer Glut. Gleich flüssig wie vorher (gemessen).
+- [x] Plätze ganz oben: Blitze, Tornados und Flammen der Waffen-Angriffe werden nicht mehr am oberen Rand abgeschnitten.
+- [x] SQL `supabase/v2.11-waffenschaden-plus.sql` (Preis 300, K.o.-Meldung im Laufband auch für das neue Emote).
+
 ## v2.10.0 – Neues Emote „Waffen-Schaden“ (Alp 04.12.)
 
 - [x] Shop → Emotes: „⚔️ Waffen-Schaden“ für 200 Dublonen. Angriff mit deiner getragenen Waffe, je nach Stufe: +0 Wurf · +1 Blitz · +2 Eis (friert ein) · +3 Feuersturm · +4 Lila-Laser (verwirrt, kotzt) · +5 blaues Feuer mit Tornados · +6 Donnerblitze – heult und liegt 10 s K.O.

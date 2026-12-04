@@ -2300,6 +2300,7 @@ export function renderGame(root, ctx) {
     if (!r) continue;
     keepFx(r.html, r.ms, 'scene');
     (SCENE_SFX[s.kind] || []).forEach((x) => later.push(x));
+    if (s.kind === 'waffe2') ({ 0: [['thud', 1500]], 1: [['zap', 950], ['zap', 1300]], 2: [['freeze', 950], ['freeze', 1300]], 3: [['fire', 950], ['fire', 1400], ['fire', 1900]], 4: [['laser', 950], ['laser', 1500], ['puke', 2600]], 5: [['laser', 950], ['laser', 1600], ['fire', 1100], ['fire', 2000]], 6: [['laser', 950], ['thunder', 1070], ['thunder', 1370], ['thunder', 1670], ['sob', 3100]] }[Math.max(0, Math.min(6, s.lvl | 0))] || []).forEach((x) => later.push(x));
     if (s.kind === 'waffe') ({ 0: [['thud', 1400]], 1: [['zap', 1300]], 2: [['freeze', 1350]], 3: [['fire', 1330]], 4: [['laser', 1080], ['puke', 1900]], 5: [['laser', 1080], ['fire', 1330], ['fire', 1900]], 6: [['thunder', 1150], ['thunder', 1450], ['sob', 1750]] }[Math.max(0, Math.min(6, s.lvl | 0))] || []).forEach((x) => later.push(x));
   }
   if (state.phase === 'special') {
@@ -2815,7 +2816,7 @@ export function renderGame(root, ctx) {
     if (self) { const opp = v.players.filter((p) => p.id !== meId); if (local.actTo !== '*' && !opp.some((p) => p.id === local.actTo)) local.actTo = opp[0]?.id; // v2.1.5 Fix: „Alle“ (Baum-Runde) wurde sofort wieder auf den ersten Gegner gesetzt
       return `<div class="rp-targets"><span>Gegen:</span>${opp.map((p) => `<button type="button" class="${p.id === local.actTo ? 'on' : ''}" data-a="actTo" data-v="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button type="button" class="${local.actTo === '*' ? 'on' : ''}" data-a="actTo" data-v="*">🌳 Alle</button></div>`
         + (local.actTo === '*' ? `<div class="rp-tiles">${tile('baum', 'scene', 'baum|', ok.includes('baum'))}</div>` : emoteTiles(local.actTo, false).replace(/^<div class="rp-lbl">[^<]*<\/div>/, '')); }
-    const kinds = ['punch', 'waffe', 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
+    const kinds = ['punch', 'waffe', 'waffe2', 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
     return `<div class="rp-lbl">Aktion mit ${esc(nameOf(to))}</div><div class="rp-tiles">${kinds.map((k) => k === 'punch' ? tile('punch', 'punch', to, !!ctx.canPunch) : tile(k, 'scene', `${k}|${to}`, ok.includes(k))).join('')}</div>${kinds.some((k) => k === 'punch' ? !ctx.canPunch : !ok.includes(k)) ? '<p class="rp-tip">🔒 Gesperrte Aktionen gibt’s im Shop unter „Emotes“.</p>' : ''}`;
   }
   // v0.88 (Alp): 💬-Fenster neu – Reiter statt langer Liste: Emojis (ein Tipp = weg), Sprüche, Aktionen, Karten

@@ -482,7 +482,7 @@ const AURA = {
   2: { c: '#7FE0FF', core: '#EAFBFF', r: 3, sc: 6, f: .05, dur: 1.1, glow: '#38BDF8' },
   3: { c: '#FF5A1F', core: '#FFD23F', r: 3, sc: 8, f: .035, dur: .7, glow: '#FF7A1F' },
   4: { c: '#E040FB', core: '#7DF9FF', r: 3.2, sc: 9, f: .06, dur: .5, glow: '#B57BFF' },
-  5: { c: '#2E7BFF', core: '#CFE6FF', r: 3.4, sc: 11, f: .045, dur: .4, glow: '#3B82F6' },
+  5: { c: '#2E7BFF', core: '#CFE6FF', r: 3.4, sc: 11, f: '.03 .13', dur: .4, glow: '#3B82F6' }, // v2.11: senkrechte Zungen = Flammen-Aura
   6: { c: '#FFD34E', core: '#FFFFFF', r: 3.6, sc: 10, f: .07, dur: .3, glow: '#FFE9A0' }, // v2.9.2: golden
 };
 const wfilter = (id, col, r, sc, f, dur, seeds, blur) => `<filter id="${id}" x="-35%" y="-20%" width="170%" height="140%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out" result="ring"/><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="1" seed="1" result="n"><animate attributeName="seed" values="${seeds}" dur="${dur}s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="ring" in2="n" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="arc"/><feFlood flood-color="${col}"/><feComposite in2="arc" operator="in" result="col"/><feGaussianBlur in="col" stdDeviation="${blur}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="col"/></feMerge></filter>`;
@@ -507,9 +507,9 @@ export function weaponAura(level, art, id = null) {
   const rim = `<g class="wgl" style="--gc:${G}">${[[9, .14], [6, .28], [3.2, .55]].map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
   const aura = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}</g>`;
   const [tx, ty] = (id && WTOP[id]) || [100, 44];
-  const flames = L === 5 ? `<g class="wflm">${WFL(tx - 9, ty + 6, .75, 'a', '#2E7BFF', '#BFE3FF')}${WFL(tx, ty + 2, 1.05, 'b', '#2E7BFF', '#EAF6FF')}${WFL(tx + 9, ty + 6, .75, 'c', '#2E7BFF', '#BFE3FF')}</g>` : '';
+  const flames = ''; // v2.11 (Alp): keine drei Flammen oben mehr – stattdessen brennt die Aura selbst (s. AURA[5].f) mit aufsteigender blauer Glut
   const ground = ''; // v2.9.4 (Alp): kein runder Bodenschein mehr unter der Waffe
-  const sparks = L === 6 ? `<g class="wsp">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${k % 3 ? '#FFF6D0' : '#FFD34E'}"/>`).join('')}</g>` : '';
+  const sparks = L >= 5 ? `<g class="wsp${L === 5 ? ' blue' : ''}">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${L === 5 ? (k % 3 ? '#BFE3FF' : '#2E7BFF') : (k % 3 ? '#FFF6D0' : '#FFD34E')}"/>`).join('')}</g>` : '';
   return { defs: defs + outer, back: `${ground}${rim}${aura}${sparks}`, front: flames }; // v2.9.6: rotes Glühen wieder raus (Alp)
 }
 
