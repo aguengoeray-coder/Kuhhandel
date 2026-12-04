@@ -5968,3 +5968,25 @@ html[data-fx="aus"] .spexplo { display: none; }
 .tbang.big .tin { font-size: 30px; }
 .spfl { width: 130px; height: 150px; } .spfl.h { width: 160px; height: 185px; }
 .tout .seatfig > *, .tout .mefig, .tout .myglow, .tout .mename { opacity: 0 !important; visibility: hidden !important; transition: none !important; } /* v2.19.3 */
+/* v2.19.4 (Alp, Variante B): Angriffs-Karten mit Countdown-Leiste */
+.reactpick .rp-lbl.small { margin-top: 10px; font-size: 12px; opacity: .75; }
+.reactpick .rp-acards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+.reactpick .rp-acard { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 104px; padding: 10px 4px 14px; border-radius: 14px; border: 3px solid var(--lc, #C8A24A); background: #FFFDF6; color: #2a2420; cursor: pointer; box-shadow: 0 4px 0 color-mix(in srgb, var(--lc, #C8A24A) 55%, #2a2420), 0 0 14px color-mix(in srgb, var(--lc, #C8A24A) 45%, transparent); transition: transform .1s; }
+.reactpick .rp-acard i { font-style: normal; font-size: 34px; line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.15)); }
+.reactpick .rp-acard b { font: 900 14px/1.1 var(--font-head); }
+.reactpick .rp-acard small { font-size: 10.5px; line-height: 1.15; text-align: center; color: #6b5a3a; }
+.reactpick .rp-acard.big { border-width: 4px; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--lc) 22%, #fff), #FFFDF6 70%); animation: acPulse 1.6s ease-in-out infinite; }
+.reactpick .rp-acard.big i { font-size: 40px; }
+@keyframes acPulse { 0%, 100% { box-shadow: 0 4px 0 color-mix(in srgb, var(--lc) 55%, #2a2420), 0 0 10px color-mix(in srgb, var(--lc) 40%, transparent); } 50% { box-shadow: 0 4px 0 color-mix(in srgb, var(--lc) 55%, #2a2420), 0 0 24px var(--lc); } }
+.reactpick .rp-acard:active { transform: translateY(3px); }
+.reactpick .rp-acard .cdbar { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 5px; border-radius: 3px; background: rgba(42,36,32,.12); overflow: hidden; }
+.reactpick .rp-acard .cdbar u { display: block; height: 100%; width: 100%; border-radius: 3px; background: var(--lc); transform-origin: left; transform: scaleX(1); }
+.reactpick .rp-acard.cd .cdbar u { animation: acCd var(--cdT) linear var(--cdD) both; }
+@keyframes acCd { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.reactpick .rp-acard.cd { cursor: default; filter: saturate(.55); }
+.reactpick .rp-acard.cd i { opacity: .55; }
+.reactpick .rp-acard em { position: absolute; top: 6px; right: 6px; font: 800 11px/1 var(--font-head); font-style: normal; background: #2a2420; color: #fff; border-radius: 8px; padding: 3px 6px; }
+.reactpick .rp-acard.now { opacity: .6; }
+.reactpick .rp-acard.locked { border: 2px dashed #ccc; background: #F4F4F4; color: #999; box-shadow: none; animation: none; }
+.reactpick .rp-acard.locked i { filter: grayscale(1); opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .reactpick .rp-acard.big { animation: none; } }
