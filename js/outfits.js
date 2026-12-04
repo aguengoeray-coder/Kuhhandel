@@ -31,6 +31,10 @@ export const PITY_EPIC = 8; // spätestens jede 8. mindestens episch
 const INK = '#2A2420';
 const S = `stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
 
+// v2.18.4 (Alp: „Laserschwert muss ein gerader, perfekter Laserstrahl sein, nicht wabbelig“): gerade Klinge, weißer Kern, Farbe nur als Leuchten – kein Flackern
+const laser = (col, deep) => `<g ${S}><path d="M86 136l8-19" stroke="#2A2420" stroke-width="9"/><path d="M86 136l8-19" stroke="#8B96A0" stroke-width="5.5"/><path d="M88.6 130.5l2-4.6M90.6 125.8l2-4.6" stroke="#2A2420" stroke-width="1.6"/><path d="M92.6 121.5l3.2-7.4" stroke="#C9D2DA" stroke-width="7.5"/>`
+  + `<g class="lsr" stroke-linecap="round" fill="none"><path d="M96 114L121 50" stroke="${col}" stroke-opacity=".28" stroke-width="12"/><path d="M96 114L121 50" stroke="${deep}" stroke-width="7.2"/><path d="M96 114L121 50" stroke="${col}" stroke-width="5"/><path d="M96 114L121 50" stroke="#FFFFFF" stroke-width="2.4"/></g></g>`;
+const LASERS = new Set(['ding:lasersaebel', 'ding:laser-rot', 'ding:laser-gruen', 'ding:laser-lila', 'ding:laser-gold']); // v2.18.4: Laser-Klingen (Aura ohne Wabern)
 // Schwert in der rechten Hand: Griff an der Hand (90/128), Klinge schräg nach oben
 const sword = (blade, edge, grip, extra = '') => `<g ${S}><path d="M89 134l5-12" stroke="${grip}" stroke-width="6"/><path d="M86 120l16 6" stroke="#C9A227" stroke-width="5"/><path d="M92 122L115 50l6 3-1 5-19 64z" fill="${blade}"/><path d="M96 122L117 56" stroke="${edge}" stroke-width="1.5" fill="none"/>${extra}</g>`;
 // Gegenstände: in der rechten Hand (Figur 120×200, Hand bei 90/128)
@@ -46,7 +50,7 @@ const DING_ART = {
   fernrohr: `<g ${S}><path d="M88 132l10-6" stroke-width="3"/><path d="M92 128l30-36" stroke="#8A5A2B" stroke-width="9" fill="none"/><path d="M106 112l14-17" stroke="#E0B23C" stroke-width="11" fill="none"/><circle cx="123" cy="90" r="5" fill="#BFE6FF"/></g>`,
   dreizack: `<g ${S}><path d="M90 136L112 56" stroke="#E0B23C" stroke-width="5" fill="none"/><path d="M100 64q10-6 22 4M104 60l-2-16M112 62l4-14M120 68l8-10" fill="none" stroke="#F5C542" stroke-width="4"/></g>`,
   egitarre: `<g ${S}><path d="M98 112L118 56" stroke="#2A2420" stroke-width="5" fill="none"/><rect x="113" y="46" width="10" height="12" rx="2" fill="#2A2420" transform="rotate(20 118 52)"/><path d="M80 126q-6-14 8-18q4-12 14-4q10 0 6 14q8 10-6 14q-8 10-16 2q-8 2-6-8z" fill="#D02A3A"/><circle cx="96" cy="118" r="3" fill="#2A2420"/></g>`,
-  lasersaebel: `<g ${S}><path d="M88 134l7-16" stroke="#5B6670" stroke-width="7"/><path d="M95 118L120 52" stroke="#7CF0FF" stroke-width="7" stroke-linecap="round" fill="none" class="flick"/><path d="M95 118L120 52" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>`,
+  lasersaebel: laser('#7CF0FF', '#1FA8FF'),
   bumerang: `<g ${S}><path d="M90 128q4-30 28-44l6 6q-20 14-24 40z" fill="#C99B5A"/><path d="M100 120q4-20 18-30" fill="none" stroke="#E2643A" stroke-width="2" stroke-dasharray="4 3"/></g>`,
   koenigszepter: `<g ${S}><path d="M90 136L110 64" stroke="#E0B23C" stroke-width="6" fill="none"/><circle cx="112" cy="58" r="9" fill="#C8243A"/><path d="M104 52l4-8 4 6 4-6 4 8z" fill="#F5C542"/><circle cx="96" cy="114" r="4" fill="#3B82F6"/></g>`,
   drachenaxt: `<g ${S}><path d="M88 136L108 66" stroke="#3A2A3A" stroke-width="6" fill="none"/><path d="M104 74q24-18 22 12q-8-8-20-2z" fill="#9AA3AA"/><path d="M104 74q-16-16-20 6q6-4 16-2z" fill="#9AA3AA"/><path d="M106 62l6-10 2 10z" fill="#3FA34D"/><path class="flick" d="M120 70q8-4 6-12" fill="none" stroke="#FF6A1C" stroke-width="3"/></g>`,
@@ -403,6 +407,7 @@ export function fxFront(fx, set) {
 }
 export function partArt(id) { return PARTS[id] || null; }
 // v2.9.4 (Alp): Gegenstände dürfen nicht über den Kopf ragen – Sense gespiegelt (Klinge nach rechts), Hammer/Axt etwas nach rechts
+Object.assign(DING_ART, { 'laser-rot': laser('#FF5A5A', '#D10F2F'), 'laser-gruen': laser('#6BFF8E', '#12B544'), 'laser-lila': laser('#C58BFF', '#7A2CFF'), 'laser-gold': laser('#FFE27A', '#F0A800') }); // v2.18.4 Laser in 5 Farben (Entwurf)
 const DING_FIX = { donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
 // v2.9.6 (Alp): mythische Gegenstände tragen einen Regenbogen-Farbverlauf – man sieht sofort, dass sie mythisch sind
 // v2.12.1 (Alp: Variante A): ein Band aus drei Farben (Pink → Lila → Cyan) wandert ruhig durch die Waffe – edler als der bunte Regenbogen
@@ -551,7 +556,7 @@ export function weaponAura(level, art, id = null) {
   const S1 = '1;4;8;2;6;3;9;5', S2 = '7;2;5;9;1;6;3;8';
   // v2.9.5 (Alp): Seltenheit bestimmt die Wucht – gleicher Effekt je Stufe, aber Größe/Wildheit/Tempo nach Seltenheit (grau +6 < mythisch +6)
   const RK = { gewoehnlich: .45, selten: .62, episch: .8, legendaer: 1, mythisch: 1.22 }; const rar = (id && BOX_ITEMS[id]?.rarity) || 'legendaer'; const k = RK[rar] || 1; const sfx = rar.slice(0, 2);
-  const q0 = Q[0] * k, q1 = Q[1] * k, q2 = Q[2] / Math.min(1, k + .15);
+  const q0 = Q[0] * k, q1 = Q[1] * k * (LASERS.has(id) ? .22 : 1), q2 = Q[2] / Math.min(1, k + .15); // v2.18.4: Laser-Klingen bleiben gerade
   const defs = (L === 5 ? flameFilter('wa5' + sfx, '#2E7BFF', q0 * 1.05, q1 * 1.35, .55) + flameFilter('wc5' + sfx, '#CFE6FF', Math.max(1.2, q0 * .45), q1 * .7, .4) : wfilter('wa' + L + sfx, A.c, q0, q1, A.f, q2, S1, .7)) + (L === 3 || L === 4 || L === 8 || L === 9 ? wfilter('wb' + L + sfx, A.core, Math.max(1.2, q0 - 1.6), q1 * .5, A.f * 1.4, q2 * 1.3, S2, .35) : '');
   // v2.9.2 (Alp): +5 zusätzlich ein weiter, hellblauer Außenschein; +6 schwarze Blitz-Umrandung außen (so erkennt man +6 sofort)
   const OUT = { 7: ['#0B7A2E', 3.0, 1.3, .06, .7, 1], 8: ['#2BD2FF', 3.6, 1.35, .04, .7, 1.6], 9: ['#1A0000', 4.4, 1.45, '.03 .12', .5, .4], /* v2.18.1 (Alp): Außengröße wächst Stufe für Stufe */ 10: ['#0A0220', 6, 1.6, .02, 1.6, 1.4] }[L];

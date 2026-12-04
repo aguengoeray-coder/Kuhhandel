@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.18.4 – Siegerehrung mit echtem Treffer, gerades Laserschwert (Alp 04.12.)
+
+- [x] Siegerehrung (~5 s): der Sieger holt mit seiner Waffe aus, schlägt zu, dann der Treffer – je nach Stufe Eisblock, angezündet und verkohlt (gezeichnete Flammen statt Emoji), schwindelig, giftgrün, unter Strom, K.o. oder vom Kosmos-Strudel verschluckt.
+- [x] Laser-Säbel: gerade, saubere Laserklinge mit weißem Kern – kein Wabern mehr, auch nicht mit Plus-Stufe.
+- [x] Nahkampf: die eigene Figur verschwindet unten links zuverlässig, solange sie unterwegs ist.
+
 ## v2.18.3 – Krone, Ruhmeshallen-Reiter, Verschenken sicher, Uppen zuerst (Alp 04.12.)
 
 - [x] Ruhmeshalle: Platz 1 trägt eine gezeichnete goldene Krone mit Perlen, Edelsteinen und Glanz – sitzt auf dem Kopf.
