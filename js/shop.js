@@ -25,8 +25,8 @@ export const SHOP_CUSTOM = { id:'spruch-eigener', name:'Eigener Spruch', price:5
 // v0.61 Emotes: Fähigkeiten für deine Figur (Admins haben sie immer)
 export const SHOP_EMOTES = [
   { id:'emote-pruegel', name:'Verprügeln', icon:'🥊', price:100, text:'Deine Figur läuft zu einem Mitspieler und verprügelt ihn – Comic-Staubwolke mit POW! BAM! KLATSCH!' },
-  { id:'emote-waffe', scene:'waffe', name:'Waffen-Schaden', icon:'⚔️', price:200, text:'Greif mit deiner getragenen Waffe an – je höher die Stufe, desto krasser: +0 Wurf · +1 Blitz · +2 Eis (friert ein) · +3 Feuersturm · +4 Lila-Laser (verwirrt, kotzt) · +5 blaues Feuer mit Tornados · +6 Donnerblitze – heult und liegt 10 s K.O. Seltene Waffen hauen größer zu. Nur Show, alle 5 Sekunden.' },
-  { id:'emote-waffe-plus', scene:'waffe2', name:'Waffen-Schaden +', icon:'🎯', price:300, text:'Fernkampf vom eigenen Platz: deine Figur lädt die Waffe auf und schießt quer über den Tisch – +0 Bumerang · +1 Blitzstrahl · +2 Froststrahl · +3 Flammenwerfer · +4 Lila-Dauerlaser · +5 blauer Riesenlaser mit Tornados · +6 Donnerstrahl mit Blitzhagel und 10 s K.O. Stärker und länger als „Waffen-Schaden“. Nur Show, alle 5 Sekunden.' },
+  { id:'emote-waffe', scene:'waffe', name:'Nahkampf-Angriff', icon:'⚔️', price:200, text:'Lauf hin und greif mit deiner getragenen Waffe an – je höher die Stufe, desto krasser: +0 Wurf · +1 Blitz · +2 Eis (friert ein) · +3 Feuersturm · +4 Lila-Laser (verwirrt, kotzt) · +5 blaues Feuer mit Tornados · +6 Donnerblitze – heult und liegt 10 s K.O. Seltene Waffen hauen größer zu. Nur Show, alle 5 Sekunden.' },
+  { id:'emote-waffe-plus', scene:'waffe2', name:'Fernkampf-Angriff', icon:'🎯', price:300, text:'Fernkampf vom eigenen Platz: deine Figur lädt die Waffe auf und schießt quer über den Tisch – +0 Bumerang · +1 Blitzstrahl · +2 Froststrahl · +3 Flammenwerfer · +4 Lila-Dauerlaser · +5 blauer Riesenlaser mit Tornados · +6 Donnerstrahl mit Blitzhagel und 10 s K.O. Stärker und länger als der Nahkampf-Angriff. Nur Show, alle 5 Sekunden.' },
   // v0.67 Figuren-Theater als Emotes (Alp: alle im Shop, interaktive teurer als Sprüche)
   { id:'emote-auslachen', scene:'laugh', name:'Auslachen', icon:'😂', price:60, text:'Deine Figur watschelt hin, zeigt auf ihn und kugelt sich vor Lachen am Boden – HA! HA! HA!' },
   { id:'emote-schleimen', scene:'schleim', name:'Schleimen', icon:'🍯', price:60, text:'Hinwatscheln, Schulter klopfen, Herzchen – und ein Schein wird zugesteckt (nur Show).' },
@@ -86,7 +86,7 @@ export function renderShop(root, ctx) {
   addAvatarCss();
   let balance = Math.max(0, Number(ctx.balance) || 0);
   // v2.7 (Alp 03.12.): nur noch Dublonen + Glückstränke (Essenz entfällt); Plus und gewählter Leuchteffekt je Gegenstand
-  let luck = Number(ctx.luck) || 0; let useLuck = false; let ladPrev = null; // v2.9.3 Schmiede: Stufen-Vorschau let dupePrev = false; let keepLeg = true;
+  let luck = Number(ctx.luck) || 0; let useLuck = false; let ladPrev = null; let dupePrev = false; let keepLeg = true; // v2.9.3 Schmiede: Stufen-Vorschau (v2.14 Fix: Variablen standen versehentlich im Kommentar)
   const plusMap = { ...(ctx.plusMap || {}) }; const fxMap = { ...(ctx.fxMap || {}) };
   const shownPlus = () => { const m = {}; for (const [id, p] of Object.entries(plusMap)) { const f = fxMap[id] != null ? Math.min(fxMap[id], p) : p; if (f > 0) m[id] = f; } return m; };
   let enhFx = null; // { st: 'smith' | 'done', id, res }
@@ -545,18 +545,18 @@ export function renderShop(root, ctx) {
     }
     if (!dings.length) return '<div class="tv-sch">' + modes + '<p class="tv-hint">Du hast noch keine Gegenstände. Hol dir welche aus der 📦 Kuh-Kiste!</p></div>';
     if (!fsel || !dings.includes(fsel)) fsel = outfit.ding && dings.includes(outfit.ding) ? outfit.ding : dings[0];
-    const p = plusMap[fsel] || 0; const it = itemInfo(fsel); const max = p >= 6;
+    const p = plusMap[fsel] || 0; const it = itemInfo(fsel); const max = p >= ENH.max; const secretNext = p >= ENH.shown; // v2.14: über +6 nur „+?“
     const ch = max ? 0 : enhChance(p); const dub = max ? 0 : ENH.dub[p];
     const can = !max && balance >= dub && !busy && (!useLuck || luck > 0);
-    const right = max ? '<h3>🌈 +6 – Schmiedemeister!</h3><p class="tv-hint">Höher geht es nicht. Den Effekt kannst du in der Ausrüstung wählen.</p>'
+    const right = max ? '<h3>🌌 +10 – Legende!</h3><p class="tv-hint">Du hast alles entdeckt. Den Effekt kannst du in der Ausrüstung wählen.</p>'
       : '<div class="tv-row big"><span>Erfolgschance</span><b>' + ch + ' %</b></div><div class="tv-bar"><i style="width:' + ch + '%"></i></div>' +
         (luck ? '<button class="tv-toggle' + (useLuck ? ' on' : '') + '" data-useluck><span class="sw"></span><span><b>🧪 Glückstrank ' + (useLuck ? 'ist an' : 'einsetzen') + '</b><small>' + luck + ' übrig · +' + ENH.luck + ' % · ' + (p >= ENH.luckDropFrom ? 'kein Bruch' : 'Stufe bleibt sicher') + '</small></span></button>'
           : '<button class="tv-toggle off" data-buyluck ' + (balance < LUCK_PRICE || busy ? 'disabled' : '') + '><span class="sw"></span><span><b>🧪 Kein Trank</b><small>Kaufen · ' + LUCK_PRICE + ' ' + DUB + '</small></span></button>') +
         riskHtml(p) + '<div class="tv-row cost"><span>Kosten</span><b>' + dub + ' ' + DUB + '</b></div>' +
         '<button class="tv-btn big" data-enhance="' + esc(fsel) + '" ' + (can ? '' : 'disabled') + '>⚒️ Uppen</button>' + (balance < dub ? '<small class="tv-need">Dir fehlen ' + (dub - balance) + ' Dublonen</small>' : '');
     return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { on: x === fsel, attr: 'data-fsel="' + esc(x) + '"' })).join('') + '</div></div></div>' +
-      '<div class="tv-anvil pnl r-' + rarOf(fsel) + '"><h3>' + esc(it ? it.name : fsel) + ' <span class="pl-t pl-' + p + '">+' + p + '</span>' + (max ? '' : ' → <span class="pl-t pl-' + (p + 1) + '">+' + (p + 1) + '</span>') + '</h3><div class="tva-item"><span class="tva-floor"></span>' + (enhFx ? '' : bigWeapon(fsel, ladPrev != null ? ladPrev : shownLevel(fsel, p))) + '</div>' +
-      '<div class="tva-ladder">' + [1, 2, 3, 4, 5, 6].map((k) => '<button class="' + (k <= p ? 'done ' : k === p + 1 ? 'next ' : '') + (ladPrev === k ? 'look ' : '') + 'pl-' + k + '" data-ladder="' + k + '" title="So sieht +' + k + ' aus">+' + k + '</button>').join('') + '</div>' + (ladPrev != null && ladPrev !== p ? '<small class="tva-prev">👁 Vorschau +' + ladPrev + (ladPrev > p ? ' – noch nicht erreicht' : '') + ' · nochmal tippen = zurück</small>' : '') + '</div>' +
+      '<div class="tv-anvil pnl r-' + rarOf(fsel) + '"><h3>' + esc(it ? it.name : fsel) + ' <span class="pl-t pl-' + p + '">+' + p + '</span>' + (max ? '' : secretNext ? ' → <span class="pl-t pl-q">+?</span>' : ' → <span class="pl-t pl-' + (p + 1) + '">+' + (p + 1) + '</span>') + '</h3><div class="tva-item"><span class="tva-floor"></span>' + (enhFx ? '' : bigWeapon(fsel, ladPrev != null ? ladPrev : shownLevel(fsel, p))) + '</div>' +
+      '<div class="tva-ladder">' + Array.from({ length: Math.max(ENH.shown, Math.min(ENH.max, p)) }, (_, i) => i + 1).map((k) => '<button class="' + (k <= p ? 'done ' : k === p + 1 ? 'next ' : '') + (ladPrev === k ? 'look ' : '') + 'pl-' + k + '" data-ladder="' + k + '" title="So sieht +' + k + ' aus">+' + k + '</button>').join('') + (secretNext && !max ? '<button class="secret" disabled title="Was kommt wohl danach?">?</button>' : '') + '</div>' + (ladPrev != null && ladPrev !== p ? '<small class="tva-prev">👁 Vorschau +' + ladPrev + (ladPrev > p ? ' – noch nicht erreicht' : '') + ' · nochmal tippen = zurück</small>' : '') + '</div>' +
       '<div class="tv-side pnl">' + right + '</div></div>';
   };
 

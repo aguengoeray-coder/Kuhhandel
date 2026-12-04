@@ -14,7 +14,7 @@ export const FIG_W = 72, FIG_H = 120;
 // Szenen, die jeder auslösen darf (Auswahl beim Antippen) – Prügeln läuft über das gekaufte Emote
 export const FREE_SCENES = ['laugh', 'schleim', 'verschwoerung', 'torte', 'baum', 'waffe', 'waffe2'];
 export const SCENE_KINDS = ['waffe', 'waffe2', 'kaching', 'punch', 'laugh', 'schleim', 'verschwoerung', 'torte', 'baum', 'cheer', 'pleite'];
-export const SCENE_LABEL = { laugh: '😂 Auslachen', schleim: '🍯 Schleimen', verschwoerung: '🤫 Verschwörung', torte: '🥧 Torte ins Gesicht', baum: '🌿 Baum-Runde', waffe: '⚔️ Waffen-Schaden' };
+export const SCENE_LABEL = { laugh: '😂 Auslachen', schleim: '🍯 Schleimen', verschwoerung: '🤫 Verschwörung', torte: '🥧 Torte ins Gesicht', baum: '🌿 Baum-Runde', waffe: '⚔️ Nahkampf-Angriff', waffe2: '🎯 Fernkampf-Angriff' };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = (arr, seed, k = 0) => arr[Math.abs((seed | 0) + k * 7) % arr.length];
@@ -30,6 +30,24 @@ const free = (cls, pos, t0, d, inner = '', extra = {}) => {
   return `<div class="tprop ${cls}" ${a.join(' ')} style="--t0:${t0}ms;--d:${d}ms;${extra.style || ''}">${inner ? `<span class="tin">${inner}</span>` : ''}</div>`;
 };
 const bubble = (pos, t0, d, text, cls = '') => free(`tbub ${cls}`, `head:${pos}`, t0, d, `<span>${esc(text)}</span>`);
+
+// v2.14 (Alp): Treffer der geheimen Stufen +7 … +10 (für Nahkampf und Fernkampf gleich) – stärker als +6, +10 übertrifft alles
+const BOLT = '<svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+function secretHit(L, to, T, dur, ks, seed) {
+  const S = `seat:${to}`, F = `face:seat:${to}`, HD = `head:seat:${to}`;
+  const say = (t0, d, lines) => bubble(S, t0, d, pick(lines, seed, 1), 'small');
+  const ko = (t) => free('wko', S, t, 14000 - t, '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
+  if (L === 7) return free('wtox', S, T, dur + 1600, '<i></i><b></b><b></b><b></b><b></b>', { style: ks }) + free('wzap g7', F, T, dur, '<i></i><i></i><i></i>', { style: ks })
+    + free('tbang', `head:${F}`, T + 150, 900, 'ZZZAPP!') + say(T + 700, 1600, ['Ich leuchte grün!', 'Bin ich jetzt radioaktiv?!', 'Mir wachsen Antennen…']) + ko(T + dur + 400);
+  if (L === 8) return free('w8hit', S, T, dur + 1400, '<i></i><i></i><i></i><i></i><i></i><u></u>', { style: ks }) + free('wimpact wb8', F, T, dur, '<i></i><i></i>', { style: ks })
+    + free('tbang', `head:${F}`, T + 150, 900, 'PLASMA!') + say(T + 700, 1600, ['Alles kribbelt!', 'Ich seh Farben…', 'Das war Plasma?!']) + ko(T + dur + 400);
+  if (L === 9) return free('w9pillar', S, T, dur + 900, '<i></i><b></b>', { style: ks }) + free('wburn hell', S, T + 150, dur + 1400, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks })
+    + free('wsmoke', HD, T + dur, 1800, '💨') + free('tbang', `head:${F}`, T + 150, 1000, 'HÖLLENFEUER!') + say(T + 900, 1600, ['AAAAH!', 'Das ist die Hölle!', 'Feuerwehr!!']) + ko(T + dur + 400);
+  return free('w10void', S, T - 200, dur + 2200, '', { style: ks }) + free('w10portal', S, T, dur + 1500, '<i></i><i></i>', { style: ks })
+    + [0, 1, 2, 3, 4, 5, 6, 7].map((n) => free('w10star', S, T + n * 120, 1100, '<i></i>', { style: `${ks}--a:${n * 45}deg` })).join('')
+    + [0, 1, 2].map((n) => free('wbolt6 w10b', `head:${S}`, T + dur - 600 + n * 160, 520, BOLT, { dx: (n - 1) * 22, style: ks })).join('')
+    + free('tbang', `head:${F}`, T + 200, 1100, 'KOSMOS!') + free('tbang', `head:${F}`, T + dur - 400, 1000, 'BIG BANG!') + say(T + dur + 300, 1600, ['Wo… bin ich?', 'Ich hab Sterne gesehen…', 'Mama, das Universum!']) + ko(T + dur + 600);
+}
 
 // ---------- Die Szenen ----------
 // s = { kind, from, to, seed, order (alle Spieler-IDs im Uhrzeigersinn) }; liefert { ms, actors, props }
@@ -101,11 +119,11 @@ export function sceneScript(s) {
   }
   if (s.kind === 'waffe') {
     // v2.10 (Alp): „Waffen-Schaden“ – Angriff je nach Stufe der getragenen Waffe; Seltenheit (k) macht ihn größer. Nur Show.
-    const L = Math.max(0, Math.min(6, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.45, Number(s.k) || 1)); const ks = `--k:${k};`;
+    const L = Math.max(0, Math.min(10, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.45, Number(s.k) || 1)); const ks = `--k:${k};`;
     const W = s.ding ? `<svg class="wthrow-w" viewBox="62 16 68 146"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${dingArt(s.ding)}</svg>` : '🗡️';
     const H = `hand:near:${to}`, F = `face:seat:${to}`, S = `seat:${to}`, HD = `head:seat:${to}`;
     const shot = (cls, inner, t0 = 1080, t1 = 1330) => free(`wshot ${cls}`, H, t0, t1 - t0 + 60, inner, { path: [H, F], tt: [t0, t1], style: ks });
-    const back = L === 6 ? 3600 : 2900; const ms = L === 6 ? 13000 : L >= 4 ? 4600 : 4000;
+    const back = L >= 6 ? 3600 : 2900; const ms = L >= 6 ? 13000 : L >= 4 ? 4600 : 4000;
     const actor = { pid: from, track: [[0, 'seat', 'stand'], [120, 'seat', 'walk'], [950, `near:${to}`, 'windup'], [1250, `near:${to}`, 'stand'], [back, `near:${to}`, 'walk'], [back + 880, 'seat', 'stand']] };
     let props = '', ouch = [[to, 1350, 2700]];
     const say = (t0, d, lines, n = 1) => bubble(S, t0, d, pick(lines, seed, n), 'small');
@@ -115,25 +133,26 @@ export function sceneScript(s) {
     else if (L === 3) props = shot('wz3', '🔥') + free('wburn', S, 1330, 2500, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + free('wsmoke', HD, 2200, 1600, '💨') + say(1800, 1300, ['HEISS! HEISS!', 'Mein Fell brennt!', 'Wasser!!']);
     else if (L === 4) { props = shot('wz4 wlaser', '<i></i>', 1080, 1260) + free('wdizzy', HD, 1350, 2800, '💫', { style: ks }) + free('wpuke', F, 1900, 1900, '🤢<i></i><i></i><i></i>', { style: ks }) + say(1500, 1200, ['Mir ist schlecht…', 'Alles dreht sich…', 'Wo bin ich?']); ouch = [[to, 1300, 3600]]; }
     else if (L === 5) { props = shot('wz5 wlaser big', '<i></i>', 1080, 1240) + free('wtorn l', S, 1300, 2800, '<i></i>', { style: ks }) + free('wtorn r', S, 1450, 2700, '<i></i>', { style: ks }) + free('wburn blue', S, 1330, 2900, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + say(2100, 1300, ['AAAAH! Blaues Feuer!', 'Das brennt ja doppelt!', 'Hilfeee!']); ouch = [[to, 1300, 3800]]; }
+    else if (L >= 7) { props = shot(`wz${L} wlaser big wb${L}`, '<i></i>', 1080, 1260) + secretHit(L, to, 1300, 2000, ks, seed); ouch = [[to, 1300, 13000]]; }
     else {
       props = free('wflash', S, 1150, 500, '') + [0, 1, 2, 3].map((n) => free('wbolt6', `head:${S}`, 1150 + n * 140, 520, '<svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg>', { dx: (n - 1.5) * 16, style: ks })).join('')
         + free('tbang', `head:${F}`, 1250, 900, 'KRAWUMM!') + bubble(S, 1700, 1500, pick(['BUHUUUU! 😭', 'Waaaah! Mamaaa!', 'Das war zu viel… 😭'], seed, 1), 'small')
         + free('wko', S, 3000, 10000, '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
       ouch = [[to, 1300, 13000]];
     }
-    return { ms, actors: [actor], props, ouch, ko: L === 6 ? [to, 3000, 13000] : null };
+    return { ms, actors: [actor], props, ouch, ko: L >= 6 ? [to, L === 6 ? 3000 : 3700, 13000] : null };
   }
   if (s.kind === 'waffe2') {
     // v2.11 (Alp): „Waffen-Schaden +“ – Fernkampf vom Platz. v2.12: Figur zielt mit der echten Waffe, sagt einen Spruch,
     // dann kommt der Strahl aus der Waffenspitze und hält 2–3 s. Seltenheit (k) = dicker, länger, größerer Einschlag.
-    const L = Math.max(0, Math.min(6, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.45, Number(s.k) || 1)); const ks = `--k:${k};`;
+    const L = Math.max(0, Math.min(10, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.45, Number(s.k) || 1)); const ks = `--k:${k};`;
     const W = s.ding ? `<svg class="wthrow-w" viewBox="62 16 68 146"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${dingArt(s.ding)}</svg>` : '🗡️';
     const O = `hand:seat:${from}`, F = `face:seat:${to}`, S = `seat:${to}`, HD = `head:seat:${to}`;
-    const FIRE = 1500; const BEAM = Math.round([0, 2000, 2200, 2400, 2600, 2800, 3000][L] * (0.8 + 0.2 * k));
-    const ms = L === 6 ? 14000 : FIRE + Math.max(1500, BEAM) + 2000;
+    const FIRE = 1500; const BEAM = Math.round([0, 2000, 2200, 2400, 2600, 2800, 3000, 3000, 3100, 3200, 3400][L] * (0.8 + 0.2 * k));
+    const ms = L >= 6 ? 14000 : FIRE + Math.max(1500, BEAM) + 2000;
     const actor = { pid: from, track: [[0, 'seat', 'stand'], [150, 'seat', 'windup'], [FIRE + Math.max(900, BEAM), 'seat', 'stand']] };
     const say = (t0, d, lines, n = 1) => bubble(S, t0, d, pick(lines, seed, n), 'small');
-    const LINES = [['Fang!', 'Achtung, Bumerang!'], ['Bleib ganz ruhig…', 'Kleiner Stromschlag gefällig?'], ['Zeit für eine Abkühlung!', 'Bleib cool!'], ['Feuer frei!', 'Gleich wird’s heiß!'], ['Schau mal hier…', 'Ziel erfasst!'], ['Sag Tschüss!', 'Volle Ladung!'], ['Das war’s für dich!', 'Hasta la vista!']][L];
+    const LINES = [['Fang!', 'Achtung, Bumerang!'], ['Bleib ganz ruhig…', 'Kleiner Stromschlag gefällig?'], ['Zeit für eine Abkühlung!', 'Bleib cool!'], ['Feuer frei!', 'Gleich wird’s heiß!'], ['Schau mal hier…', 'Ziel erfasst!'], ['Sag Tschüss!', 'Volle Ladung!'], ['Das war’s für dich!', 'Hasta la vista!'], ['Strahlung an!', 'Grün ist die Hoffnung!'], ['Plasma marsch!', 'Gleich knistert’s!'], ['Willkommen in der Hölle!', 'Brenn, Baby, brenn!'], ['Sieh die Sterne!', 'Ab ins Universum!']][L];
     const aimEnd = L ? FIRE + BEAM : FIRE + 200;
     // Waffe in der Hand, auf den Gegner gerichtet (Winkel misst theaterFx wie beim Strahl)
     const gun = L ? free(`waim wb${L}`, O, 150, aimEnd - 150, `<span class="wgun">${W}</span>`, { beam: F, style: ks }) : '';
@@ -148,13 +167,14 @@ export function sceneScript(s) {
     else if (L === 3) props += free('wburn', S, T, BEAM + 1300, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + free('wsmoke', HD, T + BEAM, 1600, '💨') + say(T + 600, 1500, ['Flammenwerfer?!', 'HEISS! HEISS!', 'Wasser!!']);
     else if (L === 4) props += free('wdizzy', HD, T + 200, BEAM + 1500, '💫', { style: ks }) + free('wpuke', F, T + BEAM - 400, 1900, '🤢<i></i><i></i><i></i>', { style: ks }) + say(T + 700, 1500, ['Mir ist schlecht…', 'Alles dreht sich…', 'Wo bin ich?']);
     else if (L === 5) props += free('wtorn l', S, T + 100, BEAM + 1200, '<i></i>', { style: ks }) + free('wtorn r', S, T + 250, BEAM + 1100, '<i></i>', { style: ks }) + free('wburn blue', S, T, BEAM + 1400, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + say(T + 900, 1500, ['Blaues Feuer?!', 'Das ist unfair!', 'AAAAH!']);
+    else if (L >= 7) { props += secretHit(L, to, T, BEAM, ks, seed); ouch = [[to, T, 14000]]; }
     else {
       props += free('wflash', S, T, 700, '') + free('wflash', S, T + BEAM - 500, 700, '') + [0, 1, 2, 3, 4, 5, 6, 7].map((n) => free('wbolt6', `head:${S}`, T + n * Math.round(BEAM / 8), 520, '<svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg>', { dx: ((n * 37) % 7 - 3) * 14, style: ks })).join('')
         + free('tbang', `head:${F}`, T + 200, 1000, 'KRAWUMM!') + free('tbang', `head:${F}`, T + BEAM - 600, 900, 'BOOOM!') + bubble(S, T + BEAM, 1500, pick(['BUHUUUU! 😭', 'Waaaah! Mamaaa!', 'Das war zu viel… 😭'], seed, 1), 'small')
         + free('wko', S, T + BEAM + 400, 14000 - (T + BEAM + 400), '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
       ouch = [[to, T, 14000]];
     }
-    return { ms, actors: [actor], props, ouch, ko: L === 6 ? [to, T + BEAM + 400, 14000] : null };
+    return { ms, actors: [actor], props, ouch, ko: L >= 6 ? [to, T + BEAM + 400, 14000] : null };
   }
   if (s.kind === 'pfaend') {
     // v0.65 Zwangsversteigerung: mit Gerichtsvollzieher-Hut hin, Kuckuck-Siegel aufs Tier, Hammer, zurück (≈ 3 s, dann wird geboten)
@@ -349,7 +369,7 @@ export function theaterFx(root) {
     const dx = Number(el.dataset.tdx) || 0; let dy = Number(el.dataset.tdy) || 0;
     const p = placePoint(root, S, el.dataset.tpos, '');
     // v2.11: Effekte, die nach oben wachsen (Blitze, Tornados, Flammen), bei Plätzen ganz oben nicht abschneiden
-    if (/\b(wbolt6|wtorn|wburn|wdizzy|wflash)\b/.test(el.className) && p.y + dy < 74) dy = 74 - p.y;
+    if (/\b(wbolt6|wtorn|wburn|wdizzy|wflash|wtox|w9pillar|w8hit|w10portal)\b/.test(el.className) && p.y + dy < 74) dy = 74 - p.y;
     el.style.left = `${Math.round(p.x + dx)}px`; el.style.top = `${Math.round(p.y + dy)}px`;
     // nie über den Rand hinaus (Sprechblasen über Plätzen ganz oben/links/rechts)
     const tin = el.querySelector('.tin');

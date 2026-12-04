@@ -41,6 +41,8 @@ const MONEY_COLORS = { 0: '#ECE7DB', 10: '#F6D98B', 20: '#F2B880', 50: '#A8D5B5'
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sum = (a) => a.reduce((x, y) => x + y, 0);
+// v2.14 geheime Stufen: Töne der Treffer (+7 Laser-Zischen, +8 Plasma, +9 Feuer, +10 Donner-Kosmos)
+const SECRET_SFX = (lvl, t) => ({ 7: [['laser', t - 200], ['zap', t], ['zap', t + 500], ['sob', t + 2600]], 8: [['laser', t - 200], ['zap', t], ['laser', t + 600], ['sob', t + 2700]], 9: [['fire', t], ['fire', t + 500], ['fire', t + 1000], ['sob', t + 2900]], 10: [['laser', t - 200], ['thunder', t + 1500], ['thunder', t + 1800], ['thunder', t + 2100], ['sob', t + 3300]] }[lvl] || []);
 const aname = (id) => (id === RAT ? 'Ratte' : ANIMAL_BY_ID[id].name);
 // Tier mit Artikel im Akkusativ: „den Hahn“, „die Kuh“, „das Schwein“
 const ART_AKK = { hahn: 'den', gans: 'die', katze: 'die', hund: 'den', schaf: 'das', ziege: 'die', esel: 'den', schwein: 'das', kuh: 'die', pferd: 'das', [RAT]: 'die' };
@@ -2065,13 +2067,13 @@ export function renderGame(root, ctx) {
     const growOrder = [...order].sort((a, b) => a.score - b.score);
     // v2.13 (Alp): Siegerehrung mit Waffe – der Sieger hebt seine Waffe, je nach Stufe trifft es Platz 2 und 3
     const wOut = !teamsOn && order.length >= 3 && s[0].score > s[1].score ? avatarLookup(s[0].id)?.outfit : null;
-    const wL = wOut?.ding ? Math.max(0, Math.min(6, Number(wOut.plus?.[wOut.ding]) || 0)) : 0;
+    const wL = wOut?.ding ? Math.max(0, Math.min(10, Number(wOut.plus?.[wOut.ding]) || 0)) : 0;
     const losers = wL ? [top[1], top[2]].filter(Boolean) : [];
     const PODT = 2400; // nach dem Wachsen des Podests
     const podTarget = (r) => {
       const k = losers.indexOf(r); if (k < 0) return '';
       const t = PODT + (wL === 2 ? k * 1100 : 0) + 250; const st = `style="--pt:${t}ms"`;
-      const inner = { 1: '<i class="pz"></i><i class="pz"></i><i class="pz"></i>', 2: '<i class="pice"></i><b class="ptx">Brrr!</b>', 3: '<i class="pfl">🔥</i><i class="pfl">🔥</i><i class="pfl">🔥</i><b class="ptx">Heiß!</b>', 4: '<i class="pdz">💫</i><b class="ptx">Uff…</b>', 5: '<i class="ptn"></i><i class="ptn"></i><i class="pfl b">🔥</i><i class="pfl b">🔥</i>', 6: `<i class="pbolt"><svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></i><i class="pbolt b"><svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></i><b class="ptx big">KRAWUMM!</b>` }[wL];
+      const inner = { 1: '<i class="pz"></i><i class="pz"></i><i class="pz"></i>', 2: '<i class="pice"></i><b class="ptx">Brrr!</b>', 3: '<i class="pfl">🔥</i><i class="pfl">🔥</i><i class="pfl">🔥</i><b class="ptx">Heiß!</b>', 4: '<i class="pdz">💫</i><b class="ptx">Uff…</b>', 5: '<i class="ptn"></i><i class="ptn"></i><i class="pfl b">🔥</i><i class="pfl b">🔥</i>', 6: `<i class="pbolt"><svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></i><i class="pbolt b"><svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></i><b class="ptx big">KRAWUMM!</b>`, 7: '<i class="ptox"></i><i class="pz g"></i><i class="pz g"></i><b class="ptx">Ich leuchte!</b>', 8: '<i class="porb"><i></i><i></i><i></i><i></i></i><b class="ptx">Plasma!</b>', 9: '<i class="ppil"></i><i class="pfl">🔥</i><i class="pfl">🔥</i><i class="pfl">🔥</i><b class="ptx big">HÖLLE!</b>', 10: '<i class="pvoid"></i><i class="pportal"></i><b class="ptx big">BIG BANG!</b>' }[wL];
       return `<span class="podhit l${wL}" ${st} aria-hidden="true">${inner}</span>`;
     };
     const podWeapon = (r) => {
@@ -2338,8 +2340,8 @@ export function renderGame(root, ctx) {
     if (!r) continue;
     keepFx(r.html, r.ms, 'scene');
     (SCENE_SFX[s.kind] || []).forEach((x) => later.push(x));
-    if (s.kind === 'waffe2') ({ 0: [['thud', 1950]], 1: [['zap', 1500], ['zap', 2200], ['zap', 2900]], 2: [['freeze', 1500], ['freeze', 2400]], 3: [['fire', 1500], ['fire', 2200], ['fire', 2900]], 4: [['laser', 1500], ['laser', 2400], ['puke', 3800]], 5: [['laser', 1500], ['fire', 1700], ['laser', 2600], ['fire', 3300]], 6: [['laser', 1500], ['thunder', 1650], ['thunder', 2300], ['thunder', 3000], ['thunder', 3700], ['sob', 4600]] }[Math.max(0, Math.min(6, s.lvl | 0))] || []).forEach((x) => later.push(x));
-    if (s.kind === 'waffe') ({ 0: [['thud', 1400]], 1: [['zap', 1300]], 2: [['freeze', 1350]], 3: [['fire', 1330]], 4: [['laser', 1080], ['puke', 1900]], 5: [['laser', 1080], ['fire', 1330], ['fire', 1900]], 6: [['thunder', 1150], ['thunder', 1450], ['sob', 1750]] }[Math.max(0, Math.min(6, s.lvl | 0))] || []).forEach((x) => later.push(x));
+    if (s.kind === 'waffe2') ({ 0: [['thud', 1950]], 1: [['zap', 1500], ['zap', 2200], ['zap', 2900]], 2: [['freeze', 1500], ['freeze', 2400]], 3: [['fire', 1500], ['fire', 2200], ['fire', 2900]], 4: [['laser', 1500], ['laser', 2400], ['puke', 3800]], 5: [['laser', 1500], ['fire', 1700], ['laser', 2600], ['fire', 3300]], 6: [['laser', 1500], ['thunder', 1650], ['thunder', 2300], ['thunder', 3000], ['thunder', 3700], ['sob', 4600]] }[Math.max(0, Math.min(10, s.lvl | 0))] || SECRET_SFX(s.lvl, 1500)).forEach((x) => later.push(x));
+    if (s.kind === 'waffe') ({ 0: [['thud', 1400]], 1: [['zap', 1300]], 2: [['freeze', 1350]], 3: [['fire', 1330]], 4: [['laser', 1080], ['puke', 1900]], 5: [['laser', 1080], ['fire', 1330], ['fire', 1900]], 6: [['thunder', 1150], ['thunder', 1450], ['sob', 1750]] }[Math.max(0, Math.min(10, s.lvl | 0))] || SECRET_SFX(s.lvl, 1300)).forEach((x) => later.push(x));
   }
   if (state.phase === 'special') {
     const sp = v.special;

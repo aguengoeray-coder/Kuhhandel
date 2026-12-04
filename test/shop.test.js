@@ -153,7 +153,8 @@ test('v0.67: Figuren-Theater-Emotes im Shop – teurer als Sprüche, SQL kennt s
 test('v2.7 Wirtschaft: Uppen, Verwerten, Kiste, Trank und Belohnungen in App und SQL gleich', async () => {
   const { ENH, SALVAGE, RARITIES, LUCK_PRICE, EARN } = await import('../js/outfits.js');
   const sql = readFileSync(new URL('../supabase/v2.7-wirtschaft.sql', import.meta.url), 'utf8');
-  const arr = (name) => (new RegExp(name + " int\\[\\] := '\\{([0-9,]+)\\}'").exec(sql) || [])[1];
+  const sqlE = readFileSync(new URL('../supabase/v2.14-geheime-stufen.sql', import.meta.url), 'utf8'); // v2.14: Uppen bis +10
+  const arr = (name) => (new RegExp(name + " int\\[\\] := '\\{([0-9,]+)\\}'").exec(sqlE) || [])[1];
   assert.equal(arr('dubs'), ENH.dub.join(','));
   assert.equal(arr('chances'), ENH.chance.join(','));
   assert.equal(arr('breaks'), ENH.brk.join(','));
