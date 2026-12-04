@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## v2.9.6 – Uppen ab +3: auch mit Trank kann es eine Stufe runtergehen (Alp 04.12.)
+
+- [x] Mit Glückstrank bricht weiterhin nichts. Ab +3 fällt die Waffe bei Fehlschlag aber mit 25 % eine Stufe (sonst bleibt sie). Hinweis in der Schmiede, im Tutorial und in „So verdienst du“.
+- [x] SQL `supabase/v2.9.6-uppen-trank.sql`.
+- [x] Mythische Gegenstände tragen einen Regenbogen-Farbverlauf. Rotes Glühen bei +6 wieder entfernt; +6 so groß wie +5, +4 etwas stärker.
+
+## v2.9.5 – Seltenheit bestimmt die Wucht der Aura (Alp 04.12.)
+
+- [x] Gleicher Effekt je Stufe, aber Größe, Wildheit und Tempo nach Seltenheit: Gewöhnlich klein und ruhig → Mythisch riesig. Ein graues +6 sieht nicht mehr aus wie ein mythisches +6. Keine zusätzlichen Effekte.
+
 ## v2.9.4 – +6 glüht rot, Waffen nicht mehr über dem Kopf, Podest sauber (Alp 04.12.)
 
 - [x] +6: Die Waffe selbst glüht rot, darum Gold-Aura und schwarze Blitze – das Maximum.

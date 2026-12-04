@@ -131,7 +131,7 @@ export function renderShop(root, ctx) {
   const bigWeapon = (id, lvl) => { const art = dingArt(id); const w = lvl ? weaponAura(lvl, art, id) : null;
     return '<span class="bigw"><svg viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient>' + (w ? w.defs : '') + '</defs><g class="sa-ding' + (lvl ? ' plus-glow pl-' + lvl : '') + '">' + (w ? w.back : '') + art + (w ? w.front : '') + '</g></svg></span>'; };
   const riskHtml = (p) => {
-    if (useLuck) return '<div class="tv-risk ok">🧪 <b>Mit Trank:</b> +' + ENH.luck + ' % und bei Fehlschlag bleibt die Stufe. Nichts geht kaputt.</div>';
+    if (useLuck) return p >= ENH.luckDropFrom ? '<div class="tv-risk mid">🧪 <b>Mit Trank:</b> +' + ENH.luck + ' %, nichts bricht – aber bei Fehlschlag fällt die Waffe mit ' + ENH.luckDrop + ' % eine Stufe (+' + p + ' → +' + (p - 1) + ').</div>' : '<div class="tv-risk ok">🧪 <b>Mit Trank:</b> +' + ENH.luck + ' % und bei Fehlschlag bleibt die Stufe. Nichts geht kaputt.</div>';
     if (!ENH.brk[p]) return '<div class="tv-risk calm">Bei Fehlschlag bleibt die Stufe. Kein Bruch.</div>';
     return '<div class="tv-risk bad">💥 <b>Ohne Trank: ' + ENH.brk[p] + ' % Bruchgefahr</b> bei Fehlschlag – ' + (cntOf(fsel) > 1 ? 'ein Exemplar ist dann weg.' : 'die Waffe ist dann weg!') + '</div>';
   };
@@ -147,7 +147,7 @@ export function renderShop(root, ctx) {
     else if (kind === 'salv') { noise(0.25, 0.15, 0, 2500); tone(880, 1320, 0.3, 'sine', 0.08, 0.1); }
   } catch { /* ohne Ton */ } };
   const buzz = (pat) => { try { if (navigator.vibrate) navigator.vibrate(pat); } catch { /* egal */ } };
-  const ENH_TXT = { ok: '✨ Geuppt!', fail: '😬 Daneben – Stufe bleibt', safe: '🧪 Daneben – der Trank hat dich gerettet', down: '⬇ Daneben – die Waffe fällt', break: '💥 ZERBROCHEN!' };
+  const ENH_TXT = { ok: '✨ Geuppt!', fail: '😬 Daneben – Stufe bleibt', safe: '🧪 Daneben – der Trank hat dich gerettet', down: '⬇ Daneben – die Waffe fällt eine Stufe', break: '💥 ZERBROCHEN!' };
   const enhFxHtml = () => {
     if (!enhFx) return '';
     const p0 = enhFx.from;
@@ -548,7 +548,7 @@ export function renderShop(root, ctx) {
     const can = !max && balance >= dub && !busy && (!useLuck || luck > 0);
     const right = max ? '<h3>🌈 +6 – Schmiedemeister!</h3><p class="tv-hint">Höher geht es nicht. Den Effekt kannst du in der Ausrüstung wählen.</p>'
       : '<div class="tv-row big"><span>Erfolgschance</span><b>' + ch + ' %</b></div><div class="tv-bar"><i style="width:' + ch + '%"></i></div>' +
-        (luck ? '<button class="tv-toggle' + (useLuck ? ' on' : '') + '" data-useluck><span class="sw"></span><span><b>🧪 Glückstrank ' + (useLuck ? 'ist an' : 'einsetzen') + '</b><small>' + luck + ' übrig · +' + ENH.luck + ' % · Stufe bleibt sicher</small></span></button>'
+        (luck ? '<button class="tv-toggle' + (useLuck ? ' on' : '') + '" data-useluck><span class="sw"></span><span><b>🧪 Glückstrank ' + (useLuck ? 'ist an' : 'einsetzen') + '</b><small>' + luck + ' übrig · +' + ENH.luck + ' % · ' + (p >= ENH.luckDropFrom ? 'kein Bruch' : 'Stufe bleibt sicher') + '</small></span></button>'
           : '<button class="tv-toggle off" data-buyluck ' + (balance < LUCK_PRICE || busy ? 'disabled' : '') + '><span class="sw"></span><span><b>🧪 Kein Trank</b><small>Kaufen · ' + LUCK_PRICE + ' ' + DUB + '</small></span></button>') +
         riskHtml(p) + '<div class="tv-row cost"><span>Kosten</span><b>' + dub + ' ' + DUB + '</b></div>' +
         '<button class="tv-btn big" data-enhance="' + esc(fsel) + '" ' + (can ? '' : 'disabled') + '>⚒️ Uppen</button>' + (balance < dub ? '<small class="tv-need">Dir fehlen ' + (dub - balance) + ' Dublonen</small>' : '');
@@ -569,7 +569,7 @@ export function renderShop(root, ctx) {
         '<header class="tv-top"><nav class="tv-tabs" role="tablist">' + TABS.map(([k, i, l, dot]) => '<button role="tab" data-tab="' + k + '" class="tv-tab' + (tab === k ? ' on' : '') + '"><i>' + i + '</i><span class="tl">' + l + '</span>' + (dot ? '<b class="dot"></b>' : '') + '</button>').join('') + '</nav>' +
         '<div class="tv-cur">' + '<button class="tv-c" data-dubinfo title="Wie verdiene ich Dublonen?">' + DUB + '<b>' + new Intl.NumberFormat('de-DE').format(balance) + '</b></button><span class="tv-c" title="Glückstränke">🧪<b>' + luck + '</b></span></div>' +
         '<button class="tv-x" data-close aria-label="Shop schließen">✕</button></header>' +
-        (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+' + EARN.partie + '</b></li><li>🐄 Jedes Quartett <b>+' + EARN.quartett + '</b> (bis +' + EARN.quartett * EARN.quartettMax + ')</li><li>🥈 Platz 2 <b>+' + EARN.platz2 + '</b> (ab 3 Spielern)</li><li>🏆 Sieg <b>+' + EARN.sieg + '</b> und 🧪 1 Glückstrank</li><li>☀️ Erste Partie des Tages <b>+' + EARN.tag + '</b></li><li>📦 Doppelte aus der Kiste & ♻️ Verwerten</li></ul><b>🧪 Glückstränke</b><ul><li>🏆 Jeder Sieg · 🔥 7 Tage Kisten-Serie · ♻️ mit Glück beim Verwerten</li><li>🛒 Kaufen für ' + LUCK_PRICE + ' ' + DUB + '</li><li>⚒️ Beim Uppen: +' + ENH.luck + ' % und die Stufe bleibt sicher</li></ul></div>' : '') +
+        (dubInfo ? '<div class="dub-pop" role="dialog" aria-label="Dublonen verdienen"><b>So verdienst du ' + DUB + '</b><ul><li>🎲 Jede Partie <b>+' + EARN.partie + '</b></li><li>🐄 Jedes Quartett <b>+' + EARN.quartett + '</b> (bis +' + EARN.quartett * EARN.quartettMax + ')</li><li>🥈 Platz 2 <b>+' + EARN.platz2 + '</b> (ab 3 Spielern)</li><li>🏆 Sieg <b>+' + EARN.sieg + '</b> und 🧪 1 Glückstrank</li><li>☀️ Erste Partie des Tages <b>+' + EARN.tag + '</b></li><li>📦 Doppelte aus der Kiste & ♻️ Verwerten</li></ul><b>🧪 Glückstränke</b><ul><li>🏆 Jeder Sieg · 🔥 7 Tage Kisten-Serie · ♻️ mit Glück beim Verwerten</li><li>🛒 Kaufen für ' + LUCK_PRICE + ' ' + DUB + '</li><li>⚒️ Beim Uppen: +' + ENH.luck + ' %, nichts bricht (ab +' + ENH.luckDropFrom + ' kann sie mit ' + ENH.luckDrop + ' % eine Stufe fallen)</li></ul></div>' : '') +
         (notice ? '<div class="shop-notice shop-notice-' + noticeKind + '" role="status">' + esc(notice) + '</div>' : '') +
         '<div class="shop-content tv-content">' +
           (tab === 'schmiede' ? schmiedeTab() : tab === 'kiste' ? kisteTab() : tab === 'laden' ? ladenTab() : garderobeTab()) +
