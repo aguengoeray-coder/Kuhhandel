@@ -1,3 +1,4 @@
+import { dingArt } from './outfits.js'; // v2.10 Waffen-Schaden: die geworfene Waffe
 // v0.64 Figuren-Theater (Alps Wunsch): Die Figuren verlassen ihren Platz, laufen (wackelnd wie Pappfiguren,
 // links-rechts) zu einem Ort, spielen eine kleine Szene und gehen zurück.
 // Reine Anzeige – keine Spiellogik. Eine Szene besteht aus
@@ -11,9 +12,9 @@
 export const MID_SCALE = 0.82;
 export const FIG_W = 72, FIG_H = 120;
 // Szenen, die jeder auslösen darf (Auswahl beim Antippen) – Prügeln läuft über das gekaufte Emote
-export const FREE_SCENES = ['laugh', 'schleim', 'verschwoerung', 'torte', 'baum'];
-export const SCENE_KINDS = ['kaching', 'punch', 'laugh', 'schleim', 'verschwoerung', 'torte', 'baum', 'cheer', 'pleite'];
-export const SCENE_LABEL = { laugh: '😂 Auslachen', schleim: '🍯 Schleimen', verschwoerung: '🤫 Verschwörung', torte: '🥧 Torte ins Gesicht', baum: '🌿 Baum-Runde' };
+export const FREE_SCENES = ['laugh', 'schleim', 'verschwoerung', 'torte', 'baum', 'waffe'];
+export const SCENE_KINDS = ['waffe', 'kaching', 'punch', 'laugh', 'schleim', 'verschwoerung', 'torte', 'baum', 'cheer', 'pleite'];
+export const SCENE_LABEL = { laugh: '😂 Auslachen', schleim: '🍯 Schleimen', verschwoerung: '🤫 Verschwörung', torte: '🥧 Torte ins Gesicht', baum: '🌿 Baum-Runde', waffe: '⚔️ Waffen-Schaden' };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = (arr, seed, k = 0) => arr[Math.abs((seed | 0) + k * 7) % arr.length];
@@ -96,6 +97,30 @@ export function sceneScript(s) {
         + bubble(`seat:${to}`, 2700, 1400, pick(['Bäh!', 'Mmh… Sahne.', 'Das gibt Rache!'], seed, 1), 'small'),
       ouch: [[to, 1300, 2600]],
     };
+  }
+  if (s.kind === 'waffe') {
+    // v2.10 (Alp): „Waffen-Schaden“ – Angriff je nach Stufe der getragenen Waffe; Seltenheit (k) macht ihn größer. Nur Show.
+    const L = Math.max(0, Math.min(6, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.3, Number(s.k) || 1)); const ks = `--k:${k};`;
+    const W = s.ding ? `<svg class="wthrow-w" viewBox="62 16 68 146"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${dingArt(s.ding)}</svg>` : '🗡️';
+    const H = `hand:near:${to}`, F = `face:seat:${to}`, S = `seat:${to}`, HD = `head:seat:${to}`;
+    const shot = (cls, inner, t0 = 1080, t1 = 1330) => free(`wshot ${cls}`, H, t0, t1 - t0 + 60, inner, { path: [H, F], tt: [t0, t1], style: ks });
+    const back = L === 6 ? 3600 : 2900; const ms = L === 6 ? 13000 : L >= 4 ? 4600 : 4000;
+    const actor = { pid: from, track: [[0, 'seat', 'stand'], [120, 'seat', 'walk'], [950, `near:${to}`, 'windup'], [1250, `near:${to}`, 'stand'], [back, `near:${to}`, 'walk'], [back + 880, 'seat', 'stand']] };
+    let props = '', ouch = [[to, 1350, 2700]];
+    const say = (t0, d, lines, n = 1) => bubble(S, t0, d, pick(lines, seed, n), 'small');
+    if (L === 0) props = free('wthrow', H, 1050, 420, W, { path: [H, F], tt: [1050, 1400] }) + free('tbang', `head:${F}`, 1400, 700, 'KLONK!') + say(1900, 1100, ['Aua!', 'Hey!', 'Spinnst du?']);
+    else if (L === 1) props = shot('wz1', '<i></i>') + free('wzap', F, 1330, 900, '<i></i><i></i><i></i>', { style: ks }) + say(1900, 1100, ['Bzzzt!', 'Autsch!', 'Das kribbelt!']);
+    else if (L === 2) props = shot('wz2', '❄️') + free('wfreeze', S, 1350, 2500, '<i></i>', { style: ks }) + free('tsweat', HD, 1500, 2300, '🥶') + say(2200, 1300, ['Br-br-brrr…', 'Kalt! Kalt!', 'Ich bin ein Eis am Stiel!']);
+    else if (L === 3) props = shot('wz3', '🔥') + free('wburn', S, 1330, 2500, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + free('wsmoke', HD, 2200, 1600, '💨') + say(1800, 1300, ['HEISS! HEISS!', 'Mein Fell brennt!', 'Wasser!!']);
+    else if (L === 4) { props = shot('wz4 wlaser', '<i></i>', 1080, 1260) + free('wdizzy', HD, 1350, 2800, '💫', { style: ks }) + free('wpuke', F, 1900, 1900, '🤢<i></i><i></i><i></i>', { style: ks }) + say(1500, 1200, ['Mir ist schlecht…', 'Alles dreht sich…', 'Wo bin ich?']); ouch = [[to, 1300, 3600]]; }
+    else if (L === 5) { props = shot('wz5 wlaser big', '<i></i>', 1080, 1240) + free('wtorn l', S, 1300, 2800, '<i></i>', { style: ks }) + free('wtorn r', S, 1450, 2700, '<i></i>', { style: ks }) + free('wburn blue', S, 1330, 2900, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + say(2100, 1300, ['AAAAH! Blaues Feuer!', 'Das brennt ja doppelt!', 'Hilfeee!']); ouch = [[to, 1300, 3800]]; }
+    else {
+      props = free('wflash', S, 1150, 500, '') + [0, 1, 2, 3].map((n) => free('wbolt6', `head:${S}`, 1150 + n * 140, 520, '<svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg>', { dx: (n - 1.5) * 16, style: ks })).join('')
+        + free('tbang', `head:${F}`, 1250, 900, 'KRAWUMM!') + bubble(S, 1700, 1500, pick(['BUHUUUU! 😭', 'Waaaah! Mamaaa!', 'Das war zu viel… 😭'], seed, 1), 'small')
+        + free('wko', S, 3000, 10000, '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
+      ouch = [[to, 1300, 13000]];
+    }
+    return { ms, actors: [actor], props, ouch, ko: L === 6 ? [to, 3000, 13000] : null };
   }
   if (s.kind === 'pfaend') {
     // v0.65 Zwangsversteigerung: mit Gerichtsvollzieher-Hut hin, Kuckuck-Siegel aufs Tier, Hammer, zurück (≈ 3 s, dann wird geboten)

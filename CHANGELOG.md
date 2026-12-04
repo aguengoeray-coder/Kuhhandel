@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.10.0 – Neues Emote „Waffen-Schaden“ (Alp 04.12.)
+
+- [x] Shop → Emotes: „⚔️ Waffen-Schaden“ für 200 Dublonen. Angriff mit deiner getragenen Waffe, je nach Stufe: +0 Wurf · +1 Blitz · +2 Eis (friert ein) · +3 Feuersturm · +4 Lila-Laser (verwirrt, kotzt) · +5 blaues Feuer mit Tornados · +6 Donnerblitze – heult und liegt 10 s K.O.
+- [x] Seltenheit macht den Angriff größer. Nur Show (der Getroffene spielt normal weiter), 1× pro Minute, eigene Töne je Stufe.
+- [x] +6-K.O. kommt ins Laufband („Alp hat Nico mit … +6 ausgeknockt“, höchstens alle 3 Minuten).
+- [x] SQL `supabase/v2.10-waffenschaden.sql` (Preis, K.o.-Meldung, Laufband mit Ziel).
+
 ## v2.9.6 – Uppen ab +3: auch mit Trank kann es eine Stufe runtergehen (Alp 04.12.)
 
 - [x] Mit Glückstrank bricht weiterhin nichts. Ab +3 fällt die Waffe bei Fehlschlag aber mit 25 % eine Stufe (sonst bleibt sie). Hinweis in der Schmiede, im Tutorial und in „So verdienst du“.
