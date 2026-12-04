@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.18.5';
+export const APP_VERSION = '2.19.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -85,7 +85,7 @@ const punches = [];
 const scenes = [];
 let lastSceneAt = 0;
 const SCENE_COOLDOWN = 9000;
-const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte', 'waffe', 'waffe2'];
+const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte', 'waffe', 'waffe2', 'spezial'];
 const WAFFE_COOLDOWN = 5000; let lastWaffeAt = 0; // v2.12.1 (Alp): Waffen-Angriffe alle 5 s
 const sceneFromSeen = new Map(); // Schutz gegen Dauerfeuer von einem Gerät
 let lastPunchAt = 0;
@@ -790,7 +790,7 @@ function renderPlaying() {
     reactions: activeReactions(),
     reactionList: myReactions(),
     myWeapons: () => { const pl = shopMe.plus || {}; const cur = shopMe.outfit?.ding; const R = { mythisch: 5, legendaer: 4, episch: 3, selten: 2, gewoehnlich: 1 };
-      return [...(shopMe.inventory || [])].filter((id) => id.startsWith('ding:') && BOX_ITEMS[id]).map((id) => ({ id, name: BOX_ITEMS[id].name, rarity: BOX_ITEMS[id].rarity, plus: Number(pl[id]) || 0, on: id === cur }))
+      return [...(shopMe.inventory || [])].filter((id) => id.startsWith('ding:') && BOX_ITEMS[id]).map((id) => ({ id, name: BOX_ITEMS[id].name, rarity: BOX_ITEMS[id].rarity, plus: Number(pl[id]) || 0, fx: shownPlus()[id] || 0, on: id === cur }))
         .sort((a, b) => (R[b.rarity] || 0) - (R[a.rarity] || 0) || b.plus - a.plus); },
     wearWeapon: async (id) => { // v2.18.5 (Alp): eigene Figur antippen → Waffe wechseln, die anderen sehen es sofort
       const o = { ...(shopMe.outfit || {}) }; if (id) o.ding = id; else delete o.ding;
@@ -799,6 +799,12 @@ function renderPlaying() {
         shopMe.outfit = v; syncMyOutfit(); render();
         if (ui.game && !ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } });
       } catch { toast('Wechseln hat nicht geklappt.'); } },
+    weaponFx: async (id, lvl) => { // v2.19 (Alp): im Spiel die Stufe (= Effekt und Angriff) der Waffe wechseln
+      const p = Number((shopMe.plus || {})[id]) || 0; lvl = Math.max(0, Math.min(p, lvl | 0));
+      try { if (!DEMO) { const r = await sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }); if (r.error) throw r.error; }
+        shopMe.fx = { ...(shopMe.fx || {}), [id]: lvl }; if (lvl === p) delete shopMe.fx[id]; syncMyOutfit(); render();
+        if (ui.game && !ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } });
+      } catch { toast('Stufe wechseln hat nicht geklappt.'); } },
     reactionEmoji: 0,
     emojiList: REACT_EMOJI, // v0.88: Emojis im 💬-Fenster (Schnell-Emojis am Rand sind wieder weg)
     reactionBase: REACTIONS.length, // ab hier: gekaufte Shop-Sprüche
@@ -1725,7 +1731,7 @@ function sendScene(kind, to, partner = null) {
     if (!partner) return;
   }
   let extra = {};
-  if (kind === 'waffe' || kind === 'waffe2') { // v2.10 (+ v2.11 Fernkampf): Stufe + Seltenheit der getragenen Waffe
+  if (kind === 'waffe' || kind === 'waffe2' || kind === 'spezial') { // v2.10 (+ v2.11 Fernkampf): Stufe + Seltenheit der getragenen Waffe
     const wl = WAFFE_COOLDOWN - (Date.now() - lastWaffeAt);
     if (wl > 0) return toast(`Deine Waffe lädt noch ${Math.ceil(wl / 1000)} s nach.`);
     const ding = shopMe.outfit?.ding || null; if (!ding) return toast('Zieh erst eine Waffe an (Shop → Ausrüstung).');
@@ -1735,9 +1741,21 @@ function sendScene(kind, to, partner = null) {
   }
   lastSceneAt = Date.now();
   const s = { kind, from: seat, to: to || null, partner: partner || null, seed: Math.floor(Math.random() * 1000), ...extra };
-  showScene(s);
-  if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'scene', payload: s });
-  pauseForScene(s, seat);
+  const go = () => {
+    showScene(s);
+    if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'scene', payload: s });
+    pauseForScene(s, seat);
+  };
+  // v2.19 (Alp): jede Spezialattacke kostet 10 Dublonen – „die Demütigung ist es wert“
+  if (kind === 'spezial' && !DEMO && !ui.game.local) {
+    sb.rpc('shop_pay_spezial').then(({ data, error }) => {
+      if (error) { lastSceneAt = 0; lastWaffeAt = 0; return toast(error.message?.includes('Dublonen') ? 'Zu wenig Dublonen für die Demütigung (10).' : 'Spezialattacke ging gerade nicht.'); }
+      if (typeof data === 'number') shopMe.balance = data;
+      go();
+    }, () => { lastSceneAt = 0; lastWaffeAt = 0; toast('Spezialattacke ging gerade nicht.'); });
+    return;
+  }
+  go();
 }
 // v2.18.4 (Alp): während einer Angriffs-Animation stehen alle Spieluhren still – niemand hat einen Vor- oder Nachteil
 function pauseForScene(s, seat) {
@@ -2212,7 +2230,7 @@ function watchRoom(id) {
       const last = sceneFromSeen.get(payload.from) || 0;
       if (Date.now() - last < 4000) return; // höchstens alle 4 s eine Szene pro Spieler
       sceneFromSeen.set(payload.from, Date.now());
-      const isW = payload.kind === 'waffe' || payload.kind === 'waffe2';
+      const isW = payload.kind === 'waffe' || payload.kind === 'waffe2' || payload.kind === 'spezial';
       const wx = isW && /^ding:[a-z]+$/.test(String(payload.ding || '')) ? { lvl: Math.max(0, Math.min(10, Number(payload.lvl) | 0)), ding: payload.ding, k: Math.max(.6, Math.min(1.45, Number(payload.k) || 1)) } : {};
       if (isW && !wx.ding) return;
       showScene({ kind: payload.kind, from: payload.from, to: payload.to || null, partner: payload.partner || null, seed: Number(payload.seed) || 0, ...wx });

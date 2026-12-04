@@ -644,15 +644,25 @@ function shelfFit(root) {
 }
 function podBeamFx(root) {
   root.querySelectorAll('.podbeam[data-to]').forEach((b) => {
-    const src = b.closest('.pod')?.querySelector('.pfig'); const dst = root.querySelector(`.pod[data-v="${CSS.escape(b.dataset.to)}"] .pfig`);
+    podBeamAim(root, b);
+    // v2.19: Figuren hüpfen/wachsen noch – kurz vor dem Schuss nochmal messen, damit der Strahl wirklich aus der Waffe kommt
+    const at = Number(b.closest('[data-fxat]')?.dataset.fxat) || 0, pt = parseFloat(b.style.getPropertyValue('--pt')) || 0;
+    const wait = at + pt - Date.now() - 40;
+    if (at && wait > 0 && !b._rm) { b._rm = 1; setTimeout(() => { if (b.isConnected) podBeamAim(root, b); }, wait); }
+  });
+}
+function podBeamAim(root, b) {
+  {
+    const pf = b.closest('.pod')?.querySelector('.pfig'); const src = pf; const fx0 = pf?.querySelector('.sa-ding') ? .74 : .5; const dst = root.querySelector(`.pod[data-v="${CSS.escape(b.dataset.to)}"] .pfig`);
     if (!src || !dst) return;
     const a = src.getBoundingClientRect(), c = dst.getBoundingClientRect(), box = b.parentElement.getBoundingClientRect();
     const sc = box.width / (b.parentElement.offsetWidth || 1) || 1;
-    const x0 = (a.left + a.width / 2 - box.left) / sc, y0 = (a.top + a.height * .35 - box.top) / sc;
-    const dx = (c.left + c.width / 2 - a.left - a.width / 2) / sc, dy = (c.top + c.height * .45 - a.top - a.height * .35) / sc;
+    const fy = fx0 > .5 ? .3 : .35; // v2.19: aus der Waffe in der rechten Hand
+    const x0 = (a.left + a.width * fx0 - box.left) / sc, y0 = (a.top + a.height * fy - box.top) / sc;
+    const dx = (c.left + c.width / 2 - a.left - a.width * fx0) / sc, dy = (c.top + c.height * .45 - a.top - a.height * fy) / sc;
     b.style.left = `${Math.round(x0)}px`; b.style.top = `${Math.round(y0)}px`;
     b.style.setProperty('--bl', `${Math.round(Math.hypot(dx, dy))}px`); b.style.setProperty('--ba', `${(Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)}deg`);
-  });
+  }
 }
 
 function routeFx(root) {
@@ -2101,13 +2111,13 @@ export function renderGame(root, ctx) {
     const podWeapon = (r) => {
       if (!wL || r !== top[0]) return '';
       const beams = wL === 6 ? '' : losers.map((x, k) => `<i class="podbeam wb${wL}" data-to="${esc(x.id)}" style="--pt:${PODT + PODW + k * PODGAP}ms;--pd:900ms"><i></i></i>`).join('');
-      return `<span class="podwfx l${wL}" style="--pt:${PODT}ms" aria-hidden="true"><i class="podcharge"></i><svg class="podw" viewBox="62 16 68 146"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${dingArt(wOut.ding)}</svg>${wL === 6 ? '<i class="podflash"></i>' : ''}</span>${beams}`;
+      return `<span class="podwfx l${wL}" style="--pt:${PODT}ms" aria-hidden="true"><i class="podcharge"></i>${wL === 6 ? '<i class="podflash"></i>' : ''}</span>${beams}`;
     };
     const step = (r) => {
       const i = idxOf(r.id);
       const sh = Math.max(0.12, Math.min(1, r.score / maxScore)).toFixed(3);
       const [phc, phv] = podState(r);
-      return `<button type="button" class="pod p${Math.min(r.place, 3)}${phc} ${local.scoreOpen === r.id ? 'open' : ''}" data-a="scoreOpen" data-v="${esc(r.id)}" style="--c:${SEAT_COLORS[i]};--sh:${sh};--gd:${growOrder.indexOf(r) * 550}ms${phv}">
+      return `<button type="button" class="pod p${Math.min(r.place, 3)}${phc}${wL && r === top[0] ? ` wsw wl${wL}` : ''} ${local.scoreOpen === r.id ? 'open' : ''}" data-a="scoreOpen" data-v="${esc(r.id)}" style="--c:${SEAT_COLORS[i]};--sh:${sh};--gd:${growOrder.indexOf(r) * 550}ms${phv}${wL && r === top[0] ? `;--pt:${PODT}ms` : ''}">
         ${r.place === 1 ? '<span class="crown">👑</span>' : ''}${lastPlace(r) ? '<span class="raincloud" aria-hidden="true">🌧️</span>' : ''}${kingHat(r.id) ? `<span class="podhat">${figure(v.players[i], i, `hop${r.place === 1 ? ' win' : lastPlace(r) ? ' lose' : ''}`)}${kingHat(r.id)}</span>` : figure(v.players[i], i, `hop${r.place === 1 ? ' win' : lastPlace(r) ? ' lose' : ''}`)}
         ${podWeapon(r)}${podTarget(r)}<span class="pname2">${esc(r.id === meId ? 'Du' : r.name)}</span>
         <span class="pblock"><b>${r.score}</b><span class="picons">${iconsOf(r)}</span><i>${r.place}.</i></span><span class="pplinth" aria-hidden="true"></span>
@@ -2353,7 +2363,7 @@ export function renderGame(root, ctx) {
       }
     }
   }
-  for (const s of ctx.scenes || []) {
+  for (const s of [...(ctx.scenes || []), ...(local.autoSc || []).filter((x) => x.at <= Date.now())]) {
     const sig = `${s.kind}|${s.from}|${s.to || ''}|${s.at}`;
     local.sceneSeen = local.sceneSeen || [];
     if (local.sceneSeen.includes(sig)) continue;
@@ -2556,8 +2566,17 @@ export function renderGame(root, ctx) {
     if (le.type === 'auction_won' && le.animal) v.players.forEach((p) => { if (p.id !== le.buyer && (p.animals?.[le.animal] || 0) > 0) moodMark(p.id, 'angry', Date.now() + evDelay + 600, 2600); });
     if (le.type === 'trade') {
       const win = receiverOf(le); const lose = win === le.challenger ? le.target : le.challenger;
+      let autoAtk = false;
+      // v2.19 (Alp): Kuhhandel mit höchstens 50 effektiv gewonnen → der Gewinner demütigt den Verlierer automatisch mit seiner Spezialattacke (gratis)
+      const wo = avatarLookup(win)?.outfit;
+      if (le.animal !== RAT && typeof le.paid === 'number' && le.paid <= 50 && wo?.ding && idxOf(win) >= 0 && idxOf(lose) >= 0) {
+        const at = Date.now() + evDelay + 1400; local.autoSc = (local.autoSc || []).filter((x) => Date.now() - x.at < 15000);
+        local.autoSc.push({ kind: 'spezial', from: win, to: lose, seed: Number(le.n) || 0, lvl: Math.max(0, Math.min(10, Number(wo.fx?.[wo.ding] ?? wo.plus?.[wo.ding]) || 0)), k: 1.1, at, auto: true });
+        wakeLocal(at + 5); autoAtk = true;
+      }
       // v0.86: sehr günstig gewonnen → Gewinner jubelt (springt aus dem Bild), Verlierer ist traurig – nur bei den Beteiligten
-      if ((le.challenger === meId || le.target === meId) && cheapWin(le)) { keepFx(aliveGag(win, 'cheer', 0, 2300, evDelay + 900, true), evDelay + 3300); moodMark(win, 'happy', Date.now() + evDelay + 900, 4200); moodMark(lose, 'sad', Date.now() + evDelay + 900, 4200); }
+      if (autoAtk) moodMark(lose, 'sad', Date.now() + evDelay + 1400, 6000);
+      else if ((le.challenger === meId || le.target === meId) && cheapWin(le)) { keepFx(aliveGag(win, 'cheer', 0, 2300, evDelay + 900, true), evDelay + 3300); moodMark(win, 'happy', Date.now() + evDelay + 900, 4200); moodMark(lose, 'sad', Date.now() + evDelay + 900, 4200); }
       else moodMark(lose, 'angry', Date.now() + evDelay + 2200, 2400);
     }
     const kach = (pid, amount, extra = 0) => { if (idxOf(pid) >= 0) { keepFx(aliveGag(pid, 'kaching', 0, 2600, evDelay + 700 + extra, true, amount), evDelay + 3400 + extra); later.push(['kaching', evDelay + 1300 + extra]); } };
@@ -2565,7 +2584,7 @@ export function renderGame(root, ctx) {
     if (le.type === 'special_won' && le.payee && le.count > 0 && le.payee !== le.buyer) kach(le.payee, `+${le.count} Karte${le.count === 1 ? '' : 'n'}`);
     if (le.type === 'money_drawn' && le.value > 0) kach(le.player, `+${le.value}`, -500);
     if (le.type === 'rat_taken' && le.count > 0) kach(le.player, `+${le.count} Karte${le.count === 1 ? '' : 'n'}`, -300);
-    if (le.type === 'trade') { const win = receiverOf(le); const lose = win === le.challenger ? le.target : le.challenger; if (!((le.challenger === meId || le.target === meId) && cheapWin(le))) kach(lose, '💰', 600); }
+    if (le.type === 'trade') { const win = receiverOf(le); const lose = win === le.challenger ? le.target : le.challenger; if (!((le.challenger === meId || le.target === meId) && cheapWin(le)) && !(le.animal !== RAT && typeof le.paid === 'number' && le.paid <= 50 && avatarLookup(win)?.outfit?.ding)) kach(lose, '💰', 600); }
   }
   // Ratte aufgedeckt (v2.12, Alp): die Ratte springt aus der Karte, flitzt einmal quer über den Tisch (Zick-Zack an den Geldstapeln vorbei),
   // hüpft zurück in die Karte und zwinkert dir zu – kürzer als vorher (kein Schnüffeln an jedem Stapel)
@@ -2880,7 +2899,7 @@ export function renderGame(root, ctx) {
     if (self) { const opp = v.players.filter((p) => p.id !== meId); if (local.actTo !== '*' && !opp.some((p) => p.id === local.actTo)) local.actTo = opp[0]?.id; // v2.1.5 Fix: „Alle“ (Baum-Runde) wurde sofort wieder auf den ersten Gegner gesetzt
       return `<div class="rp-targets"><span>Gegen:</span>${opp.map((p) => `<button type="button" class="${p.id === local.actTo ? 'on' : ''}" data-a="actTo" data-v="${esc(p.id)}">${esc(p.name)}</button>`).join('')}<button type="button" class="${local.actTo === '*' ? 'on' : ''}" data-a="actTo" data-v="*">🌳 Alle</button></div>`
         + (local.actTo === '*' ? `<div class="rp-tiles">${tile('baum', 'scene', 'baum|', ok.includes('baum'))}</div>` : emoteTiles(local.actTo, false).replace(/^<div class="rp-lbl">[^<]*<\/div>/, '')); }
-    const kinds = ['punch', 'waffe', 'waffe2', 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
+    const kinds = ['punch', 'waffe', 'waffe2', ...(ok.includes('spezial') ? ['spezial'] : []), 'laugh', 'schleim', 'torte', ...(v.players.length >= 3 ? ['verschwoerung'] : [])];
     return `<div class="rp-lbl">Aktion mit ${esc(nameOf(to))}</div><div class="rp-tiles">${kinds.map((k) => k === 'punch' ? tile('punch', 'punch', to, !!ctx.canPunch) : tile(k, 'scene', `${k}|${to}`, ok.includes(k))).join('')}${tile('rps', 'rpsAsk', to, true)}</div>${kinds.some((k) => k === 'punch' ? !ctx.canPunch : !ok.includes(k)) ? '<p class="rp-tip">🔒 Gesperrte Aktionen gibt’s im Shop unter „Emotes“.</p>' : ''}`;
   }
   // v0.88 (Alp): 💬-Fenster neu – Reiter statt langer Liste: Emojis (ein Tipp = weg), Sprüche, Aktionen, Karten
@@ -2904,7 +2923,7 @@ export function renderGame(root, ctx) {
     const body = tab === 'emo' ? `<div class="rp-emogrid">${EMO.map((e, i) => `<button type="button" class="rp-e" data-a="emoji" data-v="${i}" aria-label="${e} senden">${e}</button>`).join('')}</div>`
       : tab === 'say' ? `${sayBar}${own ? `<div class="rp-says own">${own}</div>` : ''}<div class="rp-says">${std || (own ? '' : '<small class="rp-empty">Alle Sprüche ausgeblendet – „Aufräumen“ zum Zurückholen.</small>')}</div>${hiddenHtml}`
       : tab === 'act' ? emoteTiles(to, self)
-      : tab === 'wpn' ? `<div class="rp-wpns">${[{ id: '', name: 'Keine', plus: 0, on: !wpns.some((w) => w.on) }, ...wpns].map((w) => `<button type="button" class="rp-wpn r-${w.rarity || 'none'} ${w.on ? 'on' : ''}" data-a="wearW" data-v="${esc(w.id)}" aria-pressed="${!!w.on}">${w.id ? `<svg viewBox="62 16 68 146" aria-hidden="true">${dingArt(w.id)}</svg>` : '<i>✋</i>'}${w.plus ? `<em>${w.plus > 6 ? '+?' : '+' + w.plus}</em>` : ''}<small>${esc(w.name)}</small></button>`).join('')}</div>`
+      : tab === 'wpn' ? `<div class="rp-wpns">${[{ id: '', name: 'Keine', plus: 0, on: !wpns.some((w) => w.on) }, ...wpns].map((w) => `<button type="button" class="rp-wpn r-${w.rarity || 'none'} ${w.on ? 'on' : ''}" data-a="wearW" data-v="${esc(w.id)}" aria-pressed="${!!w.on}">${w.id ? `<svg viewBox="62 16 68 146" aria-hidden="true">${dingArt(w.id)}</svg>` : '<i>✋</i>'}${w.plus ? `<em>${w.plus > 6 ? '+?' : '+' + w.plus}</em>` : ''}<small>${esc(w.name)}</small></button>`).join('')}</div>${(() => { const cw = wpns.find((w) => w.on); return cw && cw.plus > 0 && typeof ctx.weaponFx === 'function' ? `<div class="rp-wfx"><span>⚡ Stufe <small>(Effekt + Angriff)</small></span><div>${Array.from({ length: cw.plus + 1 }, (_, k) => `<button type="button" class="pl-${k} ${k === cw.fx ? 'on' : ''}" data-a="wpnFx" data-v="${k}" aria-pressed="${k === cw.fx}">${k ? '+' + k : 'Aus'}</button>`).join('')}</div></div>` : ''; })()}`
       : playerDetail(v.players[idxOf(to)], self);
     return `<div class="reactpick v3 ${self ? 'self' : ''}" role="dialog" aria-label="${self ? 'Reaktion an alle' : `Reaktion an ${esc(nameOf(to))}`}">
       <div class="rphead"><span>${self ? '💬 An alle' : `💬 An ${esc(nameOf(to))}`}</span><button type="button" data-a="reactClose" aria-label="Schließen">✕</button></div>
@@ -2913,6 +2932,7 @@ export function renderGame(root, ctx) {
     </div>`;
   }
   H.rpTab = (k) => { local.rpTab = k; local.sayEdit = false; ctx.rerender(); };
+  H.wpnFx = (k) => { const cw = (typeof ctx.myWeapons === 'function' ? ctx.myWeapons() : []).find((w) => w.on); if (cw) ctx.weaponFx(cw.id, Number(k) || 0); }; // v2.19
   H.wearW = (id) => { if (typeof ctx.wearWeapon === 'function') ctx.wearWeapon(id || null); }; // v2.18.5: Waffe im Spiel wechseln
   H.sayEdit = () => { local.sayEdit = !local.sayEdit; ctx.rerender(); };
   H.sayHide = (i) => { const r = ctx.reactionList[Number(i)]; if (r) setHiddenSays([...new Set([...hiddenSays(), r])]); ctx.rerender(); };

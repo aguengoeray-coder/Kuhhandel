@@ -5831,5 +5831,90 @@ html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mef
 .mys-w.r-episch { box-shadow: 0 0 0 2px #A855F7; } .mys-w.r-legendaer { box-shadow: 0 0 0 2px #F59E0B; } .mys-w.r-mythisch { box-shadow: 0 0 0 2px #FF4FD8; }
 .mys-top.withfig .mysnums { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 560px) { .mys-top.withfig { grid-template-columns: 1fr; } }
+
+/* ===== v2.19 Spezialattacke (Alp: aufladen, in der Farbe der Waffe leuchten, dann übertrieben angreifen) ===== */
+.actor.k-spez .abody { animation: spGlow 1.7s ease-in both; }
+@keyframes spGlow { 0% { filter: drop-shadow(0 6px 6px rgba(0,0,0,.45)); } 60% { filter: drop-shadow(0 0 10px var(--gc, #fff)) drop-shadow(0 0 4px var(--gc, #fff)) brightness(1.15); } 100% { filter: drop-shadow(0 0 22px var(--gc, #fff)) drop-shadow(0 0 8px #fff) brightness(1.35); } }
+.actor.k-spez { --gc: #fff; }
+.actor.sp0 { --gc: #FFFFFF; } .actor.sp1 { --gc: #FFE45C; } .actor.sp2 { --gc: #7CC8FF; } .actor.sp3 { --gc: #FF7A1F; } .actor.sp4 { --gc: #C04CFD; } .actor.sp5 { --gc: #2E7BFF; }
+.actor.sp6 { --gc: #FFD400; } .actor.sp7 { --gc: #39FF6A; } .actor.sp8 { --gc: #FF3CE0; } .actor.sp9 { --gc: #FF2A00; } .actor.sp10 { --gc: #9B4DFF; }
+.actor.k-spez .abody::after { content: ''; }
+.tprop.spcharge, .tprop.spshock, .tprop.spburst, .tprop.spflames, .tprop.spchar, .tprop.sptox, .tprop.spice, .tprop.spsmoke, .tprop.spaura, .tprop.sptrail { scale: calc(1.2 * var(--k, 1)); z-index: 69; }
+/* Aufladen: Ring zieht sich zusammen, Funken steigen auf, Boden glüht */
+.spcharge .tin { width: 0; height: 0; }
+.spcharge .tin > i { position: absolute; left: -60px; top: -100px; width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--gc); box-shadow: 0 0 14px var(--gc), inset 0 0 14px var(--gc); opacity: 0; animation: spRing .6s ease-in var(--t0) 3 both; }
+.spcharge .tin > i:nth-child(2) { animation-delay: calc(var(--t0) + .2s); } .spcharge .tin > i:nth-child(3) { animation-delay: calc(var(--t0) + .4s); }
+@keyframes spRing { 0% { scale: 1.6; opacity: 0; } 30% { opacity: .9; } 100% { scale: .2; opacity: 0; } }
+.spcharge .tin > b { position: absolute; left: -46px; top: -14px; width: 92px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, var(--gc), transparent); opacity: 0; animation: spFloor 1.7s ease-in var(--t0) both; }
+@keyframes spFloor { 0% { opacity: 0; scale: .4; } 100% { opacity: .95; scale: 1.4; } }
+.tprop.spname { scale: 1; z-index: 72; }
+.spname .tin { font: 900 30px var(--font-head); color: #fff; letter-spacing: .04em; text-shadow: 0 0 6px var(--gc), 0 0 14px var(--gc), 0 2px 0 #000; translate: -50% -110%; animation: spName 1.2s cubic-bezier(.2,1.6,.4,1) var(--t0) both; }
+@keyframes spName { 0% { scale: .2; opacity: 0; } 25% { scale: 1.35; opacity: 1; } 80% { scale: 1; opacity: 1; } 100% { scale: 1.1; opacity: 0; } }
+/* Druckwelle beim Aufprall */
+.spshock .tin > i { position: absolute; left: -70px; top: -30px; width: 140px; height: 44px; border-radius: 50%; border: 4px solid var(--gc); box-shadow: 0 0 16px var(--gc); animation: spShock .7s ease-out var(--t0) both; }
+.spshock .tin > i:nth-child(2) { animation-delay: calc(var(--t0) + .15s); border-width: 2px; }
+@keyframes spShock { 0% { scale: .2; opacity: 1; } 100% { scale: 1.8; opacity: 0; } }
+/* Flammen (SVG, Farbe je Stufe) */
+.spflames .tin { translate: -50% -88%; }
+.spfl { width: 96px; height: 112px; overflow: visible; filter: drop-shadow(0 0 8px rgba(255,120,0,.8)); animation: spFlick .18s steps(2) infinite alternate; transform-origin: 50% 100%; }
+.spfl .f1 { fill: #FF4A00; } .spfl .f2 { fill: #FF9A1A; } .spfl .f3 { fill: #FFE66B; }
+.spfl.h .f1 { fill: #B00000; } .spfl.h .f2 { fill: #FF2A00; } .spfl.h .f3 { fill: #FF9A1A; } .spfl.h { filter: drop-shadow(0 0 12px #ff2a00); width: 120px; height: 140px; }
+.spfl.b .f1 { fill: #1E40FF; } .spfl.b .f2 { fill: #2E9BFF; } .spfl.b .f3 { fill: #CDEBFF; } .spfl.b { filter: drop-shadow(0 0 10px #2e7bff); }
+@keyframes spFlick { 0% { scale: 1 1; } 100% { scale: .94 1.08; } }
+/* verkohlt / angesengt */
+.spchar .tin { width: 74px; height: 110px; translate: -50% -96%; border-radius: 40% 40% 20% 20%; background: radial-gradient(ellipse at 50% 60%, rgba(20,10,5,.55), transparent 70%); mix-blend-mode: multiply; }
+/* Eiszapfen rund um den Gefrorenen */
+.spice .tin > i { position: absolute; left: -6px; top: -20px; width: 12px; height: 44px; background: linear-gradient(#fff, #7CC8FF); clip-path: polygon(50% 0, 100% 100%, 0 100%); transform: rotate(var(--a)) translateY(-56px); opacity: .9; animation: spIce .3s ease-out var(--t0) both; }
+@keyframes spIce { 0% { scale: 0; } 100% { scale: 1; } }
+/* Gift: grüne Blasen steigen auf */
+.sptox .tin > i { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #DFFFB0, #6CE000 55%, #2E7A00); box-shadow: 0 0 8px #8CFF2E; animation: spBub 1.1s ease-in infinite; }
+.sptox .tin > i:nth-child(1) { left: -24px; top: -40px; } .sptox .tin > i:nth-child(2) { left: 8px; top: -70px; animation-delay: .3s; } .sptox .tin > i:nth-child(3) { left: -8px; top: -90px; animation-delay: .6s; } .sptox .tin > i:nth-child(4) { left: 20px; top: -36px; animation-delay: .8s; }
+@keyframes spBub { 0% { translate: 0 0; scale: .4; opacity: 0; } 30% { opacity: 1; } 100% { translate: 0 -40px; scale: 1.2; opacity: 0; } }
+/* Rauchwölkchen beim Verschwinden (Anschleichen) */
+.spsmoke .tin > i { position: absolute; left: -20px; top: -50px; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(rgba(120,60,160,.85), rgba(60,20,90,0) 70%); animation: spPuff .9s ease-out var(--t0) both; }
+.spsmoke .tin > i:nth-child(2) { left: -44px; top: -30px; } .spsmoke .tin > i:nth-child(3) { left: 4px; top: -26px; }
+@keyframes spPuff { 0% { scale: .3; opacity: 1; } 100% { scale: 2; opacity: 0; } }
+/* Sprint-Spur */
+.sptrail .tin { width: 120px; height: 18px; translate: -50% -60px; border-radius: 9px; background: linear-gradient(90deg, transparent, var(--gc)); filter: blur(2px); box-shadow: 0 0 14px var(--gc); }
+/* Funken-Explosion */
+.spburst .tin > i { position: absolute; left: -4px; top: -60px; width: 8px; height: 30px; border-radius: 4px; background: linear-gradient(#fff, var(--gc)); box-shadow: 0 0 10px var(--gc); transform-origin: 50% 60px; animation: spRay .6s ease-out var(--t0) both; }
+.spburst .tin > i:nth-child(1) { rotate: 0deg; } .spburst .tin > i:nth-child(2) { rotate: 45deg; } .spburst .tin > i:nth-child(3) { rotate: 90deg; } .spburst .tin > i:nth-child(4) { rotate: 135deg; }
+.spburst .tin > i:nth-child(5) { rotate: 180deg; } .spburst .tin > i:nth-child(6) { rotate: 225deg; } .spburst .tin > i:nth-child(7) { rotate: 270deg; } .spburst .tin > i:nth-child(8) { rotate: 315deg; }
+@keyframes spRay { 0% { scale: 1 .2; opacity: 1; } 100% { scale: 1 1.6; opacity: 0; } }
+/* Schwebe-Aura (+7, +8, +10) */
+.spaura .tin > i { position: absolute; left: -50px; top: -150px; width: 100px; height: 150px; border-radius: 50%; background: radial-gradient(closest-side, var(--gc), transparent); opacity: .55; animation: spAura .5s ease-in-out infinite alternate; }
+@keyframes spAura { 0% { scale: .9; opacity: .4; } 100% { scale: 1.1; opacity: .75; } }
+@media (prefers-reduced-motion: reduce) { .actor.k-spez .abody, .spcharge .tin > i, .spfl, .sptox .tin > i, .spaura .tin > i { animation: none; } }
+/* v2.19 Beben: ab +8 zusätzlich ein kurzer heller Blitz über dem Feld */
+.tquakeflash { position: absolute; inset: 0; z-index: 90; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 70%); animation: tQflash .45s ease-out both; }
+@keyframes tQflash { 0% { opacity: 1; } 100% { opacity: 0; } }
+/* v2.19 Waffe antippen → Stufe wählen (bestimmt Leuchteffekt und Angriff) */
+.rp-wfx { margin: 8px 4px 2px; padding: 8px; border-radius: 12px; background: rgba(42,36,32,.08); display: flex; flex-direction: column; gap: 6px; }
+.rp-wfx > span { font: 800 13px var(--font-head); } .rp-wfx > span small { font-weight: 600; opacity: .65; }
+.rp-wfx > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-wfx button { min-width: 44px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 2px solid rgba(42,36,32,.25); background: #fff; font: 800 14px var(--font-head); color: #2a2420; }
+.rp-wfx button.on { border-color: #E8A400; background: #FFE58A; box-shadow: 0 0 0 2px rgba(232,164,0,.35); }
+/* v2.19 (Alp): Siegerehrung ohne zweite Waffe – der Sieger schwingt seine eigene, der Strahl kommt aus ihr */
+.pod.wsw .pfig .sa-ding { transform-box: view-box; transform-origin: 93px 128px; animation: podSwing 5s ease-out var(--pt) both; }
+@keyframes podSwing {
+  0% { transform: rotate(0); }
+  8% { transform: rotate(-12deg); }
+  16% { transform: rotate(-70deg) scale(1.1); }   /* ausholen */
+  19% { transform: rotate(48deg) scale(1.2); }    /* zuschlagen */
+  23% { transform: rotate(18deg) scale(1.1); }
+  30%, 100% { transform: rotate(0) scale(1); }
+}
+.pod.wsw .pfig .sa-ding { filter: drop-shadow(0 0 4px var(--bc, #FFD34E)) drop-shadow(0 0 10px var(--bc, #FFD34E)); }
+.pod.wsw.wl1 { --bc: #FFD34E; } .pod.wsw.wl2 { --bc: #7CC8FF; } .pod.wsw.wl3 { --bc: #FF6A00; } .pod.wsw.wl4 { --bc: #C04CFD; } .pod.wsw.wl5 { --bc: #2E7BFF; }
+.pod.wsw.wl6 { --bc: #FFD400; } .pod.wsw.wl7 { --bc: #39FF6A; } .pod.wsw.wl8 { --bc: #FF3CE0; } .pod.wsw.wl9 { --bc: #FF2A00; } .pod.wsw.wl10 { --bc: #9B4DFF; }
+@media (prefers-reduced-motion: reduce) { .pod.wsw .pfig .sa-ding { animation: none; } }
+/* v2.19 Spezialattacke: Bezahlen (−10 Dublonen fliegen nach oben weg) und dunkler Tisch beim Aufladen */
+.tprop.sppay { scale: 1; z-index: 73; }
+.sppay .tin { font: 900 17px var(--font-head); color: #FFD34E; text-shadow: 0 2px 0 #7a4a00, 0 0 6px rgba(0,0,0,.6); display: inline-flex; align-items: center; gap: 3px; translate: -50% -60%; animation: spPay 1.8s ease-out var(--t0) both; }
+.sppay .tin .dub { width: 16px; height: 16px; }
+@keyframes spPay { 0% { opacity: 0; transform: translateY(10px) scale(.6); } 15% { opacity: 1; transform: translateY(0) scale(1.15); } 70% { opacity: 1; transform: translateY(-26px) scale(1); } 100% { opacity: 0; transform: translateY(-46px) scale(.9); } }
+.tprop.spdark { scale: 1; z-index: 35; }
+.spdark .tin { width: 4000px; height: 4000px; background: radial-gradient(circle at 50% 50%, rgba(5,5,20,.25), rgba(0,0,10,.6)); animation: spDark 2.2s ease-in-out var(--t0) both; }
+@keyframes spDark { 0% { opacity: 0; } 25%, 75% { opacity: 1; } 100% { opacity: 0; } }
 /* v2.19 (e2e spät im Spiel): „Haben schon“ mit 4 Einträgen in zwei Spalten, damit die Liste nicht in deine Tierreihe ragt */
 .owners .olist:has(> :nth-child(4)) { display: grid; grid-template-columns: auto auto; gap: 4px 6px; }
