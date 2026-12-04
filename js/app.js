@@ -20,7 +20,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.18.1';
+export const APP_VERSION = '2.18.2';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1717,7 +1717,7 @@ function sendScene(kind, to, partner = null) {
     const wl = WAFFE_COOLDOWN - (Date.now() - lastWaffeAt);
     if (wl > 0) return toast(`Deine Waffe lädt noch ${Math.ceil(wl / 1000)} s nach.`);
     const ding = shopMe.outfit?.ding || null; if (!ding) return toast('Zieh erst eine Waffe an (Shop → Ausrüstung).');
-    const lvl = Math.max(0, Math.min(ENH.max, shownPlus()[ding] || 0)); // v2.14 Fix (Alp): der in der Ausrüstung gewählte Effekt bestimmt auch den Angriff const k = { gewoehnlich: .7, selten: .85, episch: 1, legendaer: 1.2, mythisch: 1.4 }[BOX_ITEMS[ding]?.rarity] || 1;
+    const lvl = Math.max(0, Math.min(ENH.max, shownPlus()[ding] || 0)); /* v2.14 Fix (Alp): der in der Ausrüstung gewählte Effekt bestimmt auch den Angriff */ const k = { gewoehnlich: .7, selten: .85, episch: 1, legendaer: 1.2, mythisch: 1.4 }[BOX_ITEMS[ding]?.rarity] || 1;
     extra = { lvl, ding, k }; lastWaffeAt = Date.now();
     if (lvl >= 6 && !ui.game.local && !DEMO) sb.rpc('shop_news_ko', { p_game: ui.game.id, p_target: to }).then(() => {}, () => {});
   }

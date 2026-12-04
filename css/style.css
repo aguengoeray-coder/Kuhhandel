@@ -5728,3 +5728,11 @@ html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mef
   .hall-step em { width: 100%; text-align: center; font-size: 16px; }
   .hall-p.p1 .hall-step { min-height: 52px; } .hall-p.p2 .hall-step { min-height: 42px; } .hall-p.p3 .hall-step { min-height: 34px; }
 }
+/* v2.18.2 (Alp: „gegnerische Tier-Sets überlappen“): viele Sets → oben höchstens 5 pro Reihe (zwei Reihen), seitlich überall gleich groß */
+.stage .gright > .prow.seat-l .chips.manych, .stage .gright > .prow.seat-r .chips.manych { zoom: 1; max-width: none; gap: 3px; row-gap: 8px; }
+.stage .gright > .prow.seat-l .chips.manych .chip.card .mcard, .stage .gright > .prow.seat-r .chips.manych .chip.card .mcard { width: 22px; height: 31px; }
+.stage .gright > .prow.seat-t .chips, .stage .gright > .prow.seat-tl .chips, .stage .gright > .prow.seat-tr .chips,
+.stage .gright > .prow.seat-t .chips.c2, .stage .gright > .prow.seat-tl .chips.c2, .stage .gright > .prow.seat-tr .chips.c2,
+.stage .gright > .prow.seat-t .chips.c3, .stage .gright > .prow.seat-tl .chips.c3, .stage .gright > .prow.seat-tr .chips.c3 { zoom: 1; flex-wrap: wrap; max-width: 138px; gap: 3px; row-gap: 6px; justify-content: flex-start; }
+.stage .gright > .prow.seat-tr .chips { justify-content: flex-end; }
+.stage .gright > .prow.seat-t .chips .chip.card .mcard, .stage .gright > .prow.seat-tl .chips .chip.card .mcard, .stage .gright > .prow.seat-tr .chips .chip.card .mcard { width: 20px; height: 27px; }
