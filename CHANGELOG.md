@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.15.0 – Flüssige Waffen-Effekte, +9/+10 heben sich am Tisch ab (Alp 04.12.)
+
+- [x] Waffen-Auren werden einmal vorgerechnet und dann nur noch abgespielt – gleiches Aussehen, aber flüssig (Schmiede +10: vorher ca. 19, jetzt 60 Bilder pro Sekunde).
+- [x] +9 Höllenfeuer: brennender Rahmen ums Profil am Tisch. +10 Kosmos: Farbband-Rahmen, schimmernder Name, Leuchten unter der eigenen Figur.
+
 ## v2.14.4 – Sense hängt nicht mehr übers Gesicht (Alp 04.12.)
 
 - [x] Goldene Sense: Stiel zeigt wieder nach außen, nur die Klinge zeigt nach rechts – nichts verdeckt mehr das Gesicht.
