@@ -395,10 +395,11 @@ const DING_FIX = { donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' 
 // v2.9.6 (Alp): mythische Gegenstände tragen einen Regenbogen-Farbverlauf – man sieht sofort, dass sie mythisch sind
 // v2.12.1 (Alp: Variante A): ein Band aus drei Farben (Pink → Lila → Cyan) wandert ruhig durch die Waffe – edler als der bunte Regenbogen
 // v2.14 (Alp): Mythisch – edler Farbverlauf, der langsam durch Blau → Rot → Lila wandert (jede Farbe geht weich in die nächste über)
+let RBW_N = 0;
 const RBW = '<linearGradient id="rbw-myth" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="70" y1="30" x2="120" y2="80"><stop offset="0" stop-color="#2F5BFF"/><stop offset=".5" stop-color="#E0115F"/><stop offset="1" stop-color="#8A2BE2"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="100 100" dur="5s" repeatCount="indefinite"/></linearGradient>';
 const SHINE = '<linearGradient id="rbw-shine" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="160" y2="180"><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-150 -190;-150 -190;150 190" keyTimes="0;.7;1" dur="4s" repeatCount="indefinite"/></linearGradient>'; // seltener Glanz-Streifen
 export function dingArt(id) { const k = String(id || '').replace(/^ding:/, ''); let a = DING_ART[k] || ''; if (a && DING_FIX[k]) a = `<g transform="${DING_FIX[k]}">${a}</g>`;
-  if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') a += `<g class="wrbw"><defs>${RBW}${SHINE}</defs>${a}</g><g class="wshine">${a}</g>`;
+  if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') { const u = ++RBW_N; a += `<g class="wrbw" style="--rbw:url(#rbw-myth-${u})"><defs>${RBW.replace('id="rbw-myth"', `id="rbw-myth-${u}"`)}${SHINE.replace('id="rbw-shine"', `id="rbw-shine-${u}"`)}</defs>${a}</g><g class="wshine" style="--rbs:url(#rbw-shine-${u})">${a}</g>`; } // v2.16.1: eigene IDs je Bild (Safari nimmt sonst ein verstecktes)
   return a; }
 export function itemInfo(id) { return BOX_ITEMS[id] || null; }
 export function boxPool(rarity) { return Object.entries(BOX_ITEMS).filter(([, it]) => it.rarity === rarity).map(([id]) => id); }

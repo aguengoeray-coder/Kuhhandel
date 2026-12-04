@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.16.1 – Mythisch-Farbverlauf auf dem iPhone, Reiter „Zerbrochen“ (Alp 04.12.)
+
+- [x] Mythische Waffen zeigen den Farbverlauf jetzt überall (jede Waffe hat ihren eigenen Verlauf – Safari griff vorher auf einen versteckten zu).
+- [x] Schmiede: „🔧 Zerbrochen“ ist ein eigener Reiter neben „Verwerten“ (mit Preisliste).
+
 ## v2.16.0 – Kuh-Kiste lohnt sich, Waffen-Kiste, Wracks reparieren, Doppelte einschmelzen (Alp 04.12.)
 
 - [x] Kuh-Kiste (40): 20 % ein Glückstrank, 10 % zwei Glückstränke, 10 % 30–80 Dublonen, 1 % legendäre Waffe, sonst ein Gegenstand wie bisher (Garantie Episch/Legendär bleibt).

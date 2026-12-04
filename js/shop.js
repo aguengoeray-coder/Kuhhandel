@@ -526,8 +526,14 @@ export function renderShop(root, ctx) {
   }
   // v2.5 Schmiede: links deine Gegenstände (nach Seltenheit), Mitte groß die Waffe, rechts Chance/Trank/Risiko/Kosten
   const schmiedeTab = () => {
-    const modes = '<div class="tv-modes">' + [['plus', '⬆️ Uppen'], ['merge', '🔀 Verschmelzen'], ['salv', '♻️ Verwerten']].map(([k, l]) => '<button class="tv-chip' + (fmode === k ? ' on' : '') + '" data-fmode="' + k + '">' + l + '</button>').join('') + '</div>';
+    const modes = '<div class="tv-modes">' + [['plus', '⬆️ Uppen'], ['merge', '🔀 Verschmelzen'], ['salv', '♻️ Verwerten'], ['wreck', '🔧 Zerbrochen']].map(([k, l]) => '<button class="tv-chip' + (fmode === k ? ' on' : '') + '" data-fmode="' + k + '">' + l + '</button>').join('') + '</div>';
     const dings = sortItems([...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot === 'ding'));
+    if (fmode === 'wreck') { // v2.16.1 (Alp): Zerbrochenes als eigener Reiter neben „Verwerten“
+      const wr = typeof ctx.wrecks === 'function' ? ctx.wrecks() : {}; const ids = Object.keys(wr).filter((x) => wr[x] > 0);
+      const list = ids.length ? ids.map((x) => { const c = REPAIR[rarOf(x)] || 20; return '<div class="tv-wreck"><span class="tv-cell mini wreck r-' + rarOf(x) + '">' + itemThumb(x) + '</span><span class="tvw-t"><b>' + esc(itemInfo(x)?.name || x) + (wr[x] > 1 ? ' ×' + wr[x] : '') + '</b><small>' + esc(RARITIES[rarOf(x)]?.name || '') + ' · reparieren macht sie wieder +0</small></span><button class="tv-btn" data-repair="' + esc(x) + '" ' + (balance < c || busy ? 'disabled' : '') + '>🔧 ' + c + ' ' + DUB + '</button></div>'; }).join('')
+        : '<p class="tv-hint">Nichts kaputt – gut so! Zerbricht beim Uppen eine Waffe, landet sie hier und du kannst sie reparieren.</p>';
+      return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '</div><div class="tv-anvil pnl"><h3>🔧 Zerbrochene Waffen</h3><div class="tv-wrecks big">' + list + '</div></div><div class="tv-side pnl"><h3>Reparieren</h3>' + Object.entries(REPAIR).map(([r, c]) => '<div class="tv-row"><span class="tvr r-' + r + '">● ' + RARITIES[r].name + '</span><small>' + c + ' ' + DUB + '</small></div>').join('') + '<small class="tv-hint">Reparierte Waffen starten wieder bei +0.</small></div></div>';
+    }
     if (fmode === 'salv') {
       const all = sortItems([...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot !== 'design'));
       if (salvSel && !inventory.has(salvSel)) salvSel = null;
@@ -568,7 +574,7 @@ export function renderShop(root, ctx) {
     return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { on: x === fsel, attr: 'data-fsel="' + esc(x) + '"' })).join('') + '</div></div></div>' +
       '<div class="tv-anvil pnl r-' + rarOf(fsel) + '"><h3>' + esc(it ? it.name : fsel) + ' <span class="pl-t pl-' + p + '">+' + p + '</span>' + (max ? '' : secretNext ? ' → <span class="pl-t pl-q">+?</span>' : ' → <span class="pl-t pl-' + (p + 1) + '">+' + (p + 1) + '</span>') + '</h3><div class="tva-item"><span class="tva-floor"></span>' + (enhFx ? '' : bigWeapon(fsel, ladPrev != null ? ladPrev : shownLevel(fsel, p))) + '</div>' +
       '<div class="tva-ladder">' + Array.from({ length: Math.max(ENH.shown, Math.min(ENH.max, p)) }, (_, i) => i + 1).map((k) => '<button class="' + (k <= p ? 'done ' : k === p + 1 ? 'next ' : '') + (ladPrev === k ? 'look ' : '') + 'pl-' + k + '" data-ladder="' + k + '" title="So sieht +' + k + ' aus">+' + k + '</button>').join('') + (secretNext && !max ? '<button class="secret" disabled title="Was kommt wohl danach?">?</button>' : '') + '</div>' + (ladPrev != null && ladPrev !== p ? '<small class="tva-prev">👁 Vorschau +' + ladPrev + (ladPrev > p ? ' – noch nicht erreicht' : '') + ' · nochmal tippen = zurück</small>' : '') + '</div>' +
-      '<div class="tv-side pnl">' + (ask || right + dupeUp) + wrecksHtml + '</div></div>';
+      '<div class="tv-side pnl">' + (ask || right + dupeUp) + '</div></div>';
   };
 
   function render() {
