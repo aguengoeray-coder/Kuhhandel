@@ -627,6 +627,21 @@ function syncLoops() {
 
 // v0.62 Laufwege mit mehreren Stationen: data-route="a;b;c", data-offs="0,.3,1" (optional), data-dur, data-delay (ms)
 // v2.13 (Alp): Siegerehrung – Strahlen vom Sieger zu Platz 2 und 3 messen (Länge/Winkel), damit sie genau treffen
+// v2.19 (e2e spät im Spiel): eigene Tierreihe schrumpft, falls sie sonst in die Mitte (Versteigerung, Kasse, Kuhhandel) ragt
+function shelfFit(root) {
+  const sh = root.querySelector('.stage .auslage.shelf'); if (!sh || !sh.children.length) return;
+  const mids = [...root.querySelectorAll('.aucard, .kasse, .tduel, .tpanel, .dbtn, .owners, .tpick')].filter((e) => e.offsetParent && !e.closest('.evcard'));
+  if (!mids.length) return;
+  for (let k = 0; k < 4; k++) {
+    const kids = [...sh.children].map((c) => c.getBoundingClientRect());
+    let worst = 0;
+    for (const m of mids) { const r = m.getBoundingClientRect(); for (const c of kids) { const ox = Math.min(r.right, c.right) - Math.max(r.left, c.left), oy = r.bottom - c.top; if (ox > 2 && oy > -4) worst = Math.max(worst, (oy + 6) / Math.max(1, c.height)); } }
+    if (!worst) return;
+    const cur = parseFloat(getComputedStyle(sh).getPropertyValue('--sc')) || 1;
+    const nx = Math.max(.55, cur * (1 - Math.min(.35, worst))); if (nx >= cur - .005) return;
+    sh.style.setProperty('--sc', nx.toFixed(3));
+  }
+}
 function podBeamFx(root) {
   root.querySelectorAll('.podbeam[data-to]').forEach((b) => {
     podBeamAim(root, b);
@@ -3015,7 +3030,7 @@ export function renderGame(root, ctx) {
   fitSeats(root);
   aimFly(root);
   aimFx(root);
-  routeFx(root); podBeamFx(root);
+  routeFx(root); podBeamFx(root); shelfFit(root);
   KEEP_POPS.forEach((sel, k) => { const old = oldPops[k]; const np = old && root.querySelector(`#stage :not(#stage) ${sel}`); if (!np) return; patchNode(old, np); np.replaceWith(old); });
   KEEP_SCROLL.forEach((sel, i) => { const el = root.querySelector(sel); if (el && keptScroll[i]) el.scrollTop = keptScroll[i]; });
   // v0.69 Kurssprung-Blinken (nach der News-Karte, 2,4 s; negative Verzögerung, damit Neuzeichnen es nicht neu startet)
