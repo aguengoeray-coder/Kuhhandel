@@ -15,6 +15,8 @@ create or replace function public.kh_recipe(p_item text) returns text language s
     when 'ding:kristallschwert' then 'ding:kristallglocke'
     when 'ding:lasersaebel' then 'ding:flammenschwert'
     when 'ding:katana' then 'ding:flammenschwert'
+    when 'ding:laser-rot' then 'ding:laser-lila'
+    when 'ding:laser-gruen' then 'ding:laser-gold'
     when 'ding:bumerang' then 'ding:sternenbogen'
     when 'ding:donnerhammer' then 'ding:kosmoshammer'
     when 'ding:koenigszepter' then 'ding:kosmoshammer'
@@ -23,6 +25,8 @@ create or replace function public.kh_recipe(p_item text) returns text language s
     when 'ding:drachenaxt' then 'ding:regenbogenklinge'
     when 'ding:sternenbogen' then 'ding:einhornlanze'
     when 'ding:kristallglocke' then 'ding:einhornlanze'
+    when 'ding:laser-lila' then 'ding:regenbogenklinge'
+    when 'ding:laser-gold' then 'ding:regenbogenklinge'
     else null end; -- kh_recipe = RECIPES
 $$;
 revoke all on function public.kh_recipe(text) from public, anon, authenticated;
