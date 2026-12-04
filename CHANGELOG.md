@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.9.4 – +6 glüht rot, Waffen nicht mehr über dem Kopf, Podest sauber (Alp 04.12.)
+
+- [x] +6: Die Waffe selbst glüht rot, darum Gold-Aura und schwarze Blitze – das Maximum.
+- [x] Kein runder Bodenschein mehr unter der Waffe (+5/+6).
+- [x] Sense gespiegelt (Klinge zeigt nach rechts), Donnerhammer und Drachenaxt etwas vom Gesicht weg; Flammen-Spitzen neu gemessen.
+- [x] Siegerpodest: Figuren immer mittig auf ihrem Sockel, Rattenkönig nur noch als kleiner Hut.
+
 ## v2.9.3 – Schmiede-Vorschau, Reiter mit Namen (Alp 04.12.)
 
 - [x] Schmiede: Stufen +1 … +6 unten antippen = Vorschau, wie die Waffe auf dieser Stufe aussieht (auch noch nicht erreichte). Nochmal tippen = zurück.
