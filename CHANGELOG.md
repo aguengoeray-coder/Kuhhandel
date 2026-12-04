@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## v2.12.0 – Zielen mit der Waffe, Tier-Gags beim Aufdecken, besseres 💬-Fenster (Alp 04.12.)
+
+- [x] Waffen-Schaden +: Die Figur hält ihre echte Waffe in der Hand und zielt auf den Gegner, ruft einen Spruch („Feuer frei!“, „Sag Tschüss!“ …), dann kommt der Strahl aus der Waffenspitze und hält 2–3 s.
+- [x] Seltenheit wirkt stärker: grau klein, mythisch riesig (Strahl dicker und länger, größere Treffer) – bei beiden Waffen-Angriffen.
+- [x] Waffen-Angriffe alle 20 Sekunden statt 1× pro Minute.
+- [x] Jedes Tier macht beim Aufdecken kurz seinen Move direkt auf der Karte (kostet keine Zeit): Hahn kräht, Gans watschelt, Katze faucht mit Kratzern, Hund wedelt, Schaf plustert sich, Ziege stupst, Schwein grunzt, Kuh jubelt mit beiden Armen, Pferd mit Zahnpasta-Grinsen. Esel behält seinen Bonus-Auftritt.
+- [x] Ratte: flitzt einmal quer über den Tisch statt zu jedem zu laufen und zwinkert danach aus der Karte („Psst… viel Glück!“).
+- [x] 💬-Fenster: startet immer mit Sprüchen, Reiter Sprüche → Aktionen → Emojis → Karten, größere Knöpfe (vor allem die Spielerwahl).
+- [x] Gegner-Profil: egal wo man draufdrückt, es öffnet sich sein Tier-Fenster.
+- [x] Effekte über Plätzen ganz oben rutschen nach unten statt abgeschnitten zu werden.
+
 ## v2.11.0 – „Waffen-Schaden +“ (Fernkampf) und schönere +5-Flammen (Alp 04.12.)
 
 - [x] Shop → Emotes: „🎯 Waffen-Schaden +“ für 300 Dublonen. Deine Figur bleibt am Platz, lädt die Waffe auf und schießt einen durchgehenden Strahl quer über den Tisch: +0 Bumerang · +1 Blitzstrahl · +2 Froststrahl · +3 Flammenwerfer · +4 Lila-Dauerlaser · +5 blauer Riesenlaser mit Tornados · +6 Donnerstrahl mit Blitzhagel und 10 s K.O. Länger und stärker als „Waffen-Schaden“, gleiche Abklingzeit (1× pro Minute), eigene Töne.

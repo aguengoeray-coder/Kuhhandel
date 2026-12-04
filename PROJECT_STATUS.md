@@ -9,11 +9,11 @@ Stand: 04.12.2026, 06:30 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live
 
 | | |
 |---|---|
-| Live-Version (`main`) | **v2.10.0** (04.12., #131): Emote „Waffen-Schaden“; davor v2.7 Wirtschaft (Dublonen-Reset), v2.8 Tutorial, v2.9.x Waffen-Leuchten +1…+6, 5 Outfit-Plätze, Seltenheit skaliert Aura, Regenbogen für Mythisch, Uppen-Trank-Rückfall ab +3. In Arbeit: **v2.11.0** „Waffen-Schaden +“ (Fernkampf, 300 Dublonen), +5 ohne Spitzen-Flammen. |
+| Live-Version (`main`) | **v2.10.0** (04.12., #131): Emote „Waffen-Schaden“; davor v2.7 Wirtschaft (Dublonen-Reset), v2.8 Tutorial, v2.9.x Waffen-Leuchten +1…+6, 5 Outfit-Plätze, Seltenheit skaliert Aura, Regenbogen für Mythisch, Uppen-Trank-Rückfall ab +3. Live: v2.11.0 (#132) „Waffen-Schaden +“ (Fernkampf, 300). In Arbeit: v2.12.0 Zielen/Tier-Gags/💬-Fenster; Regenbogen-Variante für Mythisch wartet auf Alps Wahl (A/B/C). |
 | Live | v0.92.0 (#68, 22.11. ~12:40): gezeichnete Set-Effekte, Füße/Untergründe, Waffen-Stufen, Rüstungs-Sets (Weihnachtsmann nur Dezember, `nur_monat`), Shop mit Anprobe, Figur antippen → Garderobe, größere Tier-Sets; DB `v0.92-kiste-untergruende.sql` + `v0.92-kiste-ruestung.sql` ausgeführt (Pool 49, 3× Dezember) |
 | Davor | v0.91.0 (#66, 22.11. 10:10): Kuh-Kiste, Garderobe, Set-Effekte, Erfolgs-Zubehör; DB `v0.91-kuhkiste.sql` ausgeführt (Pool 28, Rechte nur SELECT, anon ohne Zugriff) |
 | Nächste Versionen | Ideen ohne Go: eigenes Tier-Gesicht mit Kopfbedeckung, mehr Hintergrund-Designs, Admin: Teile verschenken/+Stufe setzen (SQL vorhanden) · Erste echte Partien spielen (noch kein einziges Spielergebnis in der DB) · Börsen-Chaos danach nachjustieren · Shop-Ideen (Preise = Alp) · Rückblick nach dem Spiel |
-| Datenbank | Supabase; ausgeführt bis einschließlich `supabase/v2.10-waffenschaden.sql` (04.12., Prüfabfrage + Advisors ✓; davor v2.9.6-uppen-trank, v2.9.1-outfits5, v2.7.1-dublonen-reset, v2.7-wirtschaft). Als Nächstes `v2.11-waffenschaden-plus.sql` nach dem Merge von v2.11. |
+| Datenbank | Supabase; ausgeführt bis einschließlich `supabase/v2.11-waffenschaden-plus.sql` (04.12., Prüfabfrage + Advisors ✓; davor v2.10-waffenschaden, v2.9.6-uppen-trank, v2.9.1-outfits5, v2.7.1-dublonen-reset, v2.7-wirtschaft). |
 
 ### Zuletzt live gegangen
 | Version | Inhalt | PR |

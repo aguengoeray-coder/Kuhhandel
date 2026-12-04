@@ -193,6 +193,13 @@ function blindCard() {
   return `<div class="pcard blind" aria-label="Verdeckte Karte"><div class="pcblind"><b>?</b><small>BLINDMARKT</small></div><div class="pcname">KATZE IM SACK</div></div>`;
 }
 
+// v2.12 (Alp): jedes Tier macht beim Aufdecken kurz seinen Move – direkt auf der Karte, während sie sowieso gezeigt wird (kostet keine Zeit)
+const GAG_TXT = { hahn: 'KIKERIKI!', gans: 'SCHNATTER!', katze: 'FAUCH!', hund: 'WUFF! WUFF!', schaf: 'MÄÄÄH!', ziege: 'MECKER!', schwein: 'OINK! OINK!', kuh: 'JUHUUU!', pferd: 'BLING!' };
+function revealGag(id) {
+  const t = GAG_TXT[id]; if (!t) return ''; // Esel hat schon seinen Bonus-Auftritt
+  const extra = id === 'kuh' ? '<i class="gh l">🙌</i><i class="gh r">🙌</i>' : id === 'katze' ? '<i class="gclaw"></i>' : id === 'pferd' ? '<i class="gteeth"></i><i class="gsp a">✨</i><i class="gsp b">✨</i>' : id === 'schaf' ? '<i class="gpuff a"></i><i class="gpuff b"></i><i class="gpuff c"></i>' : '';
+  return `<span class="gag" aria-hidden="true">${extra}<b class="gtx">${t}</b></span>`;
+}
 function playCard(id, kind = 'animal') {
   const val = kind === 'special' ? SPECIAL_VALUE : kind === 'rat' ? '' : ANIMAL_BY_ID[id].value;
   const name = aname(id).toUpperCase();
@@ -1017,7 +1024,7 @@ export function renderGame(root, ctx) {
     const om = state.phase === 'auction' && v.auction?.openMoney?.[p.id];
     const openMoney = om ? `<div class="openmoney" title="${esc(p.name)} hat offen gezeigt" aria-label="Offene Scheine: ${om.join(', ') || 'keine'}">${om.length ? om.map((m) => `<i style="--m:${MONEY_COLORS[m]}">${m}</i>`).join('') : '<em>keine Scheine</em>'}<b>= ${om.reduce((x, y) => x + y, 0)}</b></div>` : '';
     const ratPile = laidN ? `<div class="ratpile" aria-label="${laidN} gelegt">${Array.from({ length: Math.min(laidN, 6) }, () => '<i></i>').join('')}<b>${laidN}</b></div>` : '';
-    return `<div class="prow seat-${seatOf(p.id)}${state.phase === 'turn' && myTurn && local.tradeOpen && local.tradeTarget === p.id ? ' trtarget' : ''}${turnMark}${dim}${isLeader ? ' leader' : ''}${topRarity(avatarLookup(p.id)?.outfit) ? ` rar-${topRarity(avatarLookup(p.id)?.outfit)}` : ''}${local.out && local.out[p.id] && local.out[p.id].from <= Date.now() && Date.now() < local.out[p.id].until ? ' out' : ''}${ouchOn(p.id) ? ' ouch' : ''}${koOn(p.id) ? ' ko' : ''}" data-pid="${esc(p.id)}" style="--c:${SEAT_COLORS[i]}${flashing ? `;--fl:-${flashEl}ms` : ''}">${coin}${ratPile}${openMoney}${(() => { const hn = Array.isArray(state.hands?.[p.id]) ? state.hands[p.id].length : 0; return hn ? `<span class="handchip" title="${hn} Börsen-Karte${hn > 1 ? 'n' : ''} auf der Hand" aria-label="${hn} Karte${hn > 1 ? 'n' : ''} auf der Hand"><i></i>${hn > 1 ? `×${hn}` : ''}</span>` : ''; })()}
+    return `<div class="prow seat-${seatOf(p.id)}${state.phase === 'turn' && myTurn && local.tradeOpen && local.tradeTarget === p.id ? ' trtarget' : ''}${turnMark}${dim}${isLeader ? ' leader' : ''}${topRarity(avatarLookup(p.id)?.outfit) ? ` rar-${topRarity(avatarLookup(p.id)?.outfit)}` : ''}${local.out && local.out[p.id] && local.out[p.id].from <= Date.now() && Date.now() < local.out[p.id].until ? ' out' : ''}${ouchOn(p.id) ? ' ouch' : ''}${koOn(p.id) ? ' ko' : ''}" data-pid="${esc(p.id)}" data-a="setsOf" data-v="${esc(p.id)}" style="--c:${SEAT_COLORS[i]}${flashing ? `;--fl:-${flashEl}ms` : ''}">${coin}${ratPile}${openMoney}${(() => { const hn = Array.isArray(state.hands?.[p.id]) ? state.hands[p.id].length : 0; return hn ? `<span class="handchip" title="${hn} Börsen-Karte${hn > 1 ? 'n' : ''} auf der Hand" aria-label="${hn} Karte${hn > 1 ? 'n' : ''} auf der Hand"><i></i>${hn > 1 ? `×${hn}` : ''}</span>` : ''; })()}
       ${bubble}${nudge}${pickTargets.includes(p.id) ? `<button type="button" class="seatpick ${local.tradeTarget === p.id ? 'on' : ''}" data-a="tTarget" data-v="${esc(p.id)}" aria-label="Kuhhandel mit ${esc(p.name)}"><span>${local.tradeTarget === p.id ? '✓ gewählt' : local.tradeTarget ? 'wechseln' : '👆 wählen'}</span></button>` : ''}
       <div class="pid" data-a="${isMe ? 'reactTo' : 'setsOf'}" data-v="${esc(p.id)}" role="button" aria-label="${esc(isMe ? 'Reaktion senden' : `Tiere von ${p.name} ansehen`)}">
         ${turnMark ? '<span class="turnhint" aria-label="ist dran">⏳</span>' : ''}<div class="avatar seatfig" style="--c:${SEAT_COLORS[i]};--bd:-${(i * 0.9).toFixed(1)}s" aria-hidden="true">${aliveFig(p, i, avatarLookup(p.id)?.shop)}${kingHat(p.id)}${moodHtml(p.id)}</div>${ouchOn(p.id) ? `<span class="ouchwrap">${OUCH}</span>` : ''}
@@ -1076,7 +1083,7 @@ export function renderGame(root, ctx) {
     // v0.85: Bei jedem neuen Zeichnen (Teams: viele Updates) startete die Dreh-Animation neu und die Karte „zappelte“ – jetzt läuft sie zeitlich weiter
     const revealDelay = revealing ? -Math.max(0, Math.min(revealMs(state), revealMs(state) - (a.opensAt - nowR))) : 0;
     const card = revealing
-      ? (!a.animal ? `<div class="revealcard blindc" style="--rd:${revealDelay}ms">${blindCard()}</div>` : a.forced ? `<div class="revealcard forced">${playCard(a.animal)}${seal}</div>` : `<div class="revealcard ${aval(a.animal) >= 650 ? 'big' : ''}" style="--rd:${revealDelay}ms">${playCard(a.animal)}${aval(a.animal) >= 650 ? glitz(14, 'burst') : ''}</div>`)
+      ? (!a.animal ? `<div class="revealcard blindc" style="--rd:${revealDelay}ms">${blindCard()}</div>` : a.forced ? `<div class="revealcard forced">${playCard(a.animal)}${seal}</div>` : `<div class="revealcard ${aval(a.animal) >= 650 ? 'big' : ''} ga-${a.animal}" style="--rd:${revealDelay}ms">${playCard(a.animal)}${aval(a.animal) >= 650 ? glitz(14, 'burst') : ''}${revealGag(a.animal)}</div>`)
       : `<div class="aucard center ringwrap ${infoFresh ? 'settle' : ''} ${running ? (secs <= 3 ? 'low' : '') : 'over'}" ${a.endsAt != null ? `data-ends="${a.endsAt}" data-total="${total}" data-fmt="n"` : ''}>
           ${a.animal ? playCard(a.animal) : blindCard()}${aval(a.animal) >= 650 ? glitz(7, 'calm') : ''}${seal}
           <svg class="ring" viewBox="0 0 112 152" aria-hidden="true"><rect class="ringbg" x="4" y="4" width="104" height="144" rx="16" pathLength="100"></rect><rect class="ringp" x="4" y="4" width="104" height="144" rx="16" pathLength="100" style="stroke-dashoffset:${100 - pct}"></rect></svg>
@@ -1850,6 +1857,7 @@ export function renderGame(root, ctx) {
   H.reactTo = (id) => {
     if (!ctx.reactionList) return;
     local.reactTo = local.reactTo === id ? null : id;
+    if (local.reactTo) local.rpTab = 'say'; // v2.12 (Alp): startet immer mit den Sprüchen
     local.menu = false;
     ctx.rerender();
   };
@@ -2300,7 +2308,7 @@ export function renderGame(root, ctx) {
     if (!r) continue;
     keepFx(r.html, r.ms, 'scene');
     (SCENE_SFX[s.kind] || []).forEach((x) => later.push(x));
-    if (s.kind === 'waffe2') ({ 0: [['thud', 1500]], 1: [['zap', 950], ['zap', 1300]], 2: [['freeze', 950], ['freeze', 1300]], 3: [['fire', 950], ['fire', 1400], ['fire', 1900]], 4: [['laser', 950], ['laser', 1500], ['puke', 2600]], 5: [['laser', 950], ['laser', 1600], ['fire', 1100], ['fire', 2000]], 6: [['laser', 950], ['thunder', 1070], ['thunder', 1370], ['thunder', 1670], ['sob', 3100]] }[Math.max(0, Math.min(6, s.lvl | 0))] || []).forEach((x) => later.push(x));
+    if (s.kind === 'waffe2') ({ 0: [['thud', 1950]], 1: [['zap', 1500], ['zap', 2200], ['zap', 2900]], 2: [['freeze', 1500], ['freeze', 2400]], 3: [['fire', 1500], ['fire', 2200], ['fire', 2900]], 4: [['laser', 1500], ['laser', 2400], ['puke', 3800]], 5: [['laser', 1500], ['fire', 1700], ['laser', 2600], ['fire', 3300]], 6: [['laser', 1500], ['thunder', 1650], ['thunder', 2300], ['thunder', 3000], ['thunder', 3700], ['sob', 4600]] }[Math.max(0, Math.min(6, s.lvl | 0))] || []).forEach((x) => later.push(x));
     if (s.kind === 'waffe') ({ 0: [['thud', 1400]], 1: [['zap', 1300]], 2: [['freeze', 1350]], 3: [['fire', 1330]], 4: [['laser', 1080], ['puke', 1900]], 5: [['laser', 1080], ['fire', 1330], ['fire', 1900]], 6: [['thunder', 1150], ['thunder', 1450], ['sob', 1750]] }[Math.max(0, Math.min(6, s.lvl | 0))] || []).forEach((x) => later.push(x));
   }
   if (state.phase === 'special') {
@@ -2504,16 +2512,16 @@ export function renderGame(root, ctx) {
     if (le.type === 'rat_taken' && le.count > 0) kach(le.player, `+${le.count} Karte${le.count === 1 ? '' : 'n'}`, -300);
     if (le.type === 'trade') { const win = receiverOf(le); const lose = win === le.challenger ? le.target : le.challenger; if (!((le.challenger === meId || le.target === meId) && cheapWin(le))) kach(lose, '💰', 600); }
   }
-  // Ratte aufgedeckt: die Ratte klettert aus der Karte, flitzt zu jedem Geldstapel, schnüffelt, und zurück
+  // Ratte aufgedeckt (v2.12, Alp): die Ratte springt aus der Karte, flitzt einmal quer über den Tisch (Zick-Zack an den Geldstapeln vorbei),
+  // hüpft zurück in die Karte und zwinkert dir zu – kürzer als vorher (kein Schnüffeln an jedem Stapel)
   if (le?.type === 'rat_drawn' && evFresh && local.ratRunSig !== le.n) {
     local.ratRunSig = le.n;
-    const stops = v.players.map((p) => `@cash:${p.id}`); // v0.70: schnüffelt am Geld, nicht am Avatar
-    const SEG = 480, HOLD = 520, START = 900;
-    const route = ['@card']; const offs = [0]; let t = 0;
-    stops.forEach((st) => { t += SEG; route.push(st); offs.push(t); t += HOLD; route.push(st); offs.push(t); });
-    t += SEG; route.push('@card'); offs.push(t);
-    keepFx(`<div class="ratrun" data-route="${route.map(esc).join(';')}" data-offs="${offs.map((o) => (o / t).toFixed(3)).join(',')}" data-dur="${t}" data-delay="${START}">${beast(RAT, 'rat')}</div>`, START + t + 100);
-    stops.forEach((_, k) => later.push(['tick', START + SEG * (k + 1) + HOLD * k + 120]));
+    const ids = v.players.map((p) => p.id); const first = ids.find((id) => id !== meId) || ids[0]; const last = [...ids].reverse().find((id) => id !== meId) || ids[ids.length - 1];
+    const route = ['@card', `@cash:${first}`, `@cash:${meId}`, `@cash:${last}`, '@card'];
+    const START = 700, t = 1700;
+    keepFx(`<div class="ratrun dash" data-route="${route.map(esc).join(';')}" data-offs="0,.27,.5,.73,1" data-dur="${t}" data-delay="${START}">${beast(RAT, 'rat')}</div>`, START + t + 60);
+    keepFx(`<div class="ratwink" data-route="@card" data-dur="1" data-delay="0" style="--wd:${START + t}ms"><b>😉</b><span>Psst… viel Glück!</span></div>`, START + t + 1500);
+    [0, 1, 2].forEach((k) => later.push(['tick', START + 420 * (k + 1)]));
   }
   // Quartett komplett: die 4 Tiere tanzen eine Polonaise über den Tisch und zurück
   if (local.poloNext) {
@@ -2824,8 +2832,8 @@ export function renderGame(root, ctx) {
     const list = ctx.reactionList, nE = ctx.reactionEmoji || 0, base = ctx.reactionBase ?? list.length;
     const to = local.reactTo, self = to === meId;
     const EMO = ctx.emojiList || [];
-    const tabs = [['emo', '😀', 'Emojis'], ['say', '💬', 'Sprüche'], ...(ctx.scene ? [['act', '🎭', 'Aktionen']] : []), ['cards', '🃏', 'Karten']];
-    const tab = tabs.some((t) => t[0] === local.rpTab) ? local.rpTab : 'emo';
+    const tabs = [['say', '💬', 'Sprüche'], ...(ctx.scene ? [['act', '🎭', 'Aktionen']] : []), ['emo', '😀', 'Emojis'], ['cards', '🃏', 'Karten']]; // v2.12 (Alp): Sprüche zuerst, dann Aktionen
+    const tab = tabs.some((t) => t[0] === local.rpTab) ? local.rpTab : 'say';
     // v2.1.5 (Alp): Sprüche ausblenden (eigene Auswahl aufräumen) – gilt nur auf diesem Gerät
     const hid = hiddenSays(); const edit = !!local.sayEdit;
     const btn = (r, i, cls = '') => edit
