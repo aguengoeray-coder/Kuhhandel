@@ -185,3 +185,16 @@ test('v2.9.6 Trank ab +3: Absturz-Chance in App und SQL gleich', async () => {
   const sql = readFileSync(new URL('../supabase/v2.9.6-uppen-trank.sql', import.meta.url), 'utf8');
   assert.match(sql, new RegExp('p_luck and inv.plus >= ' + ENH.luckDropFrom + ' and random\\(\\) \\* 100 < ' + ENH.luckDrop));
 });
+
+test('v2.16 Kiste neu, Wrack, Doppelte: App und SQL gleich', async () => {
+  const { WAFFE_BOX_PRICE, BOX_BONUS, DUPE_MAX, REPAIR } = await import('../js/outfits.js');
+  const sql = readFileSync(new URL('../supabase/v2.16-kiste-neu.sql', import.meta.url), 'utf8');
+  assert.match(sql, new RegExp(`v_cost := ${WAFFE_BOX_PRICE}`));
+  assert.match(sql, new RegExp(`r < ${(BOX_BONUS.trank1 / 100).toFixed(2)}`));
+  assert.match(sql, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trank2) / 100).toFixed(2)}`));
+  assert.match(sql, new RegExp(`r < ${((BOX_BONUS.trank1 + BOX_BONUS.trank2 + BOX_BONUS.dub) / 100).toFixed(2)}`));
+  assert.match(sql, new RegExp(`inv.plus >= ${DUPE_MAX} then raise`));
+  assert.match(sql, new RegExp(`'gewoehnlich' then ${REPAIR.gewoehnlich} when 'selten' then ${REPAIR.selten} when 'episch' then ${REPAIR.episch} when 'legendaer' then ${REPAIR.legendaer} else ${REPAIR.mythisch}`));
+  assert.match(sql, /revoke all on function public\.shop_repair\(text\) from public, anon/);
+  assert.match(sql, /revoke all on function public\.shop_upgrade_dupe\(text\) from public, anon/);
+});

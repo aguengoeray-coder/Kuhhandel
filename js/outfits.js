@@ -19,6 +19,10 @@ export const RARITIES = {
   mythisch: { name: 'Mythisch', color: '#FF4FD8', glow: 'rgba(255,79,216,.85)', chance: 0, refund: 60 },
 };
 export const BOX_PRICE = 40;
+export const WAFFE_BOX_PRICE = 80; // v2.16 Waffen-Kiste (nur Waffen, ab Episch) – gleich wie supabase/v2.16-kiste-neu.sql
+export const DUPE_MAX = 3; // v2.16 doppelte Waffe einschmelzen: sicher +1 bis höchstens hierhin (= shop_upgrade_dupe)
+export const REPAIR = { gewoehnlich: 20, selten: 40, episch: 80, legendaer: 150, mythisch: 300 }; // v2.16 Wrack reparieren (= shop_repair)
+export const BOX_BONUS = { trank1: 20, trank2: 10, dub: 10, legWaffe: 1 }; // v2.16 Kuh-Kiste: Chancen in % (Rest = Gegenstand)
 export const PITY_LEGEND = 25; // spätestens jede 25. Kiste legendär
 export const PITY_EPIC = 8; // spätestens jede 8. mindestens episch
 

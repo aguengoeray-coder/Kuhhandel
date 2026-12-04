@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.16.0 – Kuh-Kiste lohnt sich, Waffen-Kiste, Wracks reparieren, Doppelte einschmelzen (Alp 04.12.)
+
+- [x] Kuh-Kiste (40): 20 % ein Glückstrank, 10 % zwei Glückstränke, 10 % 30–80 Dublonen, 1 % legendäre Waffe, sonst ein Gegenstand wie bisher (Garantie Episch/Legendär bleibt).
+- [x] Neu: ⚔️ Waffen-Kiste (80) – nur Waffen ab Episch (23 % Legendär, 1 % Mythisch).
+- [x] Zerbrochene Waffen bleiben als Wrack und lassen sich in der Schmiede reparieren (20 / 40 / 80 / 150 / 300 Dublonen) – danach wieder +0.
+- [x] Doppelte Waffe einschmelzen: ein Exemplar weg, die Waffe sicher +1 (bis +3).
+- [x] SQL `supabase/v2.16-kiste-neu.sql`.
+
 ## v2.15.0 – Flüssige Waffen-Effekte, +9/+10 heben sich am Tisch ab (Alp 04.12.)
 
 - [x] Waffen-Auren werden einmal vorgerechnet und dann nur noch abgespielt – gleiches Aussehen, aber flüssig (Schmiede +10: vorher ca. 19, jetzt 60 Bilder pro Sekunde).
