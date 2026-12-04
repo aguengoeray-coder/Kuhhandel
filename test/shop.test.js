@@ -68,7 +68,7 @@ test('Shop-SQL beschränkt Schreib-RPCs auf angemeldete Nutzer', () => {
 });
 
 test('Datenbank-Preisliste kennt jeden Shop-Artikel mit demselben Preis wie die App', () => {
-  const sql = readFileSync(new URL('../supabase/v2.1.4-designs.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.48-shop.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.58-neue-charaktere.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.1.4-designs.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.10-waffenschaden.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.11-waffenschaden-plus.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.19-spezialattacke.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/v2.1.4-designs.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.48-shop.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.58-neue-charaktere.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.1.4-designs.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.10-waffenschaden.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.11-waffenschaden-plus.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.19-spezialattacke.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.19.3-spezial-preis.sql', import.meta.url), 'utf8');
   for (const item of [...SHOP_AVATARS, ...SHOP_SAYINGS, ...SHOP_EMOTES]) assert.ok(sql.includes(`when '${item.id}' then ${item.price}`), `${item.id} fehlt oder falscher Preis in der SQL`);
   for (const item of SHOP_AVATARS) assert.ok(sql.includes(`'${item.id}'`), `${item.id} fehlt in shop_set_avatar`);
   for (const d of SHOP_DESIGNS.filter((x) => x.price)) assert.ok(sql.includes(`when '${d.id}' then ${d.price}`), `${d.id} fehlt oder falscher Preis in der SQL`); // v2.1.4
@@ -121,7 +121,7 @@ test('v0.58: zwei Gratis-Sprüche – nur Sprüche, höchstens 2, App und SQL pa
 
 test('v0.61: Emote „Verprügeln“ – im Shop, SQL-Preis aktuell, App erlaubt es Käufern und Admins', () => {
   assert.deepEqual(SHOP_EMOTES.map(({ id, price }) => [id, price]).slice(0, 1), [['emote-pruegel', 100]]);
-  const sql = readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.1.4-designs.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.10-waffenschaden.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.11-waffenschaden-plus.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.19-spezialattacke.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.1.4-designs.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.10-waffenschaden.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.11-waffenschaden-plus.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.19-spezialattacke.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.19.3-spezial-preis.sql', import.meta.url), 'utf8');
   // die neue shop_buy kennt weiterhin alle Avatare und Sprüche (sie ersetzt die Funktion komplett)
   for (const item of [...SHOP_AVATARS, ...SHOP_SAYINGS, ...SHOP_EMOTES]) assert.ok(sql.includes(`when '${item.id}' then ${item.price}`), item.id);
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
@@ -145,7 +145,7 @@ test('v0.67: Figuren-Theater-Emotes im Shop – teurer als Sprüche, SQL kennt s
   assert.deepEqual(theater.map((x) => x.scene).sort(), ['baum', 'laugh', 'schleim', 'spezial', 'torte', 'verschwoerung', 'waffe', 'waffe2']);
   const maxSaying = Math.max(...SHOP_SAYINGS.map((x) => x.price));
   for (const e of theater) assert.ok(e.price > maxSaying, `${e.id} muss teurer sein als Sprüche`);
-  const sql = readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.1.4-designs.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.10-waffenschaden.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.11-waffenschaden-plus.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.19-spezialattacke.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/v0.67-emotes.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.1.4-designs.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.10-waffenschaden.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.11-waffenschaden-plus.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.19-spezialattacke.sql', import.meta.url), 'utf8') + readFileSync(new URL('../supabase/v2.19.3-spezial-preis.sql', import.meta.url), 'utf8');
   for (const item of [...SHOP_AVATARS, ...SHOP_SAYINGS, ...SHOP_EMOTES, SHOP_CUSTOM]) assert.ok(sql.includes(`when '${item.id}' then ${item.price}`), item.id);
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.match(app, /function canScene\(kind\) \{ return !!ui\.isAdmin \|\| shopMe\.owned\.has\(SCENE_ITEM\[kind\]\); \}/);
@@ -226,7 +226,7 @@ test('v2.18.4 Rezepte: App (RECIPES) = Datenbank (kh_recipe), Episch → Legend�
 });
 
 test('v2.19: Spezialattacke – im Shop (600), Szene je Stufe', async () => {
-  const d = ALL_EMOTES.find((x) => x.id === 'emote-spezial'); assert.ok(d && !d.draft && d.scene === 'spezial' && d.price === 600);
+  const d = ALL_EMOTES.find((x) => x.id === 'emote-spezial'); assert.ok(d && !d.draft && d.scene === 'spezial' && d.price === 400);
   const { sceneScript } = await import('../js/theater.js');
   for (let L = 0; L <= 10; L++) { const sc = sceneScript({ kind: 'spezial', from: 'a', to: 'b', seed: 1, lvl: L, k: 1, order: ['a', 'b', 'c'] }); assert.ok(sc.ms >= 5000 && sc.ms <= 12000, `Stufe ${L}`); assert.ok(sc.props.includes('spcharge'), `Aufladen ${L}`); }
 });

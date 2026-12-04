@@ -55,9 +55,12 @@ function secretHit(L, to, T, dur, ks, seed) {
 export function sceneScript(s) {
   const sc = sceneScript0(s);
   if (sc && ['waffe', 'waffe2', 'spezial', 'punch'].includes(s.kind) && sc.ouch && sc.ouch.length) {
-    const L = s.kind === 'punch' ? 1 : Math.max(0, Math.min(10, s.lvl | 0)) + (s.kind === 'spezial' ? 2 : 0);
+    const L = s.kind === 'punch' ? 1 : Math.max(0, Math.min(10, s.lvl | 0)) + (s.kind === 'spezial' ? 3 : 0);
     const t = (sc.ouch && sc.ouch[0] && sc.ouch[0][1]) || 1300;
     sc.props += `<i class="tquake" data-qt="${t}" data-ql="${L}"${s.kind === 'spezial' ? ' data-hs="1"' : ''} hidden></i>`;
+    // v2.19.3 (Alp: „Explosionen nach einem Einschlag größer und gewaltiger, zusammen mit Wackeln und Vibration“): Explosion am Getroffenen, je Stufe größer
+    const to = sc.ouch[0][0];
+    if (s.kind !== 'punch' && to) sc.props += free(`spexplo e${Math.min(13, L)}`, `seat:${to}`, t, 1300, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: `--q:${Math.min(13, L)};` });
   }
   return sc;
 }
@@ -156,51 +159,42 @@ function sceneScript0(s) {
     // v2.19 (Alp: „Spezialattacke – wesentlich spektakulärer, die Figur lädt sich auf, leuchtet in der Farbe der Waffe und führt dann ihren übertriebenen Angriff aus“)
     const L = Math.max(0, Math.min(10, s.lvl | 0)); const k = Math.max(0.6, Math.min(1.45, Number(s.k) || 1));
     const COL = ['#FFFFFF', '#FFE45C', '#7CC8FF', '#FF7A1F', '#C04CFD', '#2E7BFF', '#FFD400', '#39FF6A', '#FF3CE0', '#FF2A00', '#9B4DFF'][L];
-    const ks = `--k:${k};--gc:${COL};`;
+    const ks = `--k:${k};--gc:${COL};`; const kb = `--k:${(k * 1.7).toFixed(2)};--gc:${COL};`; // v2.19.3 (Alp: „übertriebener und größer“): Einschläge 1,7× so groß
     const S0 = `seat:${from}`, S = `seat:${to}`, F = `face:seat:${to}`, HD = `head:seat:${to}`, N = `near:${to}`;
     const C = 1700; // Aufladen
     const say = (t0, d, lines) => bubble(S, t0, d, pick(lines, seed, 1), 'small');
     const FL = (cls) => `<svg class="spfl ${cls}" viewBox="0 0 60 70"><path class="f1" d="M8 70C2 52 10 40 14 30c2 10 6 12 8 14 0-12 6-24 12-34 2 14 10 22 12 34 2-6 4-10 4-16 6 10 8 22 6 42z"/><path class="f2" d="M16 70c-4-12 2-20 6-26 1 6 4 8 6 10 0-8 4-14 8-20 2 10 8 14 8 24 2-4 3-6 3-10 4 8 4 14 2 22z"/><path class="f3" d="M24 70c-2-6 1-10 4-14 1 4 3 5 4 6 1-4 2-7 5-10 1 6 4 8 4 12 1-2 2-3 2-5 2 4 2 8 1 11z"/></svg>`;
-    const charge = free('spcharge', S0, 0, C + 300, '<i></i><i></i><i></i><b></b>', { style: ks }) + bubble(S0, 250, 1300, pick(s.auto ? ['So billig? Das muss gefeiert werden!', 'Danke für das Schnäppchen!', 'Für ein Butterbrot!', 'Zu billig – das tut weh!'] : ['10 Dublonen? Ist es mir wert!', 'Jetzt wird’s ernst!', 'Das hier geht auf mich!', 'Spürst du das?', 'Für dich zahl ich gern!'], seed), 'small')
+    const charge = free('spcharge', S0, 0, C + 300, '<i></i><i></i><i></i><b></b>', { style: ks }) + bubble(S0, 250, 1300, pick(s.auto ? ['So billig? Das muss gefeiert werden!', 'Danke für das Schnäppchen!', 'Für ein Butterbrot!', 'Zu billig – das tut weh!'] : ['Jetzt wird’s ernst!', 'Volle Kraft!', 'Spürst du das?', 'Das wird gewaltig!', 'Ich lade auf …'], seed), 'small')
       + free('spname', 'midx:0,-30', C - 300, 1300, ['FUNKENSTURM!', 'SUPERSTROM!', 'EISZEIT!', 'FEUERSPRUNG!', 'SCHATTENSTICH!', 'BLAUER WIRBEL!', 'DONNERSTURZ!', 'TODESLASER!', 'PLASMAREGEN!', 'HÖLLENTOR!', 'URKNALL!'][L], { style: ks });
-    const pay = s.auto ? free('sppay', `head:${S0}`, 150, 1800, 'SCHNÄPPCHEN!', { style: ks }) : free('sppay', `head:${S0}`, 150, 1800, '−10 <i class="dub" aria-label="Dublonen"></i>', { style: ks }); // v2.19: automatisch nach billigem Kuhhandel = gratis
+    const pay = s.auto ? free('sppay', `head:${S0}`, 150, 1800, 'SCHNÄPPCHEN!', { style: ks }) : ''; // v2.19.3: Spezialattacke kostet nichts mehr pro Einsatz
     const dark = free('spdark', 'midx:0,0', 0, C + 500, '<i></i>', { style: ks });
-    const revenge = (t) => say(t, 1700, ['Das gibt Rache!', 'Na warte!', 'Das merk ich mir!', 'Das zahl ich dir heim!', 'Für 10 Dublonen?! Peinlich.']);
-    if ((Math.abs(seed | 0) % 8) === 7) { // v2.19 (Alp „witzige Fehlschläge“): ab und zu geht der Angriff nach hinten los
-      const B = C + 250;
-      return { ms: 5600, cls: `k-spez sp${L}`, ouch: [], ko: null,
-        actors: [{ pid: from, track: [[0, 'seat', 'charge'], [B, 'seat', 'slam'], [B + 300, 'seat', 'sad'], [5600, 'seat', 'stand']] },
-          { pid: to, track: [[0, 'seat', 'stand'], [B + 500, 'seat', 'laugh'], [4600, 'seat', 'stand']] }],
-        props: dark + pay + free('spcharge', S0, 0, B, '<i></i><i></i><i></i><b></b>', { style: ks })
-          + free('spburst', S0, B, 900, '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>', { style: ks }) + free('spchar', S0, B, 4000, '', { style: ks })
-          + free('wsmoke', `head:${S0}`, B + 200, 1800, '💨') + free('tbang', `head:${S0}`, B + 50, 900, 'PUFF!')
-          + bubble(S0, B + 900, 1800, pick(['Das war so nicht geplant…', 'Zu viel aufgeladen…', 'Ups. Kurzschluss.', 'Ich bin angekokelt…'], seed), 'small')
-          + bubble(S, B + 1200, 1800, pick(['HAHAHA!', '10 Dublonen dafür?!', 'Volltreffer – bei dir selbst!'], seed, 2), 'small') };
-    }
+    const revenge = (t) => say(t, 1700, ['Das gibt Rache!', 'Na warte!', 'Das merk ich mir!', 'Das zahl ich dir heim!']);
     const T = C + 650; // Einschlag
     let track, props = '', ko = null, ms = 6400, ouch = [[to, T, T + 2600]];
     const home = (t) => [[t, N, 'walk'], [t + 900, 'seat', 'stand']];
+    const boom = (t, at = S) => free('spflash', 'midx:0,0', t, 450, '<i></i>', { style: ks }) + free('spshock big', at, t, 1100, '<i></i><i></i><i></i>', { style: kb }) + free('spcrater', at, t, 3600, '<i></i>', { style: kb }) + free('spdebris', at, t, 1300, '<i></i><i></i><i></i><i></i><i></i><i></i>', { style: kb });
+    const fire = (t, at, cls, d = 3600) => [-46, 0, 46].map((dx, n) => free('spflames', at, t + n * 90, d - n * 90, FL(cls), { dx, style: kb })).join(''); // Flammenwand
     if ([2, 3, 6, 9].includes(L)) { // Sprungangriff
       track = [[0, 'seat', 'charge'], [C, 'seat', 'leap'], [T, N, 'slam'], [T + 350, N, 'stand'], ...home(T + 2200)];
-      props += free('spshock', S, T, 900, '<i></i><i></i>', { style: ks }) + free('tbang', `head:${F}`, T + 50, 1000, L === 6 ? 'KRAWUMM!' : L === 2 ? 'KLIRR!' : 'WUMMS!');
-      if (L === 2) props += free('wfreeze', S, T, 3400, '<i></i>', { style: ks }) + [0, 1, 2, 3, 4].map((n) => free('spice', S, T + n * 60, 3000, '<i></i>', { style: `${ks}--a:${-60 + n * 30}deg` })).join('') + say(T + 900, 1700, ['Ich bin ein Eiswürfel!', 'K-k-kalt!!', 'Taut mich auf!']);
-      if (L === 3 || L === 9) props += free('spflames', S, T, 3400, FL(L === 9 ? 'h' : ''), { style: ks }) + free('spchar', S, T, 3400, '', { style: ks }) + say(T + 900, 1700, L === 9 ? ['Die Hölle!', 'ICH BRENNE!', 'Feuerwehr!!'] : ['HEISS! HEISS!', 'Mein Fell!', 'Wasser! Wasser!']);
-      if (L === 9) props += free('w9pillar', S, T - 100, 2600, '<i></i><b></b>', { style: ks });
-      if (L === 6) { props += [0, 1, 2, 3, 4, 5].map((n) => free('wbolt6', `head:${S}`, T - 200 + n * 130, 520, BOLT, { dx: (n % 3 - 1) * 24, style: ks })).join('') + free('spchar', S, T, 3800, '', { style: ks }) + free('wko', S, T + 1600, 7000, '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks }); ko = [to, T + 1500, T + 8600]; ms = 10000; ouch = [[to, T, T + 8600]]; }
+      props += boom(T, S) + boom(T, N) + free('tbang big', `head:${F}`, T + 50, 1200, L === 6 ? 'KRAWUMM!' : L === 2 ? 'KLIRR!' : L === 9 ? 'HÖLLENTOR!' : 'WUMMS!');
+      if (L === 2) props += free('wfreeze', S, T, 3600, '<i></i>', { style: kb }) + [0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => free('spice', S, T + n * 40, 3300, '<i></i>', { style: `${kb}--a:${-100 + n * 25}deg` })).join('') + [0, 1, 2, 3, 4].map((n) => free('spice', N, T + n * 50, 3000, '<i></i>', { style: `${kb}--a:${-60 + n * 30}deg` })).join('') + say(T + 900, 1700, ['Ich bin ein Eiswürfel!', 'K-k-kalt!!', 'Taut mich auf!']);
+      if (L === 3 || L === 9) props += fire(T, S, L === 9 ? 'h' : '') + fire(T + 120, N, L === 9 ? 'h' : '', 3200) + free('spchar', S, T, 3600, '<i></i>', { style: kb }) + say(T + 900, 1700, L === 9 ? ['Die Hölle!', 'ICH BRENNE!', 'Feuerwehr!!'] : ['HEISS! HEISS!', 'Mein Fell!', 'Wasser! Wasser!']);
+      if (L === 9) props += free('w9pillar', S, T - 100, 2800, '<i></i><b></b>', { style: kb }) + free('w9pillar', N, T, 2600, '<i></i><b></b>', { style: kb });
+      if (L === 6) { props += [0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => free('wbolt6', `head:${n % 2 ? N : S}`, T - 260 + n * 110, 560, BOLT, { dx: (n % 3 - 1) * 34, style: kb })).join('') + free('spchar', S, T, 3800, '<i></i>', { style: kb }) + free('wko', S, T + 1600, 7000, '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks }); ko = [to, T + 1500, T + 8600]; ms = 10000; ouch = [[to, T, T + 8600]]; }
     } else if (L === 4) { // hinterhältig: anschleichen, von hinten zustechen
       track = [[0, 'seat', 'charge'], [C, 'seat', 'sneak'], [T + 400, N, 'windup'], [T + 700, N, 'stand'], ...home(T + 2400)];
-      props += free('spsmoke', S0, C, 900, '<i></i><i></i><i></i>', { style: ks }) + free('tbang', `head:${F}`, T + 650, 900, 'PIEKS!') + free('sptox', S, T + 650, 3200, '<i></i><i></i><i></i><i></i>', { style: ks }) + free('wdizzy', HD, T + 800, 2800, '💫', { style: ks })
+      props += free('spsmoke', S0, C, 900, '<i></i><i></i><i></i>', { style: ks }) + free('tbang big', `head:${F}`, T + 650, 1100, 'GIFTSTICH!') + boom(T + 650, S) + free('sptoxcloud', S, T + 650, 3600, '<i></i><i></i><i></i>', { style: kb }) + free('sptox', S, T + 650, 3400, '<i></i><i></i><i></i><i></i>', { style: kb }) + free('wdizzy', HD, T + 800, 3000, '💫', { style: kb })
         + bubble(S0, C + 100, 1100, pick(['Psst…', 'Schhh…', 'Hehehe…'], seed), 'small') + say(T + 1100, 1700, ['Hinterhältig!', 'Von HINTEN?!', 'Mir wird so grün…']);
       ouch = [[to, T + 700, T + 3600]];
     } else if ([0, 1, 5].includes(L)) { // Blitz-Sprint / Wirbel
       track = [[0, 'seat', 'charge'], [C, 'seat', L === 5 ? 'spin' : 'dash'], [C + 380, N, L === 5 ? 'spin' : 'windup'], [T + 500, N, 'stand'], ...home(T + 2000)];
-      props += free('sptrail', S0, C, 700, '', { path: [S0, N], tt: [C, C + 380], style: ks }) + free('spburst', S, C + 400, 1300, '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>', { style: ks }) + free('tbang', `head:${F}`, C + 420, 900, L === 5 ? 'WIRBEL!' : 'ZACK!');
-      if (L === 5) props += free('spflames', S, C + 450, 3000, FL('b'), { style: ks }) + free('spchar', S, C + 450, 3000, '', { style: ks });
+      props += free('sptrail', S0, C, 700, '', { path: [S0, N], tt: [C, C + 380], style: ks }) + free('spburst', S, C + 400, 1300, '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>', { style: kb }) + boom(C + 400, S) + free('tbang big', `head:${F}`, C + 420, 1100, L === 5 ? 'BLAUER WIRBEL!' : L === 1 ? 'SUPERSTROM!' : 'ZACK!') + (L === 1 ? free('wzap', F, C + 420, 2600, '<i></i><i></i><i></i>', { style: kb }) : '');
+      if (L === 5) props += fire(C + 450, S, 'b', 3200) + fire(C + 520, N, 'b', 2900) + free('spchar', S, C + 450, 3200, '<i></i>', { style: kb });
       props += say(C + 1200, 1600, ['Was war DAS?', 'Zu schnell!', 'Autsch!!']);
       ouch = [[to, C + 420, C + 3200]];
     } else { // 7, 8, 10: schweben und vom Himmel herab
       track = [[0, 'seat', 'charge'], [C, 'seat', 'float'], [T + 2600, 'seat', 'stand']];
-      props += free('spaura', S0, C, 3400, '<i></i>', { style: ks }) + secretHit(L, to, T, L === 10 ? 2600 : 2000, ks, seed);
+      props += free('spaura', S0, C, 3400, '<i></i>', { style: kb }) + boom(T, S) + secretHit(L, to, T, L === 10 ? 2800 : 2200, kb, seed);
       ko = [to, T + 2400, T + 9000]; ms = 11000; ouch = [[to, T, T + 9000]];
     }
     // v2.19 (Alp): der Getroffene fliegt durch die Luft und landet wieder auf seinem Platz; danach schwört er Rache
@@ -424,7 +418,8 @@ function quakeFx(root, S) {
         let an = []; try { an = wrap.getAnimations({ subtree: true }); an.forEach((a) => { a.playbackRate = .08; }); } catch { /* egal */ }
         setTimeout(() => an.forEach((a) => { try { a.playbackRate = 1; } catch { /* egal */ } }), 300);
       }
-      const a = 1.5 + L * 1.15, ms = 320 + L * 75, n = 6 + Math.round(L * .8), kf = [];
+      const a = 3 + L * 1.6, ms = 420 + L * 90, n = 8 + Math.round(L * .9), kf = []; // v2.19.3: kräftiger
+      try { if (navigator.vibrate) navigator.vibrate(L >= 10 ? [120, 40, 160, 40, 220] : L >= 6 ? [90, 40, 140] : [40 + L * 12]); } catch { /* iPhone kann nicht vibrieren */ }
       for (let i = 0; i <= n; i++) { const f = 1 - i / n, r = a * f * (i % 2 ? 1 : -1); kf.push({ translate: i === n ? '0 0' : `${(r).toFixed(1)}px ${(a * f * (Math.random() - .5) * 1.2).toFixed(1)}px` }); }
       try { st.animate(kf, { duration: ms, easing: 'ease-out' }); } catch { /* ältere Browser */ }
       if (L >= 8) { const fl = document.createElement('div'); fl.className = 'tquakeflash'; fl.style.setProperty('--ql', L); st.appendChild(fl); setTimeout(() => fl.remove(), 500); }
