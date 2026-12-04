@@ -162,7 +162,7 @@ function sceneScript0(s) {
     const say = (t0, d, lines) => bubble(S, t0, d, pick(lines, seed, 1), 'small');
     const FL = (cls) => `<svg class="spfl ${cls}" viewBox="0 0 60 70"><path class="f1" d="M8 70C2 52 10 40 14 30c2 10 6 12 8 14 0-12 6-24 12-34 2 14 10 22 12 34 2-6 4-10 4-16 6 10 8 22 6 42z"/><path class="f2" d="M16 70c-4-12 2-20 6-26 1 6 4 8 6 10 0-8 4-14 8-20 2 10 8 14 8 24 2-4 3-6 3-10 4 8 4 14 2 22z"/><path class="f3" d="M24 70c-2-6 1-10 4-14 1 4 3 5 4 6 1-4 2-7 5-10 1 6 4 8 4 12 1-2 2-3 2-5 2 4 2 8 1 11z"/></svg>`;
     const charge = free('spcharge', S0, 0, C + 300, '<i></i><i></i><i></i><b></b>', { style: ks }) + bubble(S0, 250, 1300, pick(['Jetzt wird’s ernst!', 'Volle Kraft!', 'Spürst du das?', 'Das wird wehtun!'], seed), 'small')
-      + free('spname', `head:${S0}`, C - 300, 1200, ['FUNKENSTURM!', 'SUPERSTROM!', 'EISZEIT!', 'FEUERSPRUNG!', 'SCHATTENSTICH!', 'BLAUER WIRBEL!', 'DONNERSTURZ!', 'TODESLASER!', 'PLASMAREGEN!', 'HÖLLENTOR!', 'URKNALL!'][L], { style: ks });
+      + free('spname', 'midx:0,-30', C - 300, 1300, ['FUNKENSTURM!', 'SUPERSTROM!', 'EISZEIT!', 'FEUERSPRUNG!', 'SCHATTENSTICH!', 'BLAUER WIRBEL!', 'DONNERSTURZ!', 'TODESLASER!', 'PLASMAREGEN!', 'HÖLLENTOR!', 'URKNALL!'][L], { style: ks });
     const T = C + 650; // Einschlag
     let track, props = '', ko = null, ms = 6400, ouch = [[to, T, T + 2600]];
     const home = (t) => [[t, N, 'walk'], [t + 900, 'seat', 'stand']];

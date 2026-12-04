@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.19.0 – Spezialattacke, Beben, Stufe im Spiel wechseln (Alp 04.12.)
+
+- [x] Neues Emote 💥 Spezialattacke (600 Dublonen): die Figur lädt sich auf und leuchtet in der Farbe ihrer Waffenstufe, über dem Kopf erscheint der Angriffsname – dann je Stufe ein übertriebener Angriff (Sprung mit Eis/Feuer/Donner/Höllentor, Anschleichen mit Giftstich, Blitz-Sprint/Wirbel, Schweben mit Plasma/Kosmos).
+- [x] Beim Einschlag bebt das ganze Spielfeld – je höher die Stufe, desto stärker; ab +8 zusätzlich ein heller Blitz.
+- [x] Im Spiel unter 💬 → ⚔️ Waffe: Stufe wählen (Aus, +1 …) – bestimmt Leuchteffekt und Angriff.
+- [x] SQL `supabase/v2.19-spezialattacke.sql` (Preisliste).
+
 ## v2.18.5 – Mystische Truhe, Waffe im Spiel wechseln (Alp 04.12.)
 
 - [x] Aus Kuh-Kiste und Waffen-Kiste wird eine 🔮 Mystische Truhe (60 Dublonen): 6 % Glückstrank (vorher 30 %), 1 % großer Trank, 8 % Dublonen, sonst ein Gegenstand (55/30/12/3 %), fast jeder zweite eine Waffe. Garantie Episch/Legendär bleibt. Neues Aussehen mit leuchtenden Runen.

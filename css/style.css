@@ -5848,7 +5848,7 @@ html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mef
 .spcharge .tin > b { position: absolute; left: -46px; top: -14px; width: 92px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, var(--gc), transparent); opacity: 0; animation: spFloor 1.7s ease-in var(--t0) both; }
 @keyframes spFloor { 0% { opacity: 0; scale: .4; } 100% { opacity: .95; scale: 1.4; } }
 .tprop.spname { scale: 1; z-index: 72; }
-.spname .tin { font: 900 18px var(--font-head); color: #fff; letter-spacing: .04em; text-shadow: 0 0 6px var(--gc), 0 0 14px var(--gc), 0 2px 0 #000; translate: -50% -110%; animation: spName 1.2s cubic-bezier(.2,1.6,.4,1) var(--t0) both; }
+.spname .tin { font: 900 30px var(--font-head); color: #fff; letter-spacing: .04em; text-shadow: 0 0 6px var(--gc), 0 0 14px var(--gc), 0 2px 0 #000; translate: -50% -110%; animation: spName 1.2s cubic-bezier(.2,1.6,.4,1) var(--t0) both; }
 @keyframes spName { 0% { scale: .2; opacity: 0; } 25% { scale: 1.35; opacity: 1; } 80% { scale: 1; opacity: 1; } 100% { scale: 1.1; opacity: 0; } }
 /* Druckwelle beim Aufprall */
 .spshock .tin > i { position: absolute; left: -70px; top: -30px; width: 140px; height: 44px; border-radius: 50%; border: 4px solid var(--gc); box-shadow: 0 0 16px var(--gc); animation: spShock .7s ease-out var(--t0) both; }
