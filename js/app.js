@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.19.4';
+export const APP_VERSION = '2.19.5';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1754,7 +1754,9 @@ function sendScene(kind, to, partner = null) {
 // v2.18.4 (Alp): während einer Angriffs-Animation stehen alle Spieluhren still – niemand hat einen Vor- oder Nachteil
 function pauseForScene(s, seat) {
   if ((DEMO && !ui.game?.local) || !ui.game?.state || ui.game.state.phase === 'ended') return;
-  let ms = 3500; try { ms = sceneScript({ ...s, order: ui.game.state.players.map((p) => p.id) })?.ms || ms; } catch { /* Standard */ }
+  let ms = 3500; try { const sc = sceneScript({ ...s, order: ui.game.state.players.map((p) => p.id) }); ms = sc?.ms || ms;
+    // v2.19.5 (Alp: „Das Spiel kann weitergehen, während der Gegner K.o. ist“): nur bis kurz nach dem Einschlag pausieren
+    if (sc?.ko && sc.ouch?.[0]) ms = Math.min(ms, sc.ouch[0][1] + 1200); } catch { /* Standard */ }
   act((st) => { const nx = pauseClocks(st, seat, ms, now()); return nx === st ? null : nx; }, { silent: true });
 }
 // v0.67: Szenen-Emotes muss man im Shop kaufen (Admins können alle)

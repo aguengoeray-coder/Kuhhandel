@@ -5990,3 +5990,8 @@ html[data-fx="aus"] .spexplo { display: none; }
 .reactpick .rp-acard.locked { border: 2px dashed #ccc; background: #F4F4F4; color: #999; box-shadow: none; animation: none; }
 .reactpick .rp-acard.locked i { filter: grayscale(1); opacity: .5; }
 @media (prefers-reduced-motion: reduce) { .reactpick .rp-acard.big { animation: none; } }
+/* v2.19.5: Flammen auf der getroffenen Figur (Mitte = Gesicht), verkohlt ebenfalls auf der Figur */
+.spflames.on .tin { translate: -50% -66%; }
+/* Abdunkeln auch außerhalb des Spielfelds (Ränder auf breiten Handys) */
+#stage.tdim { box-shadow: 0 0 0 200vmax rgba(5,5,20,.55); transition: box-shadow .35s; }
+#stage { transition: box-shadow .5s; }

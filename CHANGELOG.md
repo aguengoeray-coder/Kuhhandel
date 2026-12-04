@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.19.5 – Spezialattacke: Feuer auf der Figur, ganz dunkel, kein K.o.-Warten (Alp 04.12.)
+
+- [x] Flammen, Explosionen und Eis sitzen jetzt auf der getroffenen Figur (wurden bei Plätzen oben nach unten geschoben).
+- [x] Beim Aufladen wird der ganze Bildschirm dunkel, auch die Ränder neben dem Spielfeld.
+- [x] Während ein Gegner K.o. ist, läuft das Spiel weiter – die Uhr steht nur bis kurz nach dem Einschlag.
+
 ## v2.19.4 – Angriffs-Karten (Alp: Variante B, 04.12.)
 
 - [x] 💬 → Aktionen: Angriffe (Verprügeln, Nahkampf, Fernkampf, Spezial) als große Karten im Rahmen der Farbe deiner Waffenstufe, Spezial pulsiert; darunter die Spaß-Aktionen.

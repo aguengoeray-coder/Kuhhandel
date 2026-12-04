@@ -173,7 +173,9 @@ function sceneScript0(s) {
     let track, props = '', ko = null, ms = 6400, ouch = [[to, T, T + 2600]];
     const home = (t) => [[t, N, 'walk'], [t + 900, 'seat', 'stand']];
     const boom = (t, at = S) => free('spflash', 'midx:0,0', t, 450, '<i></i>', { style: ks }) + free('spshock big', at, t, 1100, '<i></i><i></i><i></i>', { style: kb }) + free('spcrater', at, t, 3600, '<i></i>', { style: kb }) + free('spdebris', at, t, 1300, '<i></i><i></i><i></i><i></i><i></i><i></i>', { style: kb });
-    const fire = (t, at, cls, d = 3600) => [-46, 0, 46].map((dx, n) => free('spflames', at, t + n * 90, d - n * 90, FL(cls), { dx, style: kb })).join(''); // Flammenwand
+    // v2.19.5 (Alp: „Flammen müssen auf dem gegnerischen Charakter sein, nicht zu weit drunter“): Flammen sitzen auf der Figur (Gesicht als Mitte)
+    const fire = (t, at, cls, d = 3600) => at === S ? [-30, 0, 30].map((dx, n) => free('spflames on', F, t + n * 90, d - n * 90, FL(cls), { dx, style: kb })).join('')
+      : free('spflames', at, t, d, FL(cls), { style: ks }); // am Einschlagsort eine kleinere Flamme
     if ([2, 3, 6, 9].includes(L)) { // Sprungangriff
       track = [[0, 'seat', 'charge'], [C, 'seat', 'leap'], [T, N, 'slam'], [T + 350, N, 'stand'], ...home(T + 2200)];
       props += boom(T, S) + boom(T, N) + free('tbang big', `head:${F}`, T + 50, 1200, L === 6 ? 'KRAWUMM!' : L === 2 ? 'KLIRR!' : L === 9 ? 'HÖLLENTOR!' : 'WUMMS!');
@@ -430,6 +432,13 @@ export function theaterFx(root) {
   const S = stageOf(root);
   if (!S) return;
   quakeFx(root, S);
+  // v2.19.5 (Alp: „es wird nur ein Rechteck dunkel, außen bleibt hell“): beim Aufladen auch alles um das Spielfeld herum abdunkeln
+  root.querySelectorAll('.tprop.spdark').forEach((el) => {
+    if (el._dimSet) return; el._dimSet = true;
+    const at = Number(el.closest('[data-fxat]')?.dataset.fxat) || Date.now(); const t0 = parseFloat(el.style.getPropertyValue('--t0')) || 0, d = parseFloat(el.style.getPropertyValue('--d')) || 2000;
+    const st = document.querySelector('#stage'); if (!st) return; const a = at + t0 - Date.now(), b = at + t0 + d * .8 - Date.now(); if (b <= 0) return;
+    setTimeout(() => st.classList.add('tdim'), Math.max(0, a)); setTimeout(() => st.classList.remove('tdim'), b);
+  });
   // v2.19.3 (Alp: „die Figur bleibt stehen und eine zweite Version läuft hin“): solange eine Figur unterwegs ist, ihren Platz sicher leeren
   root.querySelectorAll('.actor[data-actor]').forEach((el) => {
     const pid = el.dataset.actor; const seat = root.querySelector(`[data-seatpid="${CSS.escape(pid)}"]`); if (!seat) return;
@@ -481,7 +490,7 @@ export function theaterFx(root) {
       el.style.setProperty('--bl', `${Math.max(0, Math.round(Math.hypot(q.x - p.x - dx, q.y - p.y - dy) - lead))}px`);
       el.style.setProperty('--ba', `${(ang * 180 / Math.PI).toFixed(1)}deg`);
     }
-    if (tin && !el.dataset.tpath && !el.dataset.tbeam) {
+    if (tin && !el.dataset.tpath && !el.dataset.tbeam && !/\b(spflames|spexplo|spflash|spdark|spshock|spcrater|spdebris|spchar|sptoxcloud|sptox|spice|spburst|spaura|spcharge|w9pillar|wfreeze)\b/.test(el.className)) { // v2.19.5: große Effekte bleiben auf der Figur (nicht nach unten schieben)
       const r = tin.getBoundingClientRect(); const L = (r.left - S.sr.left) / S.sc, T = (r.top - S.sr.top) / S.sc, Rr = (r.right - S.sr.left) / S.sc;
       let mx = 0, my = 0;
       if (L < 4) mx = 4 - L; else if (Rr > S.W - 4) mx = S.W - 4 - Rr;
