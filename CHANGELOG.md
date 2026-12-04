@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## v2.18.4 – Siegerehrung mit echtem Treffer, gerades Laserschwert (Alp 04.12.)
+
+- [x] Siegerehrung (~5 s): der Sieger holt mit seiner Waffe aus, schlägt zu, dann der Treffer – je nach Stufe Eisblock, angezündet und verkohlt (gezeichnete Flammen statt Emoji), schwindelig, giftgrün, unter Strom, K.o. oder vom Kosmos-Strudel verschluckt.
+- [x] Neu in den Kisten: Laser-Säbel Rot und Grün (Episch), Lila und Gold (Legendär). Rezepte: 4× Rot → Lila, 4× Grün → Gold. SQL `supabase/v2.18.4-kiste-laser.sql`.
+- [x] Laser-Säbel: gerade, saubere Laserklinge mit weißem Kern – kein Wabern mehr, auch nicht mit Plus-Stufe.
+- [x] Mythische Waffen: die Waffe bleibt im Regenbogen, ihre Plus-Effekte +1 … +9 leuchten in den gewohnten Farben – nur Mythisch +10 blinkt komplett bunt.
+- [x] Fair: Während eines Angriffs (Waffe, Prügel, Aktionen) stehen alle Spieluhren still – Versteigerung, Aufteilen, Spezialkarte, Kuhhandel-Uhr, Startrunde. Oben erscheint kurz „⏸ Uhr steht“. Höchstens 6 s am Stück, je Spieler höchstens alle 15 s.
+- [x] Schmiede: feste 📜 Rezepte ab Episch – 4× dieselbe epische Waffe → eine bestimmte legendäre (z. B. 4× Katana → Flammenschwert), 2× dieselbe legendäre → eine bestimmte mythische (z. B. 2× Donnerhammer → Kosmos-Hammer). Gewöhnlich/Selten wie bisher. SQL `supabase/v2.18.4-rezepte.sql`.
+- [x] Waffen-Effekte (Funken, Frost, Glut …) hängen jetzt an der Waffe selbst und bewegen sich bei jedem Schwung mit.
+- [x] Nahkampf: die eigene Figur verschwindet unten links zuverlässig, solange sie unterwegs ist.
+
 ## v2.18.3 – Krone, Ruhmeshallen-Reiter, Verschenken sicher, Uppen zuerst (Alp 04.12.)
 
 - [x] Ruhmeshalle: Platz 1 trägt eine gezeichnete goldene Krone mit Perlen, Edelsteinen und Glanz – sitzt auf dem Kopf.

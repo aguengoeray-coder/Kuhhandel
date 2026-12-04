@@ -1,7 +1,7 @@
 // Kuhhandel – Startseite, Lobby und Warteraum
 import { snapScroll, restoreScroll } from './keepscroll.js';
 import { SUPABASE_URL, SUPABASE_KEY, PUSH_PUBLIC_KEY } from './config.js';
-import { isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX } from '../src/engine.js';
+import { pauseClocks, isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX } from '../src/engine.js';
 import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showBusy } from './game.js';
 import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
@@ -10,17 +10,18 @@ import { audio, playSound, setVolume } from './sounds.js';
 import { art } from './animals.js';
 import { MODES, modeArt } from './modes.js';
 import { haptic } from './haptics.js';
+import { sceneScript } from './theater.js';
 import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES } from './shop.js';
 import { WHATS_NEW } from './whatsnew.js';
 import { tutorialBody, TUT_STEPS } from './tutorial.js'; // v2.8 Tutorial (Börsen-Berta)
 import { shopAvatar, shopAvatarHead, shopAvatarFull, SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS } from './shopavatars.js';
-import { BOX_ITEMS, RARITIES, BOX_PRICE, WAFFE_BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE, LUCK_PRICE, LUCK_BIG_PRICE } from './outfits.js';
+import { RECIPES, RECIPE_NEED, BOX_ITEMS, RARITIES, BOX_PRICE, WAFFE_BOX_PRICE, BOX_SETS, setPrice, boxSetParts, setOf, fullOutfit, ENH, SALVAGE, LUCK_PRICE, LUCK_BIG_PRICE } from './outfits.js';
 // v1.3 Startseite: Set-Name nur, wenn man das Set komplett trägt – sonst der eigene Name
 function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {})); return st ? (BOX_SETS[st]?.name || SHOP_AVATARS.find((x) => x.id === st)?.name || me?.name || '') : (me?.name || a.name); }
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.18.3';
+export const APP_VERSION = '2.18.4';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1548,9 +1549,10 @@ async function openShop(startTab, only) {
     async combine(a, b) {
       const cnt = (shopMe.invCount = shopMe.invCount || {}); const inv = (shopMe.inventory = shopMe.inventory || new Set());
       let data;
-      if (DEMO) { const NEXT = { gewoehnlich: 'selten', selten: 'episch', episch: 'legendaer', legendaer: 'mythisch' }; const nx = NEXT[BOX_ITEMS[a]?.rarity]; const c = Object.entries(BOX_ITEMS).filter(([id, it]) => it.slot === 'ding' && it.rarity === nx && !it.month); const [id] = c[Math.floor(Math.random() * c.length)]; data = { item: id, rarity: nx, dupe: inv.has(id) }; }
+      const need = a === b ? RECIPE_NEED[BOX_ITEMS[a]?.rarity] || 0 : 0; // v2.18.4 Rezept: 4× Episch / 2× Legendär
+      if (DEMO) { const NEXT = { gewoehnlich: 'selten', selten: 'episch', episch: 'legendaer', legendaer: 'mythisch' }; const nx = NEXT[BOX_ITEMS[a]?.rarity]; const c = Object.entries(BOX_ITEMS).filter(([id, it]) => it.slot === 'ding' && it.rarity === nx && !it.month); const [id] = need ? [RECIPES[a]] : c[Math.floor(Math.random() * c.length)]; if (need && (cnt[a] || 0) < need) throw new Error(`Dafür brauchst du das Teil ${need}×`); data = { item: id, rarity: nx, dupe: inv.has(id) }; }
       else { const res = await sb.rpc('shop_combine', { p_a: a, p_b: b }); if (res.error) throw err(res.error, 'Schmieden hat nicht geklappt.'); data = res.data; }
-      for (const x of [a, b]) { cnt[x] = (cnt[x] || 1) - 1; if (cnt[x] <= 0) { delete cnt[x]; inv.delete(x); if (shopMe.outfit && shopMe.outfit.ding === x) { const o = { ...shopMe.outfit }; delete o.ding; shopMe.outfit = o; } } }
+      for (const x of need ? Array(need).fill(a) : [a, b]) { cnt[x] = (cnt[x] || 1) - 1; if (cnt[x] <= 0) { delete cnt[x]; inv.delete(x); if (shopMe.outfit && shopMe.outfit.ding === x) { const o = { ...shopMe.outfit }; delete o.ding; shopMe.outfit = o; } } }
       inv.add(data.item); cnt[data.item] = (cnt[data.item] || 0) + 1;
       return data;
     },
@@ -1725,6 +1727,13 @@ function sendScene(kind, to, partner = null) {
   const s = { kind, from: seat, to: to || null, partner: partner || null, seed: Math.floor(Math.random() * 1000), ...extra };
   showScene(s);
   if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'scene', payload: s });
+  pauseForScene(s, seat);
+}
+// v2.18.4 (Alp): während einer Angriffs-Animation stehen alle Spieluhren still – niemand hat einen Vor- oder Nachteil
+function pauseForScene(s, seat) {
+  if ((DEMO && !ui.game?.local) || !ui.game?.state || ui.game.state.phase === 'ended') return;
+  let ms = 3500; try { ms = sceneScript({ ...s, order: ui.game.state.players.map((p) => p.id) })?.ms || ms; } catch { /* Standard */ }
+  act((st) => { const nx = pauseClocks(st, seat, ms, now()); return nx === st ? null : nx; }, { silent: true });
 }
 // v0.67: Szenen-Emotes muss man im Shop kaufen (Admins können alle)
 function canScene(kind) { return !!ui.isAdmin || shopMe.owned.has(SCENE_ITEM[kind]); }
@@ -1738,6 +1747,7 @@ function sendPunch(to) {
   if (!seat || seat === to) return;
   showPunch(seat, to);
   if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'punch', payload: { from: seat, to } });
+  pauseForScene({ kind: 'punch', from: seat, to }, seat);
 }
 
 // ---------- Erste-Runde-Hilfe ----------
@@ -2859,6 +2869,7 @@ function demo(kind) {
   if (params.get('allav')) [['u1', 'alp-quasselt'], ['u2', 'nico-schreit'], ['u3', 'bennet-verletzt'], ['u4', 'kuh-kaiser']].forEach(([id, av]) => shopAvatars.set(id, av));
   const demoProfiles = { u1: ['Alp', 'pferd', '#1D5FC2'], u2: ['Nico', 'schwein', '#B8285F'], u3: ['Bennet', 'esel', '#0B7A68'], u4: ['Mo', 'hahn', '#B58A00'] };
   Object.entries(demoProfiles).forEach(([id, [name, animal, color]]) => profiles.set(id, { id, name, animal, color }));
+  if (params.get('admin')) ui.isAdmin = true; // v2.18.4: auch im Testspiel (Screenshots/Tests)
   if (kind === 'testspiel' || kind === 'testspiel3') { me = { id: 'u1', name: 'Alp' }; return startLocalGame(kind === 'testspiel3' ? 3 : 4, params.get('teams') && kind === 'testspiel' ? { teams: true } : null); } // v0.85: &teams=1
   if (kind === 'testspiel2') { me = { id: 'u1', name: 'Alp' }; return startLocalGame(2, { duo: true }); } // v0.77 Zu zweit
   me = { id: 'u1', name: 'Alp' };

@@ -785,3 +785,6 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tav .wd-giftto.ask small{width:100%}
 .tav .wd-giftto.ask .x{display:inline-block!important;position:static!important;width:auto;height:auto;padding:6px 10px;border-radius:8px;font-weight:700;background:#0005;color:#F6E7C8;border:1.5px solid var(--tv-line)}
 .tav .tv-actrow .tv-btn.small{font-size:calc(var(--tv-fs)*.8);padding:6px 10px}
+/* v2.18.4 Rezepte */
+.tav .tvm.rec .tvm-pick{position:relative}
+.tav .tvm-n{position:absolute;right:-6px;bottom:-6px;font:800 calc(var(--tv-fs)*.8)/1 Inter,system-ui;background:#2A2420;color:#FFE27A;border:1.5px solid #FFE27A;border-radius:999px;padding:3px 6px;font-style:normal}

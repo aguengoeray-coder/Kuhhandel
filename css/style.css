@@ -5749,3 +5749,63 @@ html[data-fx="aus"] :is(.prow.hero9 .pid, .prow.hero10 .pid, .meplate.hero9 .mef
 /* v2.18.3 (Alp: „Stufen in der Schmiede nicht mehr anklickbar“): Leuchten, Dornen, Funken fangen nie Tipps ab */
 .wsheet, .wfa, .wgl, .wgs, .wthorn, .wsp, .plus-glow image, svg .wsheet image { pointer-events: none; }
 .shop-avatar-art .plus-glow > svg, .shop-avatar-art .plus-glow > g > svg { pointer-events: none; }
+.sa-ding .lsr { animation: lsrhum 1.6s ease-in-out infinite; } @keyframes lsrhum { 50% { opacity: .9; } } @media (prefers-reduced-motion: reduce) { .sa-ding .lsr { animation: none; } }
+/* v2.18.4 (Alp: „eigene Figur steht beim Nahkampf doppelt unten links“): ganze Figur samt Leuchten ausblenden, solange sie unterwegs ist */
+.meplate.out .mefig, .meplate.out .myglow, .meplate.out .mename { opacity: 0 !important; transition: none !important; }
+.meplate.out .mefig .ouchh, .meplate.out .mefig .ouchs { opacity: 1; }
+
+/* v2.18.4 (Alp): Siegerehrung ~5 s – Waffe holt aus (0,9 s), Schuss, Treffer, Zustand hält ~3,5 s und löst sich dann */
+.podw { animation: podRaise2 5s ease-out var(--pt) both; }
+@keyframes podRaise2 {
+  0% { opacity: 0; transform: translateY(30px) rotate(40deg) scale(.8); }
+  6% { opacity: 1; transform: translateY(-14px) rotate(0) scale(1.4); }
+  16% { transform: translateY(-18px) rotate(-38deg) scale(1.75); }          /* ausholen */
+  19% { transform: translateY(-10px) rotate(34deg) scale(1.9); }            /* zuschlagen */
+  23% { transform: translateY(-12px) rotate(8deg) scale(1.6); }
+  30%, 88% { opacity: 1; transform: translateY(-12px) rotate(0) scale(1.5); }
+  100% { opacity: 0; transform: translateY(-6px) scale(1.2); }
+}
+.podcharge { position: absolute; left: -30px; top: -78px; width: 80px; height: 80px; border-radius: 50%; opacity: 0; background: radial-gradient(circle, #fff 0 8%, var(--bc) 22%, transparent 66%); animation: podCharge .95s ease-in var(--pt) both; }
+@keyframes podCharge { 0% { opacity: 0; transform: scale(.2); } 70% { opacity: .95; transform: scale(1.25); } 100% { opacity: 0; transform: scale(1.6); } }
+.podbeam > i { animation-duration: var(--pd, 900ms); }
+.podhit > * { animation: podHit2 3.8s ease-out var(--pt) both; }
+@keyframes podHit2 { 0% { opacity: 0; transform: scale(.4); } 5% { opacity: 1; transform: scale(1.18); } 10% { transform: scale(1); } 86% { opacity: 1; } 100% { opacity: 0; } }
+.podhit .ptx { animation-delay: calc(var(--pt) + 200ms); animation-duration: 3.2s; }
+.podhit .pice { animation: podIce 3.8s ease-out var(--pt) both; }
+@keyframes podIce { 0% { opacity: 0; transform: scale(.4) translateY(10px); } 6% { opacity: 1; transform: scale(1.12); } 10% { transform: scale(1); } 80% { opacity: 1; transform: scale(1); filter: none; } 92% { opacity: .8; transform: scale(1.04); filter: brightness(1.4); } 100% { opacity: 0; transform: scale(1.1) translateY(-6px); } }
+/* gezeichnete Flammen statt Emoji */
+.podhit .pflm { left: -34px; top: -46px; width: 68px; height: 80px; --f1: #FF3D00; --f2: #FF9A1F; --f3: #FFE27A; }
+.podhit .pflm.b { --f1: #1E4BFF; --f2: #2E9BFF; --f3: #D6F0FF; }
+.podhit .pflm.h { left: -40px; top: -58px; width: 80px; height: 96px; --f1: #8A0000; --f2: #FF2A00; --f3: #FFB020; }
+.podhit .pflm svg { width: 100%; height: 100%; overflow: visible; }
+.podhit .pflm path { stroke: #2A2420; stroke-width: 2; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 100%; animation: podFlick .32s ease-in-out infinite alternate; }
+.podhit .pflm .f1 { fill: var(--f1); } .podhit .pflm .f2 { fill: var(--f2); animation-delay: -.12s; } .podhit .pflm .f3 { fill: var(--f3); stroke: none; animation-delay: -.2s; }
+@keyframes podFlick { from { transform: scaleY(.88) skewX(-3deg); } to { transform: scaleY(1.1) skewX(4deg); } }
+.podhit .psmoke { left: -18px; top: -70px; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(rgba(60,60,60,.7), transparent 70%); animation: podSmoke 3.8s ease-out var(--pt) both; }
+@keyframes podSmoke { 0%, 60% { opacity: 0; transform: translateY(0) scale(.6); } 75% { opacity: .9; } 100% { opacity: 0; transform: translateY(-40px) scale(1.8); } }
+/* Zustand der getroffenen Figur */
+.pod.ph .pfig { animation: podhop .7s cubic-bezier(.3,.7,.4,1.4) both, podShake .1s linear var(--pt) 6; }
+.pod.ph.burn .pfig > * { animation: podChar 3.8s ease-out var(--pt) both; }
+@keyframes podChar { 0% { filter: none; } 8%, 84% { filter: brightness(.32) saturate(.3) sepia(.5); } 100% { filter: none; } }
+.pod.ph.frozen .pfig > * { animation: podFrz 3.8s linear var(--pt) both; }
+@keyframes podFrz { 0% { filter: none; } 6%, 84% { filter: saturate(.3) hue-rotate(170deg) brightness(1.15); } 100% { filter: none; } }
+.pod.ph.dizzy .pfig > * { animation: podDiz 3.8s ease-in-out var(--pt) both; transform-origin: 50% 100%; }
+@keyframes podDiz { 0%, 100% { transform: none; filter: none; } 10%, 30%, 50%, 70% { transform: rotate(-12deg); filter: hue-rotate(250deg) saturate(1.4); } 20%, 40%, 60%, 80% { transform: rotate(12deg); filter: hue-rotate(250deg) saturate(1.4); } }
+.pod.ph.stun .pfig > * { animation: podStun 3.4s ease-in-out var(--pt) both; transform-origin: 50% 100%; }
+@keyframes podStun { 0%, 100% { transform: none; } 10%, 50% { transform: rotate(-6deg) scaleY(.94); } 30%, 70% { transform: rotate(6deg) scaleY(.94); } }
+.pod.ph.tox .pfig > * { animation: podTox 3.8s ease-out var(--pt) both; }
+@keyframes podTox { 0%, 100% { filter: none; } 8%, 84% { filter: sepia(1) hue-rotate(60deg) saturate(3) brightness(1.1) drop-shadow(0 0 8px #39FF6A); } }
+.pod.ph.zap .pfig > * { animation: podZap 3.8s steps(1) var(--pt) both; }
+@keyframes podZap { 0%, 100% { filter: none; } 5%, 15%, 25%, 35%, 45%, 55%, 65%, 75% { filter: invert(1) drop-shadow(0 0 6px #FF3CE0); } 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80% { filter: drop-shadow(0 0 8px #2BD2FF); } }
+.pod.ph.ko .pfig > * { animation: podKo 3.8s ease-in-out var(--pt) both, podChar 3.8s ease-out var(--pt) both; transform-origin: 50% 100%; }
+@keyframes podKo { 0%, 100% { transform: none; } 10%, 80% { transform: rotate(-84deg) translateY(6px); } 90% { transform: rotate(-20deg); } }
+.pod.ph.void .pfig > * { animation: podVoid 3.8s ease-in-out var(--pt) both; transform-origin: 50% 60%; }
+@keyframes podVoid { 0%, 100% { transform: none; opacity: 1; } 20% { transform: rotate(540deg) scale(.05); opacity: .2; } 70% { transform: rotate(540deg) scale(.05); opacity: 0; } 88% { transform: rotate(720deg) scale(1.2); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .podw, .podcharge, .podhit > *, .pod.ph .pfig, .pod.ph .pfig > * { animation-duration: .01s !important; } }
+.podhit .pflm { left: -22px; top: -22px; width: 44px; height: 50px; opacity: .95; }
+.podhit .pflm.h { left: -26px; top: -30px; width: 52px; height: 60px; }
+/* v2.18.4 (Alp): Mythisch – die Waffe selbst bleibt im Regenbogen, die Plus-Effekte +1 … +9 behalten ihre gewohnten Farben.
+   Nur Mythisch +10 (das Seltenste im Spiel) blinkt komplett in Regenbogenfarben. */
+.sa-ding.myth:has(.plus-glow:is(.pl-1, .pl-2, .pl-3, .pl-4, .pl-5, .pl-6, .pl-7, .pl-8, .pl-9)) { animation: none; filter: none; }
+.clockpause { position: absolute; left: 50%; top: 6px; translate: -50% 0; z-index: 40; pointer-events: none; padding: 3px 12px; border-radius: 999px; background: rgba(10,14,30,.82); color: #fff; font: 800 12px/1.4 var(--font-head); border: 1.5px solid rgba(255,255,255,.35); animation: cpIn .25s ease-out both; }
+@keyframes cpIn { from { opacity: 0; translate: -50% -8px; } }

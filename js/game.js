@@ -844,6 +844,8 @@ export function renderGame(root, ctx) {
     const sc = sceneScript({ ...s, order: v.players.map((p) => p.id), moth: MOTH });
     if (!sc) return null;
     sc.actors.forEach((a) => outMark(a.pid, s.at, s.at + sc.ms));
+    { const pk = `${s.at}|${s.from}|${s.kind}`; local.pauseSeen = local.pauseSeen || {}; // v2.18.4: Kuhhandel-Uhr (läuft auf jedem Gerät) hält mit an
+      if (!local.pauseSeen[pk]) { local.pauseSeen[pk] = 1; if (state.phase === 'trade' && local.ttAt && Date.now() - s.at < 2000) local.ttAt += Math.min(6000, sc.ms); } }
     (sc.ouch || []).forEach(([pid, a, b2]) => ouchMark(pid, s.at + a, s.at + b2));
     if (sc.ko) koMark(sc.ko[0], s.at + sc.ko[1], s.at + sc.ko[2]);
     return { html: sceneHtml(s, sc, figOf, meId), ms: sc.ms };
@@ -2070,21 +2072,27 @@ export function renderGame(root, ctx) {
     const wL = wOut?.ding ? Math.max(0, Math.min(10, Number(wOut.plus?.[wOut.ding]) || 0)) : 0;
     const losers = wL ? [top[1], top[2]].filter(Boolean) : [];
     const PODT = 2400; // nach dem Wachsen des Podests
+    // v2.18.4 (Alp: „5 s, Waffe bewegen → Attacke → Treffer, Eisblock oder angezündet“): Ausholen 0,9 s, Schuss, Treffer hält ~3,5 s
+    const PODW = 900, PODGAP = 350;
+    const hitAt = (k) => PODT + PODW + k * PODGAP + 300;
+    const POD_STATE = { 1: 'stun', 2: 'frozen', 3: 'burn', 4: 'dizzy', 5: 'burn blue', 6: 'ko burn', 7: 'tox', 8: 'zap', 9: 'burn hell', 10: 'void' };
     const podTarget = (r) => {
       const k = losers.indexOf(r); if (k < 0) return '';
-      const t = PODT + (wL === 2 ? k * 1100 : 0) + 250; const st = `style="--pt:${t}ms"`;
-      const inner = { 1: '<i class="pz"></i><i class="pz"></i><i class="pz"></i>', 2: '<i class="pice"></i><b class="ptx">Brrr!</b>', 3: '<i class="pfl">🔥</i><i class="pfl">🔥</i><i class="pfl">🔥</i><b class="ptx">Heiß!</b>', 4: '<i class="pdz">💫</i><b class="ptx">Uff…</b>', 5: '<i class="ptn"></i><i class="ptn"></i><i class="pfl b">🔥</i><i class="pfl b">🔥</i>', 6: `<i class="pbolt"><svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></i><i class="pbolt b"><svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></i><b class="ptx big">KRAWUMM!</b>`, 7: '<i class="ptox"></i><i class="pz g"></i><i class="pz g"></i><b class="ptx">Ich leuchte!</b>', 8: '<i class="porb"><i></i><i></i><i></i><i></i></i><b class="ptx">Plasma!</b>', 9: '<i class="ppil"></i><i class="pfl">🔥</i><i class="pfl">🔥</i><i class="pfl">🔥</i><b class="ptx big">HÖLLE!</b>', 10: '<i class="pvoid"></i><i class="pportal"></i><b class="ptx big">BIG BANG!</b>' }[wL];
+      const t = hitAt(k); const st = `style="--pt:${t}ms"`;
+      const inner = { 1: '<i class="pz"></i><i class="pz"></i><i class="pz"></i>', 2: '<i class="pice"></i><b class="ptx">Brrr!</b>', 3: '<i class="pflm "><svg viewBox="0 0 60 70"><path class="f1" d="M8 70C2 52 10 40 14 30c2 10 6 12 8 14 0-12 6-24 12-34 2 14 10 22 12 34 2-6 4-10 4-16 6 10 8 22 6 42z"/><path class="f2" d="M16 70c-4-12 2-20 6-26 1 6 4 8 6 10 0-8 4-14 8-20 2 10 8 14 8 24 2-4 3-6 3-10 4 8 4 14 2 22z"/><path class="f3" d="M24 70c-2-6 1-10 4-14 1 4 3 5 4 6 1-4 2-7 5-10 1 6 4 8 4 12 1-2 2-3 2-5 2 4 2 8 1 11z"/></svg></i><i class="psmoke"></i><b class="ptx">Heiß!</b>', 4: '<i class="pdz">💫</i><b class="ptx">Uff…</b>', 5: '<i class="ptn"></i><i class="ptn"></i><i class="pflm b"><svg viewBox="0 0 60 70"><path class="f1" d="M8 70C2 52 10 40 14 30c2 10 6 12 8 14 0-12 6-24 12-34 2 14 10 22 12 34 2-6 4-10 4-16 6 10 8 22 6 42z"/><path class="f2" d="M16 70c-4-12 2-20 6-26 1 6 4 8 6 10 0-8 4-14 8-20 2 10 8 14 8 24 2-4 3-6 3-10 4 8 4 14 2 22z"/><path class="f3" d="M24 70c-2-6 1-10 4-14 1 4 3 5 4 6 1-4 2-7 5-10 1 6 4 8 4 12 1-2 2-3 2-5 2 4 2 8 1 11z"/></svg></i><i class="psmoke"></i><b class="ptx">Blaues Feuer!</b>', 6: `<i class="pbolt"><svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></i><i class="pbolt b"><svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg></i><b class="ptx big">KRAWUMM!</b>`, 7: '<i class="ptox"></i><i class="pz g"></i><i class="pz g"></i><b class="ptx">Ich leuchte!</b>', 8: '<i class="porb"><i></i><i></i><i></i><i></i></i><b class="ptx">Plasma!</b>', 9: '<i class="ppil"></i><i class="pflm h"><svg viewBox="0 0 60 70"><path class="f1" d="M8 70C2 52 10 40 14 30c2 10 6 12 8 14 0-12 6-24 12-34 2 14 10 22 12 34 2-6 4-10 4-16 6 10 8 22 6 42z"/><path class="f2" d="M16 70c-4-12 2-20 6-26 1 6 4 8 6 10 0-8 4-14 8-20 2 10 8 14 8 24 2-4 3-6 3-10 4 8 4 14 2 22z"/><path class="f3" d="M24 70c-2-6 1-10 4-14 1 4 3 5 4 6 1-4 2-7 5-10 1 6 4 8 4 12 1-2 2-3 2-5 2 4 2 8 1 11z"/></svg></i><i class="psmoke"></i><b class="ptx big">HÖLLE!</b>', 10: '<i class="pvoid"></i><i class="pportal"></i><b class="ptx big">BIG BANG!</b>' }[wL];
       return `<span class="podhit l${wL}" ${st} aria-hidden="true">${inner}</span>`;
     };
+    const podState = (r) => { const k = losers.indexOf(r); return k < 0 ? ['', ''] : [` ph ${POD_STATE[wL] || ''}`, `;--pt:${hitAt(k)}ms`]; };
     const podWeapon = (r) => {
       if (!wL || r !== top[0]) return '';
-      const beams = wL === 6 ? '' : losers.map((x, k) => `<i class="podbeam wb${wL}" data-to="${esc(x.id)}" style="--pt:${PODT + (wL === 2 ? k * 1100 : 0)}ms;--pd:${wL === 2 ? 1000 : 1500}ms"><i></i></i>`).join('');
-      return `<span class="podwfx l${wL}" style="--pt:${PODT}ms" aria-hidden="true"><svg class="podw" viewBox="62 16 68 146"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${dingArt(wOut.ding)}</svg>${wL === 6 ? '<i class="podflash"></i>' : ''}</span>${beams}`;
+      const beams = wL === 6 ? '' : losers.map((x, k) => `<i class="podbeam wb${wL}" data-to="${esc(x.id)}" style="--pt:${PODT + PODW + k * PODGAP}ms;--pd:900ms"><i></i></i>`).join('');
+      return `<span class="podwfx l${wL}" style="--pt:${PODT}ms" aria-hidden="true"><i class="podcharge"></i><svg class="podw" viewBox="62 16 68 146"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${dingArt(wOut.ding)}</svg>${wL === 6 ? '<i class="podflash"></i>' : ''}</span>${beams}`;
     };
     const step = (r) => {
       const i = idxOf(r.id);
       const sh = Math.max(0.12, Math.min(1, r.score / maxScore)).toFixed(3);
-      return `<button type="button" class="pod p${Math.min(r.place, 3)} ${local.scoreOpen === r.id ? 'open' : ''}" data-a="scoreOpen" data-v="${esc(r.id)}" style="--c:${SEAT_COLORS[i]};--sh:${sh};--gd:${growOrder.indexOf(r) * 550}ms">
+      const [phc, phv] = podState(r);
+      return `<button type="button" class="pod p${Math.min(r.place, 3)}${phc} ${local.scoreOpen === r.id ? 'open' : ''}" data-a="scoreOpen" data-v="${esc(r.id)}" style="--c:${SEAT_COLORS[i]};--sh:${sh};--gd:${growOrder.indexOf(r) * 550}ms${phv}">
         ${r.place === 1 ? '<span class="crown">👑</span>' : ''}${lastPlace(r) ? '<span class="raincloud" aria-hidden="true">🌧️</span>' : ''}${kingHat(r.id) ? `<span class="podhat">${figure(v.players[i], i, `hop${r.place === 1 ? ' win' : lastPlace(r) ? ' lose' : ''}`)}${kingHat(r.id)}</span>` : figure(v.players[i], i, `hop${r.place === 1 ? ' win' : lastPlace(r) ? ' lose' : ''}`)}
         ${podWeapon(r)}${podTarget(r)}<span class="pname2">${esc(r.id === meId ? 'Du' : r.name)}</span>
         <span class="pblock"><b>${r.score}</b><span class="picons">${iconsOf(r)}</span><i>${r.place}.</i></span><span class="pplinth" aria-hidden="true"></span>
@@ -2900,7 +2908,11 @@ export function renderGame(root, ctx) {
   const keptScroll = KEEP_SCROLL.map((sel) => { const el = root.querySelector(sel); return el ? el.scrollTop : 0; });
   // v0.77 (Alp): das 💬-Fenster bleibt beim Neuzeichnen dasselbe Element (sonst bricht Wischen/Scrollen auf dem Handy ab) –
   // nur geänderte Abschnitte darin werden ausgetauscht
+  // v2.18.4: während ein Angriff läuft, stehen die Uhren – kleines Schild oben in der Mitte
+  const pausedLeft = state.pausedUntil ? state.pausedUntil - ctx.now() : 0;
+  if (pausedLeft > 0) { if (!wake || wake > state.pausedUntil + 30) wake = state.pausedUntil + 30; }
   const stageHtml = `<div class="stage-wrap"><div class="stage p${v.players.length}" id="stage">
+    ${pausedLeft > 0 ? '<div class="clockpause" role="status">⏸ Uhr steht kurz</div>' : ''}
     ${left}
     ${table}
     ${(() => { // v0.56: dein Platz unten rechts – deine Figur (Shop-Avatar ganz, sonst dein Bild), 💬 als Sprechblase über dem Kopf
