@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.14.2 – Schmiede fragt nach: „Sicher ohne Trank uppen?“ (Alp 04.12.)
+
+- [x] Ab +3 fragt die Schmiede vor dem Uppen ohne Glückstrank nach (mit Chance und Bruchgefahr) – „Ja, ohne Trank“, „Lieber mit Trank“ / „Trank kaufen“ oder „Abbrechen“.
+
 ## v2.14.1 – Tippen ohne Doppelklick, Schnick-Schnack-Schnuck als Aktion (Alp 04.12.)
 
 - [x] 💬-Fenster und alle Knöpfe am Tisch reagieren schon beim Loslassen des Fingers – kein zweites Tippen mehr nötig.
