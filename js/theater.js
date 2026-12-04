@@ -430,6 +430,13 @@ export function theaterFx(root) {
   const S = stageOf(root);
   if (!S) return;
   quakeFx(root, S);
+  // v2.19.3 (Alp: „die Figur bleibt stehen und eine zweite Version läuft hin“): solange eine Figur unterwegs ist, ihren Platz sicher leeren
+  root.querySelectorAll('.actor[data-actor]').forEach((el) => {
+    const pid = el.dataset.actor; const seat = root.querySelector(`[data-seatpid="${CSS.escape(pid)}"]`); if (!seat) return;
+    const at = Number(el.closest('[data-fxat]')?.dataset.fxat) || Date.now(); const end = at + (Number(el.dataset.ms) || 3000);
+    if (Date.now() >= end) return;
+    seat.classList.add('tout'); clearTimeout(seat._tout); seat._tout = setTimeout(() => seat.classList.remove('tout'), end - Date.now() + 30);
+  });
   root.querySelectorAll('.actor[data-track]').forEach((el) => {
     let track; try { track = JSON.parse(el.dataset.track); } catch { return; }
     const ms = Number(el.dataset.ms) || track[track.length - 1][0] || 1000;

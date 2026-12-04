@@ -6,6 +6,7 @@
 - [x] Alle Spezialattacken überarbeitet: Einschläge 1,7× so groß, Blitz über das ganze Feld, Druckwelle mit drei Ringen, glühender Krater, Gesteinsbrocken; Feuer/Höllenfeuer brennen auch am Einschlagsort (Flammenwand), Eis mit Eiszapfen-Kranz, Donner mit 9 Blitzen, Gift mit Giftwolke.
 - [x] Keine Fehlschläge mehr.
 - [x] Jeder Waffen-Treffer (Nahkampf, Fernkampf, Spezial) explodiert jetzt – je Stufe größer –, dazu kräftigeres Beben und Vibration (Android; das iPhone erlaubt Webseiten kein Vibrieren).
+- [x] Fix: Während eine Figur unterwegs ist (Verprügeln, Angriffe …), bleibt ihr Platz jetzt sicher leer – keine zweite stehende Figur mehr.
 - [x] SQL `supabase/v2.19.3-spezial-preis.sql`.
 
 ## v2.19.2 – Zweihand-Waffen (Alp „Merge go“ #144, 04.12.)

@@ -5967,3 +5967,4 @@ html[data-fx="aus"] .spexplo { display: none; }
 /* Ausruf größer */
 .tbang.big .tin { font-size: 30px; }
 .spfl { width: 130px; height: 150px; } .spfl.h { width: 160px; height: 185px; }
+.tout .seatfig > *, .tout .mefig, .tout .myglow, .tout .mename { opacity: 0 !important; visibility: hidden !important; transition: none !important; } /* v2.19.3 */
