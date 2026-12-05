@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## v2.22.0 – Jeder Angriff hat seinen eigenen Stil (Alp 05.12.)
+
+- [x] ⚔️ Nahkampf behält die bisherigen geheimen Treffer (Gift, Plasma, Höllenfeuer, Kosmos).
+- [x] 🎯 Fernkampf ab +7 neu: Giftpfeil-Salve, Plasma-Kanone (dicker Strahl), Feuerball-Hagel, Kometenhagel aus dem Nachthimmel.
+- [x] 💥 Spezial: +7 Atompilz, +8 Plasma-Bombe (Kugel wächst und platzt), +10 Urknall (Farbringe und Sterne) – Höllentor bei +9 bleibt.
+- [x] 🌋 Fläche: +7 Säureregen, +8 Kettenblitz von Spieler zu Spieler, +9 Lavaregen, +10 Supernova in der Tischmitte – Blizzard (Eis) bleibt.
+- [x] Explosionen haben die Farbe der Stufe (Eis blau-weiß, Gift grün, Plasma pink, Kosmos violett).
+- [x] Kamehameha-Strahlen bei Gift, Plasma und Kosmos: dickerer Strahl, scharfe Blitze in der Gegenfarbe laufen am Strahl entlang und schießen ab und zu heraus (auch Kettenblitz/Säure bei Fläche).
+- [x] Zwei Blaue (Rückhand): Klingen fast gerade nach oben hinter dem Rücken, leicht nach außen – Griff und Klingenansatz in der Hand, dann verschwindet die Klinge hinter Schulter und Rücken; +10-Zacken folgen den Klingen.
+
 ## v2.21.0 – Schmiede: mehrere Rezepte, Doppel-Laser, Zweihand erschmieden (Alp Go 04.12.)
 
 - [x] Schmiede → Verschmelzen: tippt man eine Waffe an, stehen rechts ALLE Rezepte für sie (✓ = genug da) – eins wählen, schmieden.

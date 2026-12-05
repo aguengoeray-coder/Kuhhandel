@@ -33,6 +33,21 @@ const bubble = (pos, t0, d, text, cls = '') => free(`tbub ${cls}`, `head:${pos}`
 
 // v2.14 (Alp): Treffer der geheimen Stufen +7 … +10 (für Nahkampf und Fernkampf gleich) – stärker als +6, +10 übertrifft alles
 const BOLT = '<svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+const FLAME_SVG = (cls = '') => `<svg class="spfl ${cls}" viewBox="0 0 60 70"><path class="f1" d="M8 70C2 52 10 40 14 30c2 10 6 12 8 14 0-12 6-24 12-34 2 14 10 22 12 34 2-6 4-10 4-16 6 10 8 22 6 42z"/><path class="f2" d="M16 70c-4-12 2-20 6-26 1 6 4 8 6 10 0-8 4-14 8-20 2 10 8 14 8 24 2-4 3-6 3-10 4 8 4 14 2 22z"/><path class="f3" d="M24 70c-2-6 1-10 4-14 1 4 3 5 4 6 1-4 2-7 5-10 1 6 4 8 4 12 1-2 2-3 2-5 2 4 2 8 1 11z"/></svg>`;
+// v2.22: Spezialattacke ab +7 mit eigenem großen Moment (Atompilz, Plasma-Kugel, Urknall) – +9 bleibt das Höllentor
+function specialHit(L, to, T, ks, seed) {
+  const S = `seat:${to}`, F = `face:seat:${to}`;
+  const say = (t0, d, lines) => bubble(S, t0, d, pick(lines, seed, 1), 'small');
+  const ko = (t) => free('wko', S, t, 14000 - t, '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
+  if (L === 7) return free('nuke', S, T, 3600, '<i></i><b></b><u></u>', { style: ks }) + free('sptoxcloud', S, T + 300, 3600, '<i></i><i></i><i></i>', { style: ks })
+    + free('tbang big', `head:${F}`, T + 200, 1200, 'ATOMPILZ!') + say(T + 1600, 1700, ['Ich glühe im Dunkeln!', 'Bin ich jetzt ein Superheld?', 'Strahlend schön…']) + ko(T + 2600);
+  if (L === 8) return free('plball grow', F, T - 900, 1500, '<i></i><b></b>', { style: ks }) + free('plball burst', F, T + 500, 1300, '<i></i><b></b>', { style: ks })
+    + free('wimpact wb8', F, T + 500, 1600, '<i></i><i></i>', { style: ks }) + free('tbang big', `head:${F}`, T + 520, 1100, 'PLASMA-BOMBE!') + say(T + 1800, 1700, ['Alles pink!', 'Ich seh Neon…', 'Das war eine Bombe?!']) + ko(T + 2600);
+  return free('bigbang', S, T - 400, 3600, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: ks })
+    + free('spflash', 'midx:0,0', T + 200, 600, '<i></i>', { style: '--gc:#fff;' }) + free('tbang big', `head:${F}`, T + 300, 1200, 'URKNALL!')
+    + say(T + 2200, 1700, ['Ich bin ein neues Universum!', 'Wo… wann… WAS?!', 'Ich hab den Anfang von allem gesehen!']) + ko(T + 2800);
+}
+const EXC = (L) => ({ 2: ' ice', 4: ' tox', 7: ' tox', 8: ' plasma', 10: ' cosmic', 5: ' blue' }[L] || ''); // v2.22: Explosionsfarbe passend zur Stufe
 function secretHit(L, to, T, dur, ks, seed) {
   const S = `seat:${to}`, F = `face:seat:${to}`, HD = `head:seat:${to}`;
   const say = (t0, d, lines) => bubble(S, t0, d, pick(lines, seed, 1), 'small');
@@ -60,7 +75,8 @@ export function sceneScript(s) {
     sc.props += `<i class="tquake" data-qt="${t}" data-ql="${L}"${s.kind === 'spezial' ? ' data-hs="1"' : ''} hidden></i>`;
     // v2.19.3 (Alp: „Explosionen nach einem Einschlag größer und gewaltiger, zusammen mit Wackeln und Vibration“): Explosion am Getroffenen, je Stufe größer
     const to = sc.ouch[0][0];
-    if (s.kind !== 'punch' && to) sc.props += free(`spexplo e${Math.min(13, L)}`, `seat:${to}`, t, 1300, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: `--q:${Math.min(13, L)};` });
+    const L0 = Math.max(0, Math.min(10, s.lvl | 0));
+    if (s.kind !== 'punch' && to) sc.props += free(`spexplo e${Math.min(13, L)}${EXC(L0)}`, `seat:${to}`, t, 1300, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: `--q:${Math.min(13, L)};` });
   }
   return sc;
 }
@@ -172,17 +188,23 @@ function sceneScript0(s) {
       + qk(500, 4) + qk(1300, 7) + qk(2000, 9) + qk(T, 13)
       + free('flwave', `face:${S0}`, T, 1400, '<i></i><i></i><i></i>', { style: ks }) + free('spflash', 'midx:0,0', T, 500, '<i></i>', { style: ks });
     if (L === 2) props += free('flblizzard', 'midx:0,0', C - 600, 2600 + 1600, Array.from({ length: 70 }, (_, m) => `<i style="--x:${(m * 53) % 100}%;--y:${(m * 37) % 100}%;--dl:${((m * 13) % 10) / 14}s;--sz:${6 + (m % 4) * 3}px"></i>`).join(''), { style: ks }); // v2.20 (Alp): bei Eis erst ein Blizzard
+    const HDs = (id) => `head:head:seat:${id}`; const RAIN = (n) => Array.from({ length: n }, (_, m) => `<i style="--x:${(m * 37) % 100}%;--dl:${((m * 7) % 10) / 12}s"></i>`).join('');
+    if (L === 10) props += free('supernova', 'midx:0,0', T - 700, 2400, '<i></i><b></b><b></b><b></b>', { style: ks }); // v2.22 (Alp): Supernova in der Tischmitte
+    if (L === 8) { const ring = [from, ...others]; ring.slice(0, -1).forEach((id, m) => { props += free('wbeam wb8 chain kame', `face:seat:${id}`, T + 150 + m * 140, 900, '<i></i><b class="wcoil"></b><b class="wcoil c2"></b>', { beam: `face:seat:${ring[m + 1]}`, style: ks }); }); } // Kettenblitz von Spieler zu Spieler
     const ouch = [];
     others.forEach((id, n) => {
       const S = `seat:${id}`, F = `face:seat:${id}`, t = T + 150 + n * 140;
-      props += free(`wbeam wb${Math.max(1, L)}`, `face:${S0}`, T, 1500, '<i></i>', { beam: F, style: ks })
-        + free(`spexplo e${Math.min(13, L + 3)}${L === 2 ? ' ice' : ''}`, S, t, 1300, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: `--q:${Math.min(13, L + 3)};` })
+      props += (L === 8 || L === 10 ? '' : free(`wbeam wb${Math.max(1, L)}${L === 7 ? ' kame' : ''}`, `face:${S0}`, T, 1500, '<i></i>' + (L === 7 ? '<b class="wcoil"></b><b class="wcoil c2"></b>' : ''), { beam: F, style: ks }))
+        + free(`spexplo e${Math.min(13, L + 3)}${EXC(L)}`, S, t, 1300, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: `--q:${Math.min(13, L + 3)};` })
         + free('tbang big', `head:${F}`, t + 80, 1100, pick(['BOOM!', 'KRACH!', 'WUMMS!', 'ZACK!', 'PENG!'], seed, n + 2));
       if (L === 2) props += free('flcomet', F, t - 420, 600, '<i></i><b></b>', { style: kb }) + free('wfreeze', S, t, 3400, '<i></i>', { style: kb }) + [0, 1, 2, 3, 4].map((m) => free('spice', S, t + m * 40, 3000, '<i></i>', { style: `${kb}--a:${-60 + m * 30}deg` })).join(''); // v2.20 (Alp): Eis-Kometen
-      else if ([3, 5, 9].includes(L)) props += free('spflames on', F, t, 3200, FL, { style: kb }) + free('spchar', S, t, 3200, '<i></i>', { style: kb });
-      else if (L === 4 || L === 7) props += free('sptoxcloud', S, t, 3200, '<i></i><i></i><i></i>', { style: kb });
-      else if (L === 1 || L === 6 || L === 8) props += free('wzap', F, t, 2600, '<i></i><i></i><i></i>', { style: kb });
-      else if (L === 10) props += free('w10portal', S, t, 3000, '<i></i><i></i>', { style: kb });
+      else if (L === 9) props += free('flrain lava', HDs(id), t - 500, 2600, RAIN(14), { style: kb }) + free('spflames on', F, t, 3200, FL, { style: kb }) + free('spchar', S, t, 3200, '<i></i>', { style: kb }); // v2.22 Lavaregen
+      else if (L === 7) props += free('flrain acid', HDs(id), t - 500, 2600, RAIN(16), { style: kb }) + free('sptoxcloud', S, t, 3200, '<i></i><i></i><i></i>', { style: kb }); // v2.22 Säureregen
+      else if (L === 8) props += free('wzap', F, t, 2600, '<i></i><i></i><i></i>', { style: kb }) + free('plball burst', F, t, 1100, '<i></i><b></b>', { style: kb }); // v2.22 Kettenblitz (Blitze unten)
+      else if (L === 10) props += free('spexplo e13 cosmic', S, t + 200, 1300, '<i></i><i></i><i></i>', { style: '--q:13;' }) + free('w10star', S, t, 1100, '<i></i>', { style: `${kb}--a:${n * 60}deg` }); // v2.22 Supernova-Splitter
+      else if ([3, 5].includes(L)) props += free('spflames on', F, t, 3200, FL, { style: kb }) + free('spchar', S, t, 3200, '<i></i>', { style: kb });
+      else if (L === 4) props += free('sptoxcloud', S, t, 3200, '<i></i><i></i><i></i>', { style: kb });
+      else if (L === 1 || L === 6) props += free('wzap', F, t, 2600, '<i></i><i></i><i></i>', { style: kb });
       props += bubble(S, t + 1300, 1700, pick(['Was war DAS?!', 'Alle auf einmal?!', 'Mein Platz brennt!', 'Unfair!!', 'Ich seh Sterne…'], seed, n + 5), 'small');
       ouch.push([id, t, t + 2600]);
     });
@@ -231,7 +253,7 @@ function sceneScript0(s) {
       ouch = [[to, C + 420, C + 3200]];
     } else { // 7, 8, 10: schweben und vom Himmel herab
       track = [[0, 'seat', 'charge'], [C, 'seat', 'float'], [T + 2600, 'seat', 'stand']];
-      props += free('spaura', S0, C, 3400, '<i></i>', { style: kb }) + boom(T, S) + secretHit(L, to, T, L === 10 ? 2800 : 2200, kb, seed);
+      props += free('spaura', S0, C, 3400, '<i></i>', { style: kb }) + boom(T, S) + specialHit(L, to, T, kb, seed); // v2.22: eigene Spezial-Treffer
       ko = [to, T + 2400, T + 9000]; ms = 11000; ouch = [[to, T, T + 9000]];
     }
     // v2.19 (Alp): der Getroffene fliegt durch die Luft und landet wieder auf seinem Platz; danach schwört er Rache
@@ -255,7 +277,8 @@ function sceneScript0(s) {
     const gun = L ? free(`waim wb${L}`, O, 150, aimEnd - 150, `<span class="wgun">${W}</span>`, { beam: F, style: ks }) : '';
     const shout = bubble(`seat:${from}`, 250, FIRE - 250, pick(LINES, seed));
     const charge = L ? free(`wcharge wb${L}`, O, 800, FIRE - 750, '<i></i>', { beam: F, lead: 56, style: ks }) : '';
-    const beam = L ? free(`wbeam wb${L}`, O, FIRE, BEAM, '<i></i>', { beam: F, lead: 56, style: ks }) + free(`wimpact wb${L}`, F, FIRE + 60, BEAM, '<i></i><i></i>', { style: ks }) : '';
+    const COIL = [7, 8, 10].includes(L) ? '<b class="wcoil"></b><b class="wcoil c2"></b>' + [12, 34, 55, 78].map((x, n) => `<u class="wspark" style="--x:${x}%;--d:${n * .23}s;--r:${n % 2 ? 1 : -1}"></u>`).join('') : ''; // v2.22 (Alp: „wie ein starkes Kamehameha“): Blitze in der Gegenfarbe winden sich um den Strahl
+    const beam = L ? free(`wbeam wb${L}${[7, 8, 10].includes(L) ? ' kame' : ''}`, O, FIRE, BEAM, '<i></i>' + COIL, { beam: F, lead: 56, style: ks }) + free(`wimpact wb${L}`, F, FIRE + 60, BEAM, '<i></i><i></i>', { style: ks }) : '';
     const T = FIRE + 120; // Treffer
     let props = shout + gun + charge + beam, ouch = [[to, T, T + BEAM + 1200]];
     if (L === 0) props = shout + free('wthrow boom', O, FIRE - 100, 1500, W, { path: [O, F, O], tt: [FIRE - 100, FIRE + 450, FIRE + 1300] }) + free('tbang', `head:${F}`, FIRE + 450, 700, 'KLONK!') + say(FIRE + 900, 1200, ['Aua! Von da drüben?!', 'Bumerang?!', 'Hey!']);
@@ -264,7 +287,20 @@ function sceneScript0(s) {
     else if (L === 3) props += free('wburn', S, T, BEAM + 1300, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + free('wsmoke', HD, T + BEAM, 1600, '💨') + say(T + 600, 1500, ['Flammenwerfer?!', 'HEISS! HEISS!', 'Wasser!!']);
     else if (L === 4) props += free('wdizzy', HD, T + 200, BEAM + 1500, '💫', { style: ks }) + free('wpuke', F, T + BEAM - 400, 1900, '🤢<i></i><i></i><i></i>', { style: ks }) + say(T + 700, 1500, ['Mir ist schlecht…', 'Alles dreht sich…', 'Wo bin ich?']);
     else if (L === 5) props += free('wtorn l', S, T + 100, BEAM + 1200, '<i></i>', { style: ks }) + free('wtorn r', S, T + 250, BEAM + 1100, '<i></i>', { style: ks }) + free('wburn blue', S, T, BEAM + 1400, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + say(T + 900, 1500, ['Blaues Feuer?!', 'Das ist unfair!', 'AAAAH!']);
-    else if (L >= 7) { props += secretHit(L, to, T, BEAM, ks, seed); ouch = [[to, T, 14000]]; }
+    else if (L >= 7) { // v2.22 (Alp: „die Angriffe müssen sich unterscheiden“): Fernkampf ab +7 eigene Geschosse – die alten Treffer bleiben beim Nahkampf
+      const kb = `--k:${(k * 1.3).toFixed(2)};`; const KO = (t) => free('wko', S, t, 14000 - t, '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
+      if (L === 7) { props = shout + gun + charge + [0, 1, 2, 3, 4].map((n) => free('flarrow', O, FIRE + n * 160, 520, '<i></i>', { path: [O, F], tt: [FIRE + n * 160, FIRE + n * 160 + 380], style: ks })).join('')
+        + [0, 1, 2, 3, 4].map((n) => free('spexplo e6 tox', F, FIRE + 380 + n * 160, 900, '<i></i><i></i><i></i>', { dx: (n - 2) * 9, style: '--q:6;' })).join('')
+        + free('sptoxcloud', S, T + 600, 3400, '<i></i><i></i><i></i>', { style: kb }) + free('tbang big', `head:${F}`, T + 500, 1000, 'GIFTPFEILE!') + say(T + 1400, 1600, ['Fünf Stück?!', 'Ich bin ein Nadelkissen!', 'Mir wird so grün…']); }
+      else if (L === 8) { props += free('wbeam wb8 thick kame', O, FIRE, BEAM, '<i></i>' + COIL, { beam: F, lead: 56, style: kb }) + free('plball burst', F, T + BEAM - 500, 1200, '<i></i><b></b>', { style: kb })
+        + free('tbang big', `head:${F}`, T + 150, 1000, 'PLASMA-KANONE!') + say(T + BEAM + 300, 1600, ['Ich bin neon!', 'Alles kribbelt!', 'Das war eine KANONE?!']); }
+      else if (L === 9) { props = shout + gun + charge + [0, 1, 2].map((n) => free('fbball', O, FIRE + n * 330, 620, '<i></i><b></b>', { path: [O, F], tt: [FIRE + n * 330, FIRE + n * 330 + 480], style: ks })).join('')
+        + [0, 1, 2].map((n) => free('spexplo e10', S, FIRE + 480 + n * 330, 1200, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b>', { style: '--q:10;' })).join('')
+        + free('spflames on', F, T + 500, 3000, FLAME_SVG('h'), { style: kb }) + free('tbang big', `head:${F}`, T + 520, 1000, 'FEUERBALL!') + say(T + 1600, 1600, ['Drei Feuerbälle?!', 'Ich bin ein Grillwürstchen!', 'FEUERWEHR!!']); }
+      else { props = shout + gun + charge + free('flsky', 'midx:0,0', FIRE - 200, BEAM + 900, '<i></i>', { style: ks }) + [0, 1, 2, 3, 4, 5].map((n) => free('flcomet cosmic', F, FIRE + n * 220, 600, '<i></i><b></b>', { dx: (n % 3 - 1) * 26, style: kb })).join('')
+        + [0, 1, 2, 3, 4, 5].map((n) => free('spexplo e11 cosmic', S, FIRE + 560 + n * 220, 1000, '<i></i><i></i><i></i>', { dx: (n % 3 - 1) * 26, style: '--q:11;' })).join('')
+        + free('tbang big', `head:${F}`, T + 700, 1100, 'KOMETENHAGEL!') + say(T + BEAM + 200, 1600, ['Der Himmel fällt runter!', 'Sternschnuppen?! AUA!', 'Ich wünsch mir … Ruhe!']); }
+      props += KO(T + BEAM + 400); ouch = [[to, T, 14000]]; }
     else {
       props += free('wflash', S, T, 700, '') + free('wflash', S, T + BEAM - 500, 700, '') + [0, 1, 2, 3, 4, 5, 6, 7].map((n) => free('wbolt6', `head:${S}`, T + n * Math.round(BEAM / 8), 520, '<svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg>', { dx: ((n * 37) % 7 - 3) * 14, style: ks })).join('')
         + free('tbang', `head:${F}`, T + 200, 1000, 'KRAWUMM!') + free('tbang', `head:${F}`, T + BEAM - 600, 900, 'BOOOM!') + bubble(S, T + BEAM, 1500, pick(['BUHUUUU! 😭', 'Waaaah! Mamaaa!', 'Das war zu viel… 😭'], seed, 1), 'small')
