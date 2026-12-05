@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## v2.22.2 – Vollbild-Effekte, Weiterspielen bei K.o. (Alp 05.12.)
+
+- [x] Angriffs-Effekte (Abdunkeln, Blitze, Explosionen, Schriftzüge) gehen jetzt bis an den Bildschirmrand – kein helles Rechteck mehr außen herum, nichts wird am Tischrand abgeschnitten.
+- [x] K.o.: Angreifer und Getroffener sind direkt nach dem Treffer wieder am Platz (der Getroffene liegt dort) – eigene Figur, 💬 und alles andere sind sofort wieder antippbar, das Spiel läuft normal weiter.
+- [x] Figuren kamen manchmal erst Sekunden zu spät an ihren Platz zurück (fehlendes Neuzeichnen) – behoben.
+- [x] Zwei Blaue (Rückhand): auch der Griff sitzt jetzt hinter dem Körper.
+
+## v2.22.1 – Zwei Blaue wirklich hinter dem Rücken (Alp 05.12.)
+
+- [x] Vor der Hand ist nur noch der Griff zu sehen – die Klinge verschwindet direkt dahinter hinter dem Körper (vorher lag ein Stück Klinge über Brust/Mantel und sah aus wie normal vorne gehalten).
+
 ## v2.22.0 – Jeder Angriff hat seinen eigenen Stil (Alp 05.12.)
 
 - [x] ⚔️ Nahkampf behält die bisherigen geheimen Treffer (Gift, Plasma, Höllenfeuer, Kosmos).

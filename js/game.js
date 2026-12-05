@@ -868,7 +868,7 @@ export function renderGame(root, ctx) {
   const sceneFx = (s) => {
     const sc = sceneScript({ ...s, order: v.players.map((p) => p.id), moth: MOTH });
     if (!sc) return null;
-    sc.actors.forEach((a) => outMark(a.pid, s.at, s.at + sc.ms));
+    sc.actors.forEach((a) => outMark(a.pid, s.at, s.at + (a.end || sc.ms)));
     { const pk = `${s.at}|${s.from}|${s.kind}`; local.pauseSeen = local.pauseSeen || {}; // v2.18.4: Kuhhandel-Uhr (läuft auf jedem Gerät) hält mit an
       if (!local.pauseSeen[pk]) { local.pauseSeen[pk] = 1; if (state.phase === 'trade' && local.ttAt && Date.now() - s.at < 2000) local.ttAt += Math.min(6000, sc.ms); } }
     (sc.ouch || []).forEach(([pid, a, b2]) => ouchMark(pid, s.at + a, s.at + b2));
@@ -1082,6 +1082,8 @@ export function renderGame(root, ctx) {
   // ----- Versteigerung: findet direkt auf dem Tisch statt -----
   let wake = null; // wann neu zeichnen (Aufdecken, Buzzer-Countdown) – in Serverzeit
   const wakeLocal = (t) => { const w = t + (ctx.now() - Date.now()); if (!wake || wake > w) wake = w; }; // Gerätezeit → Serverzeit
+  // v2.22.2: laufende Figuren-Zustände (draußen, K.o., Aua) bei jedem Zeichnen neu wecken – sonst kehrt eine Figur erst beim nächsten fremden Anlass zurück
+  for (const m of [local.out, local.ko, local.ouch]) if (m) for (const k in m) { const o = m[k]; if (o && o.until > Date.now()) { if (o.from > Date.now()) wakeLocal(o.from); wakeLocal(o.until + 20); } }
   if (state.phase === 'turn' && local.hintAt && Date.now() - local.hintAt < 12000) wakeLocal(local.hintAt + 12010); // 💦 nach 12 s am Zug
   if (flashing) wakeLocal(local.turnFlashAt + 1650); // Aufleuchten „wer ist dran“ danach einmal beenden
   if (calmLeft) wakeLocal(Date.now() + calmLeft + 30);

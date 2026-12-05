@@ -5993,7 +5993,10 @@ html[data-fx="aus"] .spexplo { display: none; }
 /* v2.19.5: Flammen auf der getroffenen Figur (Mitte = Gesicht), verkohlt ebenfalls auf der Figur */
 .spflames.on .tin { translate: -50% -66%; }
 /* Abdunkeln auch außerhalb des Spielfelds (Ränder auf breiten Handys) */
-#stage.tdim { box-shadow: 0 0 0 200vmax rgba(5,5,20,.55); transition: box-shadow .35s; }
+html.tdim #stage { box-shadow: 0 0 0 200vmax rgba(5,5,20,.55); transition: box-shadow .35s; }
+/* v2.22.2 (Alp: „das muss alles immer Vollbild sein“): während Angriffs-Szenen nichts am Tischrand abschneiden */
+html.tfull .stage-wrap, html.tfull #stage { overflow: visible; }
+html.tfull .tquakeflash { inset: -60vmax; }
 #stage { transition: box-shadow .5s; }
 .stage .kasse.side { padding: 5px 8px 3px; gap: 3px; } .stage .kasse.side .kslots { min-height: 34px; } /* v2.19.5: e2e – Kasse ragte 5px auf den Knopf darunter */
 .reactpick .rp-acards { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }

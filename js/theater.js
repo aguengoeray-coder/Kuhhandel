@@ -78,6 +78,17 @@ export function sceneScript(s) {
     const L0 = Math.max(0, Math.min(10, s.lvl | 0));
     if (s.kind !== 'punch' && to) sc.props += free(`spexplo e${Math.min(13, L)}${EXC(L0)}`, `seat:${to}`, t, 1300, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: `--q:${Math.min(13, L)};` });
   }
+  // v2.22.2 (Alp: „Während K.o. soll es normal weitergehen“): bei K.o.-Szenen kehren die Figuren gleich nach ihrem Auftritt an den Platz zurück
+  // (vorher blieb der Platz bis zum Ende der langen K.o.-Zeit leer – eigene Figur/💬 nicht antippbar). Der Getroffene liegt dann am Platz (.ko).
+  if (sc && sc.ko) {
+    sc.actors.forEach((a) => {
+      const tr = a.track.slice();
+      while (tr.length > 1 && tr[tr.length - 1][0] >= sc.ms - 1 && tr[tr.length - 1][1] === tr[tr.length - 2][1]) tr.pop();
+      let end = tr[tr.length - 1][0] + 400;
+      if (a.pid === sc.ko[0]) end = Math.max(end, sc.ko[1]);
+      if (end < sc.ms) { a.track = tr; a.end = end; }
+    });
+  }
   return sc;
 }
 function sceneScript0(s) {
@@ -393,7 +404,7 @@ function sceneScript0(s) {
 // Wann ist eine Figur nicht auf ihrem Platz? (Platz zeigt dann nichts – die Figur steht auf der Bühne)
 export function sceneHtml(s, sc, figOf, meId) {
   // Bühne: Tisch wird kurz abgedunkelt, damit die Figuren gut zu sehen sind (nur bei Szenen mit Laufwegen)
-  return sc.actors.map((a) => `<div class="actor ${sc.cls || ''} ${a.pid === meId ? 'mine' : ''}" data-actor="${esc(a.pid)}" data-track="${esc(JSON.stringify(a.track))}" data-ms="${sc.ms}" aria-hidden="true">
+  return sc.actors.map((a) => `<div class="actor ${sc.cls || ''} ${a.pid === meId ? 'mine' : ''}" data-actor="${esc(a.pid)}" data-track="${esc(JSON.stringify(a.track))}" data-ms="${a.end || sc.ms}"${a.end ? ' data-end="1"' : ''} aria-hidden="true">
     <div class="abody">${figOf(a.pid)}${a.inner || ''}</div></div>`).join('') + sc.props;
 }
 
@@ -499,16 +510,25 @@ function quakeFx(root, S) {
     }, Math.max(0, wait));
   });
 }
+const FLAG_UNTIL = {};
+function htmlFlag(cls, a, b) { // Klasse an <html> von jetzt+a bis jetzt+b (überlappende Szenen verlängern nur)
+  if (b <= 0) return; const until = Date.now() + b; FLAG_UNTIL[cls] = Math.max(FLAG_UNTIL[cls] || 0, until);
+  setTimeout(() => { if (Date.now() < (FLAG_UNTIL[cls] || 0)) document.documentElement.classList.add(cls); }, Math.max(0, a));
+  setTimeout(() => { if (Date.now() >= (FLAG_UNTIL[cls] || 0) - 5) document.documentElement.classList.remove(cls); }, b + 10);
+}
 export function theaterFx(root) {
   const S = stageOf(root);
   if (!S) return;
   quakeFx(root, S);
   // v2.19.5 (Alp: „es wird nur ein Rechteck dunkel, außen bleibt hell“): beim Aufladen auch alles um das Spielfeld herum abdunkeln
-  root.querySelectorAll('.tprop.spdark').forEach((el) => {
-    if (el._dimSet) return; el._dimSet = true;
+  // v2.22.2 (Alp: „das muss alles immer Vollbild sein“): Effekte dürfen während der Szene über den Spieltisch hinaus bis an den Bildschirmrand;
+  // Schalter liegen an <html>, damit sie ein Neuzeichnen des Tisches überstehen
+  root.querySelectorAll('.tprop').forEach((el) => {
+    if (el._fullSet) return; el._fullSet = true;
     const at = Number(el.closest('[data-fxat]')?.dataset.fxat) || Date.now(); const t0 = parseFloat(el.style.getPropertyValue('--t0')) || 0, d = parseFloat(el.style.getPropertyValue('--d')) || 2000;
-    const st = document.querySelector('#stage'); if (!st) return; const a = at + t0 - Date.now(), b = at + t0 + d * .8 - Date.now(); if (b <= 0) return;
-    setTimeout(() => st.classList.add('tdim'), Math.max(0, a)); setTimeout(() => st.classList.remove('tdim'), b);
+    const a = at + t0 - Date.now(), b = at + t0 + d + 150 - Date.now(); if (b <= 0) return;
+    htmlFlag('tfull', a, b);
+    if (el.classList.contains('spdark')) htmlFlag('tdim', a, at + t0 + d * .8 - Date.now());
   });
   // v2.19.3 (Alp: „die Figur bleibt stehen und eine zweite Version läuft hin“): solange eine Figur unterwegs ist, ihren Platz sicher leeren
   root.querySelectorAll('.actor[data-actor]').forEach((el) => {
@@ -544,6 +564,7 @@ export function theaterFx(root) {
     try {
       el.animate(kf, { duration: ms, fill: 'both', easing: 'linear' });
       const body = el.querySelector('.abody'); if (body) body.animate(ikf, { duration: ms, fill: 'both', easing: 'linear' });
+      if (el.dataset.end) el.animate([{ visibility: 'visible' }, { visibility: 'hidden' }], { duration: ms, fill: 'forwards', easing: 'step-end' }); // v2.22.2: früher zurück am Platz
     } catch { /* ältere Browser: Figur steht einfach */ }
   });
   root.querySelectorAll('.tprop[data-tpos]').forEach((el) => {
