@@ -609,12 +609,9 @@ for (const id of Object.keys(LASER2)) WTOP[id] = WTOP['ding:lasersaebel'] || [12
 { const [x, y] = WTOP['ding:laser2-blau'], a = -12 * Math.PI / 180, dx = x - 90, dy = y - 128; WTOP['ding:laser2-blau'] = [90 + dx * Math.cos(a) - dy * Math.sin(a), 128 + dx * Math.sin(a) + dy * Math.cos(a)]; } // +10-Zacken folgen der gedrehten Klinge
 const BEHIND = new Set(['ding:laser2-blau']);
 export const dingBehind = (id) => BEHIND.has(id); // v2.22: Waffe hinter dem Körper zeichnen
-// v2.22 (Alp: „die Lichtschwerter nach hinten müssen trotzdem in den Händen gehalten werden“): Griff zusätzlich VOR dem Körper (in der Hand)
-// Griff + Klingenansatz vor der Hand (Klinge verschwindet dann hinter Schulter/Rücken) – wirkt wie Rückhandgriff
-const HILT = `<clipPath id="kh-hiltclip"><path d="M74 152L89 112L103 115L98 154Z"/></clipPath><g clip-path="url(#kh-hiltclip)">${laser('#7CF0FF', '#1FA8FF')}</g>`;
-const HILT_ROT = `<g transform="rotate(-12 90 128)">${HILT}</g>`;
-export const dingFront = (id) => (BEHIND.has(id) ? HILT_ROT : dingArt(id));
-export const dingOffFront = (id) => (BEHIND.has(id) ? HILT_ROT : dingOff(id));
+// v2.22.2 (Alp: „Lichtschwerter-Sockel muss auch hinter den Charakter“): vorne nichts mehr – Griff und Klinge komplett hinter dem Körper
+export const dingFront = (id) => (BEHIND.has(id) ? '' : dingArt(id));
+export const dingOffFront = (id) => (BEHIND.has(id) ? '' : dingOff(id));
 // ---------- v2.15 Sprite-Cache für Waffen-Auren ----------
 // Die animierten SVG-Filter (Rauschen, Verzerren) sind teuer: jedes Bild wird neu berechnet. Hier wird jede Aura einmal
 // als Bildstreifen mit N festen Zuständen gezeichnet (gleiche Filter, gleiche Werte) und dann nur noch verschoben – sieht gleich aus, kostet fast nichts.

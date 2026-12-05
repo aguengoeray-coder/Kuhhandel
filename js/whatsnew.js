@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.22.2', date: '05.12.', items: ['💥 Angriffs-Effekte jetzt im Vollbild', '😵 Während jemand K.o. ist, geht das Spiel normal weiter – alles sofort wieder antippbar', '🗡️ Zwei Blaue: Griff auch hinter dem Rücken'] },
   { v: '2.22.1', date: '05.12.', items: ['🗡️ Zwei Blaue (Rückhand): Klingen jetzt richtig hinter dem Rücken'] },
   { v: '2.22.0', date: '05.12.', items: ['⚔️🎯💥🌋 Jeder Angriff sieht jetzt anders aus – Kometenhagel, Atompilz, Supernova, Kettenblitz …', '🎨 Explosionen in der Farbe deiner Waffenstufe'] },
   { v: '2.21.0', date: '04.12.', items: ['⚔️ Laser kombinieren: Doppel-Laser, Laser-Stab, zwei Farben gleichzeitig', '📜 Schmiede zeigt alle Rezepte einer Waffe – Zweihand-Waffen jetzt auch erschmiedbar'] },
