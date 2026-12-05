@@ -277,7 +277,8 @@ function sceneScript0(s) {
     const gun = L ? free(`waim wb${L}`, O, 150, aimEnd - 150, `<span class="wgun">${W}</span>`, { beam: F, style: ks }) : '';
     const shout = bubble(`seat:${from}`, 250, FIRE - 250, pick(LINES, seed));
     const charge = L ? free(`wcharge wb${L}`, O, 800, FIRE - 750, '<i></i>', { beam: F, lead: 56, style: ks }) : '';
-    const beam = L ? free(`wbeam wb${L}`, O, FIRE, BEAM, '<i></i>', { beam: F, lead: 56, style: ks }) + free(`wimpact wb${L}`, F, FIRE + 60, BEAM, '<i></i><i></i>', { style: ks }) : '';
+    const COIL = L >= 5 ? '<b class="wcoil"></b><b class="wcoil c2"></b>' + [12, 34, 55, 78].map((x, n) => `<u class="wspark" style="--x:${x}%;--d:${n * .23}s;--r:${n % 2 ? 1 : -1}"></u>`).join('') : ''; // v2.22 (Alp: „wie ein starkes Kamehameha“): Blitze in der Gegenfarbe winden sich um den Strahl
+    const beam = L ? free(`wbeam wb${L}${L >= 5 ? ' kame' : ''}`, O, FIRE, BEAM, '<i></i>' + COIL, { beam: F, lead: 56, style: ks }) + free(`wimpact wb${L}`, F, FIRE + 60, BEAM, '<i></i><i></i>', { style: ks }) : '';
     const T = FIRE + 120; // Treffer
     let props = shout + gun + charge + beam, ouch = [[to, T, T + BEAM + 1200]];
     if (L === 0) props = shout + free('wthrow boom', O, FIRE - 100, 1500, W, { path: [O, F, O], tt: [FIRE - 100, FIRE + 450, FIRE + 1300] }) + free('tbang', `head:${F}`, FIRE + 450, 700, 'KLONK!') + say(FIRE + 900, 1200, ['Aua! Von da drüben?!', 'Bumerang?!', 'Hey!']);
@@ -291,7 +292,7 @@ function sceneScript0(s) {
       if (L === 7) { props = shout + gun + charge + [0, 1, 2, 3, 4].map((n) => free('flarrow', O, FIRE + n * 160, 520, '<i></i>', { path: [O, F], tt: [FIRE + n * 160, FIRE + n * 160 + 380], style: ks })).join('')
         + [0, 1, 2, 3, 4].map((n) => free('spexplo e6 tox', F, FIRE + 380 + n * 160, 900, '<i></i><i></i><i></i>', { dx: (n - 2) * 9, style: '--q:6;' })).join('')
         + free('sptoxcloud', S, T + 600, 3400, '<i></i><i></i><i></i>', { style: kb }) + free('tbang big', `head:${F}`, T + 500, 1000, 'GIFTPFEILE!') + say(T + 1400, 1600, ['Fünf Stück?!', 'Ich bin ein Nadelkissen!', 'Mir wird so grün…']); }
-      else if (L === 8) { props += free('wbeam wb8 thick', O, FIRE, BEAM, '<i></i>', { beam: F, lead: 56, style: kb }) + free('plball burst', F, T + BEAM - 500, 1200, '<i></i><b></b>', { style: kb })
+      else if (L === 8) { props += free('wbeam wb8 thick kame', O, FIRE, BEAM, '<i></i>' + COIL, { beam: F, lead: 56, style: kb }) + free('plball burst', F, T + BEAM - 500, 1200, '<i></i><b></b>', { style: kb })
         + free('tbang big', `head:${F}`, T + 150, 1000, 'PLASMA-KANONE!') + say(T + BEAM + 300, 1600, ['Ich bin neon!', 'Alles kribbelt!', 'Das war eine KANONE?!']); }
       else if (L === 9) { props = shout + gun + charge + [0, 1, 2].map((n) => free('fbball', O, FIRE + n * 330, 620, '<i></i><b></b>', { path: [O, F], tt: [FIRE + n * 330, FIRE + n * 330 + 480], style: ks })).join('')
         + [0, 1, 2].map((n) => free('spexplo e10', S, FIRE + 480 + n * 330, 1200, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b>', { style: '--q:10;' })).join('')

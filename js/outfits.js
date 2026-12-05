@@ -475,7 +475,7 @@ const DING_OFF = {
 // zwei verschiedene Farben = in jeder Hand einer; 2× Grün/Lila/Gold = zwei gleiche
 export const LASER_COL = { blau: ['ding:lasersaebel', 'Blau', '#7CF0FF', '#1FA8FF'], rot: ['ding:laser-rot', 'Rot', '#FF5A5A', '#D10F2F'], gruen: ['ding:laser-gruen', 'Grün', '#6BFF8E', '#12B544'], lila: ['ding:laser-lila', 'Lila', '#C58BFF', '#7A2CFF'], gold: ['ding:laser-gold', 'Gold', '#FFE27A', '#F0A800'] };
 export const LASER2 = {}; // id → { a, b, out-Name }
-{ const ks = Object.keys(LASER_COL); const rev = (art) => `<g transform="rotate(128 90 128)">${art}</g>`; // Rückhand: Klinge zeigt nach hinten unten, nach außen
+{ const ks = Object.keys(LASER_COL); const rev = (art) => `<g transform="rotate(-12 90 128)">${art}</g>`; // v2.22 (Alp, Bild Force Unleashed): Klingen hinter dem Körper, schräg nach hinten oben außen
   ks.forEach((x, i) => ks.slice(i).forEach((y) => {
     const id = x === y ? `laser2-${x}` : `laser2-${x}-${y}`; const A = LASER_COL[x], B = LASER_COL[y];
     const rar = BOX_ITEMS[A[0]].rarity === 'legendaer' || BOX_ITEMS[B[0]].rarity === 'legendaer' ? 'legendaer' : 'episch';
@@ -606,6 +606,14 @@ const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7B
 const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.8, 10, 1.1], 3: [3.6, 15, .8], 4: [3.9, 15.5, .9], 5: [4.2, 17, .85], 6: [2.8, 12, .8], 7: [4.8, 16, .5], 8: [4.6, 18, .5], 9: [4.9, 20, .45], 10: [5.4, 22, .9] }; // v2.12.1: +6 schmaleres Gelb, breiterer schwarzer Blitzrand // Radius, Zerreißen, Takt (s)
 export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[108,40],'ding:kristallglocke':[91,91],'ding:fliegenklatsche':[107,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[101,45],'ding:lasersaebel':[120,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[111,52],'ding:sternenbogen':[111,44],'ding:sense':[112,48],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[109,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[107,45],'ding:katana':[107,58],'ding:flammenschwert':[104,50],'ding:laser-rot':[120,52],'ding:laser-gruen':[120,52],'ding:laser-lila':[120,52],'ding:laser-gold':[120,52],'ding:ritterwacht':[118,52],'ding:zwillingsklingen':[118,60],'ding:zwillingsaexte':[112,84],'ding:schattendolche':[107,88],'ding:bauernkrieger':[112,60],'ding:sternenklingen':[118,52],'ding:drachenwacht':[118,52]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
 for (const id of Object.keys(LASER2)) WTOP[id] = WTOP['ding:lasersaebel'] || [120, 52]; // v2.21 Doppel-Laser
+{ const [x, y] = WTOP['ding:laser2-blau'], a = -12 * Math.PI / 180, dx = x - 90, dy = y - 128; WTOP['ding:laser2-blau'] = [90 + dx * Math.cos(a) - dy * Math.sin(a), 128 + dx * Math.sin(a) + dy * Math.cos(a)]; } // +10-Zacken folgen der gedrehten Klinge
+const BEHIND = new Set(['ding:laser2-blau']);
+export const dingBehind = (id) => BEHIND.has(id); // v2.22: Waffe hinter dem Körper zeichnen
+// v2.22 (Alp: „die Lichtschwerter nach hinten müssen trotzdem in den Händen gehalten werden“): Griff zusätzlich VOR dem Körper (in der Hand)
+const HILT = (() => { const l = laser('#7CF0FF', '#1FA8FF'); return l.split('<path').slice(0, 5).join('<path') + '</g>'; })();
+const HILT_ROT = `<g transform="rotate(-12 90 128)">${HILT}</g>`;
+export const dingFront = (id) => (BEHIND.has(id) ? HILT_ROT : dingArt(id));
+export const dingOffFront = (id) => (BEHIND.has(id) ? HILT_ROT : dingOff(id));
 // ---------- v2.15 Sprite-Cache für Waffen-Auren ----------
 // Die animierten SVG-Filter (Rauschen, Verzerren) sind teuer: jedes Bild wird neu berechnet. Hier wird jede Aura einmal
 // als Bildstreifen mit N festen Zuständen gezeichnet (gleiche Filter, gleiche Werte) und dann nur noch verschoben – sieht gleich aus, kostet fast nichts.

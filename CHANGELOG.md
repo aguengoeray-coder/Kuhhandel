@@ -7,6 +7,8 @@
 - [x] 💥 Spezial: +7 Atompilz, +8 Plasma-Bombe (Kugel wächst und platzt), +10 Urknall (Farbringe und Sterne) – Höllentor bei +9 bleibt.
 - [x] 🌋 Fläche: +7 Säureregen, +8 Kettenblitz von Spieler zu Spieler, +9 Lavaregen, +10 Supernova in der Tischmitte – Blizzard (Eis) bleibt.
 - [x] Explosionen haben die Farbe der Stufe (Eis blau-weiß, Gift grün, Plasma pink, Kosmos violett).
+- [x] Fernkampf ab +5 wie ein Kamehameha: dickerer Strahl, Blitze in der Gegenfarbe winden sich um ihn und schießen ab und zu heraus.
+- [x] Zwei Blaue (Rückhand): Klingen fast gerade nach oben hinter dem Rücken, leicht nach außen – Griffe in den Händen; +10-Zacken folgen den Klingen.
 
 ## v2.21.0 – Schmiede: mehrere Rezepte, Doppel-Laser, Zweihand erschmieden (Alp Go 04.12.)
 
