@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.22.1 – Zwei Blaue wirklich hinter dem Rücken (Alp 05.12.)
+
+- [x] Vor der Hand ist nur noch der Griff zu sehen – die Klinge verschwindet direkt dahinter hinter dem Körper (vorher lag ein Stück Klinge über Brust/Mantel und sah aus wie normal vorne gehalten).
+
 ## v2.22.0 – Jeder Angriff hat seinen eigenen Stil (Alp 05.12.)
 
 - [x] ⚔️ Nahkampf behält die bisherigen geheimen Treffer (Gift, Plasma, Höllenfeuer, Kosmos).
