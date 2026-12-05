@@ -190,11 +190,11 @@ function sceneScript0(s) {
     if (L === 2) props += free('flblizzard', 'midx:0,0', C - 600, 2600 + 1600, Array.from({ length: 70 }, (_, m) => `<i style="--x:${(m * 53) % 100}%;--y:${(m * 37) % 100}%;--dl:${((m * 13) % 10) / 14}s;--sz:${6 + (m % 4) * 3}px"></i>`).join(''), { style: ks }); // v2.20 (Alp): bei Eis erst ein Blizzard
     const HDs = (id) => `head:head:seat:${id}`; const RAIN = (n) => Array.from({ length: n }, (_, m) => `<i style="--x:${(m * 37) % 100}%;--dl:${((m * 7) % 10) / 12}s"></i>`).join('');
     if (L === 10) props += free('supernova', 'midx:0,0', T - 700, 2400, '<i></i><b></b><b></b><b></b>', { style: ks }); // v2.22 (Alp): Supernova in der Tischmitte
-    if (L === 8) { const ring = [from, ...others]; ring.slice(0, -1).forEach((id, m) => { props += free('wbeam wb8 chain', `face:seat:${id}`, T + 150 + m * 140, 900, '<i></i>', { beam: `face:seat:${ring[m + 1]}`, style: ks }); }); } // Kettenblitz von Spieler zu Spieler
+    if (L === 8) { const ring = [from, ...others]; ring.slice(0, -1).forEach((id, m) => { props += free('wbeam wb8 chain kame', `face:seat:${id}`, T + 150 + m * 140, 900, '<i></i><b class="wcoil"></b><b class="wcoil c2"></b>', { beam: `face:seat:${ring[m + 1]}`, style: ks }); }); } // Kettenblitz von Spieler zu Spieler
     const ouch = [];
     others.forEach((id, n) => {
       const S = `seat:${id}`, F = `face:seat:${id}`, t = T + 150 + n * 140;
-      props += (L === 8 || L === 10 ? '' : free(`wbeam wb${Math.max(1, L)}`, `face:${S0}`, T, 1500, '<i></i>', { beam: F, style: ks }))
+      props += (L === 8 || L === 10 ? '' : free(`wbeam wb${Math.max(1, L)}${L === 7 ? ' kame' : ''}`, `face:${S0}`, T, 1500, '<i></i>' + (L === 7 ? '<b class="wcoil"></b><b class="wcoil c2"></b>' : ''), { beam: F, style: ks }))
         + free(`spexplo e${Math.min(13, L + 3)}${EXC(L)}`, S, t, 1300, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: `--q:${Math.min(13, L + 3)};` })
         + free('tbang big', `head:${F}`, t + 80, 1100, pick(['BOOM!', 'KRACH!', 'WUMMS!', 'ZACK!', 'PENG!'], seed, n + 2));
       if (L === 2) props += free('flcomet', F, t - 420, 600, '<i></i><b></b>', { style: kb }) + free('wfreeze', S, t, 3400, '<i></i>', { style: kb }) + [0, 1, 2, 3, 4].map((m) => free('spice', S, t + m * 40, 3000, '<i></i>', { style: `${kb}--a:${-60 + m * 30}deg` })).join(''); // v2.20 (Alp): Eis-Kometen
@@ -277,8 +277,8 @@ function sceneScript0(s) {
     const gun = L ? free(`waim wb${L}`, O, 150, aimEnd - 150, `<span class="wgun">${W}</span>`, { beam: F, style: ks }) : '';
     const shout = bubble(`seat:${from}`, 250, FIRE - 250, pick(LINES, seed));
     const charge = L ? free(`wcharge wb${L}`, O, 800, FIRE - 750, '<i></i>', { beam: F, lead: 56, style: ks }) : '';
-    const COIL = L >= 5 ? '<b class="wcoil"></b><b class="wcoil c2"></b>' + [12, 34, 55, 78].map((x, n) => `<u class="wspark" style="--x:${x}%;--d:${n * .23}s;--r:${n % 2 ? 1 : -1}"></u>`).join('') : ''; // v2.22 (Alp: „wie ein starkes Kamehameha“): Blitze in der Gegenfarbe winden sich um den Strahl
-    const beam = L ? free(`wbeam wb${L}${L >= 5 ? ' kame' : ''}`, O, FIRE, BEAM, '<i></i>' + COIL, { beam: F, lead: 56, style: ks }) + free(`wimpact wb${L}`, F, FIRE + 60, BEAM, '<i></i><i></i>', { style: ks }) : '';
+    const COIL = [7, 8, 10].includes(L) ? '<b class="wcoil"></b><b class="wcoil c2"></b>' + [12, 34, 55, 78].map((x, n) => `<u class="wspark" style="--x:${x}%;--d:${n * .23}s;--r:${n % 2 ? 1 : -1}"></u>`).join('') : ''; // v2.22 (Alp: „wie ein starkes Kamehameha“): Blitze in der Gegenfarbe winden sich um den Strahl
+    const beam = L ? free(`wbeam wb${L}${[7, 8, 10].includes(L) ? ' kame' : ''}`, O, FIRE, BEAM, '<i></i>' + COIL, { beam: F, lead: 56, style: ks }) + free(`wimpact wb${L}`, F, FIRE + 60, BEAM, '<i></i><i></i>', { style: ks }) : '';
     const T = FIRE + 120; // Treffer
     let props = shout + gun + charge + beam, ouch = [[to, T, T + BEAM + 1200]];
     if (L === 0) props = shout + free('wthrow boom', O, FIRE - 100, 1500, W, { path: [O, F, O], tt: [FIRE - 100, FIRE + 450, FIRE + 1300] }) + free('tbang', `head:${F}`, FIRE + 450, 700, 'KLONK!') + say(FIRE + 900, 1200, ['Aua! Von da drüben?!', 'Bumerang?!', 'Hey!']);

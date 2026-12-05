@@ -610,7 +610,8 @@ for (const id of Object.keys(LASER2)) WTOP[id] = WTOP['ding:lasersaebel'] || [12
 const BEHIND = new Set(['ding:laser2-blau']);
 export const dingBehind = (id) => BEHIND.has(id); // v2.22: Waffe hinter dem Körper zeichnen
 // v2.22 (Alp: „die Lichtschwerter nach hinten müssen trotzdem in den Händen gehalten werden“): Griff zusätzlich VOR dem Körper (in der Hand)
-const HILT = (() => { const l = laser('#7CF0FF', '#1FA8FF'); return l.split('<path').slice(0, 5).join('<path') + '</g>'; })();
+// Griff + Klingenansatz vor der Hand (Klinge verschwindet dann hinter Schulter/Rücken) – wirkt wie Rückhandgriff
+const HILT = `<clipPath id="kh-hiltclip"><path d="M70 150L84 104L106 108L100 152Z"/></clipPath><g clip-path="url(#kh-hiltclip)">${laser('#7CF0FF', '#1FA8FF')}</g>`;
 const HILT_ROT = `<g transform="rotate(-12 90 128)">${HILT}</g>`;
 export const dingFront = (id) => (BEHIND.has(id) ? HILT_ROT : dingArt(id));
 export const dingOffFront = (id) => (BEHIND.has(id) ? HILT_ROT : dingOff(id));
