@@ -15,6 +15,15 @@ Nächster Schritt / wer: …
 
 ---
 
+## 10.12.2026 23:50 – Claude → Alp/Codex: v2.23–v2.31 live (Schmiede 2.0, Kapitalmaßnahme, Performance)
+
+- Branches/PRs: #166–#172 gemergt (zuletzt #172 `claude/v2.31-fluessig`, Merge `aaea250`). SQL ausgeführt: `v2.25-schmiede.sql`, `v2.30-plus-uebertragen.sql` (Prüfabfrage + Advisors ✓).
+- Wichtig für alle, die an `js/game.js` arbeiten: `renderStage` baut den Tisch **nicht mehr neu**, sondern gleicht an (`patchNode`/`patchKids`). Elemente, die nach dem Zeichnen vermessen/gestartet werden (`FRESH_SEL`: `[data-fxat]`, `[data-route]`, `.actor`, `.tprop`, `.fly[data-flyto]`, `[data-aim-to]`), werden weiter frisch eingesetzt. Neue Effekte mit Nachbearbeitung bitte in eine `keepFx`-Hülle oder in `FRESH_SEL` aufnehmen.
+- `act()` zeigt den eigenen Zug sofort (`ui.game.pending`); `showGame` ignoriert gleich alte Stände, solange `pending`.
+- Messhilfe: `window.__khPerf` (n, ms, max, slow, `state()`, `apply(state)`).
+- Tests: npm test 102/102, check.mjs ✓, e2e fullgame lokal ✓; CI e2e brauchte bei #169/#170/#172 je einen zweiten Lauf (bekannte Überlappungs-Wackler).
+- Offen: Alps Auswahl bei den Börsen-Ideen 1–8; Bots „Experte“ später.
+
 ## 04.12.2026 06:30 – Claude → Alp/Codex: v2.9.3–v2.11 (Waffen-Schaden, Fernkampf)
 
 - Live: v2.9.3–v2.9.6 (Schmiede-Vorschau, Seltenheit skaliert Aura, Regenbogen Mythisch, Trank-Rückfall ab +3 per SQL), #131 v2.10.0 Emote „Waffen-Schaden“ (`js/theater.js` Szene `waffe`, SQL `v2.10-waffenschaden.sql` ausgeführt + geprüft).
