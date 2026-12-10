@@ -367,7 +367,7 @@ export function renderShop(root, ctx) {
       busy = true; notice = ''; const picks = isM ? [f0, f0] : forge.slice(); forgeFx = { st: 'smith', picks, res: null }; render(); const t0 = Date.now();
       try { const res = isM ? await ctx.mythMerge(f0) : await ctx.combineWear(forge.slice()); await new Promise((ok) => setTimeout(ok, Math.max(0, 1700 - (Date.now() - t0))));
         if (isM) { plusMap[f0] = res.plus; notice = '🌌 ' + (itemInfo(f0)?.name || '') + ' ist jetzt +' + (res.plus > ENH.shown ? '?' : res.plus) + '!'; noticeKind = 'ok'; forgeFx = null; forge = [f0]; }
-        else { forgeFx = { st: 'reveal', picks, res }; inventory.add(res.item); for (const x of forge) if (!(ctx.invCount || {})[x]) inventory.delete(x); forge.forEach((x) => { if (!inventory.has(x)) { const sl = x.split(':')[0]; if (outfit[sl] === x) { outfit = { ...outfit }; delete outfit[sl]; } } }); draft = { ...draft, [res.item.split(':')[0]]: res.item }; infoId = res.item; forged = res.item; forge = null; }
+        else { forgeFx = { st: 'reveal', picks, res }; if (res.plus) plusMap[res.item] = res.plus; /* v2.30: Stufe übernommen */ inventory.add(res.item); for (const x of forge) if (!(ctx.invCount || {})[x]) inventory.delete(x); forge.forEach((x) => { if (!inventory.has(x)) { const sl = x.split(':')[0]; if (outfit[sl] === x) { outfit = { ...outfit }; delete outfit[sl]; } } }); draft = { ...draft, [res.item.split(':')[0]]: res.item }; infoId = res.item; forged = res.item; forge = null; }
       } catch (e) { forgeFx = null; notice = e?.message || 'Schmieden hat nicht geklappt.'; noticeKind = 'error'; }
       finally { busy = false; render(); }
       return;
@@ -394,7 +394,7 @@ export function renderShop(root, ctx) {
     return '<div class="forge-fx"><div class="box-reveal r-' + r0.rarity + '" style="--rc:' + RARITIES[r0.rarity].color + ';--rg:' + RARITIES[r0.rarity].glow + '">' +
       '<div class="br-rays" aria-hidden="true"></div><i class="br-flash" aria-hidden="true"></i>' + (r0.rarity === 'episch' || r0.rarity === 'legendaer' ? '<span class="br-confetti" aria-hidden="true">' + Array.from({ length: 20 }, (_, k) => '<i style="--x:' + ((k * 37) % 100) + '%;--d:' + ((k * 53) % 700) + 'ms;--h:' + ((k * 67) % 360) + '"></i>').join('') + '</span>' : '') +
       '<div class="br-item">' + itemThumb(r0.item, true) + '</div>' +
-      '<div class="br-text">' + rarTag(r0.rarity) + '<b>' + esc(info ? info.name : r0.item) + '</b><span class="br-new">⚒️ Frisch geschmiedet' + (r0.dupe ? ' · hattest du schon' : ' · neu in deiner Sammlung!') + '</span></div>' +
+      '<div class="br-text">' + rarTag(r0.rarity) + '<b>' + esc(info ? info.name : r0.item) + (r0.plus ? ' <span class="pl-t">+' + (r0.plus > ENH.shown ? '?' : r0.plus) + '</span>' : '') + '</b>' + (r0.carry ? '<span class="br-new">⬆️ +' + (r0.carry > ENH.shown ? '?' : r0.carry) + ' übernommen (höchste Stufe −1)</span>' : '') + '<span class="br-new">⚒️ Frisch geschmiedet' + (r0.dupe ? ' · hattest du schon' : ' · neu in deiner Sammlung!') + '</span></div>' +
       '<div class="br-actions"><button class="shop-action shop-select" data-ffwear>Gleich anziehen</button><button class="shop-action" data-ffok>Weiter</button></div></div></div>';
   };
   const tryLocked = () => Object.values(draft).some((id) => id && BOX_ITEMS[id] && !inventory.has(id));
