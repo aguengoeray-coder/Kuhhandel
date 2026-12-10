@@ -287,7 +287,7 @@ function botStep(g, rand) {
   if (g.phase === 'block') {
     const p = g.players.find((x) => x.id === g.block.player);
     const pool = g.settings && g.settings.teams ? { animals: g.players.filter((x, i) => i % 2 === g.players.indexOf(p) % 2).reduce((o, x) => { for (const [k, n] of Object.entries(x.animals)) o[k] = (o[k] || 0) + n; return o; }, {}) } : p;
-    return chooseBlock(g, p.id, ANIMALS.find((a) => pool.animals[a.id] === 4).id);
+    return chooseBlock(g, p.id, ANIMALS.find((a) => pool.animals[a.id] === ((g.need && g.need[a.id]) || 4)).id);
   }
   if (g.phase === 'payment' && g.payment.special) {
     const p = g.players.find((x) => x.id === g.payment.payer);
@@ -727,12 +727,12 @@ test('Debug: Spiel sofort beenden – nur wenn alle Quartette verteilt, dann reg
 });
 
 // ---------- Börsen-Chaos ----------
-test('Börsen-Chaos: 68 Karten (54 + 14 News inkl. Hype, Blase, Blindmarkt, 2× Zwangsversteigerung + Einspruch), nie zusammen mit Turbo', async () => {
+test('Börsen-Chaos: 69 Karten (54 + 15 News inkl. Hype, Blase, Kapitalerhöhung, Blindmarkt, 2× Zwangsversteigerung + Einspruch), nie zusammen mit Turbo', async () => {
   const { isNewsCard, newsOf, isBoerse } = await import('../src/engine.js');
   const g = createGame({ players: P, seed: 9, settings: { boerse: true } });
-  assert.equal(g.deck.length, 68);
+  assert.equal(g.deck.length, 69);
   const news = g.deck.filter(isNewsCard).map((c) => newsOf(c).kind).sort();
-  assert.deepEqual(news, ['blase', 'blind', 'crash', 'crash', 'dividende', 'einspruch', 'hektik', 'hype', 'panik', 'pfaendung', 'pfaendung', 'rallye', 'rallye', 'steuer']);
+  assert.deepEqual(news, ['blase', 'blind', 'crash', 'crash', 'dividende', 'einspruch', 'hektik', 'hype', 'kapital', 'panik', 'pfaendung', 'pfaendung', 'rallye', 'rallye', 'steuer']);
   assert.deepEqual(g.kurse, {});
   const t = createGame({ players: P.slice(0, 3), seed: 9, settings: { boerse: true, turbo: true } });
   assert.equal(t.deck.filter(isNewsCard).length, 0);
@@ -808,7 +808,7 @@ test('Börsen-Chaos: 100 zufällige Komplettspiele enden sauber, Kurse nie negat
     const rand = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
     let steps = 0;
     while (g.phase !== 'ended') { g = botStep(g, rand); if (++steps > 80000) throw new Error('Börsen-Spiel endet nicht (Seed ' + seed + ')'); }
-    for (const a of ANIMALS) { assert.equal(g.players.filter((p) => p.animals[a.id] === 4).length, 1, `${a.id} (Seed ${seed})`); assert.ok(kursValue(a.id, g.kurse) >= 0); }
+    for (const a of ANIMALS) { assert.equal(g.players.filter((p) => p.animals[a.id] === ((g.need && g.need[a.id]) || 4)).length, 1, `${a.id} (Seed ${seed})`); assert.ok(kursValue(a.id, g.kurse) >= 0); }
     assert.ok(g.winner.length >= 1);
   }
 });
