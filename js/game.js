@@ -432,6 +432,7 @@ function fitSeats(root) {
 function fitBatzen(root) {
   const MINE = '.stage .auslage > *, .stage .money.fan, .stage .fansum, .stage .hand-row, .stage .dock > *'; // deine Reihe unten (wie im Layout-Test)
   for (const sel of ['.stage .tcenter > .batzen', '.stage .kasse.side']) { const el = root.querySelector(sel); if (el) fitAbove(el, root, MINE); }
+  { const ow = root.querySelector('.stage .owners'); if (ow) fitAbove(ow, root, '.stage .gright > .prow'); } // „Haben schon“ nie in einen Platz daneben (e2e boerse4-anfang)
 }
 function fitAbove(bz, root, lowSel) {
   const lows = [...root.querySelectorAll(lowSel)].filter((e) => !bz.contains(e) && !e.contains(bz)).map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0);
