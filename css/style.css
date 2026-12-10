@@ -5993,7 +5993,7 @@ html[data-fx="aus"] .spexplo { display: none; }
 /* v2.19.5: Flammen auf der getroffenen Figur (Mitte = Gesicht), verkohlt ebenfalls auf der Figur */
 .spflames.on .tin { translate: -50% -66%; }
 /* Abdunkeln auch außerhalb des Spielfelds (Ränder auf breiten Handys) */
-html.tdim #stage { box-shadow: 0 0 0 200vmax rgba(5,5,20,.55); transition: box-shadow .35s; }
+/* v2.23 (Alp: „links und rechts immer noch nicht Vollbild“): kein Extra-Schatten außen mehr – der doppelte Schatten zeichnete das Rechteck; die Abdunklung (4000px) reicht dank tfull bis an den Rand */
 /* v2.22.2 (Alp: „das muss alles immer Vollbild sein“): während Angriffs-Szenen nichts am Tischrand abschneiden */
 html.tfull .stage-wrap, html.tfull #stage { overflow: visible; }
 html.tfull .tquakeflash { inset: -60vmax; }

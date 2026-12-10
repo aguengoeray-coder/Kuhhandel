@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.23.0 – Fehler-Paket: Angriffe bei allen sichtbar, Einsatz bestätigen, Schmiede (Alp 10.12.)
+
+- [x] Angriffe mit Waffen wie „Zwei Blaue“ (Name mit Bindestrich/Ziffer) kamen bei den Mitspielern nicht an – jetzt sehen alle jede Attacke.
+- [x] Echtgeld-Einsatz: „Dabei?“ reagiert zuverlässig (auch wenn der Warteraum gerade neu zeichnet), dazu ein großer Knopf „💶 Ich bin dabei“ unten; scheitert das Speichern, gibt es eine Meldung.
+- [x] Vollbild: kein dunkles Rechteck mehr links/rechts bei Angriffen.
+- [x] Schmiede: Schwert + Schild (und andere Zweihand-Waffen) zeigen beim Uppen/Verwerten beide Teile.
+- [x] Verschmelzen ohne Rezept: Liste bleibt sichtbar, man kann ein anderes Teil wählen (vorher riesige Knöpfe).
+- [x] Sammelbuch: Antippen zeigt das Teil an der Figur, man bleibt im Buch an derselben Stelle; ruhigeres Scrollen.
+
 ## v2.22.2 – Vollbild-Effekte, Weiterspielen bei K.o. (Alp 05.12.)
 
 - [x] Angriffs-Effekte (Abdunkeln, Blitze, Explosionen, Schriftzüge) gehen jetzt bis an den Bildschirmrand – kein helles Rechteck mehr außen herum, nichts wird am Tischrand abgeschnitten.

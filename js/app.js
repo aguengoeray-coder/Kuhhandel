@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.22.2';
+export const APP_VERSION = '2.23.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -590,6 +590,7 @@ function renderRoom() {
       <div class="room-actions">
         <button class="pill pill-white pill-small" type="button" id="leave">Verlassen</button>
         <button class="pill pill-white pill-small" type="button" id="invite">Freunde einladen</button>
+        ${g.state?.settings?.stake && !g.state.settings.stakeOk?.[seatIn(g)] ? `<button class="pill pill-red pill-small" type="button" data-stakeok="1">💶 Ich bin dabei (${g.state.settings.stake} €)</button>` : ''}
         ${isHost ? `<button class="pill pill-red" type="button" id="start" ${enough && !outdated.length ? '' : 'disabled'}>SPIEL STARTEN</button>` : ''}
         <span class="room-hint">${hint}</span>
       </div>
@@ -605,7 +606,7 @@ function renderRoom() {
   app.querySelectorAll('[data-tempo]').forEach((b) => b.addEventListener('click', () => saveSettings({ tempo: b.dataset.tempo === 'normal' ? null : b.dataset.tempo })));
   app.querySelectorAll('[data-rsmode]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.rsmode; saveSettings({ duo: k === 'duo' ? true : null, turbo: k === 'turbo' ? true : null, boerse: k === 'boerse' ? true : null, ...(k === 'duo' ? { teams: null } : {}) }); }));
   app.querySelectorAll('[data-hand]').forEach((b) => b.addEventListener('click', () => saveSettings((cur) => { const h = startHandOf(cur); h[b.dataset.hand] = Math.max(0, Math.min(START_HAND_MAX, h[b.dataset.hand] + Number(b.dataset.d))); return { startHand: h }; })));
-  app.querySelectorAll('[data-stakeok]').forEach((b) => b.addEventListener('click', () => { const k = seatIn(ui.game) || me.id; saveSettings((cur) => ({ stakeOk: { ...(cur.stakeOk || {}), [k]: true } })); }));
+  // v2.23: „Dabei?“ läuft über einen festen Listener (stakeTap), der ein Neuzeichnen des Warteraums während des Tippens übersteht
   app.querySelectorAll('[data-teampick]').forEach((b) => b.addEventListener('click', () => {
     const g = ui.game; const tp = { ...(g.state?.settings?.teamPick || {}) };
     g.players.forEach((p, i) => { const k = p.seat || p.id; if (tp[k] == null) tp[k] = i % 2; });
@@ -628,7 +629,18 @@ const DEFAULT_MONEY = { 0: 3, 10: 2, 50: 2, 100: 1, 200: 1, 500: 1 };
 function teamPickOf(g, p, i) { const tp = g.state?.settings?.teamPick || {}; return tp[p.seat || p.id] ?? i % 2; }
 function teamsUneven(g) { if (!g.state?.settings?.teams || g.players.length !== 4) return false; const a = g.players.filter((p, i) => teamPickOf(g, p, i) === 0).length; return a !== 2; }
 
-async function saveSettings(patch) {
+// v2.23 Fix (Alp: „Echtgeld-Einsatz: die anderen können nicht bestätigen“): Bestätigen per pointerdown auf dem ganzen Warteraum
+// (Neuzeichnen durch News/Anwesenheit hat das Tippen auf den kleinen Knopf verschluckt) + sichtbare Meldung, falls Speichern scheitert
+let stakeBusy = false;
+function stakeTap(e) {
+  const b = e.target.closest?.('[data-stakeok]'); if (!b || ui.screen !== 'room' || !ui.game || stakeBusy) return;
+  e.preventDefault(); stakeBusy = true; setTimeout(() => { stakeBusy = false; }, 800);
+  const k = seatIn(ui.game) || me.id;
+  saveSettings((cur) => ({ stakeOk: { ...(cur.stakeOk || {}), [k]: true } }), 'Bestätigen hat nicht geklappt – bitte nochmal tippen.');
+}
+app.addEventListener('pointerdown', stakeTap);
+app.addEventListener('click', stakeTap);
+async function saveSettings(patch, failMsg) {
   const g = ui.game;
   // patch darf eine Funktion sein (v0.84): wird bei jedem Versuch auf den frischen Stand angewendet – so gehen gleichzeitige Zusagen nicht verloren
   const merge = (base) => ({ ...(base || {}), ...(typeof patch === 'function' ? patch(base || {}) : patch) });
@@ -643,13 +655,14 @@ async function saveSettings(patch) {
     const { data, error } = await sb.from('games')
       .update({ state: { settings }, version: cur.version + 1, updated_at: new Date().toISOString() })
       .eq('id', cur.id).eq('version', cur.version).eq('status', 'lobby').select();
-    if (error) { ui.error = 'Einstellung konnte nicht gespeichert werden.'; return render(); }
+    if (error) { logError(`Einstellung: ${error.message}`); ui.error = failMsg || 'Einstellung konnte nicht gespeichert werden.'; return render(); }
     if (data && data.length) { ui.game = data[0]; return render(); }
     const fresh = await sb.from('games').select('*').eq('id', cur.id).single();
     if (!fresh.data || fresh.data.status !== 'lobby') return;
     settings = merge(fresh.data.state?.settings);
     ui.game = { ...fresh.data, state: { ...(fresh.data.state || {}), settings } };
   }
+  if (failMsg) { ui.error = failMsg; render(); }
 }
 
 // ---------- Spieltisch ----------
@@ -2270,7 +2283,7 @@ function watchRoom(id) {
       if (Date.now() - last < 4000) return; // höchstens alle 4 s eine Szene pro Spieler
       sceneFromSeen.set(payload.from, Date.now());
       const isW = ['waffe', 'waffe2', 'spezial', 'flaeche'].includes(payload.kind);
-      const wx = isW && /^ding:[a-z]+$/.test(String(payload.ding || '')) ? { lvl: Math.max(0, Math.min(10, Number(payload.lvl) | 0)), ding: payload.ding, k: Math.max(.6, Math.min(1.45, Number(payload.k) || 1)) } : {};
+      const wx = isW && /^ding:[a-z0-9-]+$/.test(String(payload.ding || '')) && BOX_ITEMS[payload.ding] ? /* v2.23 Fix (Alp: „die anderen sehen meine Attacken nicht“): Waffen mit Bindestrich/Ziffer (laser2-blau …) wurden verworfen */ { lvl: Math.max(0, Math.min(10, Number(payload.lvl) | 0)), ding: payload.ding, k: Math.max(.6, Math.min(1.45, Number(payload.k) || 1)) } : {};
       if (isW && !wx.ding) return;
       showScene({ kind: payload.kind, from: payload.from, to: payload.to || null, partner: payload.partner || null, seed: Number(payload.seed) || 0, ...wx });
     })
