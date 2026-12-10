@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.24.1 – Buzzer: wer zuerst drückt, zählt (Alp 10.12.)
+
+- [x] Spezialkarte: Sobald jemand gebuzzert hat, kann niemand mehr nachdrücken (vorher ging das bei gleicher Zahl noch und führte zu Schnick-Schnack-Schnuck). Wer zu spät kommt, sieht „Zu spät – … war schneller“.
+
 ## v2.24.0 – +10 als Krönung, Eissturm & Neongift, neue Regeln, Statistik je Spielart (Alp 10.12.)
 
 - [x] 💥 Spezial +10: riesiger Kosmos-Laser, gigantische Explosion, danach bleibt ein schwarzes Loch – Sterne bleiben näher an der Mitte.

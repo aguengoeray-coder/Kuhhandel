@@ -480,7 +480,8 @@ test('Spezialkarte zahlungsunfähig: Karten offen, Countdown neu, darf erst bei 
 test('Spezialkarte Gleichstand: Schnick-Schnack-Schnuck entscheidet', () => {
   let g = specialGame();
   g = buzz(g, 'b', at(6));
-  g = buzz(g, 'c', at(6) + 300);
+  assert.throws(() => buzz(g, 'c', at(6) + 300), /schneller/); // v2.25: wer zuerst drückt, zählt
+  g = { ...g, special: { ...g.special, buzzes: { ...g.special.buzzes, c: 6 } } }; // alter Gleichstand (Altstand) → Schnick-Schnack-Schnuck bleibt möglich
   assert.equal(specialStage(g, at(4)), 'rps');
   assert.throws(() => rpsPick(g, 'd', 'stein', at(4)), GameError);
   g = rpsPick(g, 'b', 'stein', at(4));
