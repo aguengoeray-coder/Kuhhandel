@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.29.1 – Schmiede-Knöpfe, keine Geister-Umrisse (Alp 10.12.)
+
+- [x] Schmiede: „Uppen“ und „Verschmelzen“ als zwei große Knöpfe, „Zerbrochen“ klein darunter (Variante B).
+- [x] Schmiede: Die blauen/gelben Umrisse links, rechts und unter der Waffe sind weg (der Aura-Bildstreifen zeigte alle Einzelbilder auf einmal – bei „Danach“ und im „Geuppt!“-Fenster).
+- [x] „Doppelte einschmelzen“ wird nicht mehr abgeschnitten (zweizeilig).
+- [x] Zwei Blaue (Rückhand): Griff wieder vorne in der Hand, Klinge hinter dem Körper.
+
 ## v2.29.0 – Börsen-Chaos: Kapitalmaßnahme (Alp 10.12.)
 
 - [x] 📊 Aus der Kapitalerhöhung wird die **Kapitalmaßnahme** – erst beim Aufdecken wird ausgelost:
