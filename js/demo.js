@@ -331,7 +331,7 @@ function buildDemoState0(kind, local) {
       g = base(); g.turn = 3; g.deck[0] = 'sp-ziege';
       g = drawForAuction(g, 'u4', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
       g = buzz(g, 'u1', t0 + SPECIAL_DELAY_MS + 5100);
-      g = buzz(g, 'u3', t0 + SPECIAL_DELAY_MS + 5600);
+      g.special.buzzes.u3 = g.special.buzzes.u1; // v2.25: Gleichstand gibt es nur noch aus alten Ständen
       g = rpsPick(g, 'u1', 'stein', t0 + 30000); g = rpsPick(g, 'u3', 'stein', t0 + 30000);
       return g;
     }
@@ -340,7 +340,7 @@ function buildDemoState0(kind, local) {
       g = base(); g.turn = 3; g.deck[0] = 'sp-ziege';
       g = drawForAuction(g, 'u4', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
       g = buzz(g, 'u1', t0 + SPECIAL_DELAY_MS + 5100);
-      g = buzz(g, 'u3', t0 + SPECIAL_DELAY_MS + 5600);
+      g.special.buzzes.u3 = g.special.buzzes.u1; // v2.25: Gleichstand gibt es nur noch aus alten Ständen
       g = rpsPick(g, 'u1', 'papier', t0 + 30000); g = rpsPick(g, 'u3', 'stein', t0 + 30000);
       return g;
     }
