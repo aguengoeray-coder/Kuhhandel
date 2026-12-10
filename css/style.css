@@ -6070,3 +6070,8 @@ svg.wspr { overflow: hidden !important; }
 #perfhud { position: fixed; z-index: 99999; top: max(2px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 3px 8px; border-radius: 10px; background: rgba(8, 10, 20, .82); color: #fff; font: 700 11px/1.2 Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: auto; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 #perfhud .ok { color: #7CF29A; } #perfhud .warn { color: #FFD34E; } #perfhud .bad { color: #FF6B6B; }
 #perfhud button { font: inherit; color: #fff; background: #ffffff22; border: 0; border-radius: 6px; padding: 1px 6px; }
+/* v2.32.1 Ruhmeshalle: ⓘ rechts neben dem Zeitraum – erklärt, was die Liste zählt */
+.hall-inforow { position: relative; height: 0; }
+.hall-ibtn { position: absolute; right: 2px; top: 3px; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(42,36,32,.35); background: rgba(255,255,255,.7); color: var(--ink, #2a2420); font: 800 15px/1 var(--font-head, inherit); padding: 0; z-index: 2; }
+.hall-ibtn.on { background: #2a2420; color: #fff; }
+.hall-info { margin: 0 36px 8px 0; padding: 7px 10px; border-radius: 10px; background: rgba(42,36,32,.07); font-size: 12.5px; line-height: 1.35; color: var(--ink, #2a2420); }

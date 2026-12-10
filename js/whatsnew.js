@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.32.1', date: '11.12.', items: ['ⓘ Ruhmeshalle: kleines i erklärt, was jede Liste genau zählt', '✊ Schnick-Schnack-Schnuck: ein zweiter Tipp landet nicht mehr in der nächsten Runde'] },
   { v: '2.32.0', date: '11.12.', items: ['🧹 Aufgeräumt: rund 50 KB unbenutzte Gestaltungsregeln entfernt (schnellerer Start)', '🛠️ „Haben schon“, Kasse und „Zeig Batzen“ überdecken nichts mehr'] },
   { v: '2.31.0', date: '10.12.', items: ['⚡ Flüssiger: Der Tisch wird nicht mehr bei jedem Zug komplett neu gezeichnet – nur noch, was sich ändert', '⚡ Dein Gebot erscheint sofort, ohne auf den Server zu warten', '🧘 In Versteigerung, Kuhhandel & Co. machen die Figuren kurz Pause (mehr Kraft fürs Bieten)', '🗡️ Mitspieler sehen deine aktuelle Waffe zuverlässig'] },
   { v: '2.30.0', date: '10.12.', items: ['⬆️ Schmiede: Beim Verschmelzen von Waffen geht deine höchste Stufe mit −1 aufs neue Teil über'] },
