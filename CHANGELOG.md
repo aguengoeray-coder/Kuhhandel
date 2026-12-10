@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## v2.31.0 – Flüssiger spielen, richtige Waffen (Alp 10.12.)
+
+- [x] Tisch: Bei einem neuen Spielstand wird nicht mehr alles abgerissen und neu aufgebaut – Gleiches bleibt stehen, nur Geändertes wird angepasst (`renderStage`/`patchNode`/`patchKids`). Gemessen (CPU ×4 gedrosselt, 60 echte Spielstände): Zeichnen Ø 198 → 130 ms, längster Hänger 470 → 268 ms.
+- [x] Effekte vorspulen: alle Animationen auf einmal abfragen statt Element für Element (war bei vielen Effekten der größte Brocken).
+- [x] Tischgröße wird nur neu berechnet, wenn sich der Bildschirm ändert.
+- [x] Eigener Zug erscheint sofort (vorher erst nach der Antwort vom Server); war jemand schneller, kommt der echte Stand und der Zug wird darauf neu versucht.
+- [x] Versteigerung, Spezialkarte, Kuhhandel, Ratte, Aufteilen, Einspruch, Bezahlen: Deko-Animationen der Figuren (Atmen, Wolken, Fliegen, Aura) stehen kurz still – im Test 31 % → 12 % Rechenzeit für Animationen.
+- [x] Waffen der Mitspieler: werden beim Betreten des Tisches und beim Spielstart frisch geladen; eigene Ausrüstung geht nach dem Verbinden, wenn jemand dazukommt, und nach jeder Änderung (auch im Warteraum) an alle.
+- [x] Messhilfe `window.__khPerf` (wie oft/wie lange gezeichnet wird).
+
 ## v2.30.0 – Stufe beim Verschmelzen übertragen (Alp 10.12.)
 
 - [x] Waffen verschmelzen (Zufall, 📜 Rezept, Laser-Paare): Die höchste +Stufe der verbrauchten Waffen geht mit −1 auf das neue Teil über (2× Donnerhammer +10 → Kosmos-Hammer +9). Hast du das neue Teil schon, bleibt die höhere Stufe.

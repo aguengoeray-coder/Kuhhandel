@@ -349,13 +349,25 @@ function renderStage(root, html) {
   const pairs = new Map();
   for (const sel of STAGE_KEEP) { const o = [...old.children].find((c) => c.matches(sel) && ![...pairs.values()].includes(c)); const n = newKids.find((c) => c.matches(sel) && !pairs.has(c)); if (o && n) pairs.set(n, o); }
   const kept = new Set(pairs.values());
-  [...old.children].forEach((c) => { if (!kept.has(c)) c.remove(); });
-  for (const a of [...old.attributes]) if (!nst.hasAttribute(a.name)) old.removeAttribute(a.name);
+  for (const a of [...old.attributes]) if (!nst.hasAttribute(a.name) && a.name !== 'style') old.removeAttribute(a.name); // v2.31: Größe/Zoom (fitStage) stehen lassen
   for (const a of [...nst.attributes]) if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
+  // v2.31 (Alp: „es lagt“): nicht mehr alles abreißen und neu einsetzen – gleiche Teile bleiben stehen, nur Geändertes wird angepasst.
+  // So muss der Browser nach einem neuen Spielstand nur das Geänderte neu berechnen, und laufende Animationen springen nicht neu an.
+  const free = [...old.children].filter((c) => !kept.has(c));
+  const used = new Set();
+  const out = newKids.map((n) => {
+    const o = pairs.get(n); if (o) return patchNode(o, n);
+    if (n.hasAttribute('data-same')) { const same = free.find((c) => !used.has(c) && c.classList[0] === n.classList[0]); if (same) { used.add(same); return same; } }
+    const m = free.find((c) => !used.has(c) && c.nodeName === n.nodeName && c.classList[0] === n.classList[0]);
+    if (m) { used.add(m); return patchNode(m, n); }
+    return n;
+  });
+  free.forEach((c) => { if (!used.has(c)) c.remove(); });
   let cursor = old.firstElementChild;
-  for (const n of newKids) {
-    const o = pairs.get(n);
-    if (o) { patchNode(o, n); cursor = o.nextElementSibling; } else old.insertBefore(n, cursor);
+  for (const el of out) {
+    if (!el) continue;
+    if (el === cursor) { cursor = cursor.nextElementSibling; continue; }
+    old.insertBefore(el, cursor);
   }
   const wrapNew = tpl.content.firstElementChild; const wrapOld = root.firstElementChild;
   if (wrapOld && wrapNew) for (const a of [...wrapNew.attributes]) if (wrapOld.getAttribute(a.name) !== a.value) wrapOld.setAttribute(a.name, a.value);
@@ -365,15 +377,37 @@ function renderStage(root, html) {
 // v2.1.9: Fenster auf dem Tisch, die beim Neuzeichnen erhalten bleiben (statt abgerissen und neu eingeblendet zu werden)
 const KEEP_POPS = ['.menu', '.misspop']; // tiefer liegende Fenster: werden umgesetzt (keine Einblend-Animation)
 // alten Knoten an den neuen angleichen: gleiche Teile bleiben (laufende Animationen, Scroll), nur Geändertes wird ersetzt
+const CALM_PHASES = ['auction', 'special', 'trade', 'rat', 'divide', 'veto', 'payment'];
+// SVG-eigene Animationen (<animate>) lassen sich nicht per CSS anhalten → am Tisch passend pausieren
+function calmSmil(root) { const st = root.querySelector('#stage'); if (!st) return; const on = st.classList.contains('calm-fx'); st.querySelectorAll('.prow svg, .meplate svg').forEach((sv) => { if (sv.ownerSVGElement) return; try { if (on && !sv.animationsPaused()) sv.pauseAnimations(); else if (!on && sv.animationsPaused()) sv.unpauseAnimations(); } catch { /* egal */ } }); }
+const FRESH_SEL = '[data-fxat], [data-route], .actor, .tprop, .fly[data-flyto], [data-aim-to], [data-aim-from]';
 function patchNode(o, n) {
-  if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { o.replaceWith(n.cloneNode(true)); return; }
-  if (o.nodeType === 3) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
-  if (o.nodeType !== 1 || o.isEqualNode(n)) return;
+  if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { o.replaceWith(n); return n; }
+  if (o.nodeType === 3) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return o; }
+  // v2.31: Effekte (Flüge, Szenen, Laufwege) werden nach dem Zeichnen vermessen und gestartet – die immer frisch einsetzen (wie bisher)
+  if (o.nodeType === 1 && n.matches(FRESH_SEL)) { o.replaceWith(n); return n; }
+  if (o.nodeType !== 1 || o.isEqualNode(n)) return o;
   for (const a of [...o.attributes]) if (!n.hasAttribute(a.name)) o.removeAttribute(a.name);
   for (const a of [...n.attributes]) if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
-  const oc = [...o.childNodes], nc = [...n.childNodes];
-  if (oc.length !== nc.length) { o.innerHTML = n.innerHTML; return; }
-  oc.forEach((ch, i) => patchNode(ch, nc[i]));
+  patchKids(o, [...n.childNodes]);
+  return o;
+}
+// v2.31: Kinder angleichen – Effekte (data-fxat) nach ihrem Startzeitpunkt zuordnen, alles andere der Reihe nach; nur Geändertes wird angefasst
+const fxKey = (x) => (x.nodeType === 1 ? x.getAttribute('data-fxat') || x.getAttribute('data-k') : null);
+function patchKids(o, nc) {
+  const oc = [...o.childNodes];
+  const byKey = new Map(); const plain = [];
+  for (const c of oc) { const k = fxKey(c); if (k != null && !byKey.has(k)) byKey.set(k, c); else plain.push(c); }
+  let pi = 0; const used = new Set();
+  const out = nc.map((n) => {
+    const k = fxKey(n);
+    if (k != null) { const m = byKey.get(k); if (m) { byKey.delete(k); used.add(m); return patchNode(m, n); } return n; }
+    const m = plain[pi++]; if (m) { used.add(m); return patchNode(m, n); }
+    return n;
+  });
+  for (const c of oc) if (!used.has(c) && c.parentNode === o) c.remove();
+  let cur = o.firstChild;
+  for (const el of out) { if (el === cur) { cur = cur.nextSibling; continue; } o.insertBefore(el, cur); }
 }
 function fitSeats(root) {
   const stage = root.querySelector('.stage'); if (!stage) return;
@@ -682,12 +716,18 @@ function routeFx(root) {
 }
 
 // Einmal-Effekte, die schon laufen: Animationen auf die vergangene Zeit vorspulen (statt von vorn zu beginnen)
+// v2.31: alle Animationen einmal abfragen statt für jedes Element einzeln (das war sehr teuer)
 function seekFx(root) {
-  root.querySelectorAll('[data-fxat]').forEach((w) => {
-    const el = Date.now() - Number(w.dataset.fxat);
-    if (el < 40) return;
-    w.querySelectorAll('*').forEach((n) => (n.getAnimations ? n.getAnimations() : []).forEach((a) => { try { a.currentTime = el; } catch { /* egal */ } }));
-  });
+  const ws = [...root.querySelectorAll('[data-fxat]')];
+  if (!ws.length) return;
+  const late = ws.filter((w) => Date.now() - Number(w.dataset.fxat) >= 40);
+  if (!late.length) return;
+  const lateSet = new Set(late);
+  for (const a of document.getAnimations()) {
+    const t = a.effect && a.effect.target; if (!t) continue;
+    const w = t.parentElement && t.parentElement.closest('[data-fxat]'); if (!w || !lateSet.has(w)) continue; // innerste Hülle zählt (wie bisher)
+    try { a.currentTime = Date.now() - Number(w.dataset.fxat); } catch { /* egal */ }
+  }
 }
 
 // ---------- v0.63 Encounter-Intro („VS“): Farbflächen + Figuren sliden rein, VS-Knall, dann weiter ----------
@@ -2995,18 +3035,21 @@ export function renderGame(root, ctx) {
   // v2.18.4: während ein Angriff läuft, stehen die Uhren – kleines Schild oben in der Mitte
   const pausedLeft = state.pausedUntil ? state.pausedUntil - ctx.now() : 0;
   if (pausedLeft > 0) { if (!wake || wake > state.pausedUntil + 30) wake = state.pausedUntil + 30; }
-  const stageHtml = `<div class="stage-wrap"><div class="stage p${v.players.length}" id="stage">
+  // v2.31 (Alp: „lagt“): große, unveränderte Teile (Spielerleiste, Tisch, deine Figur) gar nicht erst neu einlesen – nur ein Platzhalter, der alte Teil bleibt stehen
+  const memoPart = (key, html) => { local.memo = local.memo || {}; const nh = html.replace(/(--[a-z]+|animation-delay)\s*:\s*-?\d+(?:\.\d+)?m?s/g, '$1'); const ok = local.memo[key] === nh && root.querySelector(`#stage > .${key}`); local.memo[key] = nh; return ok ? `<div class="${key}" data-same></div>` : html; };
+  const calmFx = CALM_PHASES.includes(state.phase); // v2.31 (Alp: „bei Auktionen lagt es“): in den heißen Momenten stehen die Deko-Animationen der Figuren still
+  const stageHtml = `<div class="stage-wrap"><div class="stage p${v.players.length}${calmFx ? ' calm-fx' : ''}" id="stage">
     ${pausedLeft > 0 ? '<div class="clockpause" role="status">⏸ Uhr steht kurz</div>' : ''}
-    ${left}
-    ${table}
-    ${(() => { // v0.56: dein Platz unten rechts – deine Figur (Shop-Avatar ganz, sonst dein Bild), 💬 als Sprechblase über dem Kopf
+    ${memoPart('gleft', left)}
+    ${memoPart('gtable', table)}
+    ${memoPart('meplate', (() => { // v0.56: dein Platz unten rechts – deine Figur (Shop-Avatar ganz, sonst dein Bild), 💬 als Sprechblase über dem Kopf
       const pr = avatarLookup(meId); const now = Date.now(); const jub = DEMO_JUB || (local.meJubAt && now >= local.meJubAt && now < local.meJubAt + 1700);
       if (local.meJubAt && now < local.meJubAt + 1700) wakeLocal(now < local.meJubAt ? local.meJubAt : local.meJubAt + 1710);
       const meOut = local.out && local.out[meId] && local.out[meId].from <= now && now < local.out[meId].until;
       return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<i class="hcard ${k}" title="Einspruch: wirst du gepfändet, entscheidest du dann, ob du ihn einsetzt">🛡️</i>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
         <span class="mefig ${jub ? 'swing' : ''} " ${ctx.reactionList ? `data-a="reactTo" data-v="${esc(meId)}" role="button" aria-label="Reaktion an alle (💬)"` : ''}>${pr?.shop ? shopAvatarFull(pr.shop, '', pr.outfit) : aliveFig(me, meIdx, null)}${kingHat(meId)}${ouchOn(meId) ? OUCH : ''}${moodHtml(meId)}${titleBits(pr)}</span><span class="mename">Du</span>${jub ? '<i class="mejubstar" aria-hidden="true">🎉</i>' : ''}</div>`;
-    })()}
-    <div class="gright">${playersCol}</div>
+    })())}
+    ${memoPart('gright', `<div class="gright">${playersCol}</div>`)}
     ${overlay}
     ${local.vetoOpen && myHand.includes('einspruch') ? `<div class="vetopop" role="dialog" aria-label="Einspruch einstellen"><b>🛡️ Einspruch nutzen …</b><small>Wird eins deiner Tiere gepfändet, wehrt der Einspruch das automatisch ab – aber nur ab diesem Wert. Billigere Tiere werden versteigert, dein Einspruch bleibt für später.</small><div>${VETO_STEPS.map((m) => `<button type="button" class="${vetoMinOf(state, meId) === m ? 'on' : ''}" data-a="vetoSet" data-v="${m}">${m ? `ab ${m}` : 'immer'}</button>`).join('')}</div></div>` : ''}
     ${standingsHtml}${setsPop}${quickHtml}${rpsHtml}${evStrip && state.phase === 'turn' && !local.tradeOpen && !local.reactTo ? `<div class="lastround" role="status"><small>Letzte Runde</small><div class="evstrip">${evStrip}</div></div>` : ''}
@@ -3096,6 +3139,7 @@ export function renderGame(root, ctx) {
   { root.querySelectorAll('.hintme').forEach((b) => b.style.setProperty('--hd', `${3000 - (Date.now() - local.hintAt)}ms`)); }
   mouthBubbles(root);
   seekFx(root);
+  calmSmil(root);
   syncLoops();
   if (ctx.playSound) {
     [...new Set(sounds)].forEach((k, i) => setTimeout(() => ctx.playSound(k), i * 180));
@@ -3118,6 +3162,10 @@ export function fitStage() {
   // (Plätze, Knöpfe, Geld und 💬 kleben an den Rändern, die Mitte bekommt den zusätzlichen Platz)
   const W = Math.round(Math.min(844 * 1.3, Math.max(844, aw / s)));
   const H = Math.round(Math.min(390 * 1.25, Math.max(390, ah / s)));
+  // v2.31: unverändert (gleicher Bildschirm, Tisch steht noch) → nichts schreiben, nichts messen (sonst bei jedem Neuzeichnen eine volle Layout-Runde)
+  const fk = `${W}|${H}|${s}|${window.innerWidth}`;
+  if (st.dataset.fit === fk && st.style.width === `${W}px` && st.parentElement.style.width === `${W * s}px`) return;
+  st.dataset.fit = fk;
   st.style.width = `${W}px`;
   st.style.height = `${H}px`;
   st.style.setProperty('--cx', `${W / 2}px`);

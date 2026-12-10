@@ -6190,3 +6190,8 @@ html.tfull .tquakeflash { inset: -60vmax; }
 .newsgrid .nrow b { text-align: center; font-size: 16px; }
 /* v2.29.1: Aura-Bildstreifen nur ein Bild zeigen – sonst stehen alle Einzelbilder als Umrisse neben der Waffe (Schmiede „Danach“, Geuppt-Fenster) */
 svg.wspr { overflow: hidden !important; }
+/* v2.31 (Alp: „bei Auktionen lagt es“): Versteigerung, Spezialkarte, Kuhhandel, Ratte, Bezahlen – Deko-Animationen der Figuren (Atmen, Wolken, Fliegen, Aura) stehen kurz still.
+   So hat das Handy die volle Kraft für Gebote, Uhr und Effekte. Danach läuft alles weiter. */
+.stage.calm-fx :is(.prow, .meplate, .mefig) :is(.shop-avatar-full, .shop-avatar-full *, .shop-avatar, .shop-avatar *, .afull, .afull *, .fxb, .fxb *, .fxf, .fxf *, .sa-rider, .sa-rider *),
+.stage.calm-fx :is(.shop-avatar, .shop-avatar *):not([data-fxat] *),
+.stage.calm-fx :is(.prow .seatfig, .mefig)::before, .stage.calm-fx :is(.prow .seatfig, .mefig)::after { animation-play-state: paused !important; }
