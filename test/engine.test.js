@@ -1366,3 +1366,22 @@ test('v2.29 Kapitalmaßnahme: Erhöhung, Rückkauf, Rattenplage oder Kammerjäge
   }
   assert.ok(seen.has('erhoehung') && seen.has('rueckkauf') && seen.has('ratten') && seen.has('kammer'), [...seen].join(','));
 });
+
+test('v2.29 Keine Sofort-Revanche: ungerade Restkarten ohne Geld enden trotzdem', async () => {
+  const E = await import('../src/engine.js');
+  const g0 = E.createGame({ players: P.slice(0, 3), seed: 4, settings: { boerse: true } });
+  const g = structuredClone(g0);
+  g.deck = []; g.phase = 'turn'; g.turn = 0; g.mustDraw = false; g.need = { pferd: 5 };
+  for (const p of g.players) { p.money = []; for (const a of E.ANIMALS) p.animals[a.id] = 0; p.animals[E.RAT] = 0; }
+  // alle anderen Quartette fertig verteilt, nur Pferd 3 : 2 offen
+  E.ANIMALS.filter((a) => a.id !== 'pferd').forEach((a, i) => { g.players[i % 3].animals[a.id] = 4; });
+  g.players[0].animals.pferd = 3; g.players[1].animals.pferd = 2; g.players[0].animals[E.RAT] = 4;
+  let s = g; let steps = 0;
+  while (s.phase !== 'ended' && steps++ < 60) {
+    if (s.phase === 'turn') { const me = s.players[s.turn]; const t = E.possibleTrades(s, me.id)[0]; s = E.startTrade(s, me.id, t.target, t.animal, []); }
+    else if (s.phase === 'trade') s = E.acceptTrade(s, s.trade.target);
+    else if (s.phase === 'block') { const o = s.players.find((p) => (p.animals[E.RAT] || 0) > 0); s = E.chooseBlock(s, o.id, E.ANIMALS.find((a) => o.animals[a.id] === E.needOf(s, a.id)).id); }
+    else throw new Error('Phase ' + s.phase);
+  }
+  assert.equal(s.phase, 'ended', 'Spiel endet (Schritte: ' + steps + ')');
+});

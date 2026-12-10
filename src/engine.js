@@ -419,6 +419,10 @@ export function isQuartetComplete(state, animal) {
 // Mögliche Kuhhandel-Ziele für einen Spieler: [{ target, animal, count }]
 // Haben beide 2, geht es um 2. v2.29 (Alp): bei Ratten allgemein – gleich viele Ratten → um alle (z. B. 3 gegen 3 bei 6 Ratten)
 function tradeCount(id, mine, theirs) { return id === RAT ? (mine === theirs ? mine : 1) : (mine === 2 && theirs === 2 ? 2 : 1); }
+// v2.29 (Alp): „Keine Sofort-Revanche“ – ist der Stapel leer, darf der Verlierer eines Kuhhandels in seinem nächsten Zug
+// nicht direkt denselben Spieler um dasselbe Tier zurückfordern (sonst kann es bei ungerader Kartenzahl endlos hin und her gehen)
+export function revengeBlocked(state, playerId, targetId, animal) { const r = state.revenge; return !!(r && state.deck.length === 0 && r.p === playerId && r.o === targetId && r.a === animal); }
+function setRevenge(state, loserId, winnerId, animal) { state.revenge = state.deck.length === 0 ? { p: loserId, o: winnerId, a: animal } : null; }
 export function possibleTrades(state, playerId) {
   const me = player(state, playerId);
   const out = [];
@@ -428,7 +432,7 @@ export function possibleTrades(state, playerId) {
     for (const id of [...ANIMALS.map((a) => a.id), RAT]) {
       const mine = me.animals[id] || 0;
       const theirs = other.animals[id] || 0;
-      if (mine > 0 && theirs > 0) {
+      if (mine > 0 && theirs > 0 && !revengeBlocked(state, me.id, other.id, id)) {
         out.push({ target: other.id, animal: id, count: tradeCount(id, mine, theirs) });
       }
     }
@@ -581,6 +585,7 @@ function nextTurn(state) {
   state.rat = null;
   state.special = null;
   state.mustDraw = false;
+  if (state.revenge && state.revenge.used) state.revenge = null; // Sperre galt für genau einen Zug
   if (state.deck.length === 0 && allQuartetsComplete(state)) {
     endGame(state);
     return;
@@ -589,9 +594,11 @@ function nextTurn(state) {
     state.turn = (state.turn + 1) % state.players.length;
     const p = currentPlayer(state);
     if (state.deck.length > 0 || possibleTrades(state, p.id).length > 0) {
+      if (state.revenge && state.revenge.p === p.id) state.revenge.used = true;
       state.phase = 'turn';
       return;
     }
+    if (state.revenge && state.revenge.p === p.id) state.revenge = null;
     log(state, `${p.name} kann nicht handeln und setzt aus.`);
     if (isDuo(state)) state.duoPasses = (state.duoPasses || 0) + 1;
   }
@@ -1173,6 +1180,7 @@ export function startTrade(prev, playerId, targetId, animal, cardIndices, showId
   const target = player(state, targetId);
   if (!ANIMAL_BY_ID[animal] && animal !== RAT) fail('Unbekanntes Tier.');
   if (!(me.animals[animal] > 0 && target.animals[animal] > 0)) fail('Ihr müsst beide dieses Tier haben.');
+  if (revengeBlocked(state, playerId, targetId, animal)) fail('Keine Sofort-Revanche: Fordere diesmal jemand anderen oder ein anderes Tier heraus.');
   if (cardIndices.length === 0 && me.money.length > 0) fail('Lege mindestens eine Karte ins Angebot.');
   const count = tradeCount(animal, me.animals[animal], target.animals[animal]);
   // v2.2.2 (Alp): im Börsen-Chaos darf der Herausforderer freiwillig einen seiner Scheine offen zeigen
@@ -1211,6 +1219,7 @@ export function acceptTrade(prev, playerId) {
   stat(state, ch.id).tradesWon += 1;
   stat(state, tg.id).tradesLost += 1;
   vsStat(state, ch.id, tg.id);
+  setRevenge(state, tg.id, ch.id, t.animal); // v2.29
   moment(state, { t: 'trade', p: ch.id, o: tg.id, a: t.animal, k: t.count, v: sum(t.offer), x: 1 });
   if (t.animal !== RAT) tradeStat(state, ch.id, sum(t.offer));
   bluff(state, ch.id, t.offer);
@@ -1251,6 +1260,7 @@ export function counterTrade(prev, playerId, cardIndices) {
   stat(state, winner.id).tradesWon += 1;
   stat(state, loser.id).tradesLost += 1;
   vsStat(state, winner.id, loser.id);
+  setRevenge(state, loser.id, winner.id, t.animal); // v2.29
   moment(state, { t: 'trade', p: winner.id, o: loser.id, a: t.animal, k: t.count, v: Math.max(offerSum, counterSum), d: Math.abs(offerSum - counterSum) });
   if (t.animal !== RAT) tradeStat(state, winner.id, Math.abs(offerSum - counterSum));
   bluff(state, winner.id, challengerWins ? t.offer : counter);
