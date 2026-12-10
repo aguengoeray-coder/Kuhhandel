@@ -434,15 +434,16 @@ function fitBatzen(root) {
   for (const sel of ['.stage .tcenter > .batzen', '.stage .kasse.side']) { const el = root.querySelector(sel); if (el) fitAbove(el, root, MINE); }
 }
 function fitAbove(bz, root, lowSel) {
-  const lows = [...root.querySelectorAll(lowSel)].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0);
+  const lows = [...root.querySelectorAll(lowSel)].filter((e) => !bz.contains(e) && !e.contains(bz)).map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0);
   if (!lows.length) return;
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 5; k++) {
     const r = bz.getBoundingClientRect(); if (!r.height) return;
-    const hit = lows.filter((q) => q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top && q.top > r.top);
+    const hit = lows.filter((q) => Math.min(q.right, r.right) - Math.max(q.left, r.left) > 2 && Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 2);
     if (!hit.length) return;
-    const over = r.bottom - Math.min(...hit.map((q) => q.top)) + 4;
+    const below = hit.filter((q) => q.top > r.top);
+    const over = below.length ? r.bottom - Math.min(...below.map((q) => q.top)) + 4 : r.height * 0.1; // unten: genau so viel kleiner; seitlich: in Schritten
     const z = Number(getComputedStyle(bz).zoom) || 1;
-    bz.style.zoom = String(Math.max(0.55, z * (r.height - over) / r.height).toFixed(3));
+    bz.style.zoom = String(Math.max(0.55, z * Math.min(0.97, (r.height - over) / r.height)).toFixed(3));
   }
 }
 // v2.1.8: viele Scheine – Fächer so weit zusammenschieben, dass er nie unter die Knöpfe (rechts) oder die Geld-Summe (links) ragt
