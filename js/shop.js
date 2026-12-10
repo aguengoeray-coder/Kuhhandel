@@ -132,7 +132,7 @@ export function renderShop(root, ctx) {
     return '<div class="wd-info r-' + rarOf(id) + '"><b>' + esc(it ? it.name : partName(id, avName)) + '</b><span>' + (it ? RNAME[it.rarity] || '' : 'Avatar-Teil') + (st ? ' · ' + BOX_SETS[st].icon + ' ' + esc(BOX_SETS[st].name) : '') + ' · ' + (has ? (n > 1 ? n + '× ✓' : '✓') : '🔒') + ' · ' + src + '</span>' + giftHtml(id, n) + '</div>'; };
   // v2.5 Schmiede: Verstärken (Chance, Bruch, Trank), Verwerten, Leuchteffekt wählen
   const enhChance = (p) => Math.min(100, ENH.chance[p] + (useLuck ? ENH.luck : 0) + (useBig ? ENH.luckBig : 0));
-  const bigWeapon = (id, lvl) => { const art = dingArt(id); const w = lvl ? weaponAura(lvl, art, id) : null;
+  const bigWeapon = (id, lvl) => { const off = dingOff(id); /* v2.23 (Alp: „bei Schwert und Schild sieht man nur das Schwert“): Zweihand zeigt beide Teile */ const art = off ? '<g transform="translate(-14 0)"><g transform="translate(192 0) scale(-1 1)">' + off + '</g></g><g transform="translate(6 0)">' + dingArt(id) + '</g>' : dingArt(id); const w = lvl ? weaponAura(lvl, art, id) : null;
     return '<span class="bigw"><svg viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient>' + (w ? w.defs : '') + '</defs><g class="sa-ding' + (lvl ? ' plus-glow pl-' + lvl : '') + '">' + (w ? w.back : '') + art + (w ? w.front : '') + '</g></svg></span>'; };
   const riskHtml = (p) => {
     if (useBig) return '<div class="tv-risk ok">⚗️ <b>Großer Trank:</b> +' + ENH.luckBig + ' %' + (useLuck ? ' (mit kleinem +' + (ENH.luck + ENH.luckBig) + ' %)' : '') + ' – bei Fehlschlag bleibt die Stufe sicher. Nichts bricht, nichts fällt.</div>';
@@ -564,7 +564,8 @@ export function renderShop(root, ctx) {
       const ok = need ? true : forge && forge.length === 2 && r0 && rarOf(forge[1]) === r0 && NEXT_RAR[r0];
       if (!forge) forge = [];
       if (need) { const id = forge[0]; const recs = recipesFor(id); const R = recs.find((q) => q.out === recOut) || recs[0];
-        if (!R) return '<div class="tv-sch">' + modes + '<p class="tv-hint">Für dieses Teil gibt es kein Rezept.</p></div>';
+        if (!R) return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { attr: 'data-mpick="' + esc(x) + '"', on: x === id })).join('') + '</div></div></div>' + // v2.23 (Alp-Screenshot): Liste bleibt, man kann ein anderes Teil wählen
+          '<div class="tv-anvil pnl"><div class="tva-item">' + (BOX_ITEMS[id]?.slot === 'ding' ? bigWeapon(id, 0) : itemThumb(id, true)) + '</div></div><div class="tv-side pnl"><h3>Verschmelzen</h3><p class="tv-hint">Für <b>' + esc(itemInfo(id)?.name || '') + '</b> gibt es kein Rezept. Tippe links ein anderes Teil an.</p><button class="tv-btn ghost" data-forge="clear">Auswahl leeren</button></div></div>';
         recOut = R.out; const okR = R.a === R.b ? cntOf(R.a) >= R.n : cntOf(R.a) >= 1 && cntOf(R.b) >= 1; const nm = (x) => esc(itemInfo(x)?.name || '');
         const inp = R.a === R.b ? '<span class="tvm-pick r-' + rarOf(R.a) + '">' + itemThumb(R.a) + '<i class="tvm-n">' + cntOf(R.a) + '/' + R.n + '</i></span>'
           : '<span class="tvm-pick r-' + rarOf(R.a) + '">' + itemThumb(R.a) + '<i class="tvm-n">' + Math.min(1, cntOf(R.a)) + '/1</i></span><b>+</b><span class="tvm-pick r-' + rarOf(R.b) + '">' + itemThumb(R.b) + '<i class="tvm-n">' + Math.min(1, cntOf(R.b)) + '/1</i></span>';
@@ -696,7 +697,7 @@ export function renderShop(root, ctx) {
       try { const r = await ctx.claimBook(Number(b.dataset.book)); if (r && r.dublonen) balance += r.dublonen; notice = '📖 Belohnung abgeholt: ' + (r && r.boxes ? r.boxes + ' Gratis-Truhen' : (r && r.dublonen) + ' ' + DUB) + '!'; noticeKind = 'success'; }
       catch (e) { notice = (e && e.message) || 'Abholen hat nicht geklappt.'; noticeKind = 'error'; }
       busy = false; render(); }));
-    root.querySelectorAll('[data-part]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.bookitem) { const id = b.dataset.part; const it = BOX_ITEMS[id]; if (it && it.slot !== 'design') { bookOn = false; tab = 'garderobe'; slot = it.slot; infoId = id; draft = { ...draft, [it.slot]: id }; } return render(); } /* Sammelbuch → Teil gleich anprobieren */ infoId = b.dataset.part || null; fxPick = false; markSeen(infoId); draft = { ...draft, [slot]: b.dataset.part || null }; if (!draft[slot]) delete draft[slot]; render(); }));
+    root.querySelectorAll('[data-part]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.bookitem) { const id = b.dataset.part; const it = BOX_ITEMS[id]; if (it && it.slot !== 'design') { infoId = id; draft = { ...draft, [it.slot]: id }; markSeen(id); } return render(); } /* v2.23 (Alp): Sammelbuch → Teil links an der Figur ansehen, man bleibt im Buch an derselben Stelle */ infoId = b.dataset.part || null; fxPick = false; markSeen(infoId); draft = { ...draft, [slot]: b.dataset.part || null }; if (!draft[slot]) delete draft[slot]; render(); }));
     root.querySelector('[data-saveoutfit]')?.addEventListener('click', saveOutfit);
     root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { const k = Number(b.dataset.preset); presetSel = k;
       if (!presets[k]) { presets[k] = { ...draft }; savePresets(); notice = 'Outfit ' + (k + 1) + ' gespeichert.'; noticeKind = 'success'; return render(); }

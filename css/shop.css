@@ -553,7 +553,7 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tav .tv-list{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--tv-g);padding:var(--tv-g)}
 .tav .tv-list.narrow{flex:none;width:30%}
 .tav .tv-lhead{display:flex;align-items:center;gap:var(--tv-g)}.tav .tv-lhead small{color:var(--tv-sub)}.tav .tv-lhead .tv-chip{margin-left:auto}
-.tav .tv-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:2px}
+.tav .tv-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:2px;overscroll-behavior:contain;touch-action:pan-y}
 .tav .tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tv-th),1fr));grid-auto-rows:calc(var(--tv-th) + 6px);gap:calc(var(--tv-g)*.8)}
 .tav .tv-grid.figs{grid-auto-rows:calc(var(--tv-th) + 22px)}
 .tav .tv-cell{--rc:#9CA3AF;position:relative;border-radius:10px;border:2px solid var(--rc);background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--rc) 35%,transparent),#0005 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:var(--tv-txt);padding:0}
