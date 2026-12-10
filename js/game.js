@@ -1369,8 +1369,8 @@ export function renderGame(root, ctx) {
       } else {
         const cap = sp.caps[meId];
         const mine = sp.buzzes[meId];
-        const blocked = stage === 'wait' || mine != null || (top != null && num < top) || (cap != null && num > cap);
-        const label = mine != null ? `Gebuzzert bei ${mine}` : cap === 0 ? 'Keine Karten – kein Buzz' : stage === 'wait' ? (cap != null ? `Gleich … · erst ab ${cap}` : 'Gleich …') : top != null && num < top ? 'Zu spät' : cap != null && num > cap ? `Erst ab ${cap}` : `bei ${num} = ${karten(num)}`;
+        const blocked = stage === 'wait' || mine != null || top != null || (cap != null && num > cap); // v2.25: nach dem ersten Buzz ist Schluss
+        const label = mine != null ? `Gebuzzert bei ${mine}` : cap === 0 ? 'Keine Karten – kein Buzz' : stage === 'wait' ? (cap != null ? `Gleich … · erst ab ${cap}` : 'Gleich …') : top != null ? 'Zu spät' : cap != null && num > cap ? `Erst ab ${cap}` : `bei ${num} = ${karten(num)}`;
         aucLeft = `<div class="lhead">Spezialkarte</div>
           <button type="button" class="buzzer" data-a="buzz" ${blocked ? 'disabled' : ''}><b>BUZZ!</b><small>${label}</small></button>`;
       }

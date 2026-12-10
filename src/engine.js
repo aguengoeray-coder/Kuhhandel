@@ -1296,7 +1296,8 @@ export function buzz(prev, playerId, now) {
   if (n == null) fail('Der Countdown hat noch nicht begonnen.');
   if (n <= 0) fail('Der Countdown ist schon vorbei.');
   const top = topBuzz(sp);
-  if (top && n < top.number) fail('Zu spät – jemand war schneller.');
+  // v2.25 (Alp: „Wer zuerst drückt, bei dem muss es zählen“): sobald jemand gebuzzert hat, zählt nur noch er – kein Nachdrücken bei gleicher Zahl
+  if (top) fail(`Zu spät – ${top.players.map((id) => player(state, id).name).join(', ')} war schneller.`);
   if (sp.caps[playerId] != null && n > sp.caps[playerId]) fail(`Du darfst erst bei ${sp.caps[playerId]} drücken.`);
   sp.buzzes[playerId] = n;
   stat(state, playerId).buzzes += 1;

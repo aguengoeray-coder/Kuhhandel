@@ -90,8 +90,8 @@ Besitzer: Alp. Mitentwickler: Nico. Sprache im Spiel und in Absprachen: **Deutsc
   wird sie los; Gleichstand → Herausforderer; 2 gegen 2 → um beide. Spielende erst, wenn einer alle Ratten hat; er
   wählt ein eigenes Quartett, das nicht zählt (weder Wert noch Anzahl).
 - **Spezialkarte** (Wert 250, nicht handelbar, kein Esel-Bonus): Erst 4,5 s „Zeig Batzen!“ (jeder darf drücken → alle Geldstapel mit Anzahl 3 s auf dem Tisch), dann 3 s „Achtung“ Countdown 10 → 1 (1 s pro Zahl) für alle
-  außer dem Aufdecker. Wer zuerst buzzert, bietet so viele verdeckte Karten wie die Zahl. Gleiche Zahl → Schnick-Schnack-Schnuck
-  (jeder wählt selbst). Aufdecker entscheidet: kaufen (er zahlt dem Buzzer die Karten) oder verkaufen (Buzzer zahlt ihm).
+  außer dem Aufdecker. Wer zuerst buzzert, bietet so viele verdeckte Karten wie die Zahl. Danach kann niemand mehr buzzern – es zählt nur,
+  wer zuerst gedrückt hat (v2.25; früher: gleiche Zahl → Schnick-Schnack-Schnuck). Aufdecker entscheidet: kaufen (er zahlt dem Buzzer die Karten) oder verkaufen (Buzzer zahlt ihm).
   Der Zahler wählt die Karten selbst. Niemand buzzert → Aufdecker bekommt sie umsonst. Buzzer kann nicht zahlen → Karten offen,
   Countdown neu, er darf erst ab seiner Kartenanzahl drücken. Aufdecker mit zu wenig Karten muss verkaufen.
 - **Zu zweit** (Spielart `duo`, nur Klassisch, nach Kuhhandel Master): genau 2 Spieler; Aufteilen statt Versteigern – oberste Karte heimlich ansehen, behalten (der andere bekommt die nächste) oder abgeben (man bekommt selbst die nächste), 10 s Bedenkzeit, dann automatisch behalten; Geldscheine ohne 0er im Stapel (aus „Geld im Stapel“, sonst Standard-Satz), aufgeteiltes Geld sehen beide; Esel-Bonus wie sonst für beide; Ratten/Spezialkarten werden mit aufgeteilt; statt aufzuteilen Kuhhandel möglich; Stapel leer → nur Kuhhandel, verzichten beide nacheinander → Spielende.
