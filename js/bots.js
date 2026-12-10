@@ -3,7 +3,7 @@ import {
   ANIMAL_BY_ID, possibleTrades, drawForAuction, bid, passAuction, closeAuction, buyPrice,
   pay, startTrade, acceptTrade, counterTrade, ANIMALS, RAT, scoreFor, kursValue,
   ratCurrent, ratLay, ratTake, isTeams, teamPool, teamOf, buzz, rpsPick, RPS, specialDecide, specialStage, specialNumber, specialResult, chooseBlock,
-  isDuo, needOf, startPick, startTimeout, vetoDecide, vetoTimeout, divideLook, divideChoose, divideTimeout, duoPass, isMoneyCard, isSpecialCard, specialAnimal, moneyValue,
+  isDuo, needOf, startPick, startTimeout, vetoDecide, vetoTimeout, duelPick, duelTimeout, duelTargets, playDuell, divideLook, divideChoose, divideTimeout, duoPass, isMoneyCard, isSpecialCard, specialAnimal, moneyValue,
 } from '../src/engine.js';
 
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -47,6 +47,7 @@ export function botStep(s, bots, now, rand = Math.random) {
     const cur = s.players[s.turn];
     if (!isBot(cur.id)) return null;
     const trades = possibleTrades(s, cur.id);
+    if (!s.mustDraw && (s.hands?.[cur.id] || []).includes('duell') && rand() < 0.3) { const dt = duelTargets(s, cur.id); if (dt.length) { const t = pick(dt, rand); return playDuell(s, cur.id, t.target, t.animal, now); } } // v2.33
     if (s.deck.length > 0 && (s.mustDraw || trades.length === 0 || rand() < 0.75)) return drawForAuction(s, cur.id, now);
     if (!trades.length) return null;
     const t = pick(trades, rand);
@@ -115,6 +116,12 @@ export function botStep(s, bots, now, rand = Math.random) {
     return null;
   }
 
+  if (s.phase === 'duel' && s.duel) { // v2.33 Duell: Test-Spieler wählen nach kurzer Bedenkzeit, Zeit um → automatisch
+    const d = s.duel;
+    if (d.until != null && now >= d.until) return duelTimeout(s, now);
+    const b = [d.by, d.target].find((id) => isBot(id) && !d.picks[id]);
+    return b && (d.until == null || now >= d.until - 8000) ? duelPick(s, b, pick(RPS, rand), now) : null;
+  }
   if (s.phase === 'veto') { // v2.25: Test-Spieler legen ab Kurs 250 Einspruch ein
     if (s.veto.until != null && now >= s.veto.until) return vetoTimeout(s, now);
     if (!isBot(s.veto.target)) return null;
@@ -170,6 +177,7 @@ export function whoMustAct(s, now) {
   if (s.phase === 'rat') return ratCurrent(s);
   if (s.phase === 'block') return s.block.player;
   if (s.phase === 'veto') return s.veto.target;
+  if (s.phase === 'duel' && s.duel) return [s.duel.by, s.duel.target].find((id) => !s.duel.picks[id]) || null; // v2.33
   if (s.phase === 'divide') return s.divide.by;
   if (s.phase === 'special') {
     const st = specialStage(s, now);

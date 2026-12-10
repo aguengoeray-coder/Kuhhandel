@@ -6075,3 +6075,13 @@ svg.wspr { overflow: hidden !important; }
 .hall-ibtn { position: absolute; right: 2px; top: 3px; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(42,36,32,.35); background: rgba(255,255,255,.7); color: var(--ink, #2a2420); font: 800 15px/1 var(--font-head, inherit); padding: 0; z-index: 2; }
 .hall-ibtn.on { background: #2a2420; color: #fff; }
 .hall-info { margin: 0 36px 8px 0; padding: 7px 10px; border-radius: 10px; background: rgba(42,36,32,.07); font-size: 12.5px; line-height: 1.35; color: var(--ink, #2a2420); }
+/* v2.33 Duell (Börsen-Chaos): zwei Seiten mit Punkten, Tier in der Mitte */
+.duelrps .duelrow { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 4px 0 2px; }
+.duelrps .dside { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 86px; font-weight: 800; color: #fff; opacity: .85; }
+.duelrps .dside.done { opacity: 1; color: var(--gold, #FFD34E); }
+.duelrps .ddots { display: flex; gap: 5px; }
+.duelrps .ddots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); background: transparent; }
+.duelrps .ddots i.on { background: var(--gold, #FFD34E); border-color: #fff; box-shadow: 0 0 8px rgba(255,211,78,.8); }
+.duelrps .dmid { display: flex; align-items: center; gap: 4px; color: #fff; font-weight: 800; }
+.duelrps .dmid .dmc { width: 30px; }
+.hcard.duell { background: #FFE9A6; }

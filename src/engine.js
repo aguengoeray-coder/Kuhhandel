@@ -69,7 +69,7 @@ export function applyKurs(kurse, animal, factor) {
 //    der Besitzer MUSS verkaufen (kein Vorkaufsrecht), das Geld bekommt er. Bietet niemand, behält er das Tier.
 //    Geschützt: fertige Quartette, Ratten, Spieler ohne Geld. Wer schon gepfändet wurde, kann nochmal gepfändet werden (Alp, 19.11.).
 //  • Einspruch: wehrt eine Pfändung gegen dich automatisch ab (beide Karten sind dann weg).
-export const HAND_KINDS = ['pfaendung', 'einspruch'];
+export const HAND_KINDS = ['pfaendung', 'einspruch', 'duell']; // v2.33 Duell: Schnick-Schnack-Schnuck um ein Tier
 export const START_HAND_MAX = 3;
 export function startHandOf(settings) {
   const h = (settings && settings.startHand) || {};
@@ -116,8 +116,8 @@ export function kursValue(animal, kurse) {
 export const QUARTET = 4;
 export function needOf(stateOrNeed, animal) { const nd = stateOrNeed && (stateOrNeed.need !== undefined || stateOrNeed.players ? stateOrNeed.need : stateOrNeed); return (nd && nd[animal]) || QUARTET; }
 // v2.28 (Alp): Anzahl jeder Börsen-News im Warteraum einstellbar (wie „Geld im Stapel“) – settings.news { art: Anzahl }
-export const NEWS_KINDS = ['rallye', 'crash', 'hype', 'blase', 'kapital', 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'einspruch'];
-export const NEWS_DEFAULT = { rallye: 2, crash: 2, hype: 1, blase: 1, kapital: 1, dividende: 1, steuer: 1, panik: 1, hektik: 1, blind: 1, pfaendung: 2, einspruch: 1 };
+export const NEWS_KINDS = ['rallye', 'crash', 'hype', 'blase', 'kapital', 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'einspruch', 'duell'];
+export const NEWS_DEFAULT = { rallye: 2, crash: 2, hype: 1, blase: 1, kapital: 1, dividende: 1, steuer: 1, panik: 1, hektik: 1, blind: 1, pfaendung: 2, einspruch: 1, duell: 1 };
 export const NEWS_MAX = 3;
 export function newsCountsOf(settings) { const n = settings && settings.news; const out = {}; for (const k of NEWS_KINDS) { const v = n && n[k] != null ? Number(n[k]) : NEWS_DEFAULT[k]; out[k] = Math.max(0, Math.min(NEWS_MAX, Number.isFinite(v) ? Math.floor(v) : NEWS_DEFAULT[k])); } return out; }
 function newsCards(seed, settings) {
@@ -918,6 +918,98 @@ export function playPfaendung(prev, playerId, targetId, animal, now) {
   return state;
 }
 export const VETO_ASK_MS = 10000;
+
+// ---------- v2.33 (Alp 11.12.) Duell: Handkarte im Börsen-Chaos ----------
+// Statt deines Zuges forderst du einen Mitspieler um ein Tier heraus, das ihr BEIDE habt (wie beim Kuhhandel, 2 gegen 2 → um 2).
+// Best-of-3 Schnick-Schnack-Schnuck (Gleichstand zählt nicht), der Sieger bekommt die eingesetzten Tiere des anderen – ohne Geld.
+// Wer Einspruch auf der Hand hat, wird gefragt und kann das Duell abblocken (beide Karten weg).
+export const DUEL_PICK_MS = 10000, DUEL_WINS = 2, DUEL_MAX_ROUNDS = 7;
+export function canDuel(state, pid, targetId, animal) {
+  if (state.phase !== 'turn' || state.mustDraw || currentPlayer(state).id !== pid) return false;
+  if (!((state.hands && state.hands[pid]) || []).includes('duell')) return false;
+  if (targetId === pid || animal === RAT || !ANIMAL_BY_ID[animal]) return false;
+  if (isTeams(state) && targetId === partnerOf(state, pid)) return false;
+  const me = state.players.find((p) => p.id === pid); const t = state.players.find((p) => p.id === targetId);
+  return !!(me && t && (me.animals[animal] || 0) > 0 && (t.animals[animal] || 0) > 0);
+}
+export function duelTargets(state, pid) {
+  const out = [];
+  for (const t of state.players) for (const a of ANIMALS) if (canDuel(state, pid, t.id, a.id)) out.push({ target: t.id, animal: a.id });
+  return out;
+}
+export function playDuell(prev, playerId, targetId, animal, now) {
+  const state = clone(prev);
+  requireTurn(state, playerId);
+  if (state.mustDraw) fail('Du musst erst noch eine Karte aufdecken.');
+  if (!canDuel(state, playerId, targetId, animal)) fail('Um dieses Tier kannst du gerade kein Duell starten.');
+  const me = player(state, playerId); const t = player(state, targetId);
+  const hand = state.hands[playerId]; hand.splice(hand.indexOf('duell'), 1);
+  stat(state, playerId).duelle = (stat(state, playerId).duelle || 0) + 1;
+  const th = (state.hands && state.hands[targetId]) || [];
+  if (th.includes('einspruch')) {
+    state.veto = { kind: 'duell', by: playerId, target: targetId, animal, until: now != null ? now + VETO_ASK_MS : null };
+    state.phase = 'veto';
+    state.lastEvent = { n: logNo(state), type: 'veto_ask', kind: 'duell', by: playerId, target: targetId, animal };
+    log(state, `${me.name} fordert ${t.name} zum Duell um ${animalName(animal)} – ${t.name} überlegt, ob er Einspruch einlegt …`);
+    return state;
+  }
+  startDuel(state, playerId, targetId, animal, now);
+  return state;
+}
+function startDuel(state, by, target, animal, now) {
+  const a = player(state, by), b = player(state, target);
+  const count = tradeCount(animal, a.animals[animal] || 0, b.animals[animal] || 0);
+  state.duel = { by, target, animal, count, round: 1, wins: { [by]: 0, [target]: 0 }, picks: {}, until: now != null ? now + DUEL_PICK_MS : null, last: null };
+  state.phase = 'duel';
+  state.lastEvent = { n: logNo(state), type: 'duel_start', by, target, animal, count };
+  log(state, `Duell! ${a.name} gegen ${b.name} um ${count}× ${animalName(animal)} – Schnick-Schnack-Schnuck, wer zuerst 2 Runden gewinnt.`);
+}
+export function duelPick(prev, playerId, choice, now) {
+  if (prev.phase !== 'duel' || !prev.duel) fail('Gerade läuft kein Duell.');
+  if (!RPS.includes(choice)) fail('Stein, Schere oder Papier?');
+  const d0 = prev.duel;
+  if (playerId !== d0.by && playerId !== d0.target) fail('Du bist bei diesem Duell nicht dabei.');
+  if (d0.picks[playerId]) fail('Du hast schon gewählt.');
+  const state = clone(prev); state.duel.picks[playerId] = choice;
+  duelResolve(state, now);
+  return state;
+}
+function duelAutoPick(d, id) { let h = ((d.until || 0) ^ (d.round * 2654435761)) >>> 0; for (const c of id) { h = Math.imul(h ^ c.charCodeAt(0), 2246822519) >>> 0; h = (h ^ (h >>> 13)) >>> 0; } return RPS[h % 3]; }
+export function duelTimeout(prev, now) {
+  if (prev.phase !== 'duel' || !prev.duel || prev.duel.until == null || now < prev.duel.until) return prev;
+  const state = clone(prev); const d = state.duel;
+  for (const id of [d.by, d.target]) if (!d.picks[id]) d.picks[id] = duelAutoPick(d, id);
+  duelResolve(state, now);
+  return state;
+}
+function duelResolve(state, now) {
+  const d = state.duel; const A = d.by, B = d.target;
+  if (!d.picks[A] || !d.picks[B]) return;
+  const pa = d.picks[A], pb = d.picks[B];
+  const w = pa === pb ? null : BEATS[pa] === pb ? A : B;
+  if (w) d.wins[w] += 1;
+  d.last = { round: d.round, picks: { [A]: pa, [B]: pb }, winner: w };
+  const done = d.wins[A] >= DUEL_WINS || d.wins[B] >= DUEL_WINS;
+  if (!done && d.round >= DUEL_MAX_ROUNDS) { // zu viele Gleichstände: wer vorne liegt, sonst Los
+    const lead = d.wins[A] === d.wins[B] ? ((((d.until || 0) >>> 0) ^ 0x9e3779b9) % 2 ? A : B) : (d.wins[A] > d.wins[B] ? A : B);
+    d.wins[lead] = DUEL_WINS; d.last.lot = d.wins[A] === d.wins[B];
+  }
+  if (d.wins[A] >= DUEL_WINS || d.wins[B] >= DUEL_WINS) {
+    const winner = d.wins[A] >= DUEL_WINS ? A : B; const loser = winner === A ? B : A;
+    const lp = player(state, loser); const k = Math.min(d.count, lp.animals[d.animal] || 0);
+    moveAnimals(lp, player(state, winner), d.animal, k);
+    stat(state, winner).duelleGewonnen = (stat(state, winner).duelleGewonnen || 0) + 1;
+    state.lastEvent = { n: logNo(state), type: 'duel_end', by: A, target: B, winner, loser, animal: d.animal, count: k, score: { ...d.wins }, last: d.last };
+    log(state, `${player(state, winner).name} gewinnt das Duell ${d.wins[winner]}:${d.wins[loser]} und bekommt ${k}× ${animalName(d.animal)} von ${lp.name} – gratis!`);
+    moment(state, { t: 'duell', p: winner, o: loser, a: d.animal, v: ANIMALS.find((x) => x.id === d.animal)?.value || 0 });
+    state.duel = null; state.phase = 'turn';
+    nextTurn(state);
+    return;
+  }
+  d.round += 1; d.picks = {}; d.until = now != null ? now + DUEL_PICK_MS : null;
+  state.lastEvent = { n: logNo(state), type: 'duel_round', by: A, target: B, last: d.last, wins: { ...d.wins } };
+  log(state, w ? `Duell, Runde ${d.last.round}: ${player(state, w).name} punktet (${d.wins[A]}:${d.wins[B]}).` : `Duell, Runde ${d.last.round}: Gleichstand – zählt nicht.`);
+}
 function startForced(state, playerId, targetId, animal, now) {
   const me = player(state, playerId); const t = player(state, targetId);
   t.animals[animal] -= 1;
@@ -940,12 +1032,13 @@ export function vetoDecide(prev, playerId, use, now) {
   if (use && th.includes('einspruch')) {
     th.splice(th.indexOf('einspruch'), 1);
     stat(state, playerId).einsprueche = (stat(state, playerId).einsprueche || 0) + 1;
-    state.lastEvent = { n: logNo(state), type: 'einspruch', by: v.by, target: v.target, animal: v.animal };
-    log(state, `${player(state, v.target).name} legt Einspruch ein – die Pfändung ist abgewehrt!`);
+    state.lastEvent = { n: logNo(state), type: 'einspruch', kind: v.kind || 'pfaendung', by: v.by, target: v.target, animal: v.animal };
+    log(state, `${player(state, v.target).name} legt Einspruch ein – ${v.kind === 'duell' ? 'das Duell' : 'die Pfändung'} ist abgewehrt!`);
     state.phase = 'turn';
     nextTurn(state);
     return state;
   }
+  if (v.kind === 'duell') { log(state, `${player(state, v.target).name} nimmt das Duell an.`); startDuel(state, v.by, v.target, v.animal, now); return state; }
   log(state, `${player(state, v.target).name} lässt die Pfändung zu.`);
   startForced(state, v.by, v.target, v.animal, now);
   return state;
@@ -1019,6 +1112,7 @@ export function pauseClocks(prev, playerId, ms, now) {
   bump(state.divide, ['endsAt']);
   bump(state.special, ['startsAt']);
   bump(state.start, ['until']);
+  bump(state.duel, ['until']); bump(state.veto, ['until']); // v2.33
   state.pausedUntil = now + add;
   state.pauseBy = { ...(state.pauseBy || {}), [playerId]: now };
   return state;
@@ -1608,6 +1702,7 @@ export function viewFor(state, playerId) {
   }
   if (v.trade && v.trade.challenger !== playerId) v.trade.offer = v.trade.offer.length;
   if (v.rat) v.rat.pot = v.rat.pot.length; // gelegte Karten liegen verdeckt
+  if (v.duel) v.duel.picks = Object.fromEntries(Object.keys(v.duel.picks).map((id) => [id, id === playerId ? v.duel.picks[id] : true])); // v2.33 fremde Wahl verdeckt
   if (v.start) v.start.picks = Object.fromEntries(Object.keys(v.start.picks).map((id) => [id, id === playerId ? v.start.picks[id] : true])); // v2.0 fremde Wahl verdeckt
   if (v.divide && v.divide.by !== playerId) v.divide.card = null; // nur wer aufteilt, sieht die Karte
   if (v.phase === 'auction' && v.auction && v.auction.blind) v.auction.animal = null;

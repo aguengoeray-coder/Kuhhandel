@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.33.0 – Börsen-Chaos: Duell (Alp 11.12.)
+
+- [x] Neue Handkarte **✊ Duell** (Börsen-Chaos, Standard 1×, im Warteraum 0–3): statt deines Zuges forderst du einen Mitspieler um ein Tier heraus, das ihr beide habt (wie beim Kuhhandel; 2 gegen 2 → um 2).
+- [x] **Best-of-3 Schnick-Schnack-Schnuck**: 10 s je Runde (sonst Zufallswahl), Gleichstand zählt nicht, jede Runde mit Hände-Show; nach 7 Runden entscheidet, wer vorne liegt (sonst Los).
+- [x] Der Sieger bekommt die eingesetzten Tiere des anderen – ohne Geld.
+- [x] **🛡️ Einspruch** blockt ein Duell: der Herausgeforderte wird gefragt (10 s), beide Karten sind dann weg.
+- [x] Test-Spieler spielen Duelle mit; 100 Zufallspartien enden weiterhin sauber.
+
 ## v2.32.1 – Ruhmeshalle ⓘ, Schnick-Schnack-Schnuck-Tipps (Alp 11.12.)
 
 - [x] Ruhmeshalle: ⓘ rechts neben dem Zeitraum erklärt je Liste, was zählt (Siege, Quote, Rekord, Handel, Demütiger, Pechvogel, Waffen, Buch).
