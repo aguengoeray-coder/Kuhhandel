@@ -789,14 +789,14 @@ function muscleDonkey(throwDelay, n) {
 }
 
 // ---------- Börsen-Chaos: News-Karte, Kurszettel ----------
-const NEWS_ICON = { rallye: '📈', crash: '📉', hype: '🚀', blase: '🫧', dividende: '💰', steuer: '🧾', panik: '🔀', hektik: '⚡', blind: '🙈', kapital: '🏦' };
+const NEWS_ICON = { rallye: '📈', crash: '📉', hype: '🚀', blase: '🫧', dividende: '💰', steuer: '🧾', panik: '🔀', hektik: '⚡', blind: '🙈', kapital: '📊' };
 const KURS_UP = { rallye: true, hype: true, crash: false, blase: false };
 function newsTitle(e) {
   if (e.kind === 'rallye') return `Kursrallye ${aname(e.animal)}`;
   if (e.kind === 'crash') return `Kurssturz ${aname(e.animal)}`;
   if (e.kind === 'hype') return 'Hype!'; // v0.72: Tier und Wert stehen darunter
   if (e.kind === 'blase') return 'Blase platzt!';
-  return ({ dividende: 'Dividende', steuer: 'Steuerprüfung', panik: 'Marktpanik', hektik: 'Hektik', blind: 'Blindmarkt', kapital: `Kapitalerhöhung ${e.animal ? aname(e.animal) : ''}` })[e.kind] || 'Börsen-News';
+  return ({ dividende: 'Dividende', steuer: 'Steuerprüfung', panik: 'Marktpanik', hektik: 'Hektik', blind: 'Blindmarkt', kapital: e.mode === 'rueckkauf' ? `Aktienrückkauf ${aname(e.animal)}` : e.mode === 'ratten' ? 'Rattenplage' : e.mode === 'kammer' ? 'Kammerjäger' : `Kapitalerhöhung ${e.animal ? aname(e.animal) : ''}` })[e.kind] || 'Börsen-News';
 }
 function newsReveal(e, meId, nameOf) {
   let body = '';
@@ -805,14 +805,17 @@ function newsReveal(e, meId, nameOf) {
   else if (e.kind === 'dividende') body = `<p>Alle bekommen <b>${e.amount ?? DIVIDENDE}</b> aus der Bank.</p>`;
   else if (e.kind === 'steuer') { body = '<p>Alle geben ihren <b>höchsten Schein</b> ab.</p>'; const l = e.lost && e.lost[meId]; mine = l != null ? `Du gibst <b>${l}</b> ab` : 'Du hattest keinen Schein'; }
   else if (e.kind === 'panik') { body = '<p>Jeder schiebt einen <b>zufälligen Schein</b> nach links.</p>'; const m = e.moved || {}; mine = `${m.gave != null ? `Du gibst <b>${m.gave}</b>` : 'Du gibst nichts'} · ${m.got != null ? `bekommst <b>${m.got}</b> von ${esc(nameOf(m.from))}` : 'bekommst nichts'}`; }
-  else if (e.kind === 'kapital') body = `<div class="nwkurs">${miniCard(e.animal)}<b class="up">${e.need || 5}er</b></div><p>Eine <b>${e.need || 5}. Karte</b> kommt in den Stapel – fürs Quartett brauchst du jetzt <b>alle ${e.need || 5}</b>.</p>`;
+  else if (e.kind === 'kapital') body = e.mode === 'rueckkauf' ? `<div class="nwkurs">${miniCard(e.animal)}<b class="down">${e.need}er</b></div><p><b>Aktienrückkauf!</b> Eine Karte verschwindet aus dem Stapel – fürs Quartett reichen jetzt <b>${e.need}</b>.</p>`
+    : e.mode === 'kammer' ? `<div class="nwkurs">${miniCard(RAT)}<b class="up">${e.rats}</b></div><p><b>Kammerjäger!</b> Eine Ratte verschwindet aus dem Stapel – Rattenkönig wird schon, wer <b>alle ${e.rats}</b> hat.</p>`
+    : e.mode === 'ratten' ? `<div class="nwkurs">${miniCard(RAT)}<b class="down">${e.rats}</b></div><p><b>Rattenplage!</b> Eine weitere Ratte kommt in den Stapel – Rattenkönig wird nur, wer <b>alle ${e.rats}</b> hat.</p>`
+    : `<div class="nwkurs">${miniCard(e.animal)}<b class="up">${e.need || 5}er</b></div><p><b>Kapitalerhöhung!</b> Eine weitere Karte kommt in den Stapel – fürs Quartett brauchst du jetzt <b>alle ${e.need || 5}</b>.</p>`;
   else if (e.kind === 'blind') body = `<p>Die nächsten <b>${BLIND_COUNT}</b> Versteigerungen laufen <b>verdeckt</b> – Katze im Sack! Erst beim Zuschlag wird aufgedeckt.</p>`;
   else if (e.kind === 'hektik') body = `<p>Die nächsten <b>${HEKTIK_COUNT}</b> Versteigerungen laufen nur <b>${String(Math.round(hektikMs(CUR_STATE) / 100) / 10).replace('.', ',')} s</b> (halb so lang).</p>`;
   return `<div class="newsreveal k-${e.kind}" role="status" style="--nwd:${newsMs()}ms"><div class="nwcard"><span class="nwtag">Börsen-News</span><i class="nwicon">${NEWS_ICON[e.kind] || '📰'}</i><b class="nwtitle">${esc(newsTitle(e))}</b>${body}${mine ? `<span class="nwmine">${mine}</span>` : ''}</div></div>`;
 }
 function kursZettel(state) {
   if (!isBoerse(state) || (!state.kurse && !state.need)) return '';
-  const needRows = ANIMALS.filter((a) => state.need && state.need[a.id] > 4).map((a) => `<span class="kz need" data-animal="${a.id}" style="--a:${ANIMAL_COLORS[a.id]}" title="${aname(a.id)}: Quartett braucht ${state.need[a.id]} Karten"><em>${art(a.id)}</em><b>${state.need[a.id]}er</b></span>`); // v2.26 Kapitalerhöhung
+  const needRows = ANIMALS.filter((a) => state.need && state.need[a.id] && state.need[a.id] !== 4).map((a) => `<span class="kz need" data-animal="${a.id}" style="--a:${ANIMAL_COLORS[a.id]}" title="${aname(a.id)}: Quartett braucht ${state.need[a.id]} Karten"><em>${art(a.id)}</em><b>${state.need[a.id]}er</b></span>`); // v2.26 Kapitalerhöhung
   if (!state.kurse) return needRows.length ? `<span class="kurszettel" aria-label="Kurse">${needRows.join('')}</span>` : '';
   const rows = ANIMALS.filter((a) => state.kurse[a.id]).map((a) => { const up = state.kurse[a.id] > 0; return `<span class="kz ${up ? 'up' : 'down'}" data-animal="${a.id}" style="--a:${ANIMAL_COLORS[a.id]}" title="${aname(a.id)}"><em>${art(a.id)}</em><b>${aval(a.id)}</b><i>${up ? '▲' : '▼'}</i></span>`; });
   const all = [...rows, ...needRows];
@@ -1678,7 +1681,7 @@ export function renderGame(root, ctx) {
   // ----- Spielende mit Ratten: Quartett blockieren, auf dem Tisch -----
   if (state.phase === 'block') {
     const bp = v.players[idxOf(v.block.player)];
-    aucBanner = `${esc(bp.id === meId ? 'Du hast' : `${bp.name} hat`)} alle ${RAT_COUNT} Ratten`;
+    aucBanner = `${esc(bp.id === meId ? 'Du hast' : `${bp.name} hat`)} alle ${bp.animals?.[RAT] || RAT_COUNT} Ratten`;
     if (bp.id === meId) {
       const bpool = isTeams(state) ? teamPool(state, teamOf(state, meId)) : me; // v0.83: bei Teams ein Quartett des Teams
       const opts = ANIMALS.filter((a) => bpool.animals[a.id] === QN(a.id));

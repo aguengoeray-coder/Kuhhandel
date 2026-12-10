@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## v2.29.0 – Börsen-Chaos: Kapitalmaßnahme (Alp 10.12.)
+
+- [x] 📊 Aus der Kapitalerhöhung wird die **Kapitalmaßnahme** – erst beim Aufdecken wird ausgelost:
+  - 35 % **Kapitalerhöhung**: das Tier bekommt eine weitere Karte im Stapel, fürs Quartett braucht man alle.
+  - 35 % **Aktienrückkauf**: eine Karte des Tiers verschwindet aus dem Stapel, fürs Quartett reicht eine weniger (z. B. 3).
+  - 15 % **Rattenplage**: eine weitere Ratte kommt in den Stapel.
+  - 15 % **Kammerjäger**: eine Ratte verschwindet aus dem Stapel.
+- [x] Rattenkönig wird, wer alle Ratten im Spiel hat. Gibt es nicht genau 4 Ratten, geht jeder Rattenhandel um **alle** Ratten des Gewinners (sonst ginge eine einzelne Ratte endlos hin und her).
+- [x] Rückkauf und Kammerjäger nehmen nur Karten aus dem Stapel, nie von einem Spieler.
+
 ## v2.28.0 – Börsen-News selbst zusammenstellen (Alp 10.12.)
 
 - [x] 📰 Im Warteraum (Börsen-Chaos) unter „Start-Hand“: „News · 15“ öffnet eine Liste – für jede Börsen-News 0 bis 3 Karten wählbar (wie beim Geld im Stapel), „↺ Standard“ setzt alles zurück.

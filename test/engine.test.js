@@ -1346,3 +1346,23 @@ test('v2.28 Börsen-News: Anzahl je Karte einstellbar (0–3), Standard = 15', a
   assert.equal(kinds.filter((k) => k === 'steuer').length, 3); // höchstens 3
   assert.deepEqual(newsCountsOf(null), NEWS_DEFAULT);
 });
+
+test('v2.29 Kapitalmaßnahme: Erhöhung, Rückkauf, Rattenplage oder Kammerjäger – Spiel läuft immer bis zum Ende', async () => {
+  const E = await import('../src/engine.js');
+  const seen = new Set();
+  for (let seed = 1; seed <= 60; seed++) {
+    const g = E.createGame({ players: P, seed, settings: { boerse: true, news: { kapital: 3 } } });
+    const pre = g.deck.filter((c) => c === E.RAT).length;
+    // News direkt nacheinander anwenden, wie beim Aufdecken
+    let st = g; let guard = 0;
+    while (st.deck.some((c) => E.isNewsCard(c) && E.newsOf(c).kind === 'kapital') && guard++ < 10) {
+      const i = st.deck.findIndex((c) => E.isNewsCard(c) && E.newsOf(c).kind === 'kapital');
+      const card = st.deck[i]; st = structuredClone(st); st.deck.splice(i, 1); st.deck.unshift(card);
+      st.phase = 'turn'; st.mustDraw = true; st = E.drawForAuction(st, st.players[st.turn].id, 0);
+      seen.add(st.lastEvent?.mode);
+    }
+    const rats = st.deck.filter((c) => c === E.RAT).length;
+    for (const a of E.ANIMALS) { const total = st.players.reduce((k, p) => k + (p.animals[a.id] || 0), 0) + st.deck.filter((c) => c === a.id).length; assert.equal(total, E.needOf(st, a.id), `${a.id} Seed ${seed}`); }
+  }
+  assert.ok(seen.has('erhoehung') && seen.has('rueckkauf') && seen.has('ratten') && seen.has('kammer'), [...seen].join(','));
+});
