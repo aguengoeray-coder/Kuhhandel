@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.25.1', date: '10.12.', items: ['👆 Ratte nehmen und Kuhhandel-Knöpfe folgen deiner Knopf-Einstellung'] },
   { v: '2.25.0', date: '10.12.', items: ['⚒️ Schmiede 2.0: Kleidung verschmelzen, Zwei-Laser aufwerten, doppelte Mythische = +1', '🌌 Neu: Galaxie-Doppellaser, Kosmos-Krone, Sternenmantel, Kometenstiefel', '🛡️ Einspruch: du entscheidest bei jeder Pfändung selbst', '♻️ Verwerten entfällt'] },
   { v: '2.24.1', date: '10.12.', items: ['🔔 Spezialkarte: Wer zuerst buzzert, gewinnt – kein Nachdrücken mehr'] },
   { v: '2.24.0', date: '10.12.', items: ['💥 +10-Angriffe: Riesenlaser, gigantische Explosion, schwarzes Loch', '🌨️ Eissturm und ☠️ Neongift über die ganze Karte', '⚖️ Pfändung: eigenes Tier zurückkaufen', '🙈 Neu: Kuhhandel-Differenz geheim (Warteraum)', '📊 Statistik je Spielart'] },
