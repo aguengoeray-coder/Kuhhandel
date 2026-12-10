@@ -1385,3 +1385,20 @@ test('v2.29 Keine Sofort-Revanche: ungerade Restkarten ohne Geld enden trotzdem'
   }
   assert.equal(s.phase, 'ended', 'Spiel endet (Schritte: ' + steps + ')');
 });
+
+test('v2.29 Revanche-Sperre: 5 Ratten 4 : 1 ohne Geld enden auch', async () => {
+  const E = await import('../src/engine.js');
+  const g = structuredClone(E.createGame({ players: P.slice(0, 3), seed: 4, settings: { boerse: true } }));
+  g.deck = []; g.phase = 'turn'; g.turn = 0; g.mustDraw = false;
+  for (const p of g.players) { p.money = []; for (const a of E.ANIMALS) p.animals[a.id] = 0; p.animals[E.RAT] = 0; }
+  E.ANIMALS.forEach((a, i) => { g.players[i % 3].animals[a.id] = 4; });
+  g.players[0].animals[E.RAT] = 4; g.players[1].animals[E.RAT] = 1;
+  let s = g; let steps = 0;
+  while (s.phase !== 'ended' && steps++ < 60) {
+    if (s.phase === 'turn') { const me = s.players[s.turn]; const t = E.possibleTrades(s, me.id)[0]; s = E.startTrade(s, me.id, t.target, t.animal, []); }
+    else if (s.phase === 'trade') s = E.acceptTrade(s, s.trade.target);
+    else if (s.phase === 'block') { const o = s.players.find((p) => (p.animals[E.RAT] || 0) > 0); s = E.chooseBlock(s, o.id, E.ANIMALS.find((a) => o.animals[a.id] === 4).id); }
+    else throw new Error('Phase ' + s.phase);
+  }
+  assert.equal(s.phase, 'ended', 'Spiel endet (Schritte: ' + steps + ')');
+});

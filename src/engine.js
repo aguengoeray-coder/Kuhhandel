@@ -684,7 +684,7 @@ function applyNews(state, me, card) {
     // Alp 10.12.: auch bei den Ratten in beide Richtungen – 35 % Erhöhung, 35 % Rückkauf, 15 % Rattenplage (+1 Ratte), 15 % Kammerjäger (−1 Ratte)
     const roll = r(); let mode = ['erhoehung', 'rueckkauf', 'ratten', 'kammer'].includes(state.forceKapital) ? state.forceKapital : roll < 0.35 ? 'erhoehung' : roll < 0.7 ? 'rueckkauf' : roll < 0.85 ? 'ratten' : 'kammer';
     const ratsAll = () => state.players.reduce((k, p) => k + (p.animals[RAT] || 0), 0) + state.deck.filter((c) => c === RAT).length;
-    if (mode === 'kammer' && !(state.deck.filter((c) => c === RAT).length >= 2 && ratsAll() >= 4)) mode = 'ratten'; // v2.29 (Alp): Ratten immer paarweise – nur aus dem Stapel, mindestens 2 bleiben
+    if (mode === 'kammer' && !(state.deck.includes(RAT) && ratsAll() > 2)) mode = 'ratten'; // v2.29 (Alp): wie bei Tieren ±1 – nur aus dem Stapel, mindestens 2 Ratten bleiben (die Revanche-Sperre sorgt fürs Ende)
     let animal = n.animal;
     if (mode === 'rueckkauf') { // nur aus dem Stapel – liegt vom Tier nichts mehr drin, ein anderes Tier mit Karte im Stapel; sonst Kapitalerhöhung
       const inDeck = (a) => state.deck.includes(a) && needOf(state, a) > 2;
@@ -702,15 +702,15 @@ function applyNews(state, me, card) {
       Object.assign(ev, { mode, animal, need: state.need[animal] });
       log(state, `Aktienrückkauf: eine ${animalName(animal)}-Karte verschwindet aus dem Stapel – fürs Quartett reichen jetzt ${state.need[animal]}.`);
     } else if (mode === 'kammer') { // Kammerjäger: eine Ratte verschwindet aus dem Stapel – Rattenkönig braucht dann eine weniger
-      state.deck.splice(state.deck.indexOf(RAT), 1); state.deck.splice(state.deck.indexOf(RAT), 1);
+      state.deck.splice(state.deck.indexOf(RAT), 1);
       const rats = ratsAll();
       Object.assign(ev, { mode, rats });
-      log(state, `Kammerjäger: zwei Ratten verschwinden aus dem Stapel – Rattenkönig wird schon, wer alle ${rats} hat.`);
+      log(state, `Kammerjäger: eine Ratte verschwindet aus dem Stapel – Rattenkönig wird schon, wer alle ${rats} hat.`);
     } else { // Rattenplage: eine weitere Ratte kommt in den Stapel – Rattenkönig braucht dann alle
-      state.deck.splice(Math.floor(r() * (state.deck.length + 1)), 0, RAT); state.deck.splice(Math.floor(r() * (state.deck.length + 1)), 0, RAT);
+      state.deck.splice(Math.floor(r() * (state.deck.length + 1)), 0, RAT);
       const rats = state.players.reduce((k, p) => k + (p.animals[RAT] || 0), 0) + state.deck.filter((c) => c === RAT).length;
       Object.assign(ev, { mode, rats });
-      log(state, `Rattenplage: zwei weitere Ratten kommen in den Stapel – Rattenkönig wird nur, wer alle ${rats} hat.`);
+      log(state, `Rattenplage: eine weitere Ratte kommt in den Stapel – Rattenkönig wird nur, wer alle ${rats} hat.`);
     }
   } else fail('Unbekannte Börsen-News.');
   log(state, `${me.name} deckt Börsen-News auf – ${NEWS_TEXT[n.kind](n.animal, n.pct)}.`);

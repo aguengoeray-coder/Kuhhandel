@@ -5,10 +5,10 @@
 - [x] 📊 Aus der Kapitalerhöhung wird die **Kapitalmaßnahme** – erst beim Aufdecken wird ausgelost:
   - 35 % **Kapitalerhöhung**: das Tier bekommt eine weitere Karte im Stapel, fürs Quartett braucht man alle.
   - 35 % **Aktienrückkauf**: eine Karte des Tiers verschwindet aus dem Stapel, fürs Quartett reicht eine weniger (z. B. 3).
-  - 15 % **Rattenplage**: zwei weitere Ratten kommen einzeln an zufälliger Stelle in den Stapel (6 Ratten).
-  - 15 % **Kammerjäger**: zwei Ratten verschwinden aus dem Stapel (2 Ratten).
+  - 15 % **Rattenplage**: eine weitere Ratte kommt in den Stapel (5 Ratten).
+  - 15 % **Kammerjäger**: eine Ratte verschwindet aus dem Stapel (3 Ratten).
 - [x] 🚫 **Keine Sofort-Revanche** (nur bei leerem Stapel): Wer einen Kuhhandel verloren hat, darf im nächsten eigenen Zug nicht direkt denselben Spieler um dasselbe Tier zurückfordern – so endet das Spiel auch bei ungerader Kartenzahl (5 Pferde, 3 Schafe …) sicher.
-- [x] Ratten immer paarweise, Rattenkönig wird, wer alle Ratten im Spiel hat. Rattenhandel: haben beide gleich viele Ratten, geht es um alle (wie bisher 2 gegen 2), sonst um eine.
+- [x] Rattenkönig wird, wer alle Ratten im Spiel hat. Rattenhandel: haben beide gleich viele Ratten, geht es um alle (wie bisher 2 gegen 2), sonst um eine.
 - [x] Rückkauf und Kammerjäger nehmen nur Karten aus dem Stapel, nie von einem Spieler.
 
 ## v2.28.0 – Börsen-News selbst zusammenstellen (Alp 10.12.)
