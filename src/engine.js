@@ -845,13 +845,21 @@ export function playPfaendung(prev, playerId, targetId, animal, now) {
   const hand = state.hands[playerId]; hand.splice(hand.indexOf('pfaendung'), 1);
   const th = (state.hands && state.hands[targetId]) || [];
   stat(state, playerId).pfaendungen = (stat(state, playerId).pfaendungen || 0) + 1;
-  if (th.includes('einspruch') && kursValue(animal, state.kurse) >= vetoMinOf(state, targetId)) { // v2.0.3: nur ab der eigenen Schwelle
-    th.splice(th.indexOf('einspruch'), 1);
-    state.lastEvent = { n: logNo(state), type: 'einspruch', by: playerId, target: targetId, animal };
-    log(state, `${me.name} will ${t.name} ${animalName(animal)} pfänden – aber ${t.name} legt Einspruch ein!`);
-    nextTurn(state);
+  // v2.25 (Alp: „wenn mich jemand pfändet, muss ich entscheiden können, ob ich meinen Einspruch für dieses Tier einsetze“):
+  // keine feste Schwelle mehr – wer Einspruch auf der Hand hat, wird gefragt (Phase 'veto', VETO_ASK_MS Bedenkzeit, sonst kein Einspruch)
+  if (th.includes('einspruch')) {
+    state.veto = { by: playerId, target: targetId, animal, until: now != null ? now + VETO_ASK_MS : null };
+    state.phase = 'veto';
+    state.lastEvent = { n: logNo(state), type: 'veto_ask', by: playerId, target: targetId, animal };
+    log(state, `${me.name} will ${t.name}s ${animalName(animal)} pfänden – ${t.name} überlegt, ob er Einspruch einlegt …`);
     return state;
   }
+  startForced(state, playerId, targetId, animal, now);
+  return state;
+}
+export const VETO_ASK_MS = 10000;
+function startForced(state, playerId, targetId, animal, now) {
+  const me = player(state, playerId); const t = player(state, targetId);
   t.animals[animal] -= 1;
   stat(state, targetId).gepfaendet = (stat(state, targetId).gepfaendet || 0) + 1;
   state.lastEvent = { n: logNo(state), type: 'pfaendung', by: playerId, target: targetId, animal };
@@ -862,7 +870,29 @@ export function playPfaendung(prev, playerId, targetId, animal, now) {
   state.auction = { animal, auctioneer: targetId, forced: { by: playerId }, high: null, caps: {}, passed: [],
     opensAt: now != null ? now + pfaendShowMs(state) : null, endsAt: now != null ? now + pfaendShowMs(state) + (fast ? hektikMs(state) : auctionStartMs(state)) : null, ...(fast ? { fast: true } : {}) };
   state.phase = 'auction';
+}
+// v2.25: Gepfändeter entscheidet – Einspruch einlegen (Pfändung abgewehrt, beide Karten weg) oder versteigern lassen
+export function vetoDecide(prev, playerId, use, now) {
+  if (prev.phase !== 'veto' || !prev.veto) fail('Gerade wird nicht gepfändet.');
+  if (prev.veto.target !== playerId) fail('Das entscheidet der Gepfändete.');
+  const state = clone(prev); const v = state.veto; state.veto = null;
+  const th = (state.hands && state.hands[playerId]) || [];
+  if (use && th.includes('einspruch')) {
+    th.splice(th.indexOf('einspruch'), 1);
+    stat(state, playerId).einsprueche = (stat(state, playerId).einsprueche || 0) + 1;
+    state.lastEvent = { n: logNo(state), type: 'einspruch', by: v.by, target: v.target, animal: v.animal };
+    log(state, `${player(state, v.target).name} legt Einspruch ein – die Pfändung ist abgewehrt!`);
+    state.phase = 'turn';
+    nextTurn(state);
+    return state;
+  }
+  log(state, `${player(state, v.target).name} lässt die Pfändung zu.`);
+  startForced(state, v.by, v.target, v.animal, now);
   return state;
+}
+export function vetoTimeout(prev, now) {
+  if (prev.phase !== 'veto' || !prev.veto || prev.veto.until == null || now < prev.veto.until) return prev;
+  return vetoDecide(prev, prev.veto.target, false, now);
 }
 
 export function bid(prev, playerId, amount, now) {

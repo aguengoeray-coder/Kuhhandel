@@ -878,6 +878,8 @@ test('v0.65 Einspruch wehrt Pfändung ab; ohne Gebot behält der Besitzer sein T
   const g0 = createGame({ players: P, seed: 3, settings: { boerse: true } });
   g0.hands = { a: ['pfaendung'], b: ['einspruch'] }; g0.players[1].animals.schaf = 2;
   let g = playPfaendung(g0, 'a', 'b', 'schaf', 0);
+  assert.equal(g.phase, 'veto'); assert.equal(g.lastEvent.type, 'veto_ask'); // v2.25: der Gepfändete wird gefragt
+  g = (await import('../src/engine.js')).vetoDecide(g, 'b', true, 1);
   assert.equal(g.lastEvent.type, 'einspruch'); assert.equal(g.players[1].animals.schaf, 2);
   assert.deepEqual(g.hands, { a: [], b: [] }); assert.equal(currentPlayer(g).id, 'b');
   const g1 = createGame({ players: P, seed: 3, settings: { boerse: true } });
@@ -1248,9 +1250,11 @@ test('v0.91: Kuh-Kiste – Katalog in der App passt zur Datenbank-Liste, Chancen
     const myth0 = (sm.match(/v_mythic text\[\] := array\[([^\]]+)\]/) || [])[1].replace(/'/g, '').split(',').sort();
     const sz = fs4.readFileSync(new URL('../supabase/v2.19.2-kiste-zweihand.sql', import.meta.url), 'utf8'); // v2.19.2: + Zweihand-Mythische
     const add = ((sz.match(/'ding:einhornlanze',([^$]+)\$q\$\); -- MYTHISCH_NEU/) || [])[1] || '').replace(/'/g, '').split(',').filter(Boolean);
-    const myth = [...myth0, ...add].sort();
+    const sz2 = fs4.readFileSync(new URL('../supabase/v2.25-schmiede.sql', import.meta.url), 'utf8'); // v2.25: + Galaxie-Laser, mythische Kleidung
+    const add2 = ((sz2.match(/-- MYTHISCH_NEU2: ([^\n]+)/) || [])[1] || '').replace(/'/g, '').split(',').filter(Boolean);
+    const myth = [...myth0, ...add, ...add2].sort();
     assert.deepEqual(myth, Object.entries(O.BOX_ITEMS).filter(([, it]) => it.forge && it.rarity === 'mythisch').map(([id]) => id).sort(), 'Mythisch: SQL = App');
-    for (const id of myth) { assert.equal(O.BOX_ITEMS[id].rarity, 'mythisch'); assert.ok(O.dingArt(id).length > 50, 'Bild für ' + id); }
+    for (const id of myth) { assert.equal(O.BOX_ITEMS[id].rarity, 'mythisch'); if (id.startsWith('ding:')) assert.ok(O.dingArt(id).length > 50, 'Bild für ' + id); }
     for (const [id, it] of Object.entries(O.BOX_ITEMS)) if (it.slot === 'ding') assert.ok(O.dingArt(id).length > 50, 'Bild für ' + id); }
   assert.ok(sql.includes('since_legend + 1 >= 25') && sql.includes('since_epic + 1 >= 8'), 'Pech-Schutz wie in der App');
 });
@@ -1284,20 +1288,19 @@ test('v2.0 Start: Schnick-Schnack-Schnuck entscheidet, wer anfängt (auch per Ze
   assert.equal(createGame({ players: P, seed: 1 }).phase, 'turn');
 });
 
-test('v2.0.3 Einspruch nur ab eigener Schwelle', async () => {
+test('v2.25 Einspruch: der Gepfändete entscheidet pro Pfändung (ja / nein / Zeit abgelaufen)', async () => {
   const E = await import('../src/engine.js');
   const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
-  let s = E.createGame({ players: P, seed: 5, settings: { mode: 'boerse', boerse: true, startHand: { pfaendung: 1, einspruch: 1 } } });
-  if (!s.hands) return; // Börsen-Chaos-Hände nicht aktiv in dieser Fassung
-  s.turn = 0; s.phase = 'turn'; s.mustDraw = false;
+  const s = E.createGame({ players: P, seed: 5, settings: { boerse: true } });
+  s.turn = 0; s.phase = 'turn'; s.mustDraw = false; s.hands = { a: ['pfaendung'], b: ['einspruch'], c: [] };
   s.players[1].animals.hahn = 1; s.players[1].money = [10];
-  s = E.setVetoMin(s, 'b', 500);
-  const t = E.playPfaendung(s, 'a', 'b', 'hahn', 1000);
-  assert.equal(t.phase, 'auction'); assert.ok(t.hands.b.includes('einspruch'));
-  s.players[1].animals.pferd = 1;
-  const u = E.playPfaendung(s, 'a', 'b', 'pferd', 1000);
-  assert.ok(!u.hands.b.includes('einspruch'));
-  assert.throws(() => E.setVetoMin(s, 'b', 123));
+  const q = E.playPfaendung(s, 'a', 'b', 'hahn', 1000);
+  assert.equal(q.phase, 'veto'); assert.equal(q.veto.until, 1000 + E.VETO_ASK_MS);
+  assert.throws(() => E.vetoDecide(q, 'c', true, 1100), /Gepfändete/);
+  const no = E.vetoDecide(q, 'b', false, 1100); assert.equal(no.phase, 'auction'); assert.ok(no.hands.b.includes('einspruch')); assert.equal(no.players[1].animals.hahn, 0);
+  const yes = E.vetoDecide(q, 'b', true, 1100); assert.equal(yes.phase, 'turn'); assert.ok(!yes.hands.b.includes('einspruch')); assert.equal(yes.players[1].animals.hahn, 1);
+  assert.equal(E.vetoTimeout(q, 1500), q); // noch Zeit
+  const to = E.vetoTimeout(q, 1000 + E.VETO_ASK_MS); assert.equal(to.phase, 'auction'); assert.ok(to.hands.b.includes('einspruch'));
 });
 
 test('v2.2.2 Börsen-Chaos: Herausforderer zeigt einen Schein offen, nur dort erlaubt', () => {

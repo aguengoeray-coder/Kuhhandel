@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.24.1';
+export const APP_VERSION = '2.25.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -983,6 +983,7 @@ function checkSignal() {
   else if (s.phase === 'trade' && s.trade?.target === seat) need = 'trade';
   else if (s.phase === 'rat' && ratCurrent(s) === seat) need = 'rat';
   else if (s.phase === 'block' && s.block?.player === seat) need = 'block';
+  else if (s.phase === 'veto' && s.veto?.target === seat) need = 'veto'; // v2.25
   else if (s.phase === 'special') {
     const st = specialStage(s, now());
     if (st === 'decide' && s.special.revealer === seat) need = 'special';
@@ -1575,6 +1576,24 @@ async function openShop(startTab, only) {
       const parts = boxSetParts(id); const cnt = (shopMe.invCount = shopMe.invCount || {}); parts.forEach((p) => { cnt[p] = Math.max(1, cnt[p] || 0); });
       if (res && res.balance != null) shopMe.balance = res.balance;
       return res;
+    },
+    // v2.25 Schmiede 2.0: Kleidung verschmelzen (2/3 Teile gleicher Platz + Seltenheit) und doppelte Mythische → +1 Stufe
+    async combineWear(items) {
+      const cnt = (shopMe.invCount = shopMe.invCount || {}); const inv = (shopMe.inventory = shopMe.inventory || new Set());
+      let data;
+      if (DEMO) { const sl = String(items[0]).split(':')[0]; const nx = { gewoehnlich: 'selten', selten: 'episch', episch: 'legendaer', legendaer: 'mythisch' }[BOX_ITEMS[items[0]]?.rarity];
+        const pool = Object.keys(BOX_ITEMS).filter((id) => id.startsWith(sl + ':') && BOX_ITEMS[id].rarity === nx && (nx === 'mythisch' || !BOX_ITEMS[id].forge)); data = { item: pool[Math.floor(Math.random() * pool.length)], rarity: nx }; }
+      else { const res = await sb.rpc('shop_combine_wear', { p_items: items }); if (res.error) throw err(res.error, 'Verschmelzen hat nicht geklappt.'); data = res.data; }
+      for (const x of items) { cnt[x] = (cnt[x] || 1) - 1; if (cnt[x] <= 0) { delete cnt[x]; inv.delete(x); const sl = x.split(':')[0]; if (shopMe.outfit && shopMe.outfit[sl] === x) { const o = { ...shopMe.outfit }; delete o[sl]; shopMe.outfit = o; } } }
+      inv.add(data.item); cnt[data.item] = (cnt[data.item] || 0) + 1;
+      return data;
+    },
+    async mythMerge(id) {
+      const cnt = (shopMe.invCount = shopMe.invCount || {}); let data;
+      if (DEMO) data = { item: id, plus: Math.min(10, (Number((shopMe.plus || {})[id]) || 0) + 1) };
+      else { const res = await sb.rpc('shop_myth_merge', { p_item: id }); if (res.error) throw err(res.error, 'Verschmelzen hat nicht geklappt.'); data = res.data; }
+      cnt[id] = Math.max(1, (cnt[id] || 2) - 1); shopMe.plus = { ...(shopMe.plus || {}), [id]: data.plus };
+      return { ...data, rarity: 'mythisch' };
     },
     async combine2(a, b, out) { // v2.21: festes Rezept (auch zwei verschiedene Teile, z. B. Laser-Paare)
       const cnt = (shopMe.invCount = shopMe.invCount || {}); const inv = (shopMe.inventory = shopMe.inventory || new Set());

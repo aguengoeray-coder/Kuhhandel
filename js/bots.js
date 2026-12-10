@@ -3,7 +3,7 @@ import {
   ANIMAL_BY_ID, possibleTrades, drawForAuction, bid, passAuction, closeAuction, buyPrice,
   pay, startTrade, acceptTrade, counterTrade, ANIMALS, RAT, scoreFor, kursValue,
   ratCurrent, ratLay, ratTake, isTeams, teamPool, teamOf, buzz, rpsPick, RPS, specialDecide, specialStage, specialNumber, specialResult, chooseBlock,
-  isDuo, startPick, startTimeout, divideLook, divideChoose, divideTimeout, duoPass, isMoneyCard, isSpecialCard, specialAnimal, moneyValue,
+  isDuo, startPick, startTimeout, vetoDecide, vetoTimeout, divideLook, divideChoose, divideTimeout, duoPass, isMoneyCard, isSpecialCard, specialAnimal, moneyValue,
 } from '../src/engine.js';
 
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -115,6 +115,11 @@ export function botStep(s, bots, now, rand = Math.random) {
     return null;
   }
 
+  if (s.phase === 'veto') { // v2.25: Test-Spieler legen ab Kurs 250 Einspruch ein
+    if (s.veto.until != null && now >= s.veto.until) return vetoTimeout(s, now);
+    if (!isBot(s.veto.target)) return null;
+    return vetoDecide(s, s.veto.target, kursValue(s.veto.animal, s.kurse) >= 250, now);
+  }
   if (s.phase === 'block') {
     if (!isBot(s.block.player)) return null;
     const p = P(s.block.player);
@@ -164,6 +169,7 @@ export function whoMustAct(s, now) {
   }
   if (s.phase === 'rat') return ratCurrent(s);
   if (s.phase === 'block') return s.block.player;
+  if (s.phase === 'veto') return s.veto.target;
   if (s.phase === 'divide') return s.divide.by;
   if (s.phase === 'special') {
     const st = specialStage(s, now);

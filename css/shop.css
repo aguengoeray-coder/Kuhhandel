@@ -803,3 +803,7 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .tv-rec.on { border-color: #FFD34E; background: rgba(255,211,78,.16); }
 .tv-rec:not(.ok) { opacity: .7; }
 .tv-rec .tvr-out.r-legendaer { color: #FFB020; } .tv-rec .tvr-out.r-episch { color: #C58BFF; } .tv-rec .tvr-out.r-mythisch { color: #FF7AD9; }
+/* v2.25 Schmiede 2.0: drittes Teil fällt von oben auf den Amboss */
+.ff-in.c{left:114px;top:-30px;animation:ffc 1.6s ease-in forwards}
+@keyframes ffc{0%{transform:none}35%{transform:translateY(40px) rotate(8deg)}55%,100%{transform:translateY(98px) scale(.4);opacity:0}}
+.tav .tvm.w3{gap:4px}.tav .tvm.w3 b{font-size:16px}.tav .tvm.w3 .tvm-pick{width:calc(var(--tv-th)*.78);height:calc(var(--tv-th)*.78)} /* v2.25: drei Kleidungsteile passen auf den Amboss */
