@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.32.0 – Leistungsanzeige, stabile Tests, CSS aufgeräumt (Alp 10./11.12.)
+
+- [x] **📊 Leistungsanzeige** (nur Admins, Menü → „📊 Leistung“, bleibt gespeichert): Bilder pro Sekunde, Ruckler (>0,1 s), Zeichenzeit Ø/max, Server-Antwort für den eigenen Zug Ø/max (+ wie oft jemand schneller war), Verzögerung der Züge der anderen. „📤“ speichert die Werte als Bericht (`error_reports`, „Leistung: …“). `js/perfhud.js`, `?perf=1` für Tests.
+- [x] Wackel-Tests behoben: „Haben schon“ mit 4 Einträgen kleiner (ragte in den linken Platz), Kasse bei 10 Karten flacher (ragte auf deine Tiere), „Zeig Batzen“ wird kleiner, wenn es dein Geld berühren würde (`fitBatzen`).
+- [x] CSS aufgeräumt: Regeln für Klassen, die es im Code nicht mehr gibt, entfernt – `style.css` 615 → 588 KB (255 Regeln), `shop.css` 88 → 71 KB (199 Regeln). Geprüft: alle 68 Ansichten × 2 Größen mit angehaltener Uhr vorher/nachher verglichen (Position, Größe, Farbe, Sichtbarkeit) – keine Unterschiede.
+
 ## v2.31.0 – Flüssiger spielen, richtige Waffen (Alp 10.12.)
 
 - [x] Tisch: Bei einem neuen Spielstand wird nicht mehr alles abgerissen und neu aufgebaut – Gleiches bleibt stehen, nur Geändertes wird angepasst (`renderStage`/`patchNode`/`patchKids`). Gemessen (CPU ×4 gedrosselt, 60 echte Spielstände): Zeichnen Ø 198 → 130 ms, längster Hänger 470 → 268 ms.

@@ -1,5 +1,6 @@
 // Kuhhandel – Startseite, Lobby und Warteraum
 import { snapScroll, restoreScroll } from './keepscroll.js';
+import { hudRender, hudServer, hudSync, hudToggle, hudOn } from './perfhud.js';
 import { SUPABASE_URL, SUPABASE_KEY, PUSH_PUBLIC_KEY } from './config.js';
 import { pauseClocks, isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX, NEWS_KINDS, newsCountsOf, NEWS_MAX } from '../src/engine.js';
 import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showBusy } from './game.js';
@@ -21,7 +22,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.31.0';
+export const APP_VERSION = '2.32.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -59,6 +60,11 @@ function reportError(msg) {
     }).then(() => {}, () => {});
   } catch { /* nie das Spiel stören */ }
 }
+// v2.32 Leistungsanzeige: an/aus; „📤“ schickt die Werte als Bericht (Tabelle error_reports, Nachricht „Leistung: …“)
+function setPerfHud(on) {
+  hudToggle(on, on && sb && !DEMO ? (s) => { try { sb.from('error_reports').insert({ version: APP_VERSION, message: `Leistung: ${s.fps} fps, ${s.jank} Ruckler (max ${s.worst} ms), Zeichnen ${s.renderAvg}/${s.renderMax} ms, Server ${s.serverAvg}/${s.serverMax} ms (${s.conflicts}× schneller), Sync ${s.syncAvg} ms`, context: { perf: s, screen: ui.screen, phase: ui.game?.state?.phase || null, players: ui.game?.players?.length || null, fx: document.documentElement.dataset.fx || null, ua: navigator.userAgent.slice(0, 200) } }).then(() => toast('Danke – Werte gespeichert.'), () => toast('Senden hat nicht geklappt.')); } catch { /* egal */ } } : null);
+}
+if (params.get('perf')) setTimeout(() => setPerfHud(true), 0); // Screenshots/Tests
 window.addEventListener('error', (e) => logError(`Fehler: ${e.message} (${e.filename}:${e.lineno})`));
 window.addEventListener('unhandledrejection', (e) => logError(`Fehler: ${e.reason?.message || e.reason}`));
 
@@ -169,7 +175,7 @@ function render() {
     ui.keepModal = true; // Spiel/Startseite zeichnen weiter, nur das Fenster mit dem Textfeld bleibt stehen
   }
   const t0 = performance.now(); // v2.31: Messung (Debug-Panel / Tests): wie oft und wie lange wird gezeichnet
-  try { renderInner(); } finally { ui.keepModal = false; const dt = performance.now() - t0; perf.n++; perf.ms += dt; if (dt > perf.max) perf.max = dt; if (dt > 50) perf.slow++; }
+  try { renderInner(); } finally { ui.keepModal = false; const dt = performance.now() - t0; hudRender(dt); perf.n++; perf.ms += dt; if (dt > perf.max) perf.max = dt; if (dt > 50) perf.slow++; }
   { const de = document.documentElement; de.classList.toggle('in-stage', !!document.querySelector('.stage')); de.classList.toggle('in-home', !!document.querySelector('.home')); } // v1.9.1 statt html:has()
   KEEP.forEach((sel, i) => { const el = document.querySelector(sel); if (el && kept[i]) el.scrollTop = kept[i]; });
   if (snapAll) restoreScroll(app, snapAll);
@@ -821,6 +827,8 @@ function renderPlaying() {
       try { if (!DEMO) { const r = await sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }); if (r.error) throw r.error; }
         shopMe.fx = { ...(shopMe.fx || {}), [id]: lvl }; if (lvl === p) delete shopMe.fx[id]; syncMyOutfit(); render();
       } catch { toast('Stufe wechseln hat nicht geklappt.'); } },
+    isAdmin: !!ui.isAdmin, perfHud: hudOn(), // v2.32 Leistungsanzeige (Menü, nur Admins)
+    togglePerfHud: () => { const on = !hudOn(); store.set('kh_perfhud', on ? '1' : ''); setPerfHud(on); render(); },
     reactionEmoji: 0,
     emojiList: REACT_EMOJI, // v0.88: Emojis im 💬-Fenster (Schnell-Emojis am Rand sind wieder weg)
     reactionBase: REACTIONS.length, // ab hier: gekaufte Shop-Sprüche
@@ -882,11 +890,13 @@ async function act(fn, { silent = false } = {}) {
       // v2.31 (Alp: „bei Auktionen lagt es“): eigenen Zug sofort zeigen, nicht erst nach der Antwort vom Server.
       // Klappt das Speichern nicht (jemand war schneller), kommt gleich der echte Stand und der Zug wird darauf neu versucht.
       if (tries === 0 && !silent) { ui.game = { ...g, state: r.next, version: g.version, pending: true }; render(); }
+      const tSave = performance.now(); // v2.32 Leistungsanzeige: wie lange braucht der Server
       const { data, error } = await sb.from('games')
         .update({ state: r.next, status: r.next.phase === 'ended' ? 'ended' : 'playing', version: g.version + 1, updated_at: new Date().toISOString() })
         .eq('id', g.id).eq('version', g.version)
         .select();
       if (error) { logError(`Speichern: ${error.message}`); if (ui.game.pending) { ui.game = g; render(); } return toast('Verbindung hakt – bitte nochmal versuchen.'); }
+      hudServer(performance.now() - tSave, !(data && data.length));
       if (data && data.length) { ui.game = data[0]; return render(); }
       // Jemand war schneller: neuen Stand holen und den Zug darauf nochmal versuchen
       const fresh = await sb.from('games').select('*').eq('id', g.id).single();
@@ -2253,7 +2263,7 @@ function myStatsBody(all, pid) {
 
 async function afterLogin() {
   ui.screen = 'start';
-  sb.rpc('is_admin').then(({ data }) => { if (data === true) { ui.isAdmin = true; render(); } }, () => {});
+  sb.rpc('is_admin').then(({ data }) => { if (data === true) { ui.isAdmin = true; if (store.get('kh_perfhud') === '1') setPerfHud(true); render(); } }, () => {});
   const autoTest = store.get('kh_dbg_autostart'); // Testspiel aus dem Admin-Bereich (nach dem Neuladen)
   if (autoTest && DEBUG) { store.del('kh_dbg_autostart'); return startLocalGame(Number(autoTest)); }
   watchLobby();
@@ -2323,6 +2333,7 @@ function watchRoom(id) {
         return;
       }
       dbg.lastSync = Date.now();
+      if (payload.new?.updated_at && payload.new.version > (ui.game?.version || 0)) hudSync(Date.now() - Date.parse(payload.new.updated_at)); // v2.32: ungefähr (Uhren der Handys)
       showGame(payload.new);
     })
     .on('broadcast', { event: 'nudge' }, ({ payload }) => gotNudge(payload))
