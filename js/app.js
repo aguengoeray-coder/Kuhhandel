@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.30.0';
+export const APP_VERSION = '2.31.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -38,6 +38,7 @@ if (params.get('debug') === '0') store.del('kh_debug');
 const DEBUG = store.get('kh_debug') === '1';
 let theme = loadTheme(store);
 applyTheme(theme);
+const perf = { n: 0, ms: 0, max: 0, slow: 0, state: () => ui.game?.state, apply: (st) => applyLocal(JSON.parse(JSON.stringify(st))) }; window.__khPerf = perf; // v2.31 Messung (Tests: Spielstände abspielen)
 const dbg = { panel: false, viewAs: null, autoView: true, bots: false, fast: false, errors: [], lastSync: null, reportText: '' };
 const logError = (msg) => {
   dbg.errors.push(`${new Date().toISOString()} ${msg}`);
@@ -167,7 +168,8 @@ function render() {
     if (!ui.renderLater) { ui.renderLater = true; ae.addEventListener('blur', () => { ui.renderLater = false; setTimeout(render, 0); }, { once: true }); }
     ui.keepModal = true; // Spiel/Startseite zeichnen weiter, nur das Fenster mit dem Textfeld bleibt stehen
   }
-  try { renderInner(); } finally { ui.keepModal = false; }
+  const t0 = performance.now(); // v2.31: Messung (Debug-Panel / Tests): wie oft und wie lange wird gezeichnet
+  try { renderInner(); } finally { ui.keepModal = false; const dt = performance.now() - t0; perf.n++; perf.ms += dt; if (dt > perf.max) perf.max = dt; if (dt > 50) perf.slow++; }
   { const de = document.documentElement; de.classList.toggle('in-stage', !!document.querySelector('.stage')); de.classList.toggle('in-home', !!document.querySelector('.home')); } // v1.9.1 statt html:has()
   KEEP.forEach((sel, i) => { const el = document.querySelector(sel); if (el && kept[i]) el.scrollTop = kept[i]; });
   if (snapAll) restoreScroll(app, snapAll);
@@ -812,14 +814,12 @@ function renderPlaying() {
       try { const clean = Object.fromEntries(Object.entries(o).filter(([, v]) => v)); let v = clean;
         if (!DEMO) { const { data, error } = await sb.rpc('shop_set_outfit', { p_outfit: clean }); if (error) throw error; v = data || clean; }
         shopMe.outfit = v; syncMyOutfit(); render();
-        if (ui.game && !ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } });
       } catch { toast('Wechseln hat nicht geklappt.'); } },
     cooldowns: () => ({ scene: [lastSceneAt, SCENE_COOLDOWN], waffe: [lastWaffeAt, WAFFE_COOLDOWN], punch: [lastPunchAt, PUNCH_COOLDOWN] }), // v2.19.4 Angriffs-Karten: Countdown
     weaponFx: async (id, lvl) => { // v2.19 (Alp): im Spiel die Stufe (= Effekt und Angriff) der Waffe wechseln
       const p = Number((shopMe.plus || {})[id]) || 0; lvl = Math.max(0, Math.min(p, lvl | 0));
       try { if (!DEMO) { const r = await sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }); if (r.error) throw r.error; }
         shopMe.fx = { ...(shopMe.fx || {}), [id]: lvl }; if (lvl === p) delete shopMe.fx[id]; syncMyOutfit(); render();
-        if (ui.game && !ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } });
       } catch { toast('Stufe wechseln hat nicht geklappt.'); } },
     reactionEmoji: 0,
     emojiList: REACT_EMOJI, // v0.88: Emojis im 💬-Fenster (Schnell-Emojis am Rand sind wieder weg)
@@ -879,11 +879,14 @@ async function act(fn, { silent = false } = {}) {
   try {
     for (let tries = 0; tries < 3; tries++) {
       const g = ui.game;
+      // v2.31 (Alp: „bei Auktionen lagt es“): eigenen Zug sofort zeigen, nicht erst nach der Antwort vom Server.
+      // Klappt das Speichern nicht (jemand war schneller), kommt gleich der echte Stand und der Zug wird darauf neu versucht.
+      if (tries === 0 && !silent) { ui.game = { ...g, state: r.next, version: g.version, pending: true }; render(); }
       const { data, error } = await sb.from('games')
         .update({ state: r.next, status: r.next.phase === 'ended' ? 'ended' : 'playing', version: g.version + 1, updated_at: new Date().toISOString() })
         .eq('id', g.id).eq('version', g.version)
         .select();
-      if (error) { logError(`Speichern: ${error.message}`); return toast('Verbindung hakt – bitte nochmal versuchen.'); }
+      if (error) { logError(`Speichern: ${error.message}`); if (ui.game.pending) { ui.game = g; render(); } return toast('Verbindung hakt – bitte nochmal versuchen.'); }
       if (data && data.length) { ui.game = data[0]; return render(); }
       // Jemand war schneller: neuen Stand holen und den Zug darauf nochmal versuchen
       const fresh = await sb.from('games').select('*').eq('id', g.id).single();
@@ -1339,6 +1342,30 @@ function myFit() { const o = shopMe.outfit || {}; const pl = shownPlus(); return
 function syncMyOutfit() {
   const o = shopMe.outfit || {}; const pl = shownPlus();
   if (Object.keys(o).length) shopOutfits.set(me.id, Object.keys(pl).length ? { ...o, plus: pl } : o); else shopOutfits.delete(me.id);
+  sendMyOutfit(); // v2.31 (Alp: „von den anderen werden nicht die richtigen Waffen angezeigt“): jede Änderung sofort an den Tisch – auch im Warteraum
+}
+// v2.31: eigene Ausrüstung an alle am Tisch schicken (nach dem Verbinden, wenn jemand dazukommt, nach jeder Änderung)
+let outfitSentAt = 0;
+function sendMyOutfit() {
+  if (!me || !ui.game || ui.game.local || DEMO || !roomChannel) return;
+  outfitSentAt = Date.now();
+  try { roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } }); } catch { /* egal */ }
+}
+// v2.31: Ausrüstung der Mitspieler frisch laden (vorher nur einmal pro Sitzung → nach einem Wechsel im Shop sahen die anderen die alte Waffe)
+const outfitsFreshAt = new Map();
+async function refreshOutfits(ids) {
+  if (!sb || DEMO) return;
+  const list = [...new Set(ids)].filter((id) => id && id !== me?.id && Date.now() - (outfitsFreshAt.get(id) || 0) > 20000);
+  if (!list.length) return;
+  list.forEach((id) => outfitsFreshAt.set(id, Date.now()));
+  const r = await sb.rpc('shop_public_outfits', { p_ids: list }).then((x) => x, () => ({ error: true }));
+  if (r?.error || !r?.data) return;
+  let changed = false;
+  const got = new Set();
+  r.data.forEach((row) => { got.add(row.user_id); if (row.active_avatar && shopAvatars.get(row.user_id) !== row.active_avatar) { shopAvatars.set(row.user_id, row.active_avatar); changed = true; }
+    const o = row.outfit && Object.keys(row.outfit).length ? row.outfit : null; const old = shopOutfits.get(row.user_id) || null;
+    if (JSON.stringify(o) !== JSON.stringify(old)) { if (o) shopOutfits.set(row.user_id, o); else shopOutfits.delete(row.user_id); changed = true; } });
+  if (changed && (ui.screen === 'playing' || ui.screen === 'room')) render();
 }
 function myReactions() {
   // v1.3 Fix: auch direkt im Spiel (nach Neuladen/Update) die gekauften Sachen laden – vorher nur über die Startseite → Sprüche/Emotes „weg“
@@ -2300,7 +2327,7 @@ function watchRoom(id) {
     })
     .on('broadcast', { event: 'nudge' }, ({ payload }) => gotNudge(payload))
     .on('broadcast', { event: 'outfit' }, ({ payload }) => { // v2.18.5: Mitspieler hat im Spiel die Waffe gewechselt
-      const ids = ui.game?.state?.players?.map((p) => p.id) || [];
+      const ids = [...(ui.game?.state?.players?.map((p) => p.id) || []), ...(ui.game?.players?.map((p) => p.id) || [])]; // v2.31: auch im Warteraum
       if (!payload || typeof payload.uid !== 'string' || !ids.includes(payload.uid) || payload.uid === me?.id || !payload.outfit || typeof payload.outfit !== 'object') return;
       const o = {}; for (const k of ['kopf', 'brust', 'beine', 'ding']) if (typeof payload.outfit[k] === 'string' && BOX_ITEMS[payload.outfit[k]]) o[k] = payload.outfit[k];
       if (payload.outfit.plus && typeof payload.outfit.plus === 'object') { const pl = {}; for (const [k, n] of Object.entries(payload.outfit.plus)) if (BOX_ITEMS[k] && Number(n) >= 1 && Number(n) <= 10) pl[k] = Number(n); if (Object.keys(pl).length) o.plus = pl; }
@@ -2337,7 +2364,9 @@ function watchRoom(id) {
     })
     .on('presence', { event: 'sync' }, () => {
       const ps = roomChannel.presenceState();
+      const before = online;
       online = new Set(Object.keys(ps));
+      if (before && [...online].some((k) => !before.has(k)) && Date.now() - outfitSentAt > 1500) setTimeout(sendMyOutfit, 300 + Math.random() * 700); // v2.31: Neuer am Tisch → er bekommt meine Ausrüstung
       versions = Object.fromEntries(Object.entries(ps).map(([k, arr]) => [k, arr?.[0]?.v || '0.0.0']));
       const t = Date.now();
       for (const p of ui.game?.players || []) {
@@ -2348,7 +2377,7 @@ function watchRoom(id) {
       if (ui.screen === 'playing' || ui.screen === 'room') render();
     })
     .subscribe((status) => {
-      if (status === 'SUBSCRIBED') roomChannel.track({ name: me.name, v: APP_VERSION });
+      if (status === 'SUBSCRIBED') { roomChannel.track({ name: me.name, v: APP_VERSION }); sendMyOutfit(); }
       // Verbindung weg (z. B. Handy im Standby): Stand neu laden und neu verbinden
       if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') scheduleResync();
     });
@@ -2395,7 +2424,7 @@ function syncPause(g) {
   } else if (el) el.remove();
 }
 function showGame(g) {
-  if (ui.game && ui.game.id === g.id && g.version < ui.game.version) return; // veraltete Meldung
+  if (ui.game && ui.game.id === g.id && (g.version < ui.game.version || (ui.game.pending && g.version <= ui.game.version))) return; // veraltete Meldung (v2.31: auch nicht über den gerade gezeigten eigenen Zug)
   if (g.status === 'lobby' && !g.local && !DEMO && !g.players.some((p) => p.id === me.id)) {
     store.del('kh_game');
     ui.error = 'Du wurdest aus dem Warteraum entfernt.';
@@ -2403,6 +2432,7 @@ function showGame(g) {
     return openStart();
   }
   loadProfiles(g.players.map((p) => p.id));
+  if (!ui.game || ui.game.id !== g.id || ui.game.status !== g.status) refreshOutfits(g.players.map((p) => p.id)); // v2.31: neuer Tisch / Partie startet → Ausrüstung frisch
   ui.game = g; syncPause(g);
   ui.screen = g.status === 'lobby' ? 'room' : 'playing';
   render();
