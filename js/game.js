@@ -1249,14 +1249,17 @@ export function renderGame(root, ctx) {
     aucCenter = `<div class="auc aucmain"><div class="aucrow">
       <div class="aside l"><div class="ratnow ${turnId === meId ? 'me' : ''}">${turnId === meId ? 'Du bist dran' : `${esc(nameOf(turnId))} ist dran`}</div></div>
       <div class="bigcard compact ${entered ? 'deal' : ''}${local.ratWinkAt && Date.now() < local.ratWinkAt + 1400 ? ' wink' : ''}" style="--wk:${local.ratWinkAt ? local.ratWinkAt - Date.now() : 0}ms">${playCard(RAT, 'rat')}</div>
-      <div class="aside r"><div class="potbox">${pot}<small>Gelegt: <b>${karten(potCount)}</b></small></div>${turnId === meId ? `<button type="button" class="tbtn counter sidebtn" data-a="ratTake"><small>RATTE NEHMEN</small><span class="amt in">+${karten(potCount)}</span></button>` : ''}</div>
+      <div class="aside r"><div class="potbox">${pot}<small>Gelegt: <b>${karten(potCount)}</b></small></div>${turnId === meId && !ctx.decideSwap ? `<button type="button" class="tbtn counter sidebtn" data-a="ratTake"><small>RATTE NEHMEN</small><span class="amt in">+${karten(potCount)}</span></button>` : ''}${turnId === meId && ctx.decideSwap ? '<span data-ratgo-mid></span>' : ''}</div>
     </div></div>`;
     if (turnId === meId) {
       const values = [...new Set(me.money)].sort((a, b) => a - b);
       if (local.ratSel != null && !values.includes(local.ratSel)) local.ratSel = null;
       // Dein niedrigster Schein ist vorgewählt – nur noch „Verdeckt legen“ drücken (oder einen anderen antippen)
       if (local.ratSel == null && values.length) local.ratSel = Math.min(...values);
-      aucLeft = `${values.length ? `<button type="button" class="pill pill-white nocaps" data-a="ratGo" ${local.ratSel != null ? '' : 'disabled'}><small>VERDECKT LEGEN</small>${local.ratSel != null ? `${local.ratSel}er legen` : 'Schein antippen · 2× tippen legt'}</button>` : ''}`;
+      const goBtn = values.length ? `<button type="button" class="pill pill-white nocaps" data-a="ratGo" ${local.ratSel != null ? '' : 'disabled'}><small>VERDECKT LEGEN</small>${local.ratSel != null ? `${local.ratSel}er legen` : 'Schein antippen · 2× tippen legt'}</button>` : '';
+      // v2.25.1 (Alp): mit dem Schalter „Geld nehmen tauschen“ liegt „Ratte nehmen“ auf deiner Knopfseite, „Verdeckt legen“ wandert in die Mitte
+      if (ctx.decideSwap) { aucLeft = `<button type="button" class="pill dpill moneyb" data-a="ratTake"><small>RATTE NEHMEN</small>+${karten(potCount)}</button>`; aucCenter = aucCenter.replace('<span data-ratgo-mid></span>', goBtn.replace('pill pill-white nocaps', 'tbtn counter sidebtn nocaps')); }
+      else aucLeft = goBtn;
       if (values.length) pickMode = 'rat';
     } else {
       aucLeft = `<div class="ldecide">${esc(nameOf(turnId))} überlegt …</div>`;
@@ -1636,16 +1639,16 @@ export function renderGame(root, ctx) {
       const canCounter = local.sel.length > 0 || me.money.length === 0;
       const acceptBtn = `<button type="button" class="tbtn accept" data-a="accept"><small>ANNEHMEN</small>${isRat ? 'Geld + Ratte nehmen' : 'Geld nehmen'}<em>${isRat ? `${t.count}× Ratte kommt zu dir` : `${t.count}× ${esc(aname(t.animal))} geht an ${esc(nameOf(t.challenger))}`}</em></button>`;
       const counterBtn = `<button type="button" class="tbtn counter" data-a="counter" ${canCounter ? '' : 'disabled'}><small>GEGENANGEBOT</small>${canCounter ? `${karten(local.sel.length)} · ${selSum} bieten` : 'Scheine unten antippen'}</button>`;
-      aucCenter = `<div class="tduel respond ${entered ? 'pop' : ''}">${challengerPanel(acceptBtn)}
+      // v2.25.1 (Alp): „Annehmen“ und „Gegenangebot“ stehen auf deiner Knopfseite (folgt „Knöpfe am Tisch“ links/rechts)
+      aucCenter = `<div class="tduel respond ${entered ? 'pop' : ''}">${challengerPanel('')}
         ${tmid(t.animal, t.count, ttHtml)}
         <div class="tpanel">
           ${who(meId, 'Du')}
           ${stakeOf(meId, t.animal, t.count, t.challenger)}
           <div class="kslots ${local.sel.length > 5 ? 'many' : ''}">${chosenCards(me.money, local.sel, 3, local.justAdded)}</div>
-          ${counterBtn}
         </div>
       </div>`;
-      aucLeft = '';
+      aucLeft = `<div class="tdock">${ctx.decideSwap ? acceptBtn + counterBtn : counterBtn + acceptBtn}</div>`;
       pickMode = 'sel';
       H.accept = () => ctx.act((s) => acceptTrade(s, meId));
       H.counter = () => ctx.act((s) => counterTrade(s, meId, local.sel));

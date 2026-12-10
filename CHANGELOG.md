@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.25.1 – Knöpfe auf deiner Seite auch bei Ratte und Kuhhandel (Alp 10.12.)
+
+- [x] Rattenrunde: Mit „Geld nehmen tauschen“ liegt „Ratte nehmen“ auf deiner Knopfseite, „Verdeckt legen“ in der Mitte.
+- [x] Kuhhandel antworten: „Gegenangebot“ und „Annehmen“ stehen jetzt auf deiner Knopfseite (folgen links/rechts; mit Tausch-Schalter steht „Annehmen“ oben).
+
 ## v2.25.0 – Schmiede 2.0 + Einspruch auf Nachfrage (Alp 10.12.)
 
 - [x] ♻️ Verwerten entfällt – dafür hat jedes Doppelte beim Verschmelzen ein Ziel.
