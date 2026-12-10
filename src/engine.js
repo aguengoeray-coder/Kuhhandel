@@ -417,6 +417,8 @@ export function isQuartetComplete(state, animal) {
 }
 
 // Mögliche Kuhhandel-Ziele für einen Spieler: [{ target, animal, count }]
+// Haben beide 2, geht es um 2. v2.29 (Alp): bei Ratten allgemein – gleich viele Ratten → um alle (z. B. 3 gegen 3 bei 6 Ratten)
+function tradeCount(id, mine, theirs) { return id === RAT ? (mine === theirs ? mine : 1) : (mine === 2 && theirs === 2 ? 2 : 1); }
 export function possibleTrades(state, playerId) {
   const me = player(state, playerId);
   const out = [];
@@ -427,7 +429,7 @@ export function possibleTrades(state, playerId) {
       const mine = me.animals[id] || 0;
       const theirs = other.animals[id] || 0;
       if (mine > 0 && theirs > 0) {
-        out.push({ target: other.id, animal: id, count: mine === 2 && theirs === 2 ? 2 : 1 });
+        out.push({ target: other.id, animal: id, count: tradeCount(id, mine, theirs) });
       }
     }
   }
@@ -675,7 +677,7 @@ function applyNews(state, me, card) {
     // Alp 10.12.: auch bei den Ratten in beide Richtungen – 35 % Erhöhung, 35 % Rückkauf, 15 % Rattenplage (+1 Ratte), 15 % Kammerjäger (−1 Ratte)
     const roll = r(); let mode = ['erhoehung', 'rueckkauf', 'ratten', 'kammer'].includes(state.forceKapital) ? state.forceKapital : roll < 0.35 ? 'erhoehung' : roll < 0.7 ? 'rueckkauf' : roll < 0.85 ? 'ratten' : 'kammer';
     const ratsAll = () => state.players.reduce((k, p) => k + (p.animals[RAT] || 0), 0) + state.deck.filter((c) => c === RAT).length;
-    if (mode === 'kammer' && !(state.deck.includes(RAT) && ratsAll() > 2)) mode = 'ratten'; // nur aus dem Stapel, mindestens 2 Ratten bleiben
+    if (mode === 'kammer' && !(state.deck.filter((c) => c === RAT).length >= 2 && ratsAll() >= 4)) mode = 'ratten'; // v2.29 (Alp): Ratten immer paarweise – nur aus dem Stapel, mindestens 2 bleiben
     let animal = n.animal;
     if (mode === 'rueckkauf') { // nur aus dem Stapel – liegt vom Tier nichts mehr drin, ein anderes Tier mit Karte im Stapel; sonst Kapitalerhöhung
       const inDeck = (a) => state.deck.includes(a) && needOf(state, a) > 2;
@@ -693,15 +695,15 @@ function applyNews(state, me, card) {
       Object.assign(ev, { mode, animal, need: state.need[animal] });
       log(state, `Aktienrückkauf: eine ${animalName(animal)}-Karte verschwindet aus dem Stapel – fürs Quartett reichen jetzt ${state.need[animal]}.`);
     } else if (mode === 'kammer') { // Kammerjäger: eine Ratte verschwindet aus dem Stapel – Rattenkönig braucht dann eine weniger
-      state.deck.splice(state.deck.indexOf(RAT), 1);
+      state.deck.splice(state.deck.indexOf(RAT), 1); state.deck.splice(state.deck.indexOf(RAT), 1);
       const rats = ratsAll();
       Object.assign(ev, { mode, rats });
-      log(state, `Kammerjäger: eine Ratte verschwindet aus dem Stapel – Rattenkönig wird schon, wer alle ${rats} hat.`);
+      log(state, `Kammerjäger: zwei Ratten verschwinden aus dem Stapel – Rattenkönig wird schon, wer alle ${rats} hat.`);
     } else { // Rattenplage: eine weitere Ratte kommt in den Stapel – Rattenkönig braucht dann alle
-      state.deck.splice(Math.floor(r() * (state.deck.length + 1)), 0, RAT);
+      state.deck.splice(Math.floor(r() * (state.deck.length + 1)), 0, RAT); state.deck.splice(Math.floor(r() * (state.deck.length + 1)), 0, RAT);
       const rats = state.players.reduce((k, p) => k + (p.animals[RAT] || 0), 0) + state.deck.filter((c) => c === RAT).length;
       Object.assign(ev, { mode, rats });
-      log(state, `Rattenplage: eine weitere Ratte kommt in den Stapel – Rattenkönig wird nur, wer alle ${rats} hat.`);
+      log(state, `Rattenplage: zwei weitere Ratten kommen in den Stapel – Rattenkönig wird nur, wer alle ${rats} hat.`);
     }
   } else fail('Unbekannte Börsen-News.');
   log(state, `${me.name} deckt Börsen-News auf – ${NEWS_TEXT[n.kind](n.animal, n.pct)}.`);
@@ -1172,7 +1174,7 @@ export function startTrade(prev, playerId, targetId, animal, cardIndices, showId
   if (!ANIMAL_BY_ID[animal] && animal !== RAT) fail('Unbekanntes Tier.');
   if (!(me.animals[animal] > 0 && target.animals[animal] > 0)) fail('Ihr müsst beide dieses Tier haben.');
   if (cardIndices.length === 0 && me.money.length > 0) fail('Lege mindestens eine Karte ins Angebot.');
-  const count = me.animals[animal] === 2 && target.animals[animal] === 2 ? 2 : 1;
+  const count = tradeCount(animal, me.animals[animal], target.animals[animal]);
   // v2.2.2 (Alp): im Börsen-Chaos darf der Herausforderer freiwillig einen seiner Scheine offen zeigen
   let shown = null;
   if (showIdx !== null && showIdx !== undefined) {
@@ -1189,8 +1191,6 @@ export function startTrade(prev, playerId, targetId, animal, cardIndices, showId
 }
 
 // Herausgeforderter nimmt an: bekommt das Geld, gibt das Tier ab
-// v2.29: gibt es durch Rattenplage/Kammerjäger nicht genau 4 Ratten, geht jeder Rattenhandel um alle Ratten des Gewinners
-function ratsChanged(state) { return state.players.reduce((k, p) => k + (p.animals[RAT] || 0), 0) + state.deck.filter((c) => c === RAT).length !== RAT_COUNT; }
 export function acceptTrade(prev, playerId) {
   const state = clone(prev);
   if (state.phase !== 'trade') fail('Gerade läuft kein Kuhhandel.');
@@ -1201,7 +1201,7 @@ export function acceptTrade(prev, playerId) {
   giveCards(tg, t.offer);
   if (t.animal === RAT) {
     // Rattenhandel: Annehmen heißt Geld nehmen und die Ratte(n) bekommen
-    const k = ratsChanged(state) ? ch.animals[RAT] : t.count; t.count = k; // v2.29: nach Rattenplage/Kammerjäger geht es immer um alle Ratten (sonst endloses Hin und Her)
+    const k = t.count;
     moveAnimals(ch, tg, t.animal, k);
     log(state, `${tg.name} nimmt das Geld und bekommt ${k}× Ratte von ${ch.name}.`);
   } else {
@@ -1240,7 +1240,7 @@ export function counterTrade(prev, playerId, cardIndices) {
   const loser = challengerWins ? tg : ch;
   if (t.animal === RAT) {
     // Umgekehrt: Wer mehr bietet, wird die Ratte(n) los
-    const k = ratsChanged(state) ? winner.animals[RAT] : t.count; t.count = k; // v2.29: nach Rattenplage/Kammerjäger wird der Gewinner alle seine Ratten los
+    const k = t.count;
     moveAnimals(winner, loser, t.animal, k);
     log(state, `Rattenhandel ${ch.name} gegen ${tg.name}: ${winner.name} wird ${k}× Ratte los.`);
   } else {
