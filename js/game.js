@@ -1167,8 +1167,8 @@ export function renderGame(root, ctx) {
     // v2.0.1 (Alp): beide Entscheidungen klar benannt (Geld nehmen ↔ Tier behalten); Plätze tauschbar unter Aussehen
     const aName = ANIMAL_BY_ID[a.animal]?.name || 'Tier';
     const sellInner = decideHere ? `<span class="dchoice dmoney"><i>💰</i><span><b>GELD NEHMEN</b><small>+${high} · ${esc(aName)} geht an ${esc(nameOf(a.high.player))}</small></span></span>` : '';
-    const buyInner = decideHere && !a.forced ? (sum(me.money) >= high ? `<span class="dchoice dkeep"><i>${miniCard(a.animal, "dmc")}</i><span><b>${esc(aName).toUpperCase()} BEHALTEN</b><small>du zahlst ${high} an ${esc(nameOf(a.high.player))}</small></span></span>` : `<span class="dchoice dkeep"><i>${miniCard(a.animal, "dmc")}</i><span><b>ZU WENIG GELD</b><small>zum Behalten brauchst du ${high}</small></span></span>`) : '';
-    const swapDecide = decideHere && !a.forced && ctx.decideSwap;
+    const buyInner = decideHere ? (sum(me.money) >= high ? `<span class="dchoice dkeep"><i>${miniCard(a.animal, "dmc")}</i><span><b>${esc(aName).toUpperCase()} BEHALTEN</b><small>du zahlst ${high} an ${esc(nameOf(a.high.player))}</small></span></span>` : `<span class="dchoice dkeep"><i>${miniCard(a.animal, "dmc")}</i><span><b>ZU WENIG GELD</b><small>zum Behalten brauchst du ${high}</small></span></span>`) : '';
+    const swapDecide = decideHere && ctx.decideSwap;
     const sellBtn = decideHere ? (swapDecide
       ? `<button type="button" class="dbtn keepb ${urge ? 'urge' : ''}" data-a="buy" ${sum(me.money) >= high ? '' : 'disabled'}>${buyInner}</button>`
       : `<button type="button" class="dbtn moneyb ${urge ? 'urge' : 'hintme'}" data-a="sell">${sellInner}</button>`) : '';
@@ -1183,8 +1183,8 @@ export function renderGame(root, ctx) {
       } else if (running) {
         aucLeft = ''; // „Du versteigerst“ steht schon oben im Schild
       } else if (a.high) {
-        aucLeft = a.forced ? `<div class="ldecide">⚖️ Gepfändet – du musst verkaufen</div>` // Zwangsversteigerung: kein Vorkaufsrecht
-          : swapDecide ? `<button type="button" class="pill dpill moneyb ${urge ? 'urge' : ''}" data-a="sell">${sellInner}</button>`
+        aucLeft = swapDecide // v2.23: auch bei Pfändung darf der Besitzer zurückkaufen
+          ? `<button type="button" class="pill dpill moneyb ${urge ? 'urge' : ''}" data-a="sell">${sellInner}</button>`
           : `<button type="button" class="pill dpill keepb ${urge ? 'urge' : ''}" data-a="buy" ${myTotal >= high ? '' : 'disabled'}>${buyInner}</button>`;
       } else {
         aucLeft = `<button type="button" class="pill pill-red" data-a="sell"><small>NIEMAND HAT GEBOTEN</small>${a.forced ? 'Tier behalten' : 'Tier nehmen'}</button>`;
@@ -2704,7 +2704,7 @@ export function renderGame(root, ctx) {
               + (total != null ? `<b class="ecr-sum du-sum">${total}</b>` : `<b class="ecr-sum du-sum small">${karten(list.length)}</b>`);
           };
           // Differenz sehen alle (auch Zuschauer) – groß in der Mitte unter dem Tier
-          const diffBox = `<span class="du-diff ecr-after ${e.diff === 0 ? 'tie' : ''}"><small>effektiv bezahlt</small><b>${e.diff}</b></span>`; // v0.89 (Alp): effektiv bezahlt = Differenz, sehen alle
+          const diffBox = e.diff == null ? '' : `<span class="du-diff ecr-after ${e.diff === 0 ? 'tie' : ''}"><small>effektiv bezahlt</small><b>${e.diff}</b></span>`; /* v2.23: bei „Differenz verbergen“ leer */ // v0.89 (Alp): effektiv bezahlt = Differenz, sehen alle
           // v2.6.3 (Alp): erst zeigt jede Seite ihr Gebot, dann – Gebote werden immer getauscht – was sie bekommt (Text wechselt mit, kein Verrutschen)
           const swapSide = (id, role, give, giveSum, get, getSum, win, side) => duSide(id, `<span class="du-rl give">${role}</span><span class="du-rl get">${verb(id, 'bekommst', 'bekommt')}</span>`,
             `<div class="du-swap"><div class="du-pile give">${stack(give, amts ? giveSum : null)}</div><div class="du-pile get">${stack(get, amts ? getSum : null, true)}</div></div>`, win, side);

@@ -1003,7 +1003,7 @@ export function closeAuction(prev, playerId, mode, now) {
 
   const bidder = player(state, a.high.player);
   if (mode === 'buy') {
-    if (a.forced) fail('Bei einer Zwangsversteigerung musst du verkaufen.');
+    // v2.23 (Alp Go: „bei Pfändung sein eigenes Tier kaufen können“): auch bei der Zwangsversteigerung darf der Besitzer zum Höchstgebot zurückkaufen (zahlt dem Höchstbietenden)
     if (sum(auctioneer.money) < a.high.amount) fail('Du hast nicht genug Geld für das Vorkaufsrecht.');
     state.payment = { payer: auctioneer.id, payee: bidder.id, amount: a.high.amount, animal: a.animal, buyer: auctioneer.id, self: true }; // Vorkaufsrecht
     log(state, `${auctioneer.name} nutzt das Vorkaufsrecht für ${a.high.amount}.`);
@@ -1538,6 +1538,8 @@ export function viewFor(state, playerId) {
     if (e.counter) e.counter = e.counter.length;
     delete e.offerSum;
     delete e.counterSum;
+    // v2.23 (Alp: Einstellung „Im Kuhhandel wird die Differenz nicht gezeigt“): Unbeteiligte sehen dann auch nicht, wie viel effektiv bezahlt wurde
+    if (state.settings?.hideDiff) { delete e.paid; delete e.diff; }
   }
   return v;
 }

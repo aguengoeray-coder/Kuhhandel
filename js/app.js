@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.23.0';
+export const APP_VERSION = '2.24.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -567,7 +567,7 @@ function renderRoom() {
     ${st0.boerse ? `<div class="rs-grp wide"><small>Start-Hand</small><div class="rs-steps">${shStep('pfaendung', '🔨', 'Pfändung')}${shStep('einspruch', '🛡️', 'Einspruch')}</div></div>` : ''}
     <div class="rs-grp wide"><small>Extras</small><div class="rs-chips">
       ${isHost ? `<button type="button" class="rs-chip ${money ? 'on' : ''}" id="moneyToggle" aria-pressed="${!!money}">${money ? '✓ ' : ''}💵 Geld-Stapel${money ? ` · ${moneyCount}` : ''}</button>` : money ? `<span class="rs-chip on">✓ 💵 Geld im Stapel · ${moneyCount}</span>` : ''}
-      ${[['tradeTimer', `⏱ Kuhhandel ${tradeTimerSec({ settings: { ...st0, tradeTimer: 20 } })} s`], ['moneyCounts', '💰 Geld zählt'], ['missions', '🎯 Aufträge'], ...(duo ? [] : [['teams', '🤝 Teams 2:2']]), ['stake', `💶 Einsatz${st0.stake ? ` ${st0.stake} €` : ''}`]].map(([k, l]) => chip(k, l)).join('')}
+      ${[['tradeTimer', `⏱ Handel ${tradeTimerSec({ settings: { ...st0, tradeTimer: 20 } })} s`], ['moneyCounts', '💰 Geld zählt'], ['missions', '🎯 Aufträge'], ['hideDiff', '🙈 Diff. geheim'], ...(duo ? [] : [['teams', '🤝 Teams 2:2']]), ['stake', st0.stake ? `💶 ${st0.stake} €` : '💶 Einsatz']].map(([k, l]) => chip(k, l)).join('')}
     </div></div>
     ${money ? `<div class="msteps">${steppers}</div>` : ''}
   </div>`;
@@ -2113,18 +2113,24 @@ function vitrineHtml(pid) {
     if (DEMO) modal.vit[pid] = DEMO_VIT;
     else sb.rpc('shop_vitrine', { p_user: pid }).then(({ data, error }) => { if (!modal?.vit) return; modal.vit[pid] = error ? [] : (data || []); render(); }, () => {});
   }
-  const list = (modal.vit[pid] || []).filter((x) => BOX_ITEMS[x.item_id]);
-  if (!list.length) return modal.vit[pid] === null ? '' : '';
-  return `<h3>⚔️ Waffen-Vitrine <small>(${list.length})</small></h3><div class="mys-vit">${list.map((x) => `<span class="vit r-${BOX_ITEMS[x.item_id].rarity}" title="${esc(BOX_ITEMS[x.item_id].name)}"><svg viewBox="62 16 68 146" aria-hidden="true">${dingArt(x.item_id)}</svg>${x.plus ? `<b>${x.plus > ENH.shown ? '+?' : '+' + x.plus}</b>` : ''}<small>${esc(BOX_ITEMS[x.item_id].name)}</small></span>`).join('')}</div>`;
+  // v2.23 (Alp: „Waffen-Vitrine sollte nur 3 Waffen präsentieren“): die drei stärksten (Stufe, dann Seltenheit)
+  const RK = { mythisch: 5, legendaer: 4, episch: 3, selten: 2, gewoehnlich: 1 };
+  const list = (modal.vit[pid] || []).filter((x) => BOX_ITEMS[x.item_id]).sort((a, b) => (b.plus || 0) - (a.plus || 0) || (RK[BOX_ITEMS[b.item_id].rarity] || 0) - (RK[BOX_ITEMS[a.item_id].rarity] || 0)).slice(0, 3);
+  if (!list.length) return '';
+  return `<h3>⚔️ Waffen-Vitrine <small>Top 3</small></h3><div class="mys-vit">${list.map((x) => `<span class="vit r-${BOX_ITEMS[x.item_id].rarity}" title="${esc(BOX_ITEMS[x.item_id].name)}"><svg viewBox="62 16 68 146" aria-hidden="true">${dingArt(x.item_id)}</svg>${x.plus ? `<b>${x.plus > ENH.shown ? '+?' : '+' + x.plus}</b>` : ''}<small>${esc(BOX_ITEMS[x.item_id].name)}</small></span>`).join('')}</div>`;
 }
 function myStatsBody(all, pid) {
   if (!all) return '<p class="mtext">Lädt …</p>';
   if (modal.gid) return gameDetailBody(all, modal.gid, pid);
   if (modal.duel) return duelBody(all, pid, modal.duel);
-  const rows = all.filter((r) => r.player_id === pid);
+  // v2.23 (Alp: „Statistiken müssen pro Modus gesondert sein“): Umschalter Alle / Klassisch / Turbo / Börse / Zu zweit
+  const rowsAll = all.filter((r) => r.player_id === pid);
+  const sm = modal.statMode && MODE_NAME[modal.statMode] ? modal.statMode : null;
+  const rows = sm ? rowsAll.filter((r) => (r.extras?.mode || 'klassisch') === sm) : rowsAll;
+  const modeBar = `<div class="mys-who mys-modes">${[['', 'Alle'], ...Object.entries(MODE_NAME)].map(([k, l]) => { const c = k ? rowsAll.filter((r) => (r.extras?.mode || 'klassisch') === k).length : rowsAll.length; return `<button type="button" class="${(sm || '') === k ? 'on' : ''}" data-m="statMode" data-v="${k}">${esc(l)} <small>${c}</small></button>`; }).join('')}</div>`;
   const people = new Map(); all.forEach((r) => { if (!people.has(r.player_id)) people.set(r.player_id, r.name); });
   const pick = `<div class="mys-who">${[...people.entries()].sort((a, b) => (a[0] === me?.id ? -1 : b[0] === me?.id ? 1 : a[1].localeCompare(b[1]))).map(([id, n]) => `<button type="button" class="${id === pid ? 'on' : ''}" data-m="statsOf" data-pid="${esc(id)}">${id === me?.id ? 'Ich' : esc(n)}</button>`).join('')}</div>`;
-  if (!rows.length) return pick + '<p class="mtext">Noch keine fertigen Spiele. Nach dem ersten Spielende steht hier die Statistik.</p>';
+  if (!rows.length) return pick + modeBar + (sm ? `<p class="mtext">Noch keine fertigen Spiele in „${esc(MODE_NAME[sm])}“.</p>` : '<p class="mtext">Noch keine fertigen Spiele. Nach dem ersten Spielende steht hier die Statistik.</p>');
   const n = rows.length; const wins = rows.filter((r) => r.won).length;
   const avg = (k) => Math.round(rows.reduce((a, r) => a + (r[k] || 0), 0) / n * (k === 'quartets' ? 10 : 1)) / (k === 'quartets' ? 10 : 1);
   const best = Math.max(...rows.map((r) => r.score));
@@ -2157,7 +2163,7 @@ function myStatsBody(all, pid) {
   const fitOf = pid === me?.id ? myFit() : shopOutfits.get(pid); const avOf = pid === me?.id ? shopMe.active : shopAvatars.get(pid);
   const wId = fitOf?.ding; const wPl = wId ? Number(fitOf?.plus?.[wId]) || 0 : 0;
   const figHtml = avOf ? `<div class="mys-fig">${shopAvatarFull(avOf, 'mys-full', fitOf)}${wId ? `<span class="mys-w r-${BOX_ITEMS[wId]?.rarity || ''}">⚔️ ${esc(BOX_ITEMS[wId]?.name || '')}${wPl ? ` <b>${wPl > ENH.shown ? '+?' : '+' + wPl}</b>` : ''}</span>` : ''}</div>` : '';
-  return `${pick}<div class="mys">
+  return `${pick}${modeBar}<div class="mys">
     <div class="mys-top${figHtml ? ' withfig' : ''}">${figHtml}<div class="mys-right">
     ${titles.length ? `<div class="mys-badges">${titles.map((t) => `<span>${TITLE_NAME[t][0]} ${TITLE_NAME[t][1]}</span>`).join('')}</div>` : ''}
     <div class="mysnums">
@@ -2723,6 +2729,7 @@ function renderModal() {
     if (!b) return;
     if ((b.dataset.m === 'hallTab' || b.dataset.m === 'statsOf') && Date.now() - (el._tapDone || 0) < 700) return; // schon beim Loslassen erledigt
     if (b.dataset.m === 'hallTab') { modal.hallTab = b.dataset.v; render(); return; } // v2.18 Ruhmeshalle-Reiter
+    if (b.dataset.m === 'statMode') { modal.statMode = b.dataset.v || null; return render(); } // v2.23 Statistik je Spielart
     if (b.dataset.m === 'hallPer') { modal.hallPer = b.dataset.v; if (modal.raw) modal.stats = aggStats(modal.raw, modal.hallPer); render(); if (!DEMO) loadHall(); return; } // v2.19.1 Monat/Allzeit
     if (b.dataset.m === 'statsOf') { const pid = b.dataset.pid; if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = pid; modal.gid = null; modal.duel = null; modal.showAll = false; return render(); }
     if (b.dataset.m === 'statsGame' && b.dataset.gid) { modal.gid = b.dataset.gid; render(); document.querySelector('.mbox')?.scrollTo?.(0, 0); return; } // v2.1.4
