@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.27.0 – Sicherer bieten, klarere Schmiede (Alp 10.12.)
+
+- [x] Bieten: Nach einem fremden Gebot sind deine Gebotsknöpfe 0,6 s gesperrt (grau) und blinken mit dem neuen Preis – kein ungewolltes „110 statt +10“ mehr.
+- [x] Bieten: Endpreis groß auf jedem Knopf, „+10“ gut lesbar, etwas mehr Abstand zwischen den Knöpfen.
+- [x] Bieten: Die letzten Gebote stehen über den Knöpfen („Lea 120 ← Du 100“) in Spielerfarben.
+- [x] Schmiede: Erfolgschance als großer Ring, Kosten daneben.
+- [x] Schmiede: Vorschau „Danach“ zeigt die nächste Stufe neben deiner Waffe (geheime Stufen als „?“).
+- [x] Schmiede: Nach dem Uppen direkt „Nochmal“ – mit Trank an/aus oder Trank kaufen im selben Fenster; Animation lässt sich wie bisher wegtippen.
+
 ## v2.26.0 – Börsen-Chaos: Kapitalerhöhung (Alp 10.12.)
 
 - [x] 🏦 Neue Börsen-News „Kapitalerhöhung“: Ein ausgelostes Tier bekommt eine 5. Karte, die in den Stapel gemischt wird. Das „Quartett“ dieses Tiers braucht dann **alle 5** Karten.

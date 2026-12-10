@@ -920,6 +920,7 @@ export function bid(prev, playerId, amount, now) {
   if (a.opensAt != null && now != null && now < a.opensAt - GRACE_MS) fail('Die Karte wird gerade aufgedeckt – gleich geht es los.');
   if (a.holdUntil != null && now != null && now < a.holdUntil - GRACE_MS) fail('Erst schauen alle die Scheine an – gleich geht es weiter.');
   a.high = { player: playerId, amount };
+  a.hist = [{ p: playerId, a: amount }, ...(a.hist || [])].slice(0, 3); // v2.27 (Alp): letzte Gebote sichtbar
   a.passed = a.passed.filter((id) => id !== playerId);
   const bs = stat(state, playerId); bs.bids = (bs.bids || 0) + 1; bs.maxBid = Math.max(bs.maxBid || 0, amount);
   if (a.endsAt != null && now != null) a.endsAt = Math.max(a.endsAt, now + auctionBidMs(state));

@@ -1111,6 +1111,8 @@ export function renderGame(root, ctx) {
       if (local.bidFlashKey !== undefined && local.bidFlashKey !== hk && a.high && a.high.player !== meId) local.bidFlashAt = Date.now();
       local.bidFlashKey = hk; }
     const bidFlash = local.bidFlashAt && Date.now() - local.bidFlashAt < 600;
+    // v2.27 (Alp: „aus Versehen 110 statt +10“): nach einem fremden Gebot sind die Gebotsknöpfe 0,6 s gesperrt
+    const bidLock = !!bidFlash; if (bidLock) wakeLocal(local.bidFlashAt + 620);
     const canBid = (amt) => !held && (cap == null || amt <= cap);
     const revealing = a.opensAt != null && nowR < a.opensAt;
     if (revealing) wake = a.opensAt; // nach der Animation neu zeichnen
@@ -1207,8 +1209,9 @@ export function renderGame(root, ctx) {
         <div class="bidgrid" ${(local.bidSel || []).length ? 'hidden' : ''}>${steps.map((st) => {
           const amt = high + st;
           const over = amt > mine;
-          return `<button type="button" class="bidbtn ${st === 10 ? 'main' : ''} ${over ? 'over' : ''} ${bidFlash ? 'newamt' : ''}" style="--bfl:-${bidFlash ? Date.now() - local.bidFlashAt : 0}ms" data-a="bid" data-v="${amt}" ${canBid(amt) ? '' : 'disabled'} aria-label="${amt} bieten${over ? ', mehr als du hast' : ''}"><b>${amt}</b><small>${over ? '⚠ zu viel' : `+${st}`}</small></button>`;
+          return `<button type="button" class="bidbtn ${st === 10 ? 'main' : ''} ${over ? 'over' : ''} ${bidFlash ? 'newamt' : ''} ${bidLock ? 'locked' : ''}" style="--bfl:-${bidFlash ? Date.now() - local.bidFlashAt : 0}ms" data-a="bid" data-v="${amt}" ${canBid(amt) && !bidLock ? '' : 'disabled'} aria-label="${amt} bieten${over ? ', mehr als du hast' : ''}"><b>${amt}</b><small>${over ? '⚠ zu viel' : `+${st}`}</small></button>`;
         }).join('')}</div>
+        ${a.hist && a.hist.length ? `<div class="bidhist" aria-label="Letzte Gebote">${a.hist.slice(0, 2).map((h, k) => { const i = idxOf(h.p); return `<span class="bh ${k ? '' : 'top'}" style="--c:${SEAT_COLORS[i] || '#888'}"><b>${esc(h.p === meId ? 'Du' : nameOf(h.p))}</b> ${h.a}</span>`; }).join('<i>←</i>')}</div>` : ''}
         ${(() => { // v0.87 (Nico): wie bei Balatro – Scheine im Fächer antippen (sie springen hoch), dann zusammen als Gebot abschicken
           const bs = local.bidSel || []; const bsum = bs.reduce((x, y) => x + y, 0);
           return bs.length ? `<button type="button" class="pill pill-red bidsend" data-a="bidSel" ${canBid(bsum) ? '' : 'disabled'}><small>${bs.length} Schein${bs.length > 1 ? 'e' : ''} · ${canBid(bsum) ? 'als Gebot' : `mind. ${high + BID_STEP}`}</small>${bsum} bieten</button><button type="button" class="pill pill-white pill-small" data-a="bidClear">Auswahl weg</button>` : '';

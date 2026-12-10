@@ -807,3 +807,16 @@ button.shop-balance{cursor:pointer;font:inherit;color:inherit;position:relative}
 .ff-in.c{left:114px;top:-30px;animation:ffc 1.6s ease-in forwards}
 @keyframes ffc{0%{transform:none}35%{transform:translateY(40px) rotate(8deg)}55%,100%{transform:translateY(98px) scale(.4);opacity:0}}
 .tav .tvm.w3{gap:4px}.tav .tvm.w3 b{font-size:16px}.tav .tvm.w3 .tvm-pick{width:calc(var(--tv-th)*.78);height:calc(var(--tv-th)*.78)} /* v2.25: drei Kleidungsteile passen auf den Amboss */
+/* v2.27 Schmiede: klarere Anzeige, Vorschau, Nochmal */
+.tav .tv-gauge{display:flex;align-items:center;gap:12px;margin:2px 0 8px}
+.tav .tv-ring{--p:50;flex:0 0 auto;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#3FD06B calc(var(--p)*1%),rgba(255,255,255,.12) 0);position:relative}
+.tav .tv-ring::before{content:'';position:absolute;inset:8px;border-radius:50%;background:#2A1C12}
+.tav .tv-ring b{position:relative;font:700 24px Fredoka,sans-serif;color:#fff}.tav .tv-ring b small{font-size:13px;margin-left:1px}
+.tav .tv-gtx{display:flex;flex-direction:column;line-height:1.15}.tav .tv-gtx span{font-size:12px;color:var(--tv-sub)}.tav .tv-gtx .tv-cost{font:700 20px Fredoka,sans-serif;color:#FFD34E}.tav .tv-gtx small{font-size:11px;color:var(--tv-sub)}
+.tav .tv-anvil{position:relative}
+.tav .tva-next{position:absolute;right:10px;bottom:46px;width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:12px;background:#0004;border:1px dashed #ffffff40}
+.tav .tva-next small{font-size:10px;color:var(--tv-sub)}.tav .tva-next .bigw{width:46px;height:70px;display:block}.tav .tva-next .bigw svg{width:100%;height:100%}
+.tav .tva-next .tva-q{font:700 34px Fredoka,sans-serif;color:#ffffff80;height:70px;display:grid;place-items:center}
+.tv-smith .tvs-again{display:flex;flex-direction:column;gap:6px;align-items:stretch;width:min(280px,80vw);margin-top:6px}
+.tv-smith .tvs-again .tv-btn small{display:block;font-size:11px;opacity:.85}
+.tv-toggle.mini{padding:4px 8px}
