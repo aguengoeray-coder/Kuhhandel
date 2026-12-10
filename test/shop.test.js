@@ -233,7 +233,7 @@ test('v2.19: Spezialattacke – im Shop (600), Szene je Stufe', async () => {
 
 test('v2.21 Rezepte: App (recipeList) = Datenbank (kh_recipes), Doppel-Laser + Zweihand', async () => {
   const fs = await import('node:fs'); const O = await import('../js/outfits.js');
-  const sql = fs.readFileSync(new URL('../supabase/v2.21-rezepte.sql', import.meta.url), 'utf8');
+  const sql = fs.readFileSync(new URL('../supabase/v2.25-schmiede.sql', import.meta.url), 'utf8'); // v2.25: neueste kh_recipes
   const inSql = [...sql.matchAll(/\('(ding:[a-z0-9-]+)', '(ding:[a-z0-9-]+)', (\d+), '(ding:[a-z0-9-]+)', '([a-z]+)'\)/g)].map((m) => `${m[1]}|${m[2]}|${m[3]}|${m[4]}|${m[5]}`).sort();
   const inApp = O.recipeList().map((r) => `${r.a}|${r.b}|${r.n}|${r.out}|${O.BOX_ITEMS[r.out].rarity}`).sort();
   assert.deepEqual(inSql, inApp);

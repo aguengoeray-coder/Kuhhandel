@@ -8,7 +8,7 @@ import {
   RAT, RAT_COUNT, SPECIAL_VALUE, awards, SPECIAL_TICK_MS, SPECIAL_FROM, BATZEN_SHOW_MS, scoreFor,
   isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets,
   ratCurrent, ratLay, ratTake, buzz, rpsPick, specialDecide, specialStage, specialNumber, specialResult, specialDecideAt, chooseBlock, waitAuction, waitExtraMs, tradeWait, divideWait, batzenStage, showBatzen,
-  isDuo, setVetoMin, vetoMinOf, VETO_STEPS, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
+  isDuo, setVetoMin, vetoMinOf, VETO_STEPS, vetoDecide, vetoTimeout, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
 } from '../src/engine.js';
 import { art, STAR } from './animals.js';
 import { quartetShow, qshowMs, quartetSound, ratKingShow, kingMs, ratHat } from './quartets.js';
@@ -1278,6 +1278,20 @@ export function renderGame(root, ctx) {
     };
     H.ratGo = () => { if (local.ratSel != null) H.ratLay(local.ratSel); };
     H.ratTake = () => ctx.act((s) => ratTake(s, meId));
+  }
+
+  // ----- v2.25 Einspruch: der Gepfändete entscheidet pro Pfändung -----
+  if (state.phase === 'veto' && v.veto) {
+    const vt = v.veto; const tnow = ctx.now(); const left = vt.until != null ? Math.max(0, Math.ceil((vt.until - tnow) / 1000)) : null;
+    if (vt.until != null) { if (tnow >= vt.until) { if (local.vetoTo !== vt.until) { local.vetoTo = vt.until; setTimeout(() => ctx.act((s) => vetoTimeout(s, ctx.now())), 50); } } else wakeLocal(Date.now() + Math.min(1000, vt.until - tnow + 30)); }
+    const mine = vt.target === meId; const an = esc(aname(vt.animal)); const kurs = kursValue(vt.animal, KURSE);
+    aucBanner = `⚖️ ${esc(vt.by === meId ? 'Du pfändest' : `${nameOf(vt.by)} pfändet`)} ${mine ? 'dein' : `${esc(nameOf(vt.target))}s`} Tier`;
+    aucCenter = `<div class="auc vetoask ${mine ? 'mine' : ''}"><div class="revealcard forced">${playCard(vt.animal)}</div><div class="aucinfo">${mine
+      ? `<b>🛡️ Einspruch?</b><small>${an} · Kurs ${kurs}<br>Ja: Pfändung abgewehrt.<br>Nein: ${an} wird versteigert.</small>`
+      : `<b>🛡️ ${esc(nameOf(vt.target))}</b><small>überlegt: Einspruch oder nicht?</small>`}${left != null ? `<span class="vetoleft">${left} s</span>` : ''}</div></div>`;
+    aucLeft = mine ? `<div class="vetobtns"><button type="button" class="pill pill-red" data-a="vetoUse" data-v="1">🛡️ EINSPRUCH</button><button type="button" class="pill pill-white" data-a="vetoUse" data-v="0">Versteigern lassen</button></div>`
+      : `<div class="ldecide">Einspruch? …</div>`;
+    H.vetoUse = (val) => ctx.act((s) => vetoDecide(s, meId, val === '1', ctx.now()));
   }
 
   // ----- v2.0 Spielstart: Schnick-Schnack-Schnuck, wer anfängt -----
@@ -2975,7 +2989,7 @@ export function renderGame(root, ctx) {
       const pr = avatarLookup(meId); const now = Date.now(); const jub = DEMO_JUB || (local.meJubAt && now >= local.meJubAt && now < local.meJubAt + 1700);
       if (local.meJubAt && now < local.meJubAt + 1700) wakeLocal(now < local.meJubAt ? local.meJubAt : local.meJubAt + 1710);
       const meOut = local.out && local.out[meId] && local.out[meId].from <= now && now < local.out[meId].until;
-      return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<button type="button" class="hcard ${k}" data-a="vetoOpen" title="Einspruch: wann wird er genutzt?">🛡️${vetoMinOf(state, meId) ? `<small>≥${vetoMinOf(state, meId)}</small>` : ''}</button>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
+      return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<i class="hcard ${k}" title="Einspruch: wirst du gepfändet, entscheidest du dann, ob du ihn einsetzt">🛡️</i>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
         <span class="mefig ${jub ? 'swing' : ''} " ${ctx.reactionList ? `data-a="reactTo" data-v="${esc(meId)}" role="button" aria-label="Reaktion an alle (💬)"` : ''}>${pr?.shop ? shopAvatarFull(pr.shop, '', pr.outfit) : aliveFig(me, meIdx, null)}${kingHat(meId)}${ouchOn(meId) ? OUCH : ''}${moodHtml(meId)}${titleBits(pr)}</span><span class="mename">Du</span>${jub ? '<i class="mejubstar" aria-hidden="true">🎉</i>' : ''}</div>`;
     })()}
     <div class="gright">${playersCol}</div>

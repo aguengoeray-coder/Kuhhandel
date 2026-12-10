@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.25.0 – Schmiede 2.0 + Einspruch auf Nachfrage (Alp 10.12.)
+
+- [x] ♻️ Verwerten entfällt – dafür hat jedes Doppelte beim Verschmelzen ein Ziel.
+- [x] 👕 Kleidung verschmelzen: gleicher Platz + gleiche Seltenheit – Gewöhnlich/Selten 2 Teile, Episch/Legendär 3 Teile → zufälliges Teil eine Stufe höher.
+- [x] 🌌 Neue mythische Kleidung (nur aus 3 legendären Teilen): Kosmos-Krone, Sternenmantel, Kometenstiefel.
+- [x] ⚔️ Zwei-Laser: 2 gleiche epische → ein legendärer Zwei-Laser; 2 gleiche legendäre → neuer mythischer Galaxie-Doppellaser.
+- [x] 🌌 Doppelte mythische Waffe → sicher +1 Stufe (kein Bruch, höchstens +10).
+- [x] 🛡️ Einspruch: Wirst du gepfändet, fragt das Spiel, ob du ihn für dieses Tier einsetzt (10 s, sonst kein Einspruch). Die feste Schwelle vorab entfällt.
+
 ## v2.24.1 – Buzzer: wer zuerst drückt, zählt (Alp 10.12.)
 
 - [x] Spezialkarte: Sobald jemand gebuzzert hat, kann niemand mehr nachdrücken (vorher ging das bei gleicher Zahl noch und führte zu Schnick-Schnack-Schnuck). Wer zu spät kommt, sieht „Zu spät – … war schneller“.

@@ -43,8 +43,15 @@ export const RECIPE_EXTRA = [
 export function recipeList() {
   const base = Object.entries(RECIPES).map(([a, out]) => ({ a, b: a, n: RECIPE_NEED[BOX_ITEMS[a]?.rarity] || 2, out }));
   const las = Object.entries(LASER2).map(([out, r]) => ({ a: r.a, b: r.b, n: r.a === r.b ? 2 : 1, out }));
-  return [...base, ...RECIPE_EXTRA, ...las];
+  return [...base, ...RECIPE_EXTRA, ...las, ...LASER2_UP];
 }
+// v2.25 Schmiede 2.0 (Alp Go): doppelte Zwei-Laser haben wieder ein Ziel – 2 gleiche epische → ein legendärer Zwei-Laser,
+// 2 gleiche legendäre → mythischer Galaxie-Doppellaser (= kh_recipes in supabase/v2.25-schmiede.sql)
+export const LASER2_UP = [
+  ['laser2-blau', 'laser2-blau-lila'], ['laser2-blau-rot', 'laser2-rot-lila'], ['laser2-blau-gruen', 'laser2-gruen-lila'],
+  ['laser2-rot', 'laser2-rot-gold'], ['laser2-rot-gruen', 'laser2-gruen-gold'], ['laser2-gruen', 'laser2-blau-gold'],
+  ...['laser2-blau-lila', 'laser2-blau-gold', 'laser2-rot-lila', 'laser2-rot-gold', 'laser2-gruen-lila', 'laser2-gruen-gold', 'laser2-lila', 'laser2-lila-gold', 'laser2-gold'].map((x) => [x, 'galaxielaser']),
+].map(([a, out]) => ({ a: 'ding:' + a, b: 'ding:' + a, n: 2, out: 'ding:' + out }));
 export const recipesFor = (id) => recipeList().filter((r) => r.a === id || r.b === id);
 export const REPAIR = { gewoehnlich: 20, selten: 40, episch: 80, legendaer: 150, mythisch: 300 }; // v2.16 Wrack reparieren (= shop_repair)
 export const BOX_BONUS = { trank1: 6, trankGross: 1, dub: 8 }; // v2.18.5 (Alp: „viel zu oft Tränke“) – = supabase/v2.18.5-truhe.sql
@@ -178,6 +185,10 @@ const PARTS = {
   'beine:moonboots': { pants: '#E9EEF2', shoes: '#E9EEF2', feet: 'moon' },
   'beine:jetpack': { pants: '#5B6670', shoes: '#2A2420', legExtra: '<path d="M36 146h48" stroke="#2A2420" stroke-width="4"/><g stroke="#2A2420" stroke-width="2.5"><rect x="14" y="112" width="15" height="36" rx="6" fill="#C9D3DB"/><rect x="91" y="112" width="15" height="36" rx="6" fill="#C9D3DB"/><path d="M29 140h8M83 140h8" stroke-width="4"/></g><path d="M16 120h11M93 120h11" stroke="#C8443A" stroke-width="3"/><g class="rkfire jet" transform="translate(21.5 148)"><path class="f1" d="M-7 0q7 28 14 0z" fill="#FF6A1C"/><path class="f2" d="M-4 0q4 17 8 0z" fill="#FFF8D8"/></g><g class="rkfire jet" transform="translate(98.5 148)"><path class="f1" d="M-7 0q7 28 14 0z" fill="#FF6A1C"/><path class="f2" d="M-4 0q4 17 8 0z" fill="#FFF8D8"/></g>' },
   'beine:lavastiefel': { pants: '#3A2A2A', shoes: '#2A2420', feet: 'lava', legExtra: '<path d="M44 156l4 8-3 6 4 8M74 158l-3 7 4 7-3 8" fill="none" stroke="#FF6A1C" stroke-width="2" class="lavaglow"/>' },
+  // v2.25 Schmiede 2.0 (Alp Go): mythische Kleidung – nur aus 3 legendären Teilen desselben Platzes
+  'kopf:kosmoskrone': { helm: '<g stroke="#2A2420" stroke-width="2.5" stroke-linejoin="round"><ellipse cx="60" cy="18" rx="44" ry="9" fill="none" stroke="#7CF0FF" stroke-width="3" opacity=".9"/><path d="M30 30l-6-28 18 14 18-22 18 22 18-14-6 28z" fill="#3B1C8C"/><path d="M34 26l-3-16 12 10 17-17 17 17 12-10-3 16z" fill="#7A4CFF" stroke="none" opacity=".75"/><circle cx="60" cy="10" r="5.5" fill="#FFE27A"/><circle cx="42" cy="20" r="3.5" fill="#FF3CE0"/><circle cx="78" cy="20" r="3.5" fill="#2BD2FF"/><path d="M18 8l2 4 4 1-4 2-2 4-2-4-4-2 4-1zM102 4l1.5 3 3 1-3 1.5-1.5 3-1.5-3-3-1.5 3-1z" fill="#FFF6B0" stroke="none"/></g>' },
+  'brust:sternenmantel': { top: '#24175C', sleeve: '#1A1046', chest: '<path d="M60 90v62" stroke="#FFE27A" stroke-width="3"/><circle cx="60" cy="100" r="5" fill="#FF3CE0" stroke="#2A2420" stroke-width="2"/><g fill="#FFF6B0"><circle cx="44" cy="112" r="1.8"/><circle cx="74" cy="104" r="1.5"/><circle cx="50" cy="134" r="1.6"/><circle cx="72" cy="128" r="2"/><circle cx="40" cy="146" r="1.4"/><circle cx="80" cy="144" r="1.6"/></g><path d="M46 122q14-10 28 0" fill="none" stroke="#7CF0FF" stroke-width="2" opacity=".8"/>', back: '<path d="M32 92Q8 148 18 196H102Q112 148 88 92Z" fill="#3B1C8C" stroke="#2A2420" stroke-width="3"/><g fill="#FFF6B0"><circle cx="30" cy="150" r="2"/><circle cx="92" cy="170" r="2.2"/><circle cx="24" cy="182" r="1.6"/><circle cx="96" cy="128" r="1.6"/></g>' },
+  'beine:kometenstiefel': { feet: 'duese', pants: '#2A1F5C', shoes: '#7A4CFF', legExtra: '<path d="M42 160l12 0M68 160l12 0" stroke="#FFE27A" stroke-width="3" stroke-linecap="round"/><g class="flame"><path d="M40 196q-2 10-8 16q10-2 12-12M80 196q2 10 8 16q-10-2-12-12" fill="#7CF0FF" stroke="#2BD2FF" stroke-width="2"/></g><g fill="#FFF6B0"><circle cx="30" cy="206" r="2"/><circle cx="90" cy="206" r="2"/></g>' },
   'beine:raketenstiefel': { feet: 'duese', pants: '#5B6670', shoes: '#E2643A', legExtra: '<g class="flame"><path d="M40 196q0 8-4 12q8-2 8-10M80 196q0 8 4 12q-8-2-8-10" fill="#F6B13A" stroke="#B74A27" stroke-width="2"/></g>' },
 };
 
@@ -273,6 +284,11 @@ export const BOX_ITEMS = {
   'ding:bauernkrieger': { slot: 'ding', name: 'Dreschflegel & Schild', rarity: 'legendaer' },
   'ding:sternenklingen': { slot: 'ding', name: 'Sternenklingen', rarity: 'mythisch', forge: true },
   'ding:drachenwacht': { slot: 'ding', name: 'Drachenschwert & Schild', rarity: 'mythisch', forge: true },
+  // v2.25 Schmiede 2.0: neue mythische Teile (nur aus der Schmiede)
+  'ding:galaxielaser': { slot: 'ding', name: 'Galaxie-Doppellaser', rarity: 'mythisch', forge: true },
+  'kopf:kosmoskrone': { slot: 'kopf', name: 'Kosmos-Krone', rarity: 'mythisch', forge: true },
+  'brust:sternenmantel': { slot: 'brust', name: 'Sternenmantel', rarity: 'mythisch', forge: true },
+  'beine:kometenstiefel': { slot: 'beine', name: 'Kometenstiefel', rarity: 'mythisch', forge: true },
   // v0.92 Rüstungs-Sets (Kopf + Brust + Beine desselben Sets → Set-Effekt); month = nur in diesem Monat in der Kiste
   'kopf:cowboyhut': { slot: 'kopf', name: 'Cowboyhut', rarity: 'gewoehnlich', head: 'alp-quasselt' },
   'kopf:kochmuetze': { slot: 'kopf', name: 'Kochmütze', rarity: 'gewoehnlich', head: 'spar-schwein' },
@@ -487,6 +503,7 @@ export const LASER2 = {}; // id → { a, b, out-Name }
     else { DING_ART[id] = laser(A[2], A[3]); DING_OFF[id] = laser(B[2], B[3]); }
     LASER2['ding:' + id] = { a: A[0], b: B[0] };
   })); }
+DING_ART.galaxielaser = laser('#FFB8F6', '#C51FFF'); DING_OFF.galaxielaser = laser('#9FF6FF', '#1F7BFF'); LASERS.add('ding:galaxielaser'); // v2.25 mythisch, in jeder Hand eine
 export function dingOff(id) { return DING_OFF[String(id || '').replace(/^ding:/, '')] || ''; }
 const DING_FIX = { donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
 // v2.9.6 (Alp): mythische Gegenstände tragen einen Regenbogen-Farbverlauf – man sieht sofort, dass sie mythisch sind
@@ -605,7 +622,7 @@ const wglow = (id, col, r, b) => `<filter id="${id}" x="-60%" y="-60%" width="22
 const GLOW = { 1: '#FFE45C', 2: '#38BDF8', 3: '#FF7A1F', 4: '#C04CFD', 5: '#2E7BFF', 6: '#0B0B14', 7: '#B6FFC8', 8: '#2BD2FF', 9: '#FFB020', 10: 'url(#kosmos-rb)' }; // v2.12.1: +6 innen schwarz (Schwarz – Gelb – Schwarz + weiße Funken)
 const AURA2 = { 1: [1.8, 6, 1.2], 2: [2.8, 10, 1.1], 3: [3.6, 15, .8], 4: [3.9, 15.5, .9], 5: [4.2, 17, .85], 6: [2.8, 12, .8], 7: [4.8, 16, .5], 8: [4.6, 18, .5], 9: [4.9, 20, .45], 10: [5.4, 22, .9] }; // v2.12.1: +6 schmaleres Gelb, breiterer schwarzer Blitzrand // Radius, Zerreißen, Takt (s)
 export const WTOP = {'ding:gummihuhn':[105,68],'ding:heugabel':[103,44],'ding:melkeimer':[93,124],'ding:karotte':[107,85],'ding:auktionshammer':[106,63],'ding:kuhglocke':[90,102],'ding:lasso':[104,76],'ding:goldhammer':[108,48],'ding:geldkoffer':[94,118],'ding:gurkensaebel':[102,62],'ding:donnerhammer':[108,40],'ding:kristallglocke':[91,91],'ding:fliegenklatsche':[107,55],'ding:kochloeffel':[104,60],'ding:regenschirm':[104,46],'ding:baguette':[105,68],'ding:trompete':[112,58],'ding:zauberstab':[108,56],'ding:steinschleuder':[100,86],'ding:fernrohr':[108,85],'ding:dreizack':[109,44],'ding:egitarre':[101,45],'ding:lasersaebel':[120,52],'ding:bumerang':[107,84],'ding:koenigszepter':[106,44],'ding:drachenaxt':[111,52],'ding:sternenbogen':[111,44],'ding:sense':[112,48],'ding:regenbogenklinge':[108,40],'ding:kosmoshammer':[109,48],'ding:einhornlanze':[102,22],'ding:holzschwert':[104,50],'ding:eisenschwert':[104,50],'ding:lanze':[102,20],'ding:kristallschwert':[107,45],'ding:katana':[107,58],'ding:flammenschwert':[104,50],'ding:laser-rot':[120,52],'ding:laser-gruen':[120,52],'ding:laser-lila':[120,52],'ding:laser-gold':[120,52],'ding:ritterwacht':[118,52],'ding:zwillingsklingen':[118,60],'ding:zwillingsaexte':[112,84],'ding:schattendolche':[107,88],'ding:bauernkrieger':[112,60],'ding:sternenklingen':[118,52],'ding:drachenwacht':[118,52]}; // Spitze je Gegenstand (Mitte x, oberes y) – gemessen
-for (const id of Object.keys(LASER2)) WTOP[id] = WTOP['ding:lasersaebel'] || [120, 52]; // v2.21 Doppel-Laser
+for (const id of Object.keys(LASER2)) WTOP[id] = WTOP['ding:lasersaebel'] || [120, 52]; // v2.21 Doppel-Laser WTOP['ding:galaxielaser'] = WTOP['ding:lasersaebel'] || [120, 52];
 { const [x, y] = WTOP['ding:laser2-blau'], a = -12 * Math.PI / 180, dx = x - 90, dy = y - 128; WTOP['ding:laser2-blau'] = [90 + dx * Math.cos(a) - dy * Math.sin(a), 128 + dx * Math.sin(a) + dy * Math.cos(a)]; } // +10-Zacken folgen der gedrehten Klinge
 const BEHIND = new Set(['ding:laser2-blau']);
 export const dingBehind = (id) => BEHIND.has(id); // v2.22: Waffe hinter dem Körper zeichnen

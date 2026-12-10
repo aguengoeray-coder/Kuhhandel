@@ -131,6 +131,9 @@ export function renderShop(root, ctx) {
     const src = ch === null ? '🛒 Avatar' : ch === -1 ? '⚒️ nur Schmiede (2× gleiches Legendär)' : ch === 0 ? '📦 nur im ' + MONTHS[it.month - 1] : '📦 ' + (ch * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %';
     return '<div class="wd-info r-' + rarOf(id) + '"><b>' + esc(it ? it.name : partName(id, avName)) + '</b><span>' + (it ? RNAME[it.rarity] || '' : 'Avatar-Teil') + (st ? ' · ' + BOX_SETS[st].icon + ' ' + esc(BOX_SETS[st].name) : '') + ' · ' + (has ? (n > 1 ? n + '× ✓' : '✓') : '🔒') + ' · ' + src + '</span>' + giftHtml(id, n) + '</div>'; };
   // v2.5 Schmiede: Verstärken (Chance, Bruch, Trank), Verwerten, Leuchteffekt wählen
+  // v2.25 Schmiede 2.0: Kleidung – Gewöhnlich/Selten 2 Teile, Episch/Legendär 3 Teile (= shop_combine_wear)
+  const MYTH_WEAR = { kopf: 'kopf:kosmoskrone', brust: 'brust:sternenmantel', beine: 'beine:kometenstiefel' };
+  const wearNeed = (id) => ({ gewoehnlich: 2, selten: 2, episch: 3, legendaer: 3 }[rarOf(id)] || 0);
   const enhChance = (p) => Math.min(100, ENH.chance[p] + (useLuck ? ENH.luck : 0) + (useBig ? ENH.luckBig : 0));
   const bigWeapon = (id, lvl) => { const off = dingOff(id); /* v2.23 (Alp: „bei Schwert und Schild sieht man nur das Schwert“): Zweihand zeigt beide Teile */ const art = off ? '<g transform="translate(-14 0)"><g transform="translate(192 0) scale(-1 1)">' + off + '</g></g><g transform="translate(6 0)">' + dingArt(id) + '</g>' : dingArt(id); const w = lvl ? weaponAura(lvl, art, id) : null;
     return '<span class="bigw"><svg viewBox="62 16 68 146" aria-hidden="true"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient>' + (w ? w.defs : '') + '</defs><g class="sa-ding' + (lvl ? ' plus-glow pl-' + lvl : '') + '">' + (w ? w.back : '') + art + (w ? w.front : '') + '</g></svg></span>'; };
@@ -350,6 +353,17 @@ export function renderShop(root, ctx) {
       '<p class="forge-hint">' + (forge.length < 2 ? 'Tippe 2 Gegenstände gleicher Farbe an (dasselbe Teil zweimal geht, wenn du es doppelt hast).' : ok ? 'Beide werden verbraucht – du bekommst zufällig einen ' + RARITIES[NEXT_RAR[r0]].name + '-Gegenstand.' : r0 === 'legendaer' && rarOf(forge[1]) === r0 ? 'Für Mythisch brauchst du zweimal DENSELBEN legendären Gegenstand.' : r0 === 'mythisch' ? 'Mythisch ist die höchste Stufe.' : 'Die beiden haben nicht dieselbe Farbe.') + '</p>';
   };
   async function doForge() {
+    const f0 = forge && forge[0];
+    if (f0 && !busy && (BOX_ITEMS[f0]?.slot !== 'ding' || rarOf(f0) === 'mythisch')) { // v2.25 Kleidung / Mythisch doppelt
+      const isM = BOX_ITEMS[f0]?.slot === 'ding'; if (!isM && forge.length !== wearNeed(f0)) return;
+      busy = true; notice = ''; const picks = isM ? [f0, f0] : forge.slice(); forgeFx = { st: 'smith', picks, res: null }; render(); const t0 = Date.now();
+      try { const res = isM ? await ctx.mythMerge(f0) : await ctx.combineWear(forge.slice()); await new Promise((ok) => setTimeout(ok, Math.max(0, 1700 - (Date.now() - t0))));
+        if (isM) { plusMap[f0] = res.plus; notice = '🌌 ' + (itemInfo(f0)?.name || '') + ' ist jetzt +' + (res.plus > ENH.shown ? '?' : res.plus) + '!'; noticeKind = 'ok'; forgeFx = null; forge = [f0]; }
+        else { forgeFx = { st: 'reveal', picks, res }; inventory.add(res.item); for (const x of forge) if (!(ctx.invCount || {})[x]) inventory.delete(x); forge.forEach((x) => { if (!inventory.has(x)) { const sl = x.split(':')[0]; if (outfit[sl] === x) { outfit = { ...outfit }; delete outfit[sl]; } } }); draft = { ...draft, [res.item.split(':')[0]]: res.item }; infoId = res.item; forged = res.item; forge = null; }
+      } catch (e) { forgeFx = null; notice = e?.message || 'Schmieden hat nicht geklappt.'; noticeKind = 'error'; }
+      finally { busy = false; render(); }
+      return;
+    }
     if (busy || !forge || forge.length !== 2 || typeof ctx.combine !== 'function') return;
     busy = true; notice = ''; render();
     const picks = forge.slice(); forgeFx = { st: 'smith', picks, res: null }; render(); const t0 = Date.now();
@@ -365,7 +379,7 @@ export function renderShop(root, ctx) {
   const forgeFxHtml = () => {
     if (!forgeFx) return '';
     if (forgeFx.st === 'smith') return '<div class="forge-fx"><div class="ff-stage">' +
-      '<span class="ff-in a">' + itemThumb(forgeFx.picks[0]) + '</span><span class="ff-in b">' + itemThumb(forgeFx.picks[1]) + '</span>' +
+      '<span class="ff-in a">' + itemThumb(forgeFx.picks[0]) + '</span><span class="ff-in b">' + itemThumb(forgeFx.picks[1]) + '</span>' + (forgeFx.picks[2] ? '<span class="ff-in c">' + itemThumb(forgeFx.picks[2]) + '</span>' : '') +
       '<span class="ff-anvil"></span><span class="ff-hammer">🔨</span><span class="ff-sparks">' + Array.from({ length: 12 }, (_, k) => '<i style="--a:' + (k * 30) + 'deg;--d:' + (k % 3) * 90 + 'ms"></i>').join('') + '</span>' +
       '<b class="ff-txt">Wird geschmiedet …</b></div></div>';
     const r0 = forgeFx.res; const info = itemInfo(r0.item);
@@ -540,7 +554,7 @@ export function renderShop(root, ctx) {
   }
   // v2.5 Schmiede: links deine Gegenstände (nach Seltenheit), Mitte groß die Waffe, rechts Chance/Trank/Risiko/Kosten
   const schmiedeTab = () => {
-    const modes = '<div class="tv-modes">' + [['plus', '⬆️ Uppen'], ['merge', '🔀 Verschmelzen'], ['salv', '♻️ Verwerten'], ['wreck', '🔧 Zerbrochen']].map(([k, l]) => '<button class="tv-chip' + (fmode === k ? ' on' : '') + '" data-fmode="' + k + '">' + l + '</button>').join('') + '</div>';
+    const modes = '<div class="tv-modes">' + [['plus', '⬆️ Uppen'], ['merge', '🔀 Verschmelzen'], ['wreck', '🔧 Zerbrochen']] /* v2.25 (Alp): Verwerten entfällt */.map(([k, l]) => '<button class="tv-chip' + (fmode === k ? ' on' : '') + '" data-fmode="' + k + '">' + l + '</button>').join('') + '</div>';
     const dings = sortItems([...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot === 'ding'));
     if (fmode === 'wreck') { // v2.16.1 (Alp): Zerbrochenes als eigener Reiter neben „Verwerten“
       const wr = typeof ctx.wrecks === 'function' ? ctx.wrecks() : {}; const ids = Object.keys(wr).filter((x) => wr[x] > 0);
@@ -548,6 +562,7 @@ export function renderShop(root, ctx) {
         : '<p class="tv-hint">Nichts kaputt – gut so! Zerbricht beim Uppen eine Waffe, landet sie hier und du kannst sie reparieren.</p>';
       return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '</div><div class="tv-anvil pnl"><h3>🔧 Zerbrochene Waffen</h3><div class="tv-wrecks big">' + list + '</div></div><div class="tv-side pnl"><h3>Reparieren</h3>' + Object.entries(REPAIR).map(([r, c]) => '<div class="tv-row"><span class="tvr r-' + r + '">● ' + RARITIES[r].name + '</span><small>' + c + ' ' + DUB + '</small></div>').join('') + '<small class="tv-hint">Reparierte Waffen starten wieder bei +0.</small></div></div>';
     }
+    if (fmode === 'salv') fmode = 'merge';
     if (fmode === 'salv') {
       const all = sortItems([...inventory].filter((id) => BOX_ITEMS[id] && BOX_ITEMS[id].slot !== 'design'));
       if (salvSel && !inventory.has(salvSel)) salvSel = null;
@@ -560,23 +575,41 @@ export function renderShop(root, ctx) {
         '<div class="tv-anvil pnl">' + (id ? '<div class="tva-item">' + (BOX_ITEMS[id].slot === 'ding' ? bigWeapon(id, 0) : itemThumb(id, true)) + '</div>' : '<span class="tva-empty">♻️</span>') + '</div><div class="tv-side pnl">' + sideR + '</div></div>';
     }
     if (fmode === 'merge') {
+      const mits = sortItems([...inventory].filter((x) => BOX_ITEMS[x] && ['ding', 'kopf', 'brust', 'beine'].includes(BOX_ITEMS[x].slot))); // v2.25: auch Kleidung
+      const grid = (on) => '<div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + mits.map((x) => tvCell(x, { attr: 'data-mpick="' + esc(x) + '"', pick: (forge || []).filter((y) => y === x).length || 0, on: on(x) })).join('') + '</div></div></div>';
+      const f0 = forge && forge[0];
+      if (f0 && BOX_ITEMS[f0] && BOX_ITEMS[f0].slot !== 'ding') { // v2.25 Kleidung: 2 (Gewöhnlich/Selten) bzw. 3 (Episch/Legendär) Teile gleicher Platz + Seltenheit
+        const r = rarOf(f0); const nw = wearNeed(f0); const nx = NEXT_RAR[r]; const sl = SLOTS.find((q) => q.id === BOX_ITEMS[f0].slot); const okW = nw && forge.length === nw;
+        const cells = Array.from({ length: nw || 1 }, (_, k) => forge[k] ? '<span class="tvm-pick r-' + rarOf(forge[k]) + '">' + itemThumb(forge[k]) + '</span>' : '<span class="tvm-pick empty">?</span>').join('<b>+</b>');
+        return '<div class="tv-sch">' + grid((x) => forge.includes(x)) +
+          '<div class="tv-anvil pnl"><div class="tvm' + (nw > 2 ? ' w3' : '') + '">' + cells + '<b>→</b><span class="tvm-pick res' + (nx ? ' r-' + nx : ' empty') + '">' + (okW ? '✨' : '?') + '</span></div>' + (nx ? '<b class="tvm-out tvr r-' + nx + '">' + (nx === 'mythisch' ? '🌌 Mythisch: ' + esc(itemInfo(MYTH_WEAR[BOX_ITEMS[f0].slot])?.name || '') : 'Zufällig: ' + esc(RARITIES[nx].name) + ' · ' + esc(sl ? sl.name : '')) + '</b>' : '') + '</div>' +
+          '<div class="tv-side pnl"><h3>Kleidung verschmelzen</h3><p class="tv-hint">' + (nw ? nw + ' Teile vom gleichen Platz (' + esc(sl ? sl.name : '') + ') mit derselben Seltenheit → ' + (nx === 'mythisch' ? '„' + esc(itemInfo(MYTH_WEAR[BOX_ITEMS[f0].slot])?.name || '') + '“ (mythisch)' : 'ein zufälliges Teil eine Stufe höher') + '. Dasselbe Teil darf mehrfach rein.' : 'Mythische Kleidung ist schon ganz oben.') + '</p>' +
+          '<button class="tv-btn big" data-forge="go" ' + (okW && !busy ? '' : 'disabled') + '>🔀 Verschmelzen</button><button class="tv-btn ghost" data-forge="clear">Auswahl leeren</button></div></div>';
+      }
+      if (f0 && rarOf(f0) === 'mythisch' && BOX_ITEMS[f0]?.slot === 'ding') { // v2.25: doppelte Mythische → +1 Stufe
+        const n2 = cntOf(f0); const p0 = plusMap[f0] || 0; const okM = n2 >= 2 && p0 < 10;
+        return '<div class="tv-sch">' + grid((x) => x === f0) +
+          '<div class="tv-anvil pnl"><div class="tva-item">' + bigWeapon(f0, 0) + '</div><b class="tvm-out tvr r-mythisch">' + esc(itemInfo(f0)?.name || '') + ' <span class="pl-t">+' + (p0 > ENH.shown ? '?' : p0) + ' → +' + (p0 + 1 > ENH.shown ? '?' : p0 + 1) + '</span></b></div>' +
+          '<div class="tv-side pnl"><h3>Mythisch doppelt</h3><p class="tv-hint">Das zweite Exemplar wird eingeschmolzen: Deine Waffe steigt sicher um <b>+1</b> – ohne Bruch-Risiko (höchstens +10). Du hast sie <b>' + n2 + '×</b>.</p>' +
+          '<button class="tv-btn big" data-forge="go" ' + (okM && !busy ? '' : 'disabled') + '>🌌 Einschmelzen (+1)</button><button class="tv-btn ghost" data-forge="clear">Auswahl leeren</button></div></div>';
+      }
       const r0 = forge && forge[0] ? rarOf(forge[0]) : null; const need = r0 && (RECIPE_NEED[r0] || recipesFor(forge[0]).length) ? 1 : 0; // v2.21: alle Teile mit Rezepten
       const ok = need ? true : forge && forge.length === 2 && r0 && rarOf(forge[1]) === r0 && NEXT_RAR[r0];
       if (!forge) forge = [];
       if (need) { const id = forge[0]; const recs = recipesFor(id); const R = recs.find((q) => q.out === recOut) || recs[0];
-        if (!R) return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { attr: 'data-mpick="' + esc(x) + '"', on: x === id })).join('') + '</div></div></div>' + // v2.23 (Alp-Screenshot): Liste bleibt, man kann ein anderes Teil wählen
+        if (!R) return '<div class="tv-sch">' + grid((x) => x === id) + // v2.23 (Alp-Screenshot): Liste bleibt, man kann ein anderes Teil wählen
           '<div class="tv-anvil pnl"><div class="tva-item">' + (BOX_ITEMS[id]?.slot === 'ding' ? bigWeapon(id, 0) : itemThumb(id, true)) + '</div></div><div class="tv-side pnl"><h3>Verschmelzen</h3><p class="tv-hint">Für <b>' + esc(itemInfo(id)?.name || '') + '</b> gibt es kein Rezept. Tippe links ein anderes Teil an.</p><button class="tv-btn ghost" data-forge="clear">Auswahl leeren</button></div></div>';
         recOut = R.out; const okR = R.a === R.b ? cntOf(R.a) >= R.n : cntOf(R.a) >= 1 && cntOf(R.b) >= 1; const nm = (x) => esc(itemInfo(x)?.name || '');
         const inp = R.a === R.b ? '<span class="tvm-pick r-' + rarOf(R.a) + '">' + itemThumb(R.a) + '<i class="tvm-n">' + cntOf(R.a) + '/' + R.n + '</i></span>'
           : '<span class="tvm-pick r-' + rarOf(R.a) + '">' + itemThumb(R.a) + '<i class="tvm-n">' + Math.min(1, cntOf(R.a)) + '/1</i></span><b>+</b><span class="tvm-pick r-' + rarOf(R.b) + '">' + itemThumb(R.b) + '<i class="tvm-n">' + Math.min(1, cntOf(R.b)) + '/1</i></span>';
         const rows = recs.map((q) => { const okq = q.a === q.b ? cntOf(q.a) >= q.n : cntOf(q.a) >= 1 && cntOf(q.b) >= 1;
           return '<button class="tv-rec ' + (q.out === R.out ? 'on ' : '') + (okq ? 'ok' : '') + '" data-recout="' + esc(q.out) + '"><span class="tvr-in">' + (q.a === q.b ? q.n + '× ' + nm(q.a) : nm(q.a) + ' + ' + nm(q.b)) + '</span><span class="tvr-out r-' + rarOf(q.out) + '">→ ' + nm(q.out) + '</span><i>' + (okq ? '✓' : '') + '</i></button>'; }).join('');
-        return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { attr: 'data-mpick="' + esc(x) + '"', on: x === id })).join('') + '</div></div></div>' +
+        return '<div class="tv-sch">' + grid((x) => x === id) +
           '<div class="tv-anvil pnl"><div class="tvm rec">' + inp + '<b>→</b><span class="tvm-pick res r-' + rarOf(R.out) + '">' + itemThumb(R.out) + '</span></div><b class="tvm-out tvr r-' + rarOf(R.out) + '">' + nm(R.out) + '</b></div>' +
           '<div class="tv-side pnl"><h3>📜 Rezepte (' + recs.length + ')</h3><div class="tv-recs">' + rows + '</div>' +
           '<button class="tv-btn big" data-forge="go" ' + (okR && !busy ? '' : 'disabled') + '>🔀 Schmieden</button><button class="tv-btn ghost" data-forge="clear">Auswahl leeren</button></div></div>'; }
       const pick = (k) => forge[k] ? '<span class="tvm-pick r-' + rarOf(forge[k]) + '">' + itemThumb(forge[k]) + '</span>' : '<span class="tvm-pick empty">?</span>';
-      return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { attr: 'data-mpick="' + esc(x) + '"', pick: forge.filter((y) => y === x).length || 0, on: forge.includes(x) })).join('') + '</div></div></div>' +
+      return '<div class="tv-sch">' + grid((x) => forge.includes(x)) +
         '<div class="tv-anvil pnl"><div class="tvm">' + pick(0) + '<b>+</b>' + pick(1) + '<b>→</b><span class="tvm-pick res' + (ok ? ' r-' + NEXT_RAR[r0] : ' empty') + '">' + (ok ? '✨' : '?') + '</span></div>' + (ok ? '<b class="tvm-out tvr r-' + NEXT_RAR[r0] + '">' + RNAME[NEXT_RAR[r0]] + '</b>' : '') + '</div>' +
         '<div class="tv-side pnl"><h3>Verschmelzen</h3><p class="tv-hint">' + (forge.length < 2 ? 'Gewöhnlich/Selten: 2 gleicher Seltenheit → zufällig eine Stufe höher. Ab Episch gibt es feste 📜 Rezepte: 4× dieselbe epische Waffe → eine bestimmte legendäre, 2× dieselbe legendäre → eine bestimmte mythische. Tippe eine an!' : ok ? 'Beide werden verbraucht – du bekommst zufällig einen ' + RARITIES[NEXT_RAR[r0]].name + '-Gegenstand.' : r0 === 'legendaer' ? 'Für Mythisch brauchst du zweimal DENSELBEN legendären Gegenstand.' : r0 === 'mythisch' ? 'Mythisch ist die höchste Seltenheit.' : 'Die beiden haben nicht dieselbe Seltenheit.') + '</p>' +
         '<button class="tv-btn big" data-forge="go" ' + (ok && !busy ? '' : 'disabled') + '>🔀 Verschmelzen</button>' + (forge.length ? '<button class="tv-btn ghost" data-forge="clear">Auswahl leeren</button>' : '') + '</div></div>';
@@ -640,7 +673,10 @@ export function renderShop(root, ctx) {
     root.querySelector('[data-keepleg]')?.addEventListener('click', () => { keepLeg = !keepLeg; render(); });
     root.querySelector('[data-dupesgo]')?.addEventListener('click', doDupes);
     root.querySelectorAll('[data-recout]').forEach((b) => b.addEventListener('click', () => { recOut = b.dataset.recout; render(); })); // v2.21 Rezept wählen
-    root.querySelectorAll('[data-mpick]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.mpick; forge = forge || []; recOut = null; if (RECIPE_NEED[rarOf(id)] || recipesFor(id).length) { forge = forge[0] === id ? [] : [id, id]; markSeen(id); render(); return; } if (forge[0] && (RECIPE_NEED[rarOf(forge[0])] || recipesFor(forge[0]).length)) forge = []; const picked = forge.filter((x) => x === id).length; if (forge.length < 2 && picked < Math.min(2, cntOf(id))) forge.push(id); else if (picked) forge.splice(forge.lastIndexOf(id), 1); markSeen(id); render(); }));
+    root.querySelectorAll('[data-mpick]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.mpick; forge = forge || []; recOut = null;
+      if (BOX_ITEMS[id]?.slot !== 'ding' || (rarOf(id) === 'mythisch')) { /* v2.25: Kleidung sammeln (gleicher Platz + Seltenheit) bzw. Mythisch allein */ const f0 = forge[0]; const same = f0 && BOX_ITEMS[f0]?.slot === BOX_ITEMS[id]?.slot && rarOf(f0) === rarOf(id) && BOX_ITEMS[id]?.slot !== 'ding'; if (!same) forge = []; const nw = BOX_ITEMS[id]?.slot === 'ding' ? 1 : Math.max(1, wearNeed(id)); const picked = forge.filter((x) => x === id).length; if (forge.length < nw && picked < cntOf(id)) forge.push(id); else if (picked) forge.splice(forge.lastIndexOf(id), 1); markSeen(id); render(); return; }
+      if (forge[0] && (BOX_ITEMS[forge[0]]?.slot !== 'ding' || rarOf(forge[0]) === 'mythisch')) forge = [];
+      if (RECIPE_NEED[rarOf(id)] || recipesFor(id).length) { forge = forge[0] === id ? [] : [id, id]; markSeen(id); render(); return; } if (forge[0] && (RECIPE_NEED[rarOf(forge[0])] || recipesFor(forge[0]).length)) forge = []; const picked = forge.filter((x) => x === id).length; if (forge.length < 2 && picked < Math.min(2, cntOf(id))) forge.push(id); else if (picked) forge.splice(forge.lastIndexOf(id), 1); markSeen(id); render(); }));
     root.querySelectorAll('[data-toforge]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.toforge; tab = 'schmiede'; fsel = id; const r = rarOf(id); fmode = b.dataset.fm === 'merge' && cntOf(id) > 1 && NEXT_RAR[r] ? 'merge' : 'plus'; forge = fmode === 'merge' ? [id, id].slice(0, r === 'legendaer' ? 2 : 1) : null; render(); }));
     root.querySelector('[data-fxpick]')?.addEventListener('click', () => { fxPick = true; render(); });
     root.querySelectorAll('[data-fxset]').forEach((b) => b.addEventListener('click', () => doSetFx(infoId, Number(b.dataset.fxset))));
