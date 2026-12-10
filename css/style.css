@@ -6181,3 +6181,10 @@ html.tfull .tquakeflash { inset: -60vmax; }
 .bidhist > i { font-style: normal; opacity: .7; }
 
 .stage .dock .bidgrid .bidbtn.main small { color: #FFE3E8 !important; }
+/* v2.28 Börsen-News-Anzahl */
+.newsgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 8px 0 10px; }
+.newsgrid .nrow { display: grid; grid-template-columns: 1fr 30px 22px 30px; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; opacity: .55; }
+.newsgrid .nrow.on { opacity: 1; }
+.newsgrid .nrow button { height: 28px; border-radius: 8px; border: 2px solid var(--ink); background: #fff; font-weight: 800; font-size: 16px; color: var(--ink); }
+.newsgrid .nrow button:disabled { opacity: .35; }
+.newsgrid .nrow b { text-align: center; font-size: 16px; }

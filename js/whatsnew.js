@@ -1,6 +1,8 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.29.0', date: '10.12.', items: ['📊 Börsen-Chaos: Kapitalmaßnahme – Kapitalerhöhung, Aktienrückkauf, Rattenplage oder Kammerjäger'] },
+  { v: '2.28.0', date: '10.12.', items: ['📰 Börsen-Chaos: Anzahl jeder News-Karte im Warteraum einstellbar'] },
   { v: '2.27.0', date: '10.12.', items: ['🛡️ Bieten: kurzer Tipp-Schutz nach fremden Geboten, letzte Gebote sichtbar', '⚒️ Schmiede: Chance als Ring, Vorschau der nächsten Stufe, „Nochmal“ mit Trank'] },
   { v: '2.26.0', date: '10.12.', items: ['🏦 Börsen-Chaos: Kapitalerhöhung – ein Tier bekommt eine 5. Karte, fürs Quartett brauchst du dann alle 5'] },
   { v: '2.25.1', date: '10.12.', items: ['👆 Ratte nehmen und Kuhhandel-Knöpfe folgen deiner Knopf-Einstellung'] },

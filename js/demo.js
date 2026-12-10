@@ -382,6 +382,7 @@ function buildDemoState0(kind, local) {
       const b = base(); g.players = b.players; g.donkeysDrawn = 1;
       g.kurse = { pferd: -50, schaf: 50 };
       g.turn = 1; g.deck = [`news-${k}`, ...b.deck];
+      const km = new URLSearchParams(location.search).get('km'); if (km) g.forceKapital = km; // v2.29: Ausgang der Kapitalmaßnahme für Screenshots
       g = drawForAuction(g, 'u2');
       local.prev = { logLen: g.log.length - 1, phase: 'turn' };
       return g;

@@ -115,11 +115,23 @@ export function kursValue(animal, kurse) {
 // v2.26 Kapitalerhöhung (Alp): ein Tier bekommt eine 5. Karte – dann braucht das „Quartett“ alle 5
 export const QUARTET = 4;
 export function needOf(stateOrNeed, animal) { const nd = stateOrNeed && (stateOrNeed.need !== undefined || stateOrNeed.players ? stateOrNeed.need : stateOrNeed); return (nd && nd[animal]) || QUARTET; }
-function newsCards(seed) {
+// v2.28 (Alp): Anzahl jeder Börsen-News im Warteraum einstellbar (wie „Geld im Stapel“) – settings.news { art: Anzahl }
+export const NEWS_KINDS = ['rallye', 'crash', 'hype', 'blase', 'kapital', 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'einspruch'];
+export const NEWS_DEFAULT = { rallye: 2, crash: 2, hype: 1, blase: 1, kapital: 1, dividende: 1, steuer: 1, panik: 1, hektik: 1, blind: 1, pfaendung: 2, einspruch: 1 };
+export const NEWS_MAX = 3;
+export function newsCountsOf(settings) { const n = settings && settings.news; const out = {}; for (const k of NEWS_KINDS) { const v = n && n[k] != null ? Number(n[k]) : NEWS_DEFAULT[k]; out[k] = Math.max(0, Math.min(NEWS_MAX, Number.isFinite(v) ? Math.floor(v) : NEWS_DEFAULT[k])); } return out; }
+function newsCards(seed, settings) {
   const r = rng(seed ^ 0x5eed);
   const pick = () => ANIMALS[Math.floor(r() * ANIMALS.length)].id;
   const pct = (w) => { let x = r() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) return KURS_PCTS[i]; } return KURS_PCTS.at(-1); };
-  return [`rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`, `rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`, `crash-${pick()}-${pct(CRASH_WEIGHTS)}`, `crash-${pick()}-${pct(CRASH_WEIGHTS)}`, `hype-${pick()}`, `blase-${pick()}`, `kapital-${pick()}`, 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'pfaendung', 'einspruch'].map((x) => NEWS_PREFIX + x);
+  const cnt = newsCountsOf(settings); const out = [];
+  for (const k of NEWS_KINDS) for (let i = 0; i < cnt[k]; i++) {
+    if (k === 'rallye') out.push(`rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`);
+    else if (k === 'crash') out.push(`crash-${pick()}-${pct(CRASH_WEIGHTS)}`);
+    else if (k === 'hype' || k === 'blase' || k === 'kapital') out.push(`${k}-${pick()}`);
+    else out.push(k);
+  }
+  return out.map((x) => NEWS_PREFIX + x);
 }
 
 export const START_MONEY = [0, 0, 10, 10, 10, 20, 50]; // = 100 Taler
@@ -334,7 +346,7 @@ export function createGame({ players, seed = Date.now(), settings = null, startR
     ...kinds.map((a) => SPECIAL_PREFIX + a.id),
     ...Array(RAT_COUNT).fill(RAT),
     ...moneyDeckFrom(settings && settings.money).map((v) => MONEY_PREFIX + v),
-    ...(isBoerse(settings) ? newsCards(seed) : []),
+    ...(isBoerse(settings) ? newsCards(seed, settings) : []),
   ];
   const deck = shuffle(cards, seed);
   const state = {
@@ -405,6 +417,12 @@ export function isQuartetComplete(state, animal) {
 }
 
 // Mögliche Kuhhandel-Ziele für einen Spieler: [{ target, animal, count }]
+// Haben beide 2, geht es um 2. v2.29 (Alp): bei Ratten allgemein – gleich viele Ratten → um alle (z. B. 3 gegen 3 bei 6 Ratten)
+function tradeCount(id, mine, theirs) { return id === RAT ? (mine === theirs ? mine : 1) : (mine === 2 && theirs === 2 ? 2 : 1); }
+// v2.29 (Alp): „Keine Sofort-Revanche“ – ist der Stapel leer, darf der Verlierer eines Kuhhandels in seinem nächsten Zug
+// nicht direkt denselben Spieler um dasselbe Tier zurückfordern (sonst kann es bei ungerader Kartenzahl endlos hin und her gehen)
+export function revengeBlocked(state, playerId, targetId, animal) { const r = state.revenge; return !!(r && state.deck.length === 0 && r.p === playerId && r.o === targetId && r.a === animal); }
+function setRevenge(state, loserId, winnerId, animal) { state.revenge = state.deck.length === 0 ? { p: loserId, o: winnerId, a: animal } : null; }
 export function possibleTrades(state, playerId) {
   const me = player(state, playerId);
   const out = [];
@@ -414,8 +432,8 @@ export function possibleTrades(state, playerId) {
     for (const id of [...ANIMALS.map((a) => a.id), RAT]) {
       const mine = me.animals[id] || 0;
       const theirs = other.animals[id] || 0;
-      if (mine > 0 && theirs > 0) {
-        out.push({ target: other.id, animal: id, count: mine === 2 && theirs === 2 ? 2 : 1 });
+      if (mine > 0 && theirs > 0 && !revengeBlocked(state, me.id, other.id, id)) {
+        out.push({ target: other.id, animal: id, count: tradeCount(id, mine, theirs) });
       }
     }
   }
@@ -567,6 +585,7 @@ function nextTurn(state) {
   state.rat = null;
   state.special = null;
   state.mustDraw = false;
+  if (state.revenge && state.revenge.used) state.revenge = null; // Sperre galt für genau einen Zug
   if (state.deck.length === 0 && allQuartetsComplete(state)) {
     endGame(state);
     return;
@@ -575,9 +594,11 @@ function nextTurn(state) {
     state.turn = (state.turn + 1) % state.players.length;
     const p = currentPlayer(state);
     if (state.deck.length > 0 || possibleTrades(state, p.id).length > 0) {
+      if (state.revenge && state.revenge.p === p.id) state.revenge.used = true;
       state.phase = 'turn';
       return;
     }
+    if (state.revenge && state.revenge.p === p.id) state.revenge = null;
     log(state, `${p.name} kann nicht handeln und setzt aus.`);
     if (isDuo(state)) state.duoPasses = (state.duoPasses || 0) + 1;
   }
@@ -621,7 +642,7 @@ const NEWS_TEXT = {
   blase: (a) => `Blase platzt: ${animalName(a)} ÷2`,
   hektik: () => `Hektik: die nächsten ${HEKTIK_COUNT} Versteigerungen nur halb so lang`,
   blind: () => `Blindmarkt: die nächsten ${BLIND_COUNT} Versteigerungen verdeckt`,
-  kapital: (a) => `Kapitalerhöhung: ${animalName(a)} bekommt eine weitere Karte – fürs Quartett braucht man jetzt alle`,
+  kapital: () => 'Kapitalmaßnahme: Kapitalerhöhung, Aktienrückkauf, Rattenplage oder Kammerjäger',
 };
 function applyNews(state, me, card) {
   const n = newsOf(card);
@@ -657,11 +678,40 @@ function applyNews(state, me, card) {
     state.hektik = (state.hektik || 0) + HEKTIK_COUNT;
   } else if (n.kind === 'blind') {
     state.blind = (state.blind || 0) + BLIND_COUNT; // v0.81 Blindmarkt: Katze im Sack
-  } else if (n.kind === 'kapital') { // v2.26: weitere Karte des Tiers kommt an zufälliger Stelle in den Stapel, Quartett braucht dann alle
-    state.need = { ...(state.need || {}), [n.animal]: needOf(state, n.animal) + 1 };
-    const r = rng(state.deck.length * 6151 + logNo(state) * 92821 + 3);
-    state.deck.splice(Math.floor(r() * (state.deck.length + 1)), 0, n.animal);
-    Object.assign(ev, { animal: n.animal, need: state.need[n.animal] });
+  } else if (n.kind === 'kapital') { // v2.29 Kapitalmaßnahme (Alp): beim Aufdecken wird ausgelost – 40 % Kapitalerhöhung, 40 % Aktienrückkauf, 20 % Rattenplage
+    const h = state.deck.slice(0, 12).join('|').split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7); // je Partie verschieden (Reihenfolge des Stapels)
+    const r = rng((h ^ (state.deck.length * 6151 + logNo(state) * 92821 + 3)) >>> 0); r(); r();
+    // Alp 10.12.: auch bei den Ratten in beide Richtungen – 35 % Erhöhung, 35 % Rückkauf, 15 % Rattenplage (+1 Ratte), 15 % Kammerjäger (−1 Ratte)
+    const roll = r(); let mode = ['erhoehung', 'rueckkauf', 'ratten', 'kammer'].includes(state.forceKapital) ? state.forceKapital : roll < 0.35 ? 'erhoehung' : roll < 0.7 ? 'rueckkauf' : roll < 0.85 ? 'ratten' : 'kammer';
+    const ratsAll = () => state.players.reduce((k, p) => k + (p.animals[RAT] || 0), 0) + state.deck.filter((c) => c === RAT).length;
+    if (mode === 'kammer' && !(state.deck.includes(RAT) && ratsAll() > 2)) mode = 'ratten'; // v2.29 (Alp): wie bei Tieren ±1 – nur aus dem Stapel, mindestens 2 Ratten bleiben (die Revanche-Sperre sorgt fürs Ende)
+    let animal = n.animal;
+    if (mode === 'rueckkauf') { // nur aus dem Stapel – liegt vom Tier nichts mehr drin, ein anderes Tier mit Karte im Stapel; sonst Kapitalerhöhung
+      const inDeck = (a) => state.deck.includes(a) && needOf(state, a) > 2;
+      if (!inDeck(animal)) { const alt = ANIMALS.map((a) => a.id).filter(inDeck); animal = alt.length ? alt[Math.floor(r() * alt.length)] : null; }
+      if (!animal) { mode = 'erhoehung'; animal = n.animal; }
+    }
+    if (mode === 'erhoehung') {
+      state.need = { ...(state.need || {}), [animal]: needOf(state, animal) + 1 };
+      state.deck.splice(Math.floor(r() * (state.deck.length + 1)), 0, animal);
+      Object.assign(ev, { mode, animal, need: state.need[animal] });
+      log(state, `Kapitalerhöhung: ${animalName(animal)} bekommt eine weitere Karte – fürs Quartett braucht man jetzt ${state.need[animal]}.`);
+    } else if (mode === 'rueckkauf') {
+      state.need = { ...(state.need || {}), [animal]: needOf(state, animal) - 1 };
+      const idx = state.deck.map((c, k) => (c === animal ? k : -1)).filter((k) => k >= 0); state.deck.splice(idx[Math.floor(r() * idx.length)], 1);
+      Object.assign(ev, { mode, animal, need: state.need[animal] });
+      log(state, `Aktienrückkauf: eine ${animalName(animal)}-Karte verschwindet aus dem Stapel – fürs Quartett reichen jetzt ${state.need[animal]}.`);
+    } else if (mode === 'kammer') { // Kammerjäger: eine Ratte verschwindet aus dem Stapel – Rattenkönig braucht dann eine weniger
+      state.deck.splice(state.deck.indexOf(RAT), 1);
+      const rats = ratsAll();
+      Object.assign(ev, { mode, rats });
+      log(state, `Kammerjäger: eine Ratte verschwindet aus dem Stapel – Rattenkönig wird schon, wer alle ${rats} hat.`);
+    } else { // Rattenplage: eine weitere Ratte kommt in den Stapel – Rattenkönig braucht dann alle
+      state.deck.splice(Math.floor(r() * (state.deck.length + 1)), 0, RAT);
+      const rats = state.players.reduce((k, p) => k + (p.animals[RAT] || 0), 0) + state.deck.filter((c) => c === RAT).length;
+      Object.assign(ev, { mode, rats });
+      log(state, `Rattenplage: eine weitere Ratte kommt in den Stapel – Rattenkönig wird nur, wer alle ${rats} hat.`);
+    }
   } else fail('Unbekannte Börsen-News.');
   log(state, `${me.name} deckt Börsen-News auf – ${NEWS_TEXT[n.kind](n.animal, n.pct)}.`);
   state.lastEvent = ev;
@@ -1130,8 +1180,9 @@ export function startTrade(prev, playerId, targetId, animal, cardIndices, showId
   const target = player(state, targetId);
   if (!ANIMAL_BY_ID[animal] && animal !== RAT) fail('Unbekanntes Tier.');
   if (!(me.animals[animal] > 0 && target.animals[animal] > 0)) fail('Ihr müsst beide dieses Tier haben.');
+  if (revengeBlocked(state, playerId, targetId, animal)) fail('Keine Sofort-Revanche: Fordere diesmal jemand anderen oder ein anderes Tier heraus.');
   if (cardIndices.length === 0 && me.money.length > 0) fail('Lege mindestens eine Karte ins Angebot.');
-  const count = me.animals[animal] === 2 && target.animals[animal] === 2 ? 2 : 1;
+  const count = tradeCount(animal, me.animals[animal], target.animals[animal]);
   // v2.2.2 (Alp): im Börsen-Chaos darf der Herausforderer freiwillig einen seiner Scheine offen zeigen
   let shown = null;
   if (showIdx !== null && showIdx !== undefined) {
@@ -1158,8 +1209,9 @@ export function acceptTrade(prev, playerId) {
   giveCards(tg, t.offer);
   if (t.animal === RAT) {
     // Rattenhandel: Annehmen heißt Geld nehmen und die Ratte(n) bekommen
-    moveAnimals(ch, tg, t.animal, t.count);
-    log(state, `${tg.name} nimmt das Geld und bekommt ${t.count}× Ratte von ${ch.name}.`);
+    const k = t.count;
+    moveAnimals(ch, tg, t.animal, k);
+    log(state, `${tg.name} nimmt das Geld und bekommt ${k}× Ratte von ${ch.name}.`);
   } else {
     moveAnimals(tg, ch, t.animal, t.count);
     log(state, `${tg.name} nimmt den Kuhhandel an. ${ch.name} bekommt ${t.count}× ${animalName(t.animal)}.`);
@@ -1167,6 +1219,7 @@ export function acceptTrade(prev, playerId) {
   stat(state, ch.id).tradesWon += 1;
   stat(state, tg.id).tradesLost += 1;
   vsStat(state, ch.id, tg.id);
+  setRevenge(state, tg.id, ch.id, t.animal); // v2.29
   moment(state, { t: 'trade', p: ch.id, o: tg.id, a: t.animal, k: t.count, v: sum(t.offer), x: 1 });
   if (t.animal !== RAT) tradeStat(state, ch.id, sum(t.offer));
   bluff(state, ch.id, t.offer);
@@ -1196,8 +1249,9 @@ export function counterTrade(prev, playerId, cardIndices) {
   const loser = challengerWins ? tg : ch;
   if (t.animal === RAT) {
     // Umgekehrt: Wer mehr bietet, wird die Ratte(n) los
-    moveAnimals(winner, loser, t.animal, t.count);
-    log(state, `Rattenhandel ${ch.name} gegen ${tg.name}: ${winner.name} wird ${t.count}× Ratte los.`);
+    const k = t.count;
+    moveAnimals(winner, loser, t.animal, k);
+    log(state, `Rattenhandel ${ch.name} gegen ${tg.name}: ${winner.name} wird ${k}× Ratte los.`);
   } else {
     moveAnimals(loser, winner, t.animal, t.count);
     // Im Protokoll (für alle sichtbar) keine Beträge – die sehen nur die beiden Beteiligten
@@ -1206,6 +1260,7 @@ export function counterTrade(prev, playerId, cardIndices) {
   stat(state, winner.id).tradesWon += 1;
   stat(state, loser.id).tradesLost += 1;
   vsStat(state, winner.id, loser.id);
+  setRevenge(state, loser.id, winner.id, t.animal); // v2.29
   moment(state, { t: 'trade', p: winner.id, o: loser.id, a: t.animal, k: t.count, v: Math.max(offerSum, counterSum), d: Math.abs(offerSum - counterSum) });
   if (t.animal !== RAT) tradeStat(state, winner.id, Math.abs(offerSum - counterSum));
   bluff(state, winner.id, challengerWins ? t.offer : counter);
