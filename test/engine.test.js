@@ -859,7 +859,7 @@ test('v0.65 Zwangsversteigerung: auf die Hand + nochmal aufdecken; ausspielen st
   assert.throws(() => bid(g, 'b', 10, 1000 + 4000), /Auktionator/);
   g = bid(g, 'a', 100, 1000 + 4000);
   const end = g.auction.endsAt + 1;
-  assert.throws(() => closeAuction(g, 'b', 'buy', end), /verkaufen/); // kein Vorkaufsrecht
+  { const gb = closeAuction(g, 'b', 'buy', end); assert.equal(gb.phase, 'payment'); assert.equal(gb.payment.payer, 'b'); assert.equal(gb.payment.buyer, 'b'); } // v2.23: Besitzer darf zurückkaufen
   g = closeAuction(g, 'b', 'sell', end);
   assert.equal(g.payment.payer, 'a'); assert.equal(g.payment.payee, 'b');
   const bBefore = total(g.players[1].money);
@@ -1321,4 +1321,13 @@ test('v2.18.4: Angriff hält die Spieluhren an (nicht stapelbar, je Spieler höc
   assert.equal(E.pauseClocks(p1, 'b', 4000, 2000), p1, 'derselbe Spieler sofort nochmal: nichts');
   const p2 = E.pauseClocks(p1, 'c', 4000, 2000); assert.equal(p2.auction.endsAt, 16000, 'nur bis jetzt+4 s, nicht gestapelt');
   assert.equal(E.pauseClocks(st, 'b', 60000, 1000).auction.endsAt, 11000 + E.PAUSE_MAX_MS, 'höchstens 6 s');
+});
+
+test('v2.23 hideDiff: Unbeteiligte sehen beim Kuhhandel keine Differenz', () => {
+  const g = createGame({ players: P, seed: 1, settings: { hideDiff: true } });
+  g.lastEvent = { n: 1, type: 'trade', challenger: P[0].id, target: P[1].id, animal: 'kuh', count: 1, offer: [10], counter: [0], offerSum: 10, counterSum: 0, diff: 10, winner: P[0].id };
+  const out = viewFor(g, P[2].id).lastEvent; assert.equal(out.diff, undefined); assert.equal(out.paid, undefined);
+  assert.equal(viewFor(g, P[0].id).lastEvent.diff, 10);
+  const g2 = createGame({ players: P, seed: 1 }); g2.lastEvent = { ...g.lastEvent };
+  assert.equal(viewFor(g2, P[2].id).lastEvent.diff, 10);
 });

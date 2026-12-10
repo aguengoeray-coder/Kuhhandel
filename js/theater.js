@@ -35,7 +35,7 @@ const bubble = (pos, t0, d, text, cls = '') => free(`tbub ${cls}`, `head:${pos}`
 const BOLT = '<svg viewBox="0 0 30 90"><path d="M18 0L4 44h10L8 90 28 34H17L24 0z" fill="#FFD400" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/></svg>';
 const FLAME_SVG = (cls = '') => `<svg class="spfl ${cls}" viewBox="0 0 60 70"><path class="f1" d="M8 70C2 52 10 40 14 30c2 10 6 12 8 14 0-12 6-24 12-34 2 14 10 22 12 34 2-6 4-10 4-16 6 10 8 22 6 42z"/><path class="f2" d="M16 70c-4-12 2-20 6-26 1 6 4 8 6 10 0-8 4-14 8-20 2 10 8 14 8 24 2-4 3-6 3-10 4 8 4 14 2 22z"/><path class="f3" d="M24 70c-2-6 1-10 4-14 1 4 3 5 4 6 1-4 2-7 5-10 1 6 4 8 4 12 1-2 2-3 2-5 2 4 2 8 1 11z"/></svg>`;
 // v2.22: Spezialattacke ab +7 mit eigenem großen Moment (Atompilz, Plasma-Kugel, Urknall) – +9 bleibt das Höllentor
-function specialHit(L, to, T, ks, seed) {
+function specialHit(L, to, T, ks, seed, from) {
   const S = `seat:${to}`, F = `face:seat:${to}`;
   const say = (t0, d, lines) => bubble(S, t0, d, pick(lines, seed, 1), 'small');
   const ko = (t) => free('wko', S, t, 14000 - t, '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
@@ -43,7 +43,13 @@ function specialHit(L, to, T, ks, seed) {
     + free('tbang big', `head:${F}`, T + 200, 1200, 'ATOMPILZ!') + say(T + 1600, 1700, ['Ich glühe im Dunkeln!', 'Bin ich jetzt ein Superheld?', 'Strahlend schön…']) + ko(T + 2600);
   if (L === 8) return free('plball grow', F, T - 900, 1500, '<i></i><b></b>', { style: ks }) + free('plball burst', F, T + 500, 1300, '<i></i><b></b>', { style: ks })
     + free('wimpact wb8', F, T + 500, 1600, '<i></i><i></i>', { style: ks }) + free('tbang big', `head:${F}`, T + 520, 1100, 'PLASMA-BOMBE!') + say(T + 1800, 1700, ['Alles pink!', 'Ich seh Neon…', 'Das war eine Bombe?!']) + ko(T + 2600);
-  return free('bigbang', S, T - 400, 3600, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: ks })
+  // v2.23 (Alp: „+10 muss alles kombinieren – Laserstrahl, gigantische Explosion, am Ende bleibt ein schwarzes Loch“)
+  const COIL = '<i></i><b class="wcoil"></b><b class="wcoil c2"></b>';
+  const giant = (from ? free('wbeam wb10 kame giant', `face:seat:${from}`, T - 1100, 1350, COIL, { beam: F, style: ks }) + free('wcharge wb10 giant', `face:seat:${from}`, T - 1500, 500, '<i></i>', { beam: F, style: ks }) : '')
+    + free('megaboom', S, T, 2600, '<i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: ks })
+    + free('blackhole', S, T + 1500, 7200, '<i></i><b></b><b></b><u></u>', { style: ks })
+    + `<i class="tquake" data-qt="${T}" data-ql="13" data-hs="1" hidden></i><i class="tquake" data-qt="${T + 500}" data-ql="10" hidden></i>`;
+  return giant + free('bigbang tight', S, T - 400, 3600, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: ks })
     + free('spflash', 'midx:0,0', T + 200, 600, '<i></i>', { style: '--gc:#fff;' }) + free('tbang big', `head:${F}`, T + 300, 1200, 'URKNALL!')
     + say(T + 2200, 1700, ['Ich bin ein neues Universum!', 'Wo… wann… WAS?!', 'Ich hab den Anfang von allem gesehen!']) + ko(T + 2800);
 }
@@ -198,9 +204,12 @@ function sceneScript0(s) {
       + free('spname', 'midx:0,-30', C - 500, 1400, ['DONNERSCHLAG!', 'BLITZGEWITTER!', 'EISSTURM!', 'FEUERSTURM!', 'GIFTREGEN!', 'BLAUES INFERNO!', 'WELTENBEBEN!', 'SEUCHENSTURM!', 'PLASMAFLUT!', 'HÖLLENSTURM!', 'SUPERNOVA!'][L], { style: ks })
       + qk(500, 4) + qk(1300, 7) + qk(2000, 9) + qk(T, 13)
       + free('flwave', `face:${S0}`, T, 1400, '<i></i><i></i><i></i>', { style: ks }) + free('spflash', 'midx:0,0', T, 500, '<i></i>', { style: ks });
-    if (L === 2) props += free('flblizzard', 'midx:0,0', C - 600, 2600 + 1600, Array.from({ length: 70 }, (_, m) => `<i style="--x:${(m * 53) % 100}%;--y:${(m * 37) % 100}%;--dl:${((m * 13) % 10) / 14}s;--sz:${6 + (m % 4) * 3}px"></i>`).join(''), { style: ks }); // v2.20 (Alp): bei Eis erst ein Blizzard
+    if (L === 2) props += free('flstorm', 'midx:0,0', C - 900, 4600, '<b></b>' + Array.from({ length: 150 }, (_, m) => `<i style="--y:${(m * 37) % 100}%;--dl:${((m * 29) % 40) / 40 * 1.2}s;--sz:${10 + (m % 5) * 6}px;--w:${40 + (m % 4) * 30}px"></i>`).join(''), { style: ks }); // v2.23 (Alp): echter Eissturm, zieht einmal über die ganze Karte
     const HDs = (id) => `head:head:seat:${id}`; const RAIN = (n) => Array.from({ length: n }, (_, m) => `<i style="--x:${(m * 37) % 100}%;--dl:${((m * 7) % 10) / 12}s"></i>`).join('');
     if (L === 10) props += free('supernova', 'midx:0,0', T - 700, 2400, '<i></i><b></b><b></b><b></b>', { style: ks }); // v2.22 (Alp): Supernova in der Tischmitte
+    if (L === 7) props += free('flacid', 'midx:0,0', T - 900, 4200, '<b></b>' + Array.from({ length: 70 }, (_, m) => `<i style="--x:${37 + ((m * 53) % 100) * .26}%;--dl:${((m * 17) % 30) / 30}s;--sp:${.5 + (m % 3) * .12}s"></i>`).join('') + Array.from({ length: 18 }, (_, m) => `<u style="--x:${(m * 41) % 100}%;--y:${55 + (m * 23) % 40}%;--dl:${((m * 11) % 20) / 10}s"></u>`).join(''), { style: ks }); // v2.23 (Alp): Neongift regnet überall
+    if (L === 10) { others.forEach((id, n) => { props += free('wbeam wb10 kame giant', `face:${S0}`, T - 300 + n * 120, 1300, '<i></i><b class="wcoil"></b><b class="wcoil c2"></b>', { beam: `face:seat:${id}`, style: ks }) + free('megaboom', `seat:${id}`, T + 700 + n * 140, 2400, '<i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b>', { style: ks }); });
+      props += free('blackhole', 'midx:0,0', T + 1900, 4800, '<i></i><b></b><b></b><u></u>', { style: ks }) + qk(T + 800, 13); } // v2.23 (Alp): Laser auf alle, gigantische Explosionen, schwarzes Loch bleibt
     if (L === 8) { const ring = [from, ...others]; ring.slice(0, -1).forEach((id, m) => { props += free('wbeam wb8 chain kame', `face:seat:${id}`, T + 150 + m * 140, 900, '<i></i><b class="wcoil"></b><b class="wcoil c2"></b>', { beam: `face:seat:${ring[m + 1]}`, style: ks }); }); } // Kettenblitz von Spieler zu Spieler
     const ouch = [];
     others.forEach((id, n) => {
@@ -221,7 +230,7 @@ function sceneScript0(s) {
     });
     const actors = [{ pid: from, track: [[0, 'seat', 'charge'], [C, 'seat', 'float'], [T + 1500, 'seat', 'stand']] },
       ...others.map((id, n) => ({ pid: id, track: [[0, 'seat', 'stand'], [T + 150 + n * 140, 'seat', 'flyhit'], [T + 1300 + n * 140, 'seat', 'stand'], [T + 3200, 'seat', 'stand']] }))];
-    return { ms: T + 3400, actors, props: props + bubble(S0, T + 1800, 1600, pick(['Das war für alle!', 'Noch Fragen?', 'Hehe. Alle erwischt.'], seed), 'small'), ouch, ko: null, cls: `k-spez sp${L}` };
+    return { ms: T + (L === 10 ? 7000 : 3400), actors, props: props + bubble(S0, T + 1800, 1600, pick(['Das war für alle!', 'Noch Fragen?', 'Hehe. Alle erwischt.'], seed), 'small'), ouch, ko: null, cls: `k-spez sp${L}` };
   }
   if (s.kind === 'spezial') {
     // v2.19 (Alp: „Spezialattacke – wesentlich spektakulärer, die Figur lädt sich auf, leuchtet in der Farbe der Waffe und führt dann ihren übertriebenen Angriff aus“)
@@ -264,7 +273,7 @@ function sceneScript0(s) {
       ouch = [[to, C + 420, C + 3200]];
     } else { // 7, 8, 10: schweben und vom Himmel herab
       track = [[0, 'seat', 'charge'], [C, 'seat', 'float'], [T + 2600, 'seat', 'stand']];
-      props += free('spaura', S0, C, 3400, '<i></i>', { style: kb }) + boom(T, S) + specialHit(L, to, T, kb, seed); // v2.22: eigene Spezial-Treffer
+      props += free('spaura', S0, C, 3400, '<i></i>', { style: kb }) + boom(T, S) + specialHit(L, to, T, kb, seed, from); // v2.22: eigene Spezial-Treffer
       ko = [to, T + 2400, T + 9000]; ms = 11000; ouch = [[to, T, T + 9000]];
     }
     // v2.19 (Alp): der Getroffene fliegt durch die Luft und landet wieder auf seinem Platz; danach schwört er Rache
@@ -582,7 +591,7 @@ export function theaterFx(root) {
       el.style.setProperty('--bl', `${Math.max(0, Math.round(Math.hypot(q.x - p.x - dx, q.y - p.y - dy) - lead))}px`);
       el.style.setProperty('--ba', `${(ang * 180 / Math.PI).toFixed(1)}deg`);
     }
-    if (tin && !el.dataset.tpath && !el.dataset.tbeam && !/\b(spflames|spexplo|spflash|spdark|spshock|spcrater|spdebris|spchar|sptoxcloud|sptox|spice|spburst|spaura|spcharge|w9pillar|wfreeze)\b/.test(el.className)) { // v2.19.5: große Effekte bleiben auf der Figur (nicht nach unten schieben)
+    if (tin && !el.dataset.tpath && !el.dataset.tbeam && !/\b(spflames|spexplo|spflash|spdark|spshock|spcrater|spdebris|spchar|sptoxcloud|sptox|spice|spburst|spaura|spcharge|w9pillar|wfreeze|flstorm|flacid|megaboom|blackhole|flblizzard|flsky|supernova|bigbang|nuke|plball|flrain|flwave)\b/.test(el.className)) { // v2.19.5: große Effekte bleiben auf der Figur (nicht nach unten schieben)
       const r = tin.getBoundingClientRect(); const L = (r.left - S.sr.left) / S.sc, T = (r.top - S.sr.top) / S.sc, Rr = (r.right - S.sr.left) / S.sc;
       let mx = 0, my = 0;
       if (L < 4) mx = 4 - L; else if (Rr > S.W - 4) mx = S.W - 4 - Rr;

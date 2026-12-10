@@ -1,5 +1,17 @@
 # Änderungsprotokoll
 
+## v2.24.0 – +10 als Krönung, Eissturm & Neongift, neue Regeln, Statistik je Spielart (Alp 10.12.)
+
+- [x] 💥 Spezial +10: riesiger Kosmos-Laser, gigantische Explosion, danach bleibt ein schwarzes Loch – Sterne bleiben näher an der Mitte.
+- [x] 🌋 Fläche +10: Laser auf alle Gegner, gigantische Explosionen, schwarzes Loch in der Tischmitte (Supernova bleibt).
+- [x] 🌨️ Eissturm (Fläche +2): echter Sturm, der einmal über die ganze Karte zieht (statt Strahl).
+- [x] ☠️ Seuchensturm (Fläche +7): Neongift regnet über die ganze Karte, mit leuchtenden Pfützen.
+- [x] Große Effekte werden nicht mehr an den Tischrand geschoben/abgeschnitten.
+- [x] 🙈 Neue Einstellung im Warteraum: „Kuhhandel-Differenz geheim“ – Unbeteiligte sehen nicht, wie viel effektiv bezahlt wurde.
+- [x] ⚖️ Pfändung: Der Besitzer darf sein Tier zum Höchstgebot zurückkaufen (zahlt dem Höchstbietenden) – wie das Vorkaufsrecht.
+- [x] 📊 Statistik je Spielart umschaltbar (Alle, Klassisch, Turbo, Börsen-Chaos, Zu zweit).
+- [x] ⚔️ Waffen-Vitrine zeigt nur noch die Top 3.
+
 ## v2.23.0 – Fehler-Paket: Angriffe bei allen sichtbar, Einsatz bestätigen, Schmiede (Alp 10.12.)
 
 - [x] Angriffe mit Waffen wie „Zwei Blaue“ (Name mit Bindestrich/Ziffer) kamen bei den Mitspielern nicht an – jetzt sehen alle jede Attacke.
