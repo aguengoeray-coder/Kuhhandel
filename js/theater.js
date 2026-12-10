@@ -47,7 +47,7 @@ function specialHit(L, to, T, ks, seed, from) {
   const COIL = '<i></i><b class="wcoil"></b><b class="wcoil c2"></b>';
   const giant = (from ? free('wbeam wb10 kame giant', `face:seat:${from}`, T - 1100, 1350, COIL, { beam: F, style: ks }) + free('wcharge wb10 giant', `face:seat:${from}`, T - 1500, 500, '<i></i>', { beam: F, style: ks }) : '')
     + free('megaboom', S, T, 2600, '<i></i><i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: ks })
-    + free('blackhole', S, T + 1500, 7200, '<i></i><b></b><b></b><u></u>', { style: ks })
+    + free('blackhole', `near:${to}`, T + 1500, 7200, '<i></i><b></b><b></b><u></u>', { style: '--k:1.05;' }) /* näher zur Mitte, nicht riesig am Rand */
     + `<i class="tquake" data-qt="${T}" data-ql="13" data-hs="1" hidden></i><i class="tquake" data-qt="${T + 500}" data-ql="10" hidden></i>`;
   return giant + free('bigbang tight', S, T - 400, 3600, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>', { style: ks })
     + free('spflash', 'midx:0,0', T + 200, 600, '<i></i>', { style: '--gc:#fff;' }) + free('tbang big', `head:${F}`, T + 300, 1200, 'URKNALL!')
