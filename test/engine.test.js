@@ -1335,3 +1335,14 @@ test('v2.23 hideDiff: Unbeteiligte sehen beim Kuhhandel keine Differenz', () => 
   const g2 = createGame({ players: P, seed: 1 }); g2.lastEvent = { ...g.lastEvent };
   assert.equal(viewFor(g2, P[2].id).lastEvent.diff, 10);
 });
+
+test('v2.28 Börsen-News: Anzahl je Karte einstellbar (0–3), Standard = 15', async () => {
+  const { isNewsCard, newsOf, newsCountsOf, NEWS_DEFAULT } = await import('../src/engine.js');
+  assert.equal(Object.values(NEWS_DEFAULT).reduce((a, b) => a + b, 0), 15);
+  const g = createGame({ players: P, seed: 9, settings: { boerse: true, news: { kapital: 3, hype: 0, steuer: 9 } } });
+  const kinds = g.deck.filter(isNewsCard).map((c) => newsOf(c).kind);
+  assert.equal(kinds.filter((k) => k === 'kapital').length, 3);
+  assert.equal(kinds.filter((k) => k === 'hype').length, 0);
+  assert.equal(kinds.filter((k) => k === 'steuer').length, 3); // höchstens 3
+  assert.deepEqual(newsCountsOf(null), NEWS_DEFAULT);
+});

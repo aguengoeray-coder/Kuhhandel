@@ -115,11 +115,23 @@ export function kursValue(animal, kurse) {
 // v2.26 Kapitalerhöhung (Alp): ein Tier bekommt eine 5. Karte – dann braucht das „Quartett“ alle 5
 export const QUARTET = 4;
 export function needOf(stateOrNeed, animal) { const nd = stateOrNeed && (stateOrNeed.need !== undefined || stateOrNeed.players ? stateOrNeed.need : stateOrNeed); return (nd && nd[animal]) || QUARTET; }
-function newsCards(seed) {
+// v2.28 (Alp): Anzahl jeder Börsen-News im Warteraum einstellbar (wie „Geld im Stapel“) – settings.news { art: Anzahl }
+export const NEWS_KINDS = ['rallye', 'crash', 'hype', 'blase', 'kapital', 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'einspruch'];
+export const NEWS_DEFAULT = { rallye: 2, crash: 2, hype: 1, blase: 1, kapital: 1, dividende: 1, steuer: 1, panik: 1, hektik: 1, blind: 1, pfaendung: 2, einspruch: 1 };
+export const NEWS_MAX = 3;
+export function newsCountsOf(settings) { const n = settings && settings.news; const out = {}; for (const k of NEWS_KINDS) { const v = n && n[k] != null ? Number(n[k]) : NEWS_DEFAULT[k]; out[k] = Math.max(0, Math.min(NEWS_MAX, Number.isFinite(v) ? Math.floor(v) : NEWS_DEFAULT[k])); } return out; }
+function newsCards(seed, settings) {
   const r = rng(seed ^ 0x5eed);
   const pick = () => ANIMALS[Math.floor(r() * ANIMALS.length)].id;
   const pct = (w) => { let x = r() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) return KURS_PCTS[i]; } return KURS_PCTS.at(-1); };
-  return [`rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`, `rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`, `crash-${pick()}-${pct(CRASH_WEIGHTS)}`, `crash-${pick()}-${pct(CRASH_WEIGHTS)}`, `hype-${pick()}`, `blase-${pick()}`, `kapital-${pick()}`, 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'pfaendung', 'einspruch'].map((x) => NEWS_PREFIX + x);
+  const cnt = newsCountsOf(settings); const out = [];
+  for (const k of NEWS_KINDS) for (let i = 0; i < cnt[k]; i++) {
+    if (k === 'rallye') out.push(`rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`);
+    else if (k === 'crash') out.push(`crash-${pick()}-${pct(CRASH_WEIGHTS)}`);
+    else if (k === 'hype' || k === 'blase' || k === 'kapital') out.push(`${k}-${pick()}`);
+    else out.push(k);
+  }
+  return out.map((x) => NEWS_PREFIX + x);
 }
 
 export const START_MONEY = [0, 0, 10, 10, 10, 20, 50]; // = 100 Taler
@@ -334,7 +346,7 @@ export function createGame({ players, seed = Date.now(), settings = null, startR
     ...kinds.map((a) => SPECIAL_PREFIX + a.id),
     ...Array(RAT_COUNT).fill(RAT),
     ...moneyDeckFrom(settings && settings.money).map((v) => MONEY_PREFIX + v),
-    ...(isBoerse(settings) ? newsCards(seed) : []),
+    ...(isBoerse(settings) ? newsCards(seed, settings) : []),
   ];
   const deck = shuffle(cards, seed);
   const state = {

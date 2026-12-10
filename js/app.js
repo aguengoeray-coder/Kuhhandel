@@ -1,7 +1,7 @@
 // Kuhhandel – Startseite, Lobby und Warteraum
 import { snapScroll, restoreScroll } from './keepscroll.js';
 import { SUPABASE_URL, SUPABASE_KEY, PUSH_PUBLIC_KEY } from './config.js';
-import { pauseClocks, isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX } from '../src/engine.js';
+import { pauseClocks, isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX, NEWS_KINDS, newsCountsOf, NEWS_MAX } from '../src/engine.js';
 import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showBusy } from './game.js';
 import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.27.0';
+export const APP_VERSION = '2.28.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -564,7 +564,7 @@ function renderRoom() {
   const settingsBox = `<div class="room-settings v2">
     <div class="rs-grp"><small>Spielart</small>${modeSeg}</div>
     <div class="rs-grp">${tempoSeg(st0.tempo, isHost, 'data-tempo') || '<small>Tempo: Normal</small>'}</div>
-    ${st0.boerse ? `<div class="rs-grp wide"><small>Start-Hand</small><div class="rs-steps">${shStep('pfaendung', '🔨', 'Pfändung')}${shStep('einspruch', '🛡️', 'Einspruch')}</div></div>` : ''}
+    ${st0.boerse ? `<div class="rs-grp wide"><small>Start-Hand</small><div class="rs-steps">${shStep('pfaendung', '🔨', 'Pfändung')}${shStep('einspruch', '🛡️', 'Einspruch')}${(() => { const nc = Object.values(newsCountsOf(st0)).reduce((a, b) => a + b, 0); return isHost ? `<button type="button" class="rs-chip on" data-newsopen>📰 News · ${nc}</button>` : `<span class="rs-chip on">📰 News · ${nc}</span>`; })()}</div></div>` : ''}
     <div class="rs-grp wide"><small>Extras</small><div class="rs-chips">
       ${isHost ? `<button type="button" class="rs-chip ${money ? 'on' : ''}" id="moneyToggle" aria-pressed="${!!money}">${money ? '✓ ' : ''}💵 Geld-Stapel${money ? ` · ${moneyCount}` : ''}</button>` : money ? `<span class="rs-chip on">✓ 💵 Geld im Stapel · ${moneyCount}</span>` : ''}
       ${[['tradeTimer', `⏱ Handel ${tradeTimerSec({ settings: { ...st0, tradeTimer: 20 } })} s`], ['moneyCounts', '💰 Geld zählt'], ['missions', '🎯 Aufträge'], ['hideDiff', '🙈 Diff. geheim'], ...(duo ? [] : [['teams', '🤝 Teams 2:2']]), ['stake', st0.stake ? `💶 ${st0.stake} €` : '💶 Einsatz']].map(([k, l]) => chip(k, l)).join('')}
@@ -612,6 +612,7 @@ function renderRoom() {
     g.players.forEach((p, i) => { const k = p.seat || p.id; if (tp[k] == null) tp[k] = i % 2; });
     tp[b.dataset.teampick] = tp[b.dataset.teampick] ? 0 : 1; saveSettings({ teamPick: tp });
   }));
+  app.querySelector('[data-newsopen]')?.addEventListener('click', () => openModal('newscnt')); // v2.28 Börsen-News-Anzahl
   app.querySelectorAll('[data-setting]').forEach((b) => b.addEventListener('click', () => { const k = b.dataset.setting; if (k === 'stake') return openModal('stake'); const cur = !!ui.game.state?.settings?.[k]; saveSettings({ [k]: cur ? null : (k === 'tradeTimer' ? 20 : true), ...(!cur && k === 'turbo' ? { boerse: null, duo: null } : {}), ...(!cur && k === 'boerse' ? { turbo: null, duo: null } : {}), ...(!cur && k === 'duo' ? { turbo: null, boerse: null, teams: null } : {}), ...(!cur && k === 'teams' ? { duo: null } : {}) }); })); // Turbo, Börsen-Chaos und Zu zweit schließen sich aus
   app.querySelectorAll('[data-money]').forEach((b) => b.addEventListener('click', () => {
     const v = b.dataset.money;
@@ -622,6 +623,7 @@ function renderRoom() {
 }
 
 const MONEY_CARD_COLORS = { 0: '#ECE7DB', 10: '#F6D98B', 20: '#F2B880', 50: '#A8D5B5', 100: '#9FC9E8', 200: '#C9B6E4', 500: '#E7A1A0' };
+const NEWS_LABEL = { rallye: ['📈', 'Kursrallye'], crash: ['📉', 'Kurssturz'], hype: ['🚀', 'Hype'], blase: ['🫧', 'Blase platzt'], kapital: ['🏦', 'Kapitalerhöhung'], dividende: ['💰', 'Dividende'], steuer: ['🧾', 'Steuerprüfung'], panik: ['🔀', 'Marktpanik'], hektik: ['⚡', 'Hektik'], blind: ['🙈', 'Blindmarkt'], pfaendung: ['🔨', 'Pfändung'], einspruch: ['🛡️', 'Einspruch'] };
 const DEFAULT_MONEY = { 0: 3, 10: 2, 50: 2, 100: 1, 200: 1, 500: 1 };
 
 // Einstellungen im Warteraum speichern (nur Gastgeber). Liegen bis zum Start in games.state.settings.
@@ -2668,6 +2670,10 @@ function renderModal() {
     <p class="mtext">Jeder setzt den gleichen Betrag – <b>Platz 1 bekommt den ganzen Topf</b> (bei Gleichstand oder im Team wird geteilt). Gestartet wird erst, wenn alle „💶 Dabei“ bestätigt haben.</p>
     <div class="stake-picks">${[0, 1, 2, 5, 10, 20].map((v) => `<button type="button" class="stake-pick ${cur === v ? 'on' : ''}" data-m="stakeSet" data-v="${v}">${v ? `${v} €` : 'Ohne'}</button>`).join('')}</div>
     <p class="mtext small">Die App bewegt kein Geld – sie merkt sich nur in der 💶 Kasse, wer wem was schuldet. Bezahlt wird unter euch.</p>`; }
+  if (modal.kind === 'newscnt') { const nc = newsCountsOf(ui.game?.state?.settings); const tot = Object.values(nc).reduce((a, b) => a + b, 0); // v2.28 (Alp): wie „Geld im Stapel“
+    body = `<h2>📰 Börsen-News im Stapel</h2><p class="mtext">Wie oft kommt jede Karte in den Stapel? Zusammen: <b>${tot}</b> Karten.</p>
+    <div class="newsgrid">${NEWS_KINDS.map((k) => { const [ic, nm] = NEWS_LABEL[k]; return `<div class="nrow ${nc[k] ? 'on' : ''}"><span>${ic} ${nm}</span><button type="button" data-m="newsStep" data-v="${k}:-1" ${nc[k] ? '' : 'disabled'} aria-label="${nm} weniger">−</button><b>${nc[k]}</b><button type="button" data-m="newsStep" data-v="${k}:1" ${nc[k] < NEWS_MAX ? '' : 'disabled'} aria-label="${nm} mehr">+</button></div>`; }).join('')}</div>
+    <button type="button" class="abtn" data-m="newsReset">↺ Standard</button>`; }
   if (modal.kind === 'tutorial') body = tutorialBody(modal.step || 0);
   if (modal.kind === 'kasse') body = kasseBody();
   if (modal.kind === 'admin') body = adminBody();
@@ -2811,6 +2817,8 @@ function renderModal() {
       if (b.dataset.m === 'clearErrors') return adminAction('admin_clear_errors', {}, 'Fehlerberichte gelöscht.');
     }
     if (b.dataset.m === 'color') return saveProfile({ color: b.dataset.v });
+    if (b.dataset.m === 'newsStep') { const [k, d] = String(b.dataset.v).split(':'); saveSettings((cur) => { const nc = newsCountsOf(cur); nc[k] = Math.max(0, Math.min(NEWS_MAX, nc[k] + Number(d))); return { news: nc }; }); return; } // v2.28
+    if (b.dataset.m === 'newsReset') { saveSettings({ news: null }); return; }
     if (b.dataset.m === 'stakeSet') { const v = Number(b.dataset.v) || null; const k = seatIn(ui.game) || me.id; modal = null; render(); return saveSettings({ stake: v, stakeOk: v ? { [k]: true } : null }); }
     if (b.dataset.m === 'kassePaid') return kassePaid(b.dataset.v);
     if (b.dataset.m === 'rTab') { modal.rtab = b.dataset.v; render(); el.querySelector('.mbox')?.scrollTo?.(0, 0); return; }
@@ -3026,7 +3034,7 @@ function demo(kind) {
   if (kind === 'room') {
     ui.screen = 'room';
     ui.game = { id: 'g0', code: 'HOFX', host: params.get('guest') ? 'u2' : 'u1', status: 'lobby', version: 2, players: [{ id: 'u1', name: 'Alp' }, { id: 'u2', name: 'Nico' }, { id: 'u3', name: 'Lea' }],
-      state: params.get('money') ? { settings: { money: { 200: 4, 0: 5, 50: 2 } } } : params.get('teams') ? { settings: { teams: true, missions: true } } : params.get('stake') ? { settings: { stake: 5, stakeOk: { u2: true } } } : params.get('turbo') ? { settings: { turbo: true, tradeTimer: 20 } } : null };    if (params.get('join')) setTimeout(() => { ui.game = { ...ui.game, players: [...ui.game.players, { id: 'u4', name: 'Mo' }] }; render(); }, 300); // Screenshots: jemand steigt ein
+      state: params.get('money') ? { settings: { money: { 200: 4, 0: 5, 50: 2 } } } : params.get('teams') ? { settings: { teams: true, missions: true } } : params.get('stake') ? { settings: { stake: 5, stakeOk: { u2: true } } } : params.get('turbo') ? { settings: { turbo: true, tradeTimer: 20 } } : params.get('boerse') ? { settings: { boerse: true } } : null };    if (params.get('join')) setTimeout(() => { ui.game = { ...ui.game, players: [...ui.game.players, { id: 'u4', name: 'Mo' }] }; render(); }, 300); // Screenshots: jemand steigt ein
   }
   const demoState = buildDemoState(kind, gameLocal);
   if (kind === 'turn' || kind === 'menu') online = new Set(['u1', 'u2', 'u4']); // Lea offline zeigen

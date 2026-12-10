@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.28.0 – Börsen-News selbst zusammenstellen (Alp 10.12.)
+
+- [x] 📰 Im Warteraum (Börsen-Chaos) unter „Start-Hand“: „News · 15“ öffnet eine Liste – für jede Börsen-News 0 bis 3 Karten wählbar (wie beim Geld im Stapel), „↺ Standard“ setzt alles zurück.
+- [x] Mehrere Kapitalerhöhungen möglich: dasselbe Tier kann dann auch 6 oder 7 Karten fürs Quartett brauchen.
+
 ## v2.27.0 – Sicherer bieten, klarere Schmiede (Alp 10.12.)
 
 - [x] Bieten: Nach einem fremden Gebot sind deine Gebotsknöpfe 0,6 s gesperrt (grau) und blinken mit dem neuen Preis – kein ungewolltes „110 statt +10“ mehr.
