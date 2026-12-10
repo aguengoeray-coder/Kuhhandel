@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.26.0 – Börsen-Chaos: Kapitalerhöhung (Alp 10.12.)
+
+- [x] 🏦 Neue Börsen-News „Kapitalerhöhung“: Ein ausgelostes Tier bekommt eine 5. Karte, die in den Stapel gemischt wird. Das „Quartett“ dieses Tiers braucht dann **alle 5** Karten.
+- [x] Der Kurszettel zeigt das Tier als „5er“; Wertung, Pfändungsschutz, Rattenkönig, Aufträge und Spielende rechnen mit der neuen Anzahl.
+
 ## v2.25.1 – Knöpfe auf deiner Seite auch bei Ratte und Kuhhandel (Alp 10.12.)
 
 - [x] Rattenrunde: Mit „Geld nehmen tauschen“ liegt „Ratte nehmen“ auf deiner Knopfseite, „Verdeckt legen“ in der Mitte.

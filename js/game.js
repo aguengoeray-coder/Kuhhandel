@@ -53,6 +53,7 @@ const ESEL_CLIMB_AT = 700, ESEL_THROW_AT = ESEL_CLIMB_AT + 950, ESEL_THROW_GAP =
 const PUNCH_MS = 3400; // Admin-Fähigkeit „Verprügeln“: Dauer der Animation
 // Börsen-Chaos: aktuelle Kurse des gerade gezeichneten Spiels (null = Grundwerte)
 let KURSE = null;
+let NEED = null; const QN = (id) => (NEED && NEED[id]) || 4; // v2.26 Kapitalerhöhung: Karten fürs Quartett je Tier
 const aval = (id) => (id === RAT || !id ? null : kursValue(id, KURSE));
 // v0.81 Kurse wirken sofort (Alp): Weicht der Kurs vom Kartenwert ab, steht der alte Wert durchgestrichen und der neue farbig darunter
 const kursDiff = (id) => { const v = aval(id); const base = id && ANIMAL_BY_ID[id] ? ANIMAL_BY_ID[id].value : null; return v != null && base != null && v !== base ? { base, v, up: v > base } : null; };
@@ -91,16 +92,16 @@ function animalMini(id, n) {
   const shadows = [];
   for (let i = 1; i < n; i++) shadows.push(`${i * 3}px ${-i * 3}px 0 -1px #D6CCB4`);
   const v = aval(id);
-  return `<div class="amini ${n === 4 && id !== RAT ? 'quartet' : ''} ${id === RAT ? 'rat' : ''}" title="${aname(id)}">
+  return `<div class="amini ${n === QN(id) && id !== RAT ? 'quartet' : ''} ${id === RAT ? 'rat' : ''}" title="${aname(id)}">
     <div class="acard" style="--a:${ANIMAL_COLORS[id]};box-shadow:${shadows.join(',') || 'none'}"><i></i><b>${art(id)}</b>${v != null ? `<em class="cv ${kursDiff(id) ? 'kursed' : ''}">${valHtml(id)}</em>` : ''}</div>
-    <span>${n === 4 && id !== RAT ? aname(id) + ' ✓' : aname(id) + ' ×' + n}</span>
+    <span>${n === QN(id) && id !== RAT ? aname(id) + ' ✓' : aname(id) + ' ×' + n}</span>
   </div>`;
 }
 
 // Auslage: ein Stapel pro Tierart, jede weitere Karte sichtbar versetzt dahinter
 function stackHtml(id, n, { special = false, bump = false, tap = false, trade = false } = {}) {
   const v = aval(id);
-  const done = n === 4 && id !== RAT;
+  const done = n === QN(id) && id !== RAT;
   const cards = Array.from({ length: n }, (_, k) => `<div class="scard ${DARK_ANIMALS.has(id) ? 'dark' : ''}" style="--k:${n - 1 - k};--a:${ANIMAL_COLORS[id]}">${k === n - 1 ? `${v != null ? `<em class="${kursDiff(id) ? 'kursed' : ''}">${valHtml(id)}</em>` : ''}<b>${art(id)}</b>` : ''}</div>`).join('');
   const near = n === 3 && id !== RAT;
   const label = `${n}×`; // v0.56.2: wie bei den Mitspielern – Anzahl statt „noch …“
@@ -132,7 +133,7 @@ function playerChips(p, tradeable = new Set(), max = CHIP_MAX) {
   for (const a of ANIMALS) {
     const n = p.animals[a.id] || 0;
     const sp = sps.has(a.id) && n > 0;
-    if (n > 0) items.push({ rank: n === 4 ? 0 : tradeable.has(a.id) ? 1 : 3, n, val: a.value, html: chip(a.id, `card ${n === 4 ? 'done' : n === 3 ? 'near3' : ''} ${sp ? 'hassp' : ''}`, `${miniCard(a.id)}<em>${n === 4 ? '✓' : `${n}×`}${sp ? '<b class="emsp" aria-label="plus Spezialkarte">★</b>' : ''}</em>`, `${n}× ${a.name}${sp ? ' + Spezialkarte' : ''}`) });
+    if (n > 0) items.push({ rank: n === QN(a.id) ? 0 : tradeable.has(a.id) ? 1 : 3, n, val: a.value, html: chip(a.id, `card ${n === QN(a.id) ? 'done' : n === QN(a.id) - 1 ? 'near3' : ''} ${sp ? 'hassp' : ''}`, `${miniCard(a.id)}<em>${n === 4 ? '✓' : `${n}×`}${sp ? '<b class="emsp" aria-label="plus Spezialkarte">★</b>' : ''}</em>`, `${n}× ${a.name}${sp ? ' + Spezialkarte' : ''}`) });
   }
   const r = ratsOf(p);
   if (r > 0) items.push({ rank: tradeable.has(RAT) ? 1 : 2, n: r, val: 0, html: chip(RAT, 'card rat', `${miniCard(RAT)}<em>${r}×</em>`, `${r}× Ratte`) });
@@ -145,11 +146,11 @@ function playerChips(p, tradeable = new Set(), max = CHIP_MAX) {
 // Rechnung für die Wertung, z. B. „(800 + 250★ + 1000) × 2 + 250★ = 4350“
 export function scoreFormula(p, blocked = null, withMoney = false, mission = null) {
   const specials = p.specials || [];
-  const quartets = ANIMALS.filter((a) => p.animals[a.id] === 4 && a.id !== blocked);
+  const quartets = ANIMALS.filter((a) => p.animals[a.id] === QN(a.id) && a.id !== blocked);
   const parts = [];
   for (const a of quartets) parts.push(specials.includes(a.id) ? `${aval(a.id)}+${SPECIAL_VALUE}★` : `${aval(a.id)}`);
   const loose = specials.filter((id) => !quartets.some((a) => a.id === id)).length;
-  const r = scoreFor(p, blocked, withMoney, KURSE); const total = r.score;
+  const r = scoreFor(p, blocked, withMoney, KURSE, NEED); const total = r.score;
   let text = quartets.length ? `(${parts.join(' + ')}) × ${quartets.length}` : '';
   if (loose) text += `${text ? ' + ' : ''}${loose > 1 ? `${loose} × ` : ''}${SPECIAL_VALUE}★`;
   if (withMoney && r.money) text += `${text ? ' + ' : ''}${r.money} Geld`;
@@ -162,13 +163,13 @@ function playerDetail(p, withScore = false) {
   const items = [];
   for (const a of ANIMALS) {
     const n = p.animals[a.id] || 0;
-    if (n) items.push(`<span class="pd ${n === 4 ? 'done' : ''}">${miniCard(a.id)}<b>${n}×</b><small>${aval(a.id)}</small></span>`);
+    if (n) items.push(`<span class="pd ${n === QN(a.id) ? 'done' : ''}">${miniCard(a.id)}<b>${n}×</b><small>${aval(a.id)}</small></span>`);
   }
   const r = ratsOf(p);
   if (r) items.push(`<span class="pd">${miniCard(RAT)}<b>${r}×</b><small>Ratte</small></span>`);
   for (const id of specialsOf(p)) items.push(`<span class="pd sp"><span class="pdsp">${miniCard(id)}${STAR}</span><b>★</b><small>${SPECIAL_VALUE}</small></span>`);
   const count = Array.isArray(p.money) ? p.money.length : p.money;
-  const pts = withScore ? `<div class="pdscore"><span>Punkte</span><b>${scoreFor(p, null, false, KURSE).score}</b><small>${scoreFormula(p)}</small></div>` : '';
+  const pts = withScore ? `<div class="pdscore"><span>Punkte</span><b>${scoreFor(p, null, false, KURSE, NEED).score}</b><small>${scoreFormula(p)}</small></div>` : '';
   return `<div class="pdetail">${pts}<div class="pdgrid">${items.join('') || '<em>Noch keine Karten</em>'}</div>${withScore ? '' : `<small>${karten(count)} Geld</small>`}</div>`;
 }
 
@@ -317,7 +318,7 @@ export function ratKingOf(state) {
 }
 export function quartetOf(le, state) {
   if (!le || !state) return null;
-  const has4 = (pid, an) => an && an !== RAT && state.players.find((p) => p.id === pid)?.animals?.[an] === 4 ? { pid, animal: an } : null;
+  const has4 = (pid, an) => an && an !== RAT && state.players.find((p) => p.id === pid)?.animals?.[an] === QN(an) ? { pid, animal: an } : null;
   if (le.type === 'auction_won') return has4(le.buyer, le.animal);
   if (le.type === 'trade' && le.animal !== RAT) return has4(le.winner, le.animal);
   if (le.type === 'divided') return [le.first, le.second].filter(Boolean).map((x) => has4(x.to, x.card)).find(Boolean) || null;
@@ -788,14 +789,14 @@ function muscleDonkey(throwDelay, n) {
 }
 
 // ---------- Börsen-Chaos: News-Karte, Kurszettel ----------
-const NEWS_ICON = { rallye: '📈', crash: '📉', hype: '🚀', blase: '🫧', dividende: '💰', steuer: '🧾', panik: '🔀', hektik: '⚡', blind: '🙈' };
+const NEWS_ICON = { rallye: '📈', crash: '📉', hype: '🚀', blase: '🫧', dividende: '💰', steuer: '🧾', panik: '🔀', hektik: '⚡', blind: '🙈', kapital: '🏦' };
 const KURS_UP = { rallye: true, hype: true, crash: false, blase: false };
 function newsTitle(e) {
   if (e.kind === 'rallye') return `Kursrallye ${aname(e.animal)}`;
   if (e.kind === 'crash') return `Kurssturz ${aname(e.animal)}`;
   if (e.kind === 'hype') return 'Hype!'; // v0.72: Tier und Wert stehen darunter
   if (e.kind === 'blase') return 'Blase platzt!';
-  return ({ dividende: 'Dividende', steuer: 'Steuerprüfung', panik: 'Marktpanik', hektik: 'Hektik', blind: 'Blindmarkt' })[e.kind] || 'Börsen-News';
+  return ({ dividende: 'Dividende', steuer: 'Steuerprüfung', panik: 'Marktpanik', hektik: 'Hektik', blind: 'Blindmarkt', kapital: `Kapitalerhöhung ${e.animal ? aname(e.animal) : ''}` })[e.kind] || 'Börsen-News';
 }
 function newsReveal(e, meId, nameOf) {
   let body = '';
@@ -804,20 +805,24 @@ function newsReveal(e, meId, nameOf) {
   else if (e.kind === 'dividende') body = `<p>Alle bekommen <b>${e.amount ?? DIVIDENDE}</b> aus der Bank.</p>`;
   else if (e.kind === 'steuer') { body = '<p>Alle geben ihren <b>höchsten Schein</b> ab.</p>'; const l = e.lost && e.lost[meId]; mine = l != null ? `Du gibst <b>${l}</b> ab` : 'Du hattest keinen Schein'; }
   else if (e.kind === 'panik') { body = '<p>Jeder schiebt einen <b>zufälligen Schein</b> nach links.</p>'; const m = e.moved || {}; mine = `${m.gave != null ? `Du gibst <b>${m.gave}</b>` : 'Du gibst nichts'} · ${m.got != null ? `bekommst <b>${m.got}</b> von ${esc(nameOf(m.from))}` : 'bekommst nichts'}`; }
+  else if (e.kind === 'kapital') body = `<div class="nwkurs">${miniCard(e.animal)}<b class="up">${e.need || 5}er</b></div><p>Eine <b>${e.need || 5}. Karte</b> kommt in den Stapel – fürs Quartett brauchst du jetzt <b>alle ${e.need || 5}</b>.</p>`;
   else if (e.kind === 'blind') body = `<p>Die nächsten <b>${BLIND_COUNT}</b> Versteigerungen laufen <b>verdeckt</b> – Katze im Sack! Erst beim Zuschlag wird aufgedeckt.</p>`;
   else if (e.kind === 'hektik') body = `<p>Die nächsten <b>${HEKTIK_COUNT}</b> Versteigerungen laufen nur <b>${String(Math.round(hektikMs(CUR_STATE) / 100) / 10).replace('.', ',')} s</b> (halb so lang).</p>`;
   return `<div class="newsreveal k-${e.kind}" role="status" style="--nwd:${newsMs()}ms"><div class="nwcard"><span class="nwtag">Börsen-News</span><i class="nwicon">${NEWS_ICON[e.kind] || '📰'}</i><b class="nwtitle">${esc(newsTitle(e))}</b>${body}${mine ? `<span class="nwmine">${mine}</span>` : ''}</div></div>`;
 }
 function kursZettel(state) {
-  if (!isBoerse(state) || !state.kurse) return '';
+  if (!isBoerse(state) || (!state.kurse && !state.need)) return '';
+  const needRows = ANIMALS.filter((a) => state.need && state.need[a.id] > 4).map((a) => `<span class="kz need" data-animal="${a.id}" style="--a:${ANIMAL_COLORS[a.id]}" title="${aname(a.id)}: Quartett braucht ${state.need[a.id]} Karten"><em>${art(a.id)}</em><b>${state.need[a.id]}er</b></span>`); // v2.26 Kapitalerhöhung
+  if (!state.kurse) return needRows.length ? `<span class="kurszettel" aria-label="Kurse">${needRows.join('')}</span>` : '';
   const rows = ANIMALS.filter((a) => state.kurse[a.id]).map((a) => { const up = state.kurse[a.id] > 0; return `<span class="kz ${up ? 'up' : 'down'}" data-animal="${a.id}" style="--a:${ANIMAL_COLORS[a.id]}" title="${aname(a.id)}"><em>${art(a.id)}</em><b>${aval(a.id)}</b><i>${up ? '▲' : '▼'}</i></span>`; });
-  return rows.length ? `<span class="kurszettel" aria-label="Kurse">${rows.join('')}</span>` : '';
+  const all = [...rows, ...needRows];
+  return all.length ? `<span class="kurszettel" aria-label="Kurse">${all.join('')}</span>` : '';
 }
 
 export function renderGame(root, ctx) {
   setTempo(ctx.state);
   const { state, meId, local } = ctx;
-  KURSE = state.kurse || null;
+  KURSE = state.kurse || null; NEED = state.need || null;
   avatarLookup = ctx.avatarFor || (() => null);
   const sounds = [];
   const later = []; // Geräusche mit Verzögerung (z. B. Tierlaut, wenn die Karte umgedreht ist)
@@ -1501,7 +1506,7 @@ export function renderGame(root, ctx) {
     if (!animal) return '';
     const p = v.players[idxOf(id)]; const have = p.animals[animal] || 0; const isRat = animal === RAT;
     const winHave = isRat ? have - count : have + count; // Rattenhandel: wer gewinnt, wird sie los
-    const quart = !isRat && winHave === 4;
+    const quart = !isRat && winHave === QN(animal);
     const mine = id === meId;
     const keep = have - count;
     return `<div class="tstake"><div class="tstk">${Array.from({ length: count }, () => miniCard(animal, 'fill')).join('')}${keep > 0 ? `<span class="tkeep" title="behält ${keep}">+${keep}</span>` : ''}</div>
@@ -1673,11 +1678,11 @@ export function renderGame(root, ctx) {
     aucBanner = `${esc(bp.id === meId ? 'Du hast' : `${bp.name} hat`)} alle ${RAT_COUNT} Ratten`;
     if (bp.id === meId) {
       const bpool = isTeams(state) ? teamPool(state, teamOf(state, meId)) : me; // v0.83: bei Teams ein Quartett des Teams
-      const opts = ANIMALS.filter((a) => bpool.animals[a.id] === 4);
+      const opts = ANIMALS.filter((a) => bpool.animals[a.id] === QN(a.id));
       aucCenter = `<div class="blockpanel ${entered ? 'pop' : ''}">
         <p>Welches Quartett fällt weg?</p>
         <div class="blockgrid">${opts.map((a) => `<button type="button" class="blockopt" data-a="block" data-v="${a.id}" style="--a:${ANIMAL_COLORS[a.id]}">
-          ${miniCard(a.id, 'big')}<b>${a.name}${(bpool.specials || []).includes(a.id) ? ` ${STAR}` : ''}</b><small>${scoreFor(bpool, a.id, false, KURSE).score} Punkte</small></button>`).join('')}</div>
+          ${miniCard(a.id, 'big')}<b>${a.name}${(bpool.specials || []).includes(a.id) ? ` ${STAR}` : ''}</b><small>${scoreFor(bpool, a.id, false, KURSE, NEED).score} Punkte</small></button>`).join('')}</div>
       </div>`;
       aucLeft = `<div class="ldecide">Quartett wählen …</div>`;
       H.block = (id) => { if (showBusy()) return; ctx.act((s) => chooseBlock(s, meId, id)); }; // v0.79: erst nach der Rattenkönig-Show
@@ -1911,7 +1916,7 @@ export function renderGame(root, ctx) {
   H.standings = () => { local.standings = !local.standings; local.menu = false; ctx.rerender(); };
   const standingsHtml = false && local.standings && state.settings?.standings && state.phase !== 'ended' ? // v0.71 (Alp): kein Zwischenstand mehr – wer führt, muss man sich merken
     (() => {
-    const rows = v.players.map((p, i) => ({ p, i, sc: scoreFor(p, null, false, KURSE) })).sort((a, b) => b.sc.score - a.sc.score);
+    const rows = v.players.map((p, i) => ({ p, i, sc: scoreFor(p, null, false, KURSE, NEED) })).sort((a, b) => b.sc.score - a.sc.score);
     return `<div class="standings" data-a="standings" role="button" aria-label="Zwischenstand schließen">
       <h3>📊 Zwischenstand <small>${state.settings?.moneyCounts ? 'nur offene Quartette – Geld kommt am Ende dazu' : 'nur offene Quartette – Geld zählt nicht'}</small></h3>
       ${rows.map((r, k) => `<div class="strow"><i>${k + 1}.</i>${avatar(r.p, r.i)}<span>${esc(r.p.id === meId ? 'Du' : r.p.name)}</span><span class="stq">${r.sc.quartets.map((id) => `<span class="ci" style="--a:${ANIMAL_COLORS[id]}">${art(id)}</span>`).join('') || '–'}</span><b>${r.sc.score}</b></div>`).join('')}
@@ -1970,12 +1975,12 @@ export function renderGame(root, ctx) {
     if (!p) return '';
     const ids = [...animalsOf(state).map((a) => a.id), RAT].filter((id) => (p.animals[id] || 0) > 0);
     const specials = specialsOf(p);
-    const done = ids.filter((id) => id !== RAT && p.animals[id] === 4).length;
+    const done = ids.filter((id) => id !== RAT && p.animals[id] === QN(id)).length;
     const cnt = Array.isArray(p.money) ? p.money.length : p.money;
     return `<div class="setspop" data-a="setsOf" data-v="${esc(pid)}" role="dialog" aria-label="Sets von ${esc(p.name)}">
       <div class="spbox" style="--c:${SEAT_COLORS[i]}">
         <div class="sphd">${avatar(p, i)}<b>${esc(p.name)}</b><span>${done ? `${done} Quartett${done > 1 ? 'e' : ''} · ` : ''}${ids.filter((x) => x !== RAT).reduce((a, x) => a + p.animals[x], 0)} Tiere · ${cnt} Geldkarten</span><i class="spx" aria-hidden="true">✕</i></div>
-        <div class="spgrid">${ids.length ? ids.map((id) => `<div class="spc ${p.animals[id] === 4 && id !== RAT ? 'done' : ''}">${miniCard(id, 'big')}<b>${p.animals[id]}×</b>${id !== RAT ? `<small>${valHtml(id)}</small>` : '<small>Ratte</small>'}${specials.includes(id) ? `<em>${STAR} Spezial</em>` : ''}</div>`).join('') : '<p class="spnone">Noch keine Tiere</p>'}</div>
+        <div class="spgrid">${ids.length ? ids.map((id) => `<div class="spc ${p.animals[id] === QN(id) && id !== RAT ? 'done' : ''}">${miniCard(id, 'big')}<b>${p.animals[id]}×</b>${id !== RAT ? `<small>${valHtml(id)}</small>` : '<small>Ratte</small>'}${specials.includes(id) ? `<em>${STAR} Spezial</em>` : ''}</div>`).join('') : '<p class="spnone">Noch keine Tiere</p>'}</div>
         ${specials.filter((x) => !ids.includes(x)).length ? `<p class="spspec">${STAR} Spezialkarten: ${specials.filter((x) => !ids.includes(x)).map((x) => esc(aname(x))).join(', ')}</p>` : ''}
         <small class="sthint">Antippen schließt</small>
       </div></div>`;
@@ -2202,7 +2207,7 @@ export function renderGame(root, ctx) {
   // (v0.76: die Einsätze laufen fertig in die Mitte; das Ergebnis wartet so lange – siehe TRADE_PRE)
   const evDelay = evNew ? evWait(le.type, v.deck, le) : 0;
   const quartets = [];
-  v.players.forEach((p) => Object.entries(p.animals).forEach(([id, n]) => { if (n === 4) quartets.push(`${p.id}|${id}`); }));
+  v.players.forEach((p) => Object.entries(p.animals).forEach(([id, n]) => { if (n === QN(id) && id !== RAT) quartets.push(`${p.id}|${id}`); }));
   if (local.prevQuartets) {
     const added = quartets.filter((q) => !local.prevQuartets.includes(q));
     const [qp, qa] = added.length ? added[0].split('|') : [];

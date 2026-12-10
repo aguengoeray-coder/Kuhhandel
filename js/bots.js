@@ -3,7 +3,7 @@ import {
   ANIMAL_BY_ID, possibleTrades, drawForAuction, bid, passAuction, closeAuction, buyPrice,
   pay, startTrade, acceptTrade, counterTrade, ANIMALS, RAT, scoreFor, kursValue,
   ratCurrent, ratLay, ratTake, isTeams, teamPool, teamOf, buzz, rpsPick, RPS, specialDecide, specialStage, specialNumber, specialResult, chooseBlock,
-  isDuo, startPick, startTimeout, vetoDecide, vetoTimeout, divideLook, divideChoose, divideTimeout, duoPass, isMoneyCard, isSpecialCard, specialAnimal, moneyValue,
+  isDuo, needOf, startPick, startTimeout, vetoDecide, vetoTimeout, divideLook, divideChoose, divideTimeout, duoPass, isMoneyCard, isSpecialCard, specialAnimal, moneyValue,
 } from '../src/engine.js';
 
 const sum = (a) => a.reduce((x, y) => x + y, 0);
@@ -124,7 +124,7 @@ export function botStep(s, bots, now, rand = Math.random) {
     if (!isBot(s.block.player)) return null;
     const p = P(s.block.player);
     const q = isTeams(s) ? teamPool(s, teamOf(s, p.id)) : p; // v0.83 Teams: Quartett des Teams
-    const best = ANIMALS.filter((a) => q.animals[a.id] === 4).sort((x, y) => scoreFor(q, y.id).score - scoreFor(q, x.id).score)[0];
+    const best = ANIMALS.filter((a) => q.animals[a.id] === needOf(s, a.id)).sort((x, y) => scoreFor(q, y.id, false, null, s.need).score - scoreFor(q, x.id, false, null, s.need).score)[0]; // v2.26 Kapitalerhöhung
     return chooseBlock(s, p.id, best.id);
   }
 

@@ -39,7 +39,7 @@ export function hektikMs(state) { return Math.round(AUCTION_START_MS * tempoFact
 export function tradeTimerSec(state) { const t = Number(state?.settings?.tradeTimer) || 0; return t ? Math.round((isTurbo(state) ? 12 : t) * tempoFactor(state)) : 0; }
 
 // ---------- Börsen-Chaos (eigene Spielart, nie zusammen mit Turbo) ----------
-// 14 Börsen-News im Stapel: 2× Kursrallye, 2× Kurssturz, Hype (×2), Blase platzt (÷2) (je ein Tier, beim Mischen ausgelost),
+// 15 Börsen-News im Stapel: 2× Kursrallye, 2× Kurssturz, Hype (×2), Blase platzt (÷2), Kapitalerhöhung (v2.26) (je ein Tier, beim Mischen ausgelost),
 // Dividende, Steuerprüfung, Marktpanik, Hektik, Blindmarkt, 2× Zwangsversteigerung, Einspruch.
 // Aufgedeckt → Wirkung sofort, danach deckt der Aufdecker nochmal auf (wie bei der Ratte).
 export const NEWS_PREFIX = 'news-';
@@ -88,8 +88,8 @@ export function canPfaend(state, pid, targetId, animal) {
   const t = state.players.find((p) => p.id === targetId);
   if (!t || animal === RAT || !ANIMAL_BY_ID[animal]) return false;
   const n = t.animals[animal] || 0;
-  if (n < 1 || n >= 4) return false; // fertiges Quartett geschützt
-  if (isTeams(state) && (targetId === partnerOf(state, pid) || (teamPool(state, teamOf(state, targetId)).animals[animal] || 0) >= 4)) return false; // v0.83: nicht beim Partner, Team-Quartett geschützt
+  if (n < 1 || n >= needOf(state, animal)) return false; // fertiges Quartett geschützt
+  if (isTeams(state) && (targetId === partnerOf(state, pid) || (teamPool(state, teamOf(state, targetId)).animals[animal] || 0) >= needOf(state, animal))) return false; // v0.83: nicht beim Partner, Team-Quartett geschützt
   return Array.isArray(t.money) ? sum(t.money) > 0 : t.money > 0; // Insolvenz-Schutz
 }
 export function pfaendTargets(state, pid) {
@@ -112,11 +112,14 @@ export function kursValue(animal, kurse) {
   const k = kurse && kurse[animal] ? kurse[animal] : 0;
   return Math.max(0, Math.round(base * (100 + k) / 100));
 }
+// v2.26 Kapitalerhöhung (Alp): ein Tier bekommt eine 5. Karte – dann braucht das „Quartett“ alle 5
+export const QUARTET = 4;
+export function needOf(stateOrNeed, animal) { const nd = stateOrNeed && (stateOrNeed.need !== undefined || stateOrNeed.players ? stateOrNeed.need : stateOrNeed); return (nd && nd[animal]) || QUARTET; }
 function newsCards(seed) {
   const r = rng(seed ^ 0x5eed);
   const pick = () => ANIMALS[Math.floor(r() * ANIMALS.length)].id;
   const pct = (w) => { let x = r() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) return KURS_PCTS[i]; } return KURS_PCTS.at(-1); };
-  return [`rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`, `rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`, `crash-${pick()}-${pct(CRASH_WEIGHTS)}`, `crash-${pick()}-${pct(CRASH_WEIGHTS)}`, `hype-${pick()}`, `blase-${pick()}`, 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'pfaendung', 'einspruch'].map((x) => NEWS_PREFIX + x);
+  return [`rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`, `rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`, `crash-${pick()}-${pct(CRASH_WEIGHTS)}`, `crash-${pick()}-${pct(CRASH_WEIGHTS)}`, `hype-${pick()}`, `blase-${pick()}`, `kapital-${pick()}`, 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'pfaendung', 'einspruch'].map((x) => NEWS_PREFIX + x);
 }
 
 export const START_MONEY = [0, 0, 10, 10, 10, 20, 50]; // = 100 Taler
@@ -398,7 +401,7 @@ function holders(state) { return isTeams(state) ? [teamPool(state, 0), teamPool(
 
 // Ist eine Tierart komplett bei einem Spieler (Quartett)? Bei Teams: bei einem Team zusammen
 export function isQuartetComplete(state, animal) {
-  return holders(state).some((p) => p.animals[animal] === 4);
+  return holders(state).some((p) => p.animals[animal] === needOf(state, animal));
 }
 
 // Mögliche Kuhhandel-Ziele für einen Spieler: [{ target, animal, count }]
@@ -430,9 +433,9 @@ function allQuartetsComplete(state) {
 // Spezialkarte zum (nicht blockierten) Quartett: zählt vor dem Malnehmen mit.
 // Spezialkarte ohne zählendes Quartett: +250 nach dem Malnehmen.
 // withMoney (Einstellung „Geld zählt am Ende“): übriges Geld wird am Schluss dazugezählt (nicht multipliziert)
-export function scoreFor(p, blockedAnimal = null, withMoney = false, kurse = null) {
+export function scoreFor(p, blockedAnimal = null, withMoney = false, kurse = null, need = null) {
   const specials = p.specials || [];
-  const quartets = ANIMALS.filter((a) => p.animals[a.id] === 4 && a.id !== blockedAnimal);
+  const quartets = ANIMALS.filter((a) => p.animals[a.id] === needOf(need, a.id) && a.id !== blockedAnimal);
   const base = quartets.reduce((s, a) => s + kursValue(a.id, kurse) + (specials.includes(a.id) ? SPECIAL_VALUE : 0), 0);
   const loose = specials.filter((id) => !quartets.some((a) => a.id === id)).length;
   const money = withMoney && Array.isArray(p.money) ? sum(p.money) : 0;
@@ -443,7 +446,7 @@ export function scores(state) {
   if (isTeams(state)) return teamScores(state);
   return state.players.map((p) => {
     const blocked = state.blocked && state.blocked.player === p.id ? state.blocked.animal : null;
-    const r = scoreFor(p, blocked, !!(state.settings && state.settings.moneyCounts), state.kurse || null);
+    const r = scoreFor(p, blocked, !!(state.settings && state.settings.moneyCounts), state.kurse || null, state.need || null);
     const mi = state.missions && state.missions[p.id] ? missionStatus(state, p.id) : null; // v0.82: erfüllter Geheimauftrag zählt dazu
     return { id: p.id, name: p.name, quartets: r.quartets, score: r.score + (mi && mi.done ? mi.bonus : 0), base: r.score, money: r.money, specials: (p.specials || []).slice(), rats: p.animals[RAT] || 0, blocked, ...(mi ? { mission: mi } : {}) };
   });
@@ -457,7 +460,7 @@ function teamScores(state) {
     const pool = teamPool(state, t);
     const ids = teamMembers(state, t).map((p) => p.id);
     const blocked = state.blocked && ids.includes(state.blocked.player) ? state.blocked.animal : null;
-    const r = scoreFor(pool, blocked, withMoney, state.kurse || null);
+    const r = scoreFor(pool, blocked, withMoney, state.kurse || null, state.need || null);
     const mis = ids.map((id) => (state.missions && state.missions[id] ? missionStatus(state, id) : null));
     const bonus = mis.reduce((a, m) => a + (m && m.done ? m.bonus : 0), 0);
     return { t, ids, name: pool.name, r, blocked, bonus, mis, pool };
@@ -482,7 +485,7 @@ function finishGame(state) {
 // need = Ziel, got(state, p, st) = aktueller Stand; jeder Auftrag nur einmal pro Partie
 export const MISSIONS = {
   quartett: { bonus: 400, text: (a) => `Sammle das ${animalName(a)}-Quartett`, need: 4, got: (s, p, st, a) => (isTeams(s) ? teamPool(s, teamOf(s, p.id)) : p).animals[a] || 0 },
-  viele: { bonus: 500, text: () => 'Habe am Ende mindestens 3 Quartette', need: 3, got: (s, p) => { const q = isTeams(s) ? teamPool(s, teamOf(s, p.id)) : p; return ANIMALS.filter((x) => q.animals[x.id] === 4).length; } },
+  viele: { bonus: 500, text: () => 'Habe am Ende mindestens 3 Quartette', need: 3, got: (s, p) => { const q = isTeams(s) ? teamPool(s, teamOf(s, p.id)) : p; return ANIMALS.filter((x) => q.animals[x.id] === needOf(s, x.id)).length; } },
   handel: { bonus: 400, text: () => 'Gewinne mindestens 3 Kuhhandel', need: 3, got: (s, p, st) => st.tradesWon || 0 },
   kaeufer: { bonus: 300, text: () => 'Ersteigere mindestens 4 Tiere', need: 4, got: (s, p, st) => st.buys || 0, auction: true },
   teuer: { bonus: 300, text: () => 'Kaufe ein Tier für mindestens 300', need: 300, got: (s, p, st) => (st.maxBuy ? st.maxBuy.amount : 0), auction: true },
@@ -514,7 +517,8 @@ export function missionStatus(state, playerId) {
   const p = player(state, playerId);
   const st = (state.stats && state.stats[playerId]) || {};
   const got = def.got(state, p, st, m.animal);
-  return { id: m.id, ...(m.animal ? { animal: m.animal } : {}), text: def.text(m.animal), bonus: def.bonus, need: def.need, got: Math.min(got, def.need), done: got >= def.need };
+  const need = m.id === 'quartett' ? needOf(state, m.animal) : def.need; // v2.26: Kapitalerhöhung → Quartett braucht ggf. 5
+  return { id: m.id, ...(m.animal ? { animal: m.animal } : {}), text: def.text(m.animal), bonus: def.bonus, need, got: Math.min(got, need), done: got >= need };
 }
 
 // Alles verteilt: Wer alle Ratten hat, blockiert ein eigenes Quartett (falls er eins hat)
@@ -523,7 +527,7 @@ function endGame(state) {
   const ratOwner = state.players.find((p) => (p.animals[RAT] || 0) > 0);
   log(state, 'Alle Quartette sind vollständig – das Spiel ist vorbei.');
   const ratPool = ratOwner && isTeams(state) ? teamPool(state, teamOf(state, ratOwner.id)) : ratOwner; // v0.83: bei Teams zählen die Quartette des Teams
-  if (ratOwner && ANIMALS.some((a) => ratPool.animals[a.id] === 4)) {
+  if (ratOwner && ANIMALS.some((a) => ratPool.animals[a.id] === needOf(state, a.id))) {
     state.block = { player: ratOwner.id };
     log(state, `${ratOwner.name} hat alle Ratten und muss ein Quartett blockieren.`);
     return;
@@ -546,7 +550,7 @@ export function chooseBlock(prev, playerId, animal) {
   if (state.block.player !== playerId) fail('Nur wer die Ratten hat, blockiert.');
   const p = player(state, playerId);
   const pool = isTeams(state) ? teamPool(state, teamOf(state, playerId)) : p;
-  if (!ANIMAL_BY_ID[animal] || pool.animals[animal] !== 4) fail(isTeams(state) ? 'Du kannst nur ein Quartett deines Teams blockieren.' : 'Du kannst nur ein eigenes Quartett blockieren.');
+  if (!ANIMAL_BY_ID[animal] || pool.animals[animal] !== needOf(state, animal)) fail(isTeams(state) ? 'Du kannst nur ein Quartett deines Teams blockieren.' : 'Du kannst nur ein eigenes Quartett blockieren.');
   state.blocked = { player: playerId, animal };
   state.block = null;
   log(state, `${p.name} blockiert das ${animalName(animal)}-Quartett.`);
@@ -617,6 +621,7 @@ const NEWS_TEXT = {
   blase: (a) => `Blase platzt: ${animalName(a)} ÷2`,
   hektik: () => `Hektik: die nächsten ${HEKTIK_COUNT} Versteigerungen nur halb so lang`,
   blind: () => `Blindmarkt: die nächsten ${BLIND_COUNT} Versteigerungen verdeckt`,
+  kapital: (a) => `Kapitalerhöhung: ${animalName(a)} bekommt eine weitere Karte – fürs Quartett braucht man jetzt alle`,
 };
 function applyNews(state, me, card) {
   const n = newsOf(card);
@@ -652,6 +657,11 @@ function applyNews(state, me, card) {
     state.hektik = (state.hektik || 0) + HEKTIK_COUNT;
   } else if (n.kind === 'blind') {
     state.blind = (state.blind || 0) + BLIND_COUNT; // v0.81 Blindmarkt: Katze im Sack
+  } else if (n.kind === 'kapital') { // v2.26: weitere Karte des Tiers kommt an zufälliger Stelle in den Stapel, Quartett braucht dann alle
+    state.need = { ...(state.need || {}), [n.animal]: needOf(state, n.animal) + 1 };
+    const r = rng(state.deck.length * 6151 + logNo(state) * 92821 + 3);
+    state.deck.splice(Math.floor(r() * (state.deck.length + 1)), 0, n.animal);
+    Object.assign(ev, { animal: n.animal, need: state.need[n.animal] });
   } else fail('Unbekannte Börsen-News.');
   log(state, `${me.name} deckt Börsen-News auf – ${NEWS_TEXT[n.kind](n.animal, n.pct)}.`);
   state.lastEvent = ev;
@@ -822,7 +832,7 @@ function duoEnd(state) {
   const owner = rats ? state.players.find((p) => (p.animals[RAT] || 0) === rats) : null;
   log(state, 'Beide verzichten – das Spiel ist vorbei.');
   state.trade = null; state.divide = null;
-  if (owner && ANIMALS.some((a) => owner.animals[a.id] === 4)) { state.phase = 'block'; state.block = { player: owner.id }; return; }
+  if (owner && ANIMALS.some((a) => owner.animals[a.id] === needOf(state, a.id))) { state.phase = 'block'; state.block = { player: owner.id }; return; }
   finishGame(state);
 }
 
