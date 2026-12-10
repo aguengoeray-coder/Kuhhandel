@@ -567,7 +567,7 @@ function renderRoom() {
     ${st0.boerse ? `<div class="rs-grp wide"><small>Start-Hand</small><div class="rs-steps">${shStep('pfaendung', '🔨', 'Pfändung')}${shStep('einspruch', '🛡️', 'Einspruch')}</div></div>` : ''}
     <div class="rs-grp wide"><small>Extras</small><div class="rs-chips">
       ${isHost ? `<button type="button" class="rs-chip ${money ? 'on' : ''}" id="moneyToggle" aria-pressed="${!!money}">${money ? '✓ ' : ''}💵 Geld-Stapel${money ? ` · ${moneyCount}` : ''}</button>` : money ? `<span class="rs-chip on">✓ 💵 Geld im Stapel · ${moneyCount}</span>` : ''}
-      ${[['tradeTimer', `⏱ Kuhhandel ${tradeTimerSec({ settings: { ...st0, tradeTimer: 20 } })} s`], ['moneyCounts', '💰 Geld zählt'], ['missions', '🎯 Aufträge'], ['hideDiff', '🙈 Kuhhandel-Differenz geheim'], ...(duo ? [] : [['teams', '🤝 Teams 2:2']]), ['stake', `💶 Einsatz${st0.stake ? ` ${st0.stake} €` : ''}`]].map(([k, l]) => chip(k, l)).join('')}
+      ${[['tradeTimer', `⏱ Handel ${tradeTimerSec({ settings: { ...st0, tradeTimer: 20 } })} s`], ['moneyCounts', '💰 Geld zählt'], ['missions', '🎯 Aufträge'], ['hideDiff', '🙈 Diff. geheim'], ...(duo ? [] : [['teams', '🤝 Teams 2:2']]), ['stake', st0.stake ? `💶 ${st0.stake} €` : '💶 Einsatz']].map(([k, l]) => chip(k, l)).join('')}
     </div></div>
     ${money ? `<div class="msteps">${steppers}</div>` : ''}
   </div>`;

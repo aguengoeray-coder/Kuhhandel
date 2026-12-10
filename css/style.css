@@ -4343,7 +4343,7 @@ html.in-stage { background: var(--tbl-3, #1E2A44); }
 .room-settings.v2 .tempo-seg > span { display: none; }
 .room-settings.v2 .rs-chip { font-size: 11px; }
 .room-settings.v2 .rs-chips { flex-wrap: nowrap; }
-.room-settings.v2 .rs-chip { font-size: 10.5px; padding: 2px 6px; min-height: 24px; white-space: nowrap; }
+.room-settings.v2 .rs-chip { font-size: 10px; padding: 2px 4px; min-height: 24px; white-space: nowrap; } .room-settings.v2 .rs-chips { gap: 3px; } /* v2.24: Platz für „Diff. geheim“ */
 .room-settings.v2 .tempo-seg button { white-space: nowrap; font-size: 11px; }
 .room-settings.v2 { gap: 4px 10px; }
 .room-settings.v2 .tempo-seg button { padding: 2px 5px; } .room-settings.v2 .rs-seg > * { padding: 4px 8px; }
