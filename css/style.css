@@ -6170,3 +6170,14 @@ html.tfull .tquakeflash { inset: -60vmax; }
 /* v2.26 Kapitalerhöhung: Tier braucht mehr Karten fürs Quartett */
 .kurszettel .kz.need { background: #FFE27A; color: #2A2420; }
 .kurszettel .kz.need b { color: #2A2420; }
+/* v2.27 (Alp: Bieten A–D): Tipp-Schutz, Endpreis groß, mehr Abstand, letzte Gebote */
+.stage .bidgrid { gap: 8px; }
+.stage .bidgrid .bidbtn.main i { font-style: normal; font: 800 11px var(--font-head); letter-spacing: .06em; opacity: .9; margin-right: 5px; vertical-align: 3px; }
+.stage .bidgrid .bidbtn.locked { filter: grayscale(.7) brightness(.85); }
+.bidhist { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 1px; margin: 2px 0 4px; font: 700 11px var(--font-head); color: #fff; max-width: 100%; }
+.bidhist .bh { padding: 0 6px; border-radius: 99px; background: rgba(0,0,0,.35); border: 2px solid var(--c); white-space: nowrap; }
+.bidhist .bh.top { background: var(--c); }
+.bidhist .bh b { font-weight: 800; }
+.bidhist > i { font-style: normal; opacity: .7; }
+
+.stage .dock .bidgrid .bidbtn.main small { color: #FFE3E8 !important; }

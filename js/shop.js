@@ -162,9 +162,17 @@ export function renderShop(root, ctx) {
     if (enhFx.st === 'smith') return '<div class="tv-smith" data-enhskip><div class="tvs-stage"><div class="tvs-glow"></div><div class="tvs-w">' + bigWeapon(enhFx.id, 0) + '</div><span class="tvs-anvil"></span><span class="tvs-hammer">🔨</span><span class="tvs-sparks">' + Array.from({ length: 14 }, (_, k) => '<i style="--a:' + (k * 26) + 'deg;--d:' + ((k % 3) * 40) + 'ms"></i>').join('') + '</span>' +
       '<b class="tvs-txt">+' + p0 + ' → +' + (p0 + 1) + ' · ' + enhFx.ch + ' %' + (enhFx.luck ? ' · 🧪' : '') + (enhFx.big ? ' · ⚗️' : '') + '</b></div></div>';
     const r = enhFx.res; const info = itemInfo(enhFx.id); const lvl = r.result === 'break' ? 0 : r.plus;
-    return '<div class="tv-smith done r-' + r.result + '" data-enhok><div class="tvs-stage"><div class="tvs-glow"></div><div class="tvs-w' + (r.result === 'break' ? ' broken' : '') + '">' + bigWeapon(enhFx.id, lvl) + (r.result === 'break' ? '<span class="tvs-shards">' + Array.from({ length: 10 }, (_, k) => '<i style="--a:' + (k * 36) + 'deg"></i>').join('') + '</span>' : '') + '</div>' +
+    return '<div class="tv-smith done r-' + r.result + '"><div class="tvs-stage"><div class="tvs-glow"></div><div class="tvs-w' + (r.result === 'break' ? ' broken' : '') + '">' + bigWeapon(enhFx.id, lvl) + (r.result === 'break' ? '<span class="tvs-shards">' + Array.from({ length: 10 }, (_, k) => '<i style="--a:' + (k * 36) + 'deg"></i>').join('') + '</span>' : '') + '</div>' +
       '<b class="tvs-title">' + ENH_TXT[r.result] + '</b><span class="tvs-name">' + esc(info ? info.name : enhFx.id) + (r.result === 'break' ? (r.left > 0 ? ' · noch ' + r.left + '× übrig (+0)' : ' ist weg') : ' <b class="plus-badge pl-' + lvl + '">+' + lvl + '</b>') + (r.result === 'down' ? ' (vorher +' + p0 + ')' : '') + '</span>' +
-      '<button class="tv-btn" data-enhok>Weiter</button></div></div>';
+      againHtml(enhFx.id, r) + '<button class="tv-btn ghost" data-enhok>Weiter</button></div></div>';
+  };
+  const againHtml = (id, r) => { // v2.27: „Nochmal“ direkt im Ergebnis, Trank gleich mit wählen oder kaufen
+    if (r.result === 'break') return '';
+    const p = plusMap[id] || r.plus || 0; if (p >= ENH.max) return '';
+    const ch = enhChance(p); const dub = ENH.dub[p];
+    const lk = luck ? '<button class="tv-toggle mini' + (useLuck ? ' on' : '') + '" data-useluck><span class="sw"></span><span><b>🧪 ' + (useLuck ? 'Trank an' : 'Trank aus') + '</b><small>' + luck + ' übrig</small></span></button>'
+      : '<button class="tv-toggle mini off" data-buyluck ' + (balance < LUCK_PRICE || busy ? 'disabled' : '') + '><span class="sw"></span><span><b>🧪 Trank kaufen</b><small>' + LUCK_PRICE + ' ' + DUB + '</small></span></button>';
+    return '<div class="tvs-again">' + lk + '<button class="tv-btn big" data-enhagain="' + esc(id) + '" ' + (balance >= dub && !busy && (!useLuck || luck > 0) ? '' : 'disabled') + '>⚒️ Nochmal <small>+' + p + ' → +' + (p + 1 > ENH.shown ? '?' : p + 1) + ' · ' + ch + ' % · ' + dub + ' ' + DUB + '</small></button></div>';
   };
   const shownLevel = (id, p) => { const f = fxMap[id]; return f != null && f < p ? f : p; };
   async function doEnhance(id, sure = false) {
@@ -620,11 +628,11 @@ export function renderShop(root, ctx) {
     const ch = max ? 0 : enhChance(p); const dub = max ? 0 : ENH.dub[p];
     const can = !max && balance >= dub && !busy && (!useLuck || luck > 0) && (!useBig || luckBig > 0);
     const right = max ? '<h3>🌌 +10 – Legende!</h3><p class="tv-hint">Du hast alles entdeckt. Den Effekt kannst du in der Ausrüstung wählen.</p>'
-      : '<div class="tv-row big"><span>Erfolgschance</span><b>' + ch + ' %</b></div><div class="tv-bar"><i style="width:' + ch + '%"></i></div>' +
+      : '<div class="tv-gauge"><div class="tv-ring" style="--p:' + ch + '"><b>' + ch + '<small>%</small></b></div><div class="tv-gtx"><span>Erfolgschance</span><b class="tv-cost">' + dub + ' ' + DUB + '</b><small>Kosten pro Versuch</small></div></div>' + /* v2.27 (Alp): klarere Anzeige */
         (luck ? '<button class="tv-toggle' + (useLuck ? ' on' : '') + '" data-useluck><span class="sw"></span><span><b>🧪 Glückstrank ' + (useLuck ? 'ist an' : 'einsetzen') + '</b><small>' + luck + ' übrig · +' + ENH.luck + ' % · ' + (p >= ENH.luckDropFrom ? 'kein Bruch' : 'Stufe bleibt sicher') + '</small></span></button>'
           : '<button class="tv-toggle off" data-buyluck ' + (balance < LUCK_PRICE || busy ? 'disabled' : '') + '><span class="sw"></span><span><b>🧪 Kein Trank</b><small>Kaufen · ' + LUCK_PRICE + ' ' + DUB + '</small></span></button>') +
         (luckBig ? '<button class="tv-toggle big' + (useBig ? ' on' : '') + '" data-usebig><span class="sw"></span><span><b>⚗️ Großer Trank ' + (useBig ? 'ist an' : 'einsetzen') + '</b><small>' + luckBig + ' übrig · +' + ENH.luckBig + ' % · nie Rückfall</small></span></button>' : '<button class="tv-toggle off big" data-buybig ' + (balance < LUCK_BIG_PRICE || busy ? 'disabled' : '') + '><span class="sw"></span><span><b>⚗️ Großer Trank</b><small>Kaufen · ' + LUCK_BIG_PRICE + ' ' + DUB + ' · +' + ENH.luckBig + ' %</small></span></button>') +
-        riskHtml(p) + '<div class="tv-row cost"><span>Kosten</span><b>' + dub + ' ' + DUB + '</b></div>' +
+        riskHtml(p) +
         '<button class="tv-btn big" data-enhance="' + esc(fsel) + '" ' + (can ? '' : 'disabled') + '>⚒️ Uppen</button>' + (balance < dub ? '<small class="tv-need">Dir fehlen ' + (dub - balance) + ' Dublonen</small>' : '');
     // v2.16: doppelte Waffe → sicher +1 (bis +3) · Wracks reparieren
     const dupeUp = cntOf(fsel) >= 2 && p < DUPE_MAX ? '<button class="tv-btn ghost dupeup" data-dupeup="' + esc(fsel) + '" ' + (busy ? 'disabled' : '') + '>♻️ Doppelte einschmelzen: sicher +1 <small>(bis +' + DUPE_MAX + ')</small></button>' : '';
@@ -633,7 +641,7 @@ export function renderShop(root, ctx) {
     const ask = askNoLuck === fsel && !max ? '<div class="tv-ask" role="alertdialog"><h3>🧪 Sicher ohne Trank uppen?</h3><p class="tv-hint">Ohne Glückstrank: <b>' + ch + ' %</b> Chance und <b>' + ENH.brk[p] + ' % Bruchgefahr</b> bei Fehlschlag.</p>' +
       '<button class="tv-btn big" data-noluckgo="' + esc(fsel) + '">⚒️ Ja, ohne Trank</button>' + (luck ? '<button class="tv-btn ghost" data-noluckuse>🧪 Lieber mit Trank (' + luck + ' übrig)</button>' : '<button class="tv-btn ghost" data-buyluck ' + (balance < LUCK_PRICE || busy ? 'disabled' : '') + '>🧪 Trank kaufen · ' + LUCK_PRICE + ' ' + DUB + '</button>') + '<button class="tv-btn ghost" data-noluckno>Abbrechen</button></div>' : '';
     return '<div class="tv-sch"><div class="tv-list pnl narrow">' + modes + '<div class="tv-scroll"><div class="tv-grid">' + dings.map((x) => tvCell(x, { on: x === fsel, attr: 'data-fsel="' + esc(x) + '"' })).join('') + '</div></div></div>' +
-      '<div class="tv-anvil pnl r-' + rarOf(fsel) + '"><h3>' + esc(it ? it.name : fsel) + ' <span class="pl-t pl-' + p + '">+' + p + '</span>' + (max ? '' : secretNext ? ' → <span class="pl-t pl-q">+?</span>' : ' → <span class="pl-t pl-' + (p + 1) + '">+' + (p + 1) + '</span>') + '</h3><div class="tva-item"><span class="tva-floor"></span>' + (enhFx ? '' : bigWeapon(fsel, ladPrev != null ? ladPrev : shownLevel(fsel, p))) + '</div>' +
+      '<div class="tv-anvil pnl r-' + rarOf(fsel) + '"><h3>' + esc(it ? it.name : fsel) + ' <span class="pl-t pl-' + p + '">+' + p + '</span>' + (max ? '' : secretNext ? ' → <span class="pl-t pl-q">+?</span>' : ' → <span class="pl-t pl-' + (p + 1) + '">+' + (p + 1) + '</span>') + '</h3><div class="tva-item"><span class="tva-floor"></span>' + (enhFx ? '' : bigWeapon(fsel, ladPrev != null ? ladPrev : shownLevel(fsel, p))) + '</div>' + (!max && !enhFx && ladPrev == null ? '<div class="tva-next" title="So sieht die nächste Stufe aus"><small>Danach</small>' + (secretNext ? '<span class="tva-q">?</span>' : bigWeapon(fsel, p + 1)) + '<b class="pl-t pl-' + (secretNext ? 'q' : p + 1) + '">+' + (secretNext ? '?' : p + 1) + '</b></div>' : '') + /* v2.27 Vorschau */
       '<div class="tva-ladder">' + Array.from({ length: Math.max(ENH.shown, Math.min(ENH.max, p)) }, (_, i) => i + 1).map((k) => '<button class="' + (k <= p ? 'done ' : k === p + 1 ? 'next ' : '') + (ladPrev === k ? 'look ' : '') + 'pl-' + k + '" data-ladder="' + k + '" title="So sieht +' + k + ' aus">+' + k + '</button>').join('') + (secretNext && !max ? '<button class="secret" disabled title="Was kommt wohl danach?">?</button>' : '') + '</div>' + (ladPrev != null && ladPrev !== p ? '<small class="tva-prev">👁 Vorschau +' + ladPrev + (ladPrev > p ? ' – noch nicht erreicht' : '') + ' · nochmal tippen = zurück</small>' : '') + '</div>' +
       '<div class="tv-side pnl">' + (ask || right + dupeUp) + '</div></div>';
   };
@@ -700,14 +708,16 @@ export function renderShop(root, ctx) {
     root.querySelectorAll('[data-noluckgo]').forEach((b) => b.addEventListener('click', () => doEnhance(b.dataset.noluckgo, true)));
     root.querySelectorAll('[data-noluckuse]').forEach((b) => b.addEventListener('click', () => { askNoLuck = null; useLuck = true; render(); }));
     root.querySelectorAll('[data-noluckno]').forEach((b) => b.addEventListener('click', () => { askNoLuck = null; render(); }));
-    root.querySelector('[data-useluck]')?.addEventListener('click', () => { useLuck = !useLuck; render(); });
-    root.querySelector('[data-usebig]')?.addEventListener('click', () => { useBig = !useBig; render(); });
-    root.querySelector('[data-buybig]')?.addEventListener('click', async () => { if (busy || typeof ctx.buyLuckBig !== 'function') return; busy = true; render();
+    root.querySelectorAll('[data-useluck]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); useLuck = !useLuck; render(); }));
+    root.querySelectorAll('[data-usebig]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); useBig = !useBig; render(); }));
+    root.querySelectorAll('[data-buybig]').forEach((b) => b.addEventListener('click', async (e) => { e.stopPropagation(); if (busy || typeof ctx.buyLuckBig !== 'function') return; busy = true; render();
       try { const r = await ctx.buyLuckBig(); balance = Number(r.balance); luckBig = Number(r.luck_big); useBig = true; askNoLuck = null; notice = '⚗️ Großer Glückstrank gekauft!'; noticeKind = 'success'; }
-      catch (e) { notice = e?.message || 'Kaufen hat nicht geklappt.'; noticeKind = 'error'; } finally { busy = false; render(); } });
-    root.querySelector('[data-buyluck]')?.addEventListener('click', async () => { if (busy) return; busy = true; render();
+      catch (e2) { notice = e2?.message || 'Kaufen hat nicht geklappt.'; noticeKind = 'error'; } finally { busy = false; render(); } }));
+    root.querySelectorAll('[data-buyluck]').forEach((b) => b.addEventListener('click', async (e) => { e.stopPropagation(); if (busy) return; busy = true; render();
       try { const r = await ctx.buyLuck(); balance = Number(r.balance); luck = Number(r.luck); useLuck = true; askNoLuck = null; notice = '🧪 Glückstrank gekauft!'; noticeKind = 'success'; }
-      catch (e) { notice = e?.message || 'Kaufen hat nicht geklappt.'; noticeKind = 'error'; } finally { busy = false; render(); } });
+      catch (e2) { notice = e2?.message || 'Kaufen hat nicht geklappt.'; noticeKind = 'error'; } finally { busy = false; render(); } }));
+    // v2.27 (Alp): nach dem Uppen direkt nochmal – mit schnellem Trank-Kauf, damit man nicht aus Versehen ohne Trank uppt
+    root.querySelectorAll('[data-enhagain]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const id = b.dataset.enhagain; enhFx = null; fsel = id; doEnhance(id); }));
     root.querySelectorAll('[data-enhok]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); if (enhFx?.st === 'done') { enhFx = null; render(); } }));
     root.querySelectorAll('[data-kview]').forEach((b) => b.addEventListener('click', () => { kView = b.dataset.kview; render(); }));
     root.querySelectorAll('[data-avf]').forEach((b) => b.addEventListener('click', () => { avFilter = b.dataset.avf; render(); }));
