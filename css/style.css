@@ -6188,3 +6188,5 @@ html.tfull .tquakeflash { inset: -60vmax; }
 .newsgrid .nrow button { height: 28px; border-radius: 8px; border: 2px solid var(--ink); background: #fff; font-weight: 800; font-size: 16px; color: var(--ink); }
 .newsgrid .nrow button:disabled { opacity: .35; }
 .newsgrid .nrow b { text-align: center; font-size: 16px; }
+/* v2.29.1: Aura-Bildstreifen nur ein Bild zeigen – sonst stehen alle Einzelbilder als Umrisse neben der Waffe (Schmiede „Danach“, Geuppt-Fenster) */
+svg.wspr { overflow: hidden !important; }
