@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.30.0 – Stufe beim Verschmelzen übertragen (Alp 10.12.)
+
+- [x] Waffen verschmelzen (Zufall, 📜 Rezept, Laser-Paare): Die höchste +Stufe der verbrauchten Waffen geht mit −1 auf das neue Teil über (2× Donnerhammer +10 → Kosmos-Hammer +9). Hast du das neue Teil schon, bleibt die höhere Stufe.
+- [x] Übrig gebliebene Exemplare behalten ihre Stufe.
+- [x] Im Ergebnis-Fenster steht „+N übernommen“.
+- [x] Kleidung bleibt wie gehabt: nur Teile vom selben Platz (Hut mit Hut, Hose mit Hose).
+- [x] SQL `supabase/v2.30-plus-uebertragen.sql` (`shop_combine`, `shop_combine2`).
+
 ## v2.29.1 – Schmiede-Knöpfe, keine Geister-Umrisse (Alp 10.12.)
 
 - [x] Schmiede: „Uppen“ und „Verschmelzen“ als zwei große Knöpfe, „Zerbrochen“ klein darunter (Variante B).

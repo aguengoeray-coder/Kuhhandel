@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.30.0', date: '10.12.', items: ['⬆️ Schmiede: Beim Verschmelzen von Waffen geht deine höchste Stufe mit −1 aufs neue Teil über'] },
   { v: '2.29.1', date: '10.12.', items: ['⚒️ Schmiede: Uppen und Verschmelzen als große Knöpfe, keine Geister-Umrisse mehr neben der Waffe', '🔵 Zwei Blaue: Griffe wieder in den Händen'] },
   { v: '2.29.0', date: '10.12.', items: ['📊 Börsen-Chaos: Kapitalmaßnahme – Kapitalerhöhung, Aktienrückkauf, Rattenplage oder Kammerjäger'] },
   { v: '2.28.0', date: '10.12.', items: ['📰 Börsen-Chaos: Anzahl jeder News-Karte im Warteraum einstellbar'] },

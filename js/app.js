@@ -21,7 +21,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.29.1';
+export const APP_VERSION = '2.30.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1588,6 +1588,7 @@ async function openShop(startTab, only) {
       else { const res = await sb.rpc('shop_combine_wear', { p_items: items }); if (res.error) throw err(res.error, 'Verschmelzen hat nicht geklappt.'); data = res.data; }
       for (const x of items) { cnt[x] = (cnt[x] || 1) - 1; if (cnt[x] <= 0) { delete cnt[x]; inv.delete(x); const sl = x.split(':')[0]; if (shopMe.outfit && shopMe.outfit[sl] === x) { const o = { ...shopMe.outfit }; delete o[sl]; shopMe.outfit = o; } } }
       inv.add(data.item); cnt[data.item] = (cnt[data.item] || 0) + 1;
+      if (data.plus) shopMe.plus = { ...(shopMe.plus || {}), [data.item]: data.plus }; // v2.30: übernommene Stufe
       return data;
     },
     async mythMerge(id) {
@@ -1602,19 +1603,22 @@ async function openShop(startTab, only) {
       const r = recipeList().find((q) => q.out === out && ((q.a === a && q.b === b) || (q.a === b && q.b === a))); if (!r) throw new Error('Dieses Rezept gibt es nicht.');
       let data;
       if (DEMO) data = { item: out, rarity: BOX_ITEMS[out]?.rarity, need: r.n };
+      if (DEMO) { const pl = shopMe.plus || {}; data.carry = Math.max(0, Math.max(Number(pl[r.a]) || 0, Number(pl[r.b]) || 0) - 1); data.plus = Math.max(Number(pl[out]) || 0, data.carry); }
       else { const res = await sb.rpc('shop_combine2', { p_a: r.a, p_b: r.b, p_out: out }); if (res.error) throw err(res.error, 'Schmieden hat nicht geklappt.'); data = res.data; }
       for (const x of r.a === r.b ? Array(r.n).fill(r.a) : [r.a, r.b]) { cnt[x] = (cnt[x] || 1) - 1; if (cnt[x] <= 0) { delete cnt[x]; inv.delete(x); if (shopMe.outfit && shopMe.outfit.ding === x) { const o = { ...shopMe.outfit }; delete o.ding; shopMe.outfit = o; } } }
       inv.add(data.item); cnt[data.item] = (cnt[data.item] || 0) + 1;
+      if (data.plus) shopMe.plus = { ...(shopMe.plus || {}), [data.item]: data.plus }; // v2.30: übernommene Stufe
       return data;
     },
     async combine(a, b) {
       const cnt = (shopMe.invCount = shopMe.invCount || {}); const inv = (shopMe.inventory = shopMe.inventory || new Set());
       let data;
       const need = a === b ? RECIPE_NEED[BOX_ITEMS[a]?.rarity] || 0 : 0; // v2.18.4 Rezept: 4× Episch / 2× Legendär
-      if (DEMO) { const NEXT = { gewoehnlich: 'selten', selten: 'episch', episch: 'legendaer', legendaer: 'mythisch' }; const nx = NEXT[BOX_ITEMS[a]?.rarity]; const c = Object.entries(BOX_ITEMS).filter(([id, it]) => it.slot === 'ding' && it.rarity === nx && !it.month); const [id] = need ? [RECIPES[a]] : c[Math.floor(Math.random() * c.length)]; if (need && (cnt[a] || 0) < need) throw new Error(`Dafür brauchst du das Teil ${need}×`); data = { item: id, rarity: nx, dupe: inv.has(id) }; }
+      if (DEMO) { const NEXT = { gewoehnlich: 'selten', selten: 'episch', episch: 'legendaer', legendaer: 'mythisch' }; const nx = NEXT[BOX_ITEMS[a]?.rarity]; const c = Object.entries(BOX_ITEMS).filter(([id, it]) => it.slot === 'ding' && it.rarity === nx && !it.month); const [id] = need ? [RECIPES[a]] : c[Math.floor(Math.random() * c.length)]; if (need && (cnt[a] || 0) < need) throw new Error(`Dafür brauchst du das Teil ${need}×`); data = { item: id, rarity: nx, dupe: inv.has(id) }; const pl = shopMe.plus || {}; data.carry = Math.max(0, Math.max(Number(pl[a]) || 0, Number(pl[b]) || 0) - 1); data.plus = Math.max(Number(pl[id]) || 0, data.carry); }
       else { const res = await sb.rpc('shop_combine', { p_a: a, p_b: b }); if (res.error) throw err(res.error, 'Schmieden hat nicht geklappt.'); data = res.data; }
       for (const x of need ? Array(need).fill(a) : [a, b]) { cnt[x] = (cnt[x] || 1) - 1; if (cnt[x] <= 0) { delete cnt[x]; inv.delete(x); if (shopMe.outfit && shopMe.outfit.ding === x) { const o = { ...shopMe.outfit }; delete o.ding; shopMe.outfit = o; } } }
       inv.add(data.item); cnt[data.item] = (cnt[data.item] || 0) + 1;
+      if (data.plus) shopMe.plus = { ...(shopMe.plus || {}), [data.item]: data.plus }; // v2.30: übernommene Stufe
       return data;
     },
     async setOutfit(o) {
