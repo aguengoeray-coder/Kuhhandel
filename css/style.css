@@ -4463,8 +4463,8 @@ html[data-fx="aus"] .prow :is(.seatfig)::before, html[data-fx="aus"] .prow .seat
 .stage .gright .prow .chips { row-gap: 11px; }
 .stage .gright .prow .chip.card em .emsp { margin-left: 1px; font-size: 11px; }
 /* v1.4 Mythisch (bunt): Regenbogen-Aura */
-.sa-ding.myth { animation: mythhue 2.4s linear infinite; filter: drop-shadow(0 0 5px #FF4FD8) drop-shadow(0 0 12px #4FA8FF); }
-@keyframes mythhue { to { filter: drop-shadow(0 0 5px #FF4FD8) drop-shadow(0 0 12px #4FA8FF) hue-rotate(360deg); } }
+.sa-ding.myth { animation: mythglow 3.2s ease-in-out infinite; filter: drop-shadow(0 0 4px #FF7A2E) drop-shadow(0 0 11px #B026FF); } /* v2.33.2: Lava – kein Farbkreisel mehr, warmes Glühen pulsiert */
+@keyframes mythglow { 50% { filter: drop-shadow(0 0 7px #FFB347) drop-shadow(0 0 16px #D23CFF); } }
 @media (prefers-reduced-motion: reduce) { .sa-ding.myth { animation: none; } }
 .mysets .chip.card em .emsp { display: none; } /* eigene Sets im Kuhhandel: Spezialkarte = goldener Rahmen (wenig Platz) */
 /* v1.3 viele Sets an der Seite (spät im Spiel, 4 Spieler): Kärtchen schrumpfen mit der Anzahl, damit der Platz nicht in Figur/Knöpfe wächst */
@@ -5230,7 +5230,7 @@ html[data-fx="aus"] .wfx { display: none !important; }
 .pod .podhat .rathat, .pod .podhat .pfig ~ .rathat { width: 26px !important; left: 50%; top: -9px !important; translate: -46% 0; }
 .pods.grow .pod.p1 .podhat .rathat { width: 30px !important; top: -11px !important; }
 /* v2.9.6 (Alp): Regenbogen-Verlauf auf mythischen Gegenständen (Farbe des Gegenstands bleibt als Helligkeit erhalten) */
-.wrbw, .wrbw * { fill: var(--rbw, url(#rbw-myth)) !important; stroke: var(--rbw, url(#rbw-myth)) !important; }
+.wrbw, .wrbw *:not(defs, defs *) { fill: var(--rbw, url(#rbw-myth)) !important; stroke: var(--rbw, url(#rbw-myth)) !important; } /* v2.33.2: Lava-Muster in <defs> nicht mit sich selbst füllen */
 .wrbw [fill="none"] { fill: none !important; }
 .wrbw { opacity: .72; pointer-events: none; }
 
@@ -5513,7 +5513,7 @@ html[data-fx="aus"] :is(.w7scan, .w7z, .w8orb, .w9heat, .w10st, .w10com) { displ
 .w6z .z { opacity: 0; animation: w7z 2.6s steps(1) infinite; } .w6z .z1 { animation-delay: -.5s; } .w6z .z2 { animation-delay: -1.1s; } .w6z .z3 { animation-delay: -1.6s; } .w6z .z4 { animation-delay: -2s; } .w6z .z5 { animation-delay: -2.3s; }
 html[data-fx="aus"] .w6z { display: none !important; }
 .w7scan .sl { opacity: .9; }
-.wrbw { opacity: .82; } .wshine, .wshine * { fill: var(--rbs, url(#rbw-shine)) !important; stroke: var(--rbs, url(#rbw-shine)) !important; } .wshine [fill="none"] { fill: none !important; } .wshine { pointer-events: none; }
+.wrbw { opacity: .82; } .wshine, .wshine *:not(defs, defs *) { fill: var(--rbs, url(#rbw-shine)) !important; stroke: var(--rbs, url(#rbw-shine)) !important; } .wshine [fill="none"] { fill: none !important; } .wshine { pointer-events: none; }
 .w10z .z { animation-duration: 1.6s; } /* v2.14.3: +10 öfter Blitze */
 /* v2.15 Sprite-Auren: Bildstreifen wird nur verschoben (kein Filter pro Bild) */
 .wsheet { animation-name: wSheet; animation-iteration-count: infinite; will-change: transform; }
@@ -6100,3 +6100,6 @@ svg.wspr { overflow: hidden !important; }
 @keyframes w10flare { 0%, 100% { filter: none; } 46% { filter: brightness(2.2) saturate(1.4); } 50% { filter: none; } 53% { filter: brightness(1.7); } 57% { filter: none; } }
 .w10z .z { animation-duration: 1.1s; stroke-width: 2.2; filter: drop-shadow(0 0 2px #fff); }
 html[data-fx="aus"] .plus-glow.pl-10 .wspr { animation: none; }
+
+/* v2.33.2 Mythisch: Lava füllt nur die Flächen, die dunklen Umrisse der Waffe bleiben sichtbar */
+.wrbw { opacity: .88; } .wrbw:not(.lz) *:not(defs, defs *) { stroke: none !important; } /* Laser: die Klinge selbst wird zur Lava */

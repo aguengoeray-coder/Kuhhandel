@@ -4,6 +4,7 @@
 
 - [x] +10-Aura: Die harten schwarzen Zacken sind weg – stattdessen lodern **schwarze Flammen mit violettem Rand** eng an der Waffe (jede Waffe bleibt erkennbar), 12 Bilder statt 8 für weicheres Lodern.
 - [x] Die Flammen **blitzen kräftig auf** (kurzes helles Zucken), die weißen Blitze kommen öfter und heller.
+- [x] **Mythische Waffen: Lava statt Farbkreisel** – in der Waffe steigen glühende Blasen (gold → orange → magenta) in dunklem Violett auf, mischen sich und verglühen; warmes Glühen pulsiert. Laser-Klingen (auch die zweite Hand) werden selbst zur Lava.
 - [x] Aura-Bildstreifen: jedes Einzelbild für sich beschnitten (hohe Flammen bluten nicht mehr ins Nachbarbild).
 
 ## v2.33.1 – Waffen in Bewegung (Alp 11.12.)

@@ -504,7 +504,9 @@ export const LASER2 = {}; // id → { a, b, out-Name }
     LASER2['ding:' + id] = { a: A[0], b: B[0] };
   })); }
 DING_ART.galaxielaser = laser('#FFB8F6', '#C51FFF'); DING_OFF.galaxielaser = laser('#9FF6FF', '#1F7BFF'); LASERS.add('ding:galaxielaser'); // v2.25 mythisch, in jeder Hand eine
-export function dingOff(id) { return DING_OFF[String(id || '').replace(/^ding:/, '')] || ''; }
+export function dingOff(id) { const k = String(id || '').replace(/^ding:/, ''); const a = DING_OFF[k] || '';
+  if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') { const u = ++RBW_N; return a + `<g class="wrbw${/laser/.test(k) ? ' lz' : ''}" style="--rbw:url(#rbw-myth-${u})"><defs>${lavaFill(u)}</defs>${a}</g>`; } // v2.33.2: zweite Waffe ebenfalls Lava
+  return a; }
 const DING_FIX = { donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
 // v2.9.6 (Alp): mythische Gegenstände tragen einen Regenbogen-Farbverlauf – man sieht sofort, dass sie mythisch sind
 // v2.12.1 (Alp: Variante A): ein Band aus drei Farben (Pink → Lila → Cyan) wandert ruhig durch die Waffe – edler als der bunte Regenbogen
@@ -512,8 +514,18 @@ const DING_FIX = { donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' 
 let RBW_N = 0;
 const RBW = '<linearGradient id="rbw-myth" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="70" y1="30" x2="120" y2="80"><stop offset="0" stop-color="#2F5BFF"/><stop offset=".5" stop-color="#E0115F"/><stop offset="1" stop-color="#8A2BE2"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="100 100" dur="5s" repeatCount="indefinite"/></linearGradient>';
 const SHINE = '<linearGradient id="rbw-shine" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="160" y2="180"><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-150 -190;-150 -190;150 190" keyTimes="0;.7;1" dur="4s" repeatCount="indefinite"/></linearGradient>'; // seltener Glanz-Streifen
+// v2.33.2 (Alp: „mystisch soll wie Lava in der Waffe fließen, verschwinden, verschwimmen – nicht statisch pink-blau“):
+// dunkles Violett als Grund, darin glühende Lava-Blasen (gold → orange → magenta), die langsam aufsteigen, sich mischen und verglühen
+function lavaFill(u) {
+  const blobs = [[70, 150, 44, 'h', 6.5, 0], [115, 120, 40, 'p', 5.2, -1.4], [92, 90, 48, 'h', 7.4, -3.1], [60, 60, 36, 'p', 4.6, -2.2], [125, 50, 42, 'h', 6.1, -4.4], [95, 20, 38, 'p', 5.6, -0.7], [80, 175, 34, 'h', 4.9, -2.9], [105, 140, 30, 'p', 3.9, -1.9], [85, 45, 30, 'h', 4.3, -3.6]];
+  return `<pattern id="rbw-myth-${u}" patternUnits="userSpaceOnUse" x="20" y="-20" width="160" height="220"><radialGradient id="lvh-${u}"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".3" stop-color="#FFA21F"/><stop offset=".62" stop-color="#FF2E6E" stop-opacity=".85"/><stop offset="1" stop-color="#FF2E6E" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="lvp-${u}"><stop offset="0" stop-color="#FF5FD2"/><stop offset=".45" stop-color="#B026FF" stop-opacity=".9"/><stop offset="1" stop-color="#5B12C9" stop-opacity="0"/></radialGradient>`
+    + `<rect x="20" y="-20" width="160" height="220" fill="#2E0850"/>`
+    + blobs.map(([x, y, r, c, d, dl]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#lv${c}-${u})"><animate attributeName="cy" values="${y + 26};${y - 34}" dur="${d}s" begin="${dl}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x};${x + 14};${x - 10};${x}" dur="${(d * 1.3).toFixed(1)}s" begin="${dl}s" repeatCount="indefinite"/><animate attributeName="r" values="${r * .55};${r};${r * .7};${r * .4}" dur="${d}s" begin="${dl}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;.9;0" dur="${d}s" begin="${dl}s" repeatCount="indefinite"/></circle>`).join('')
+    + `</pattern>`;
+}
 export function dingArt(id) { const k = String(id || '').replace(/^ding:/, ''); let a = DING_ART[k] || ''; if (a && DING_FIX[k]) a = `<g transform="${DING_FIX[k]}">${a}</g>`;
-  if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') { const u = ++RBW_N; a += `<g class="wrbw" style="--rbw:url(#rbw-myth-${u})"><defs>${RBW.replace('id="rbw-myth"', `id="rbw-myth-${u}"`)}${SHINE.replace('id="rbw-shine"', `id="rbw-shine-${u}"`)}</defs>${a}</g><g class="wshine" style="--rbs:url(#rbw-shine-${u})">${a}</g>`; } // v2.16.1: eigene IDs je Bild (Safari nimmt sonst ein verstecktes)
+  if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') { const u = ++RBW_N; a += `<g class="wrbw${/laser/.test(k) ? ' lz' : ''}" style="--rbw:url(#rbw-myth-${u})"><defs>${lavaFill(u)}${SHINE.replace('id="rbw-shine"', `id="rbw-shine-${u}"`)}</defs>${a}</g><g class="wshine" style="--rbs:url(#rbw-shine-${u})">${a}</g>`; } // v2.16.1: eigene IDs je Bild (Safari nimmt sonst ein verstecktes)
   return a; }
 export function itemInfo(id) { return BOX_ITEMS[id] || null; }
 export function boxPool(rarity) { return Object.entries(BOX_ITEMS).filter(([, it]) => it.rarity === rarity).map(([id]) => id); }
