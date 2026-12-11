@@ -124,7 +124,7 @@ document.addEventListener('pointerdown', () => setTimeout(preloadVoices, 0), { p
 const LOUD = { muh: 1.3, iah: 1.3, kikeriki: 1.3, grunz: 1.3, wuff: 1.3, miau: 1.3, maeh: 1.3, meck: 1.3, schnatter: 1.3, wieher: 1.3 };
 // Schleifen: '~name' spielt endlos (Ausschnitt ohne Anfangs-/Schlussschlag), bis '-name' kommt – höchstens LOOP_MAX Sekunden
 const LOOPS = { drum: [0.5, 2.9] };
-const LOOP_MAX = 12;
+const LOOP_MAX = 600; // v2.35.5 (Alp: Variante A): läuft, bis aufgedeckt wird – egal wie lange (10 min nur als Notbremse)
 function playVoice(kind, loop = false) {
   const url = VOICES[kind];
   if (!url || !ctx) return false;

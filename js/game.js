@@ -2531,7 +2531,7 @@ export function renderGame(root, ctx) {
   // v2.34.1 Gameshow-Buzzer, sobald jemand bei der Spezialkarte buzzert (einmal pro Countdown)
   if (state.phase === 'special' && state.special && Object.keys(state.special.buzzes || {}).length && local.buzzSnd !== state.special.startsAt) { local.buzzSnd = state.special.startsAt; sounds.push('buzzer'); }
   // v2.34.4 (Alp): Trommelwirbel, solange die oberste Karte noch verdeckt ist und aufgedeckt werden kann (Phase „turn“),
-  // bis sie sich beim Aufdecken umdreht; geht es anders weiter (Kuhhandel, Pfändung …), endet er sofort. Höchstens 12 s (js/sounds.js).
+  // bis sie sich beim Aufdecken umdreht; geht es anders weiter (Kuhhandel, Pfändung …), endet er sofort. v2.35.5: ohne Zeitgrenze (Alp: Variante A).
   {
     const wantDrum = state.phase === 'turn' && v.deck > 0;
     if (wantDrum && !local.drumOn) { local.drumOn = true; sounds.push('~drum'); }

@@ -23,7 +23,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.35.4';
+export const APP_VERSION = '2.35.5';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -2351,8 +2351,8 @@ function watchRoom(id) {
         // Supabase meldet Löschungen ALLER Spiele – nur reagieren, wenn wirklich unser Spiel weg ist
         if (payload.old?.id !== id) return;
         store.del('kh_game');
-        ui.error = 'Das Spiel wurde geschlossen.';
         openStart();
+        toastRoom('Das Spiel wurde geschlossen.'); // v2.35.5 (Nico): Hinweis verschwindet nach 3 s wieder (blieb vorher stehen)
         return;
       }
       dbg.lastSync = Date.now();
