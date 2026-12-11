@@ -34,6 +34,16 @@ export const VOICES = {
   puke: 'sounds/gift.mp3',
   thunder: 'sounds/explosion.mp3',
   sob: 'sounds/ko.mp3',
+  // v2.36 (Alps Auswahl): je Element Abschuss/Strahl und Aufprall getrennt (alle CC0: OpenGameArt + Freesound)
+  gift_schleim: 'sounds/gift_schleim.mp3', // Freesound 266014
+  gift_knall: 'sounds/gift_knall.mp3', // OpenGameArt „Chunky Explosion“
+  eis_zauber: 'sounds/eis_zauber.mp3', // OpenGameArt „Ice spells“ (ice)
+  eis_knacken: 'sounds/eis_knacken.mp3', // OpenGameArt „Ice spells“ (coldsnap)
+  feuer_fauchen: 'sounds/feuer_fauchen.mp3', // OpenGameArt „Synthesized fire sound effect“
+  blitz_laden: 'sounds/blitz_laden.mp3', // OpenGameArt „Electricity game sound pack“ (charge)
+  blitz_treffer: 'sounds/blitz_treffer.mp3', // OpenGameArt „Electricity game sound pack“ (hit)
+  laser_summen: 'sounds/laser_summen.mp3', // OpenGameArt „Light sabre sounds“
+  atombombe: 'sounds/atombombe.mp3', // Freesound 568876
   aufdecken: 'sounds/aufdecken.mp3', // v2.35.1 Tierkarte umdrehen (Freesound 84322)
   // v2.35.3 alle restlichen Geräusche (von Alp ausgesucht, Freesound CC0, ID dahinter)
   money_draw: 'sounds/geldziehen.mp3', // 341979
