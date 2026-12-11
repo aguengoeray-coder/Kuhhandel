@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.36.0 – Neue Attacken-Sounds: Abschuss + Aufprall je Element (Alps Auswahl 11.12.)
+
+- [x] Jedes Element hat jetzt einen Abschuss/Strahl-Sound und einen Aufprall-Sound (Alp hat alle aus Hörproben ausgesucht, alle CC0 von OpenGameArt/Freesound).
+- [x] Gift: schleimiges Kriechen → Dicke Explosion · Eis: Eis-Zauber → Treffer → Knacken erst beim Einfrieren · Feuer: Fauchen → Puffen · Blitz/Plasma: Aufladen → Strom-Treffer · Laser-Summen bei +6/+8/+9/+10 · Supernova: Anschwellen → Atombombe.
+- [x] Lücken gefüllt: Schwert-Schwung (Stufe 0), höheres Fauchen fürs blaue Feuer (+5), Erdbeben (+6), Aufladen (Spezial), Schritte (Nahkampf), Wut-Schrei (Fläche).
+- [x] Alte Lieblinge bleiben: Gift-Sound bei der Seuche (+7), Eis-Sound beim Treffer, Blitz-Sound beim zweiten Treffer, Explosion ab +6, K.o.
+- [x] Länge und Wiederholung: Strahl-Sound so lang wie der Strahl (nahtlos verlängert), große Knalle nur einmal pro Angriff und gekürzt (Atombombe 3,5 s), weitere Treffer kurz (0,7 s).
+- [x] Steigerung: +1…+3 etwas leiser, ab +7 lauter; +8 klingt doppelt (zwei Strahlen); ab +8 rollt ein Nachbeben nach.
+
 ## v2.35.5 – Trommelwirbel bis zum Aufdecken, Hinweis verschwindet (Alp/Nico 11.12.)
 
 - [x] Trommelwirbel (Alps Wahl A): läuft, solange die Karte verdeckt ist – ohne die alte 12-s-Grenze, bis sie sich umdreht.

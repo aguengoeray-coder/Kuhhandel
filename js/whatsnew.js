@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.36.0', date: '11.12.', items: ['🔊 Neue Attacken-Sounds: jedes Element klingt beim Abschuss und beim Aufprall anders – von Alp ausgesucht', '☢️ Gift endet mit Explosion, Eis knackt erst beim Einfrieren, Supernova schwillt an bis zur Atombombe', '📈 Je höher die Stufe, desto lauter – ab +8 bebt es nach'] },
   { v: '2.35.5', date: '11.12.', items: ['🥁 Trommelwirbel läuft, bis die Karte aufgedeckt wird – egal wie lange', '🧹 „Das Spiel wurde geschlossen“ verschwindet wieder von selbst'] },
   { v: '2.35.4', date: '11.12.', items: ['🌑 Kein dunkles Rechteck mehr in der Mitte: Kuhhandel, Ratte, Geschenkt, Letzte Karte & Co. dunkeln den ganzen Bildschirm ab'] },
   { v: '2.35.3', date: '11.12.', items: ['🔊 Über 30 neue echte Sounds – vom Gong beim Kuhhandel bis zum Klopfen der Pfändung', '🧰 Shop: Truhe knarzt, Schmiede mit echtem Amboss'] },
