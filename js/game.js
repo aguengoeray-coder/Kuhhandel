@@ -3259,6 +3259,11 @@ export function fitStage() {
   st.classList.toggle('small', s < 0.9 || new URLSearchParams(location.search).has('small'));
   st.parentElement.style.width = `${W * s}px`;
   st.parentElement.style.height = `${H * s}px`;
+  // v2.35.4 (Alp: „das Rechteck in der Mitte“): Abstand vom Spielfeld bis zum Bildschirmrand (Notch-Rand, iPad-Streifen) in Spielfeld-Maßen –
+  // Abdunkeln, Leuchtränder und Shows nutzen ihn (Klasse .fullbleed), damit sie bis an den Bildschirmrand reichen statt nur übers Spielfeld
+  const wr = st.parentElement.getBoundingClientRect();
+  st.style.setProperty('--ovl', `${Math.max(0, wr.left / s).toFixed(1)}px`); st.style.setProperty('--ovt', `${Math.max(0, wr.top / s).toFixed(1)}px`);
+  st.style.setProperty('--ovr', `${Math.max(0, (window.innerWidth - wr.right) / s).toFixed(1)}px`); st.style.setProperty('--ovb', `${Math.max(0, (window.innerHeight - wr.bottom) / s).toFixed(1)}px`);
   // Spielfeld läuft über den ganzen Bildschirm (Hintergrund am body): Spielerleiste rechts dort anfangen lassen, wo sie im Spiel beginnt
   const left = st.parentElement.getBoundingClientRect().left;
   document.body.style.setProperty('--sidex', `${Math.round(left + 628 * s)}px`);
