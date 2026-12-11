@@ -651,7 +651,7 @@ function auraSprite(key, defs, live, n, cyc) {
   let url = SPR.get(key);
   if (!url) {
     const frames = Array.from({ length: n }, (_, k) => { const sfx = '_' + k; const d = freezeAt(defs, k / n, k).replace(/id="([^"]+)"/g, `id="$1${sfx}"`); const body = live.replace(/url\(#([^)]+)\)/g, (m, id) => (defs.includes(`id="${id}"`) ? `url(#${id}${sfx})` : m));
-      return `<defs>${d}</defs><g transform="translate(${k * SW - SX} ${-SY})">${body}</g>`; }).join('');
+      return `<svg x="${k * SW}" y="0" width="${SW}" height="${SH}" viewBox="${SX} ${SY} ${SW} ${SH}" overflow="hidden"><defs>${d}</defs>${body}</svg>`; }).join(''); // v2.33.2: jedes Bild für sich beschnitten (hohe Flammen bluten sonst ins Nachbarbild)
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SW * n * 2}" height="${SH * 2}" viewBox="0 0 ${SW * n} ${SH}"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${frames}</svg>`;
     url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); SPR.set(key, url);
   }
@@ -667,13 +667,14 @@ export function weaponAura(level, art, id = null, tag = '') {
   const defs = (L === 5 ? flameFilter('wa5' + sfx, '#2E7BFF', q0 * 1.05, q1 * 1.35, .55) + flameFilter('wc5' + sfx, '#CFE6FF', Math.max(1.2, q0 * .45), q1 * .7, .4) : wfilter('wa' + L + sfx, A.c, q0, q1, A.f, q2, S1, .7)) + (L === 3 || L === 4 || L === 8 || L === 9 ? wfilter('wb' + L + sfx, A.core, Math.max(1.2, q0 - 1.6), q1 * .5, A.f * 1.4, q2 * 1.3, S2, .35) : '');
   // v2.9.2 (Alp): +5 zusätzlich ein weiter, hellblauer Außenschein; +6 schwarze Blitz-Umrandung außen (so erkennt man +6 sofort)
   const OUT = { 7: ['#0B7A2E', 3.0, 1.3, .06, .7, 1], 8: ['#2BD2FF', 3.6, 1.35, .04, .7, 1.6], 9: ['#1A0000', 4.4, 1.45, '.03 .12', .5, .4], /* v2.18.1 (Alp): Außengröße wächst Stufe für Stufe */ 10: ['#0A0220', 6, 1.6, .02, 1.6, 1.4] }[L];
-  const outer = (L === 10 ? shardFilter('wo10' + sfx, '#05010C', q0 * .6 + 3 * k, q1 * 1.15) : OUT ? wfilter('wo' + L + sfx, OUT[0], q0 + OUT[1] * k, q1 * OUT[2], OUT[3], OUT[4], '3;7;1;9;5;2;8;4', OUT[5]) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 4.4 * k, q1 * 1.35, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
+  // v2.33.2 (Alp: „Zacken zu schwarzen Flammen, die stark blitzen und hoch brennen“): +10 = violetter Flammenrand + schwarze Flammenzungen darin
+  const outer = (L === 10 ? flameFilter('wo10' + sfx, '#9B4DFF', q0 * .6 + 3.8 * k, q1 * 1.45, .45) + flameFilter('wk10' + sfx, '#05010C', q0 * .45 + 2.8 * k, q1 * 1.25, .38) : OUT ? wfilter('wo' + L + sfx, OUT[0], q0 + OUT[1] * k, q1 * OUT[2], OUT[3], OUT[4], '3;7;1;9;5;2;8;4', OUT[5]) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 4.4 * k, q1 * 1.35, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
     .replace('x="-60%" y="-50%" width="220%" height="220%"', 'x="-70%" y="-55%" width="240%" height="240%"'); // Außenschicht braucht mehr Platz
   const W = [0, 1, 1.3, 1.6, 1.8, 2, 2.3, 2.2, 2.4, 2.4, 2.8][L] * (.55 + .45 * k);
   const rim = `<g class="wgl" style="--gc:${G}">${(L === 6 ? [[2.2, .95]] : L === 10 ? [[3.4, 1]] : L >= 7 ? [[2.6, .9]] : [[9, .14], [6, .28], [3.2, .55]]).map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
-  const auraLive = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 || L === 8 || L === 9 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}${L === 5 ? `<g filter="url(#wc5${sfx})">${art}</g>` : ''}</g>`;
+  const auraLive = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 || L === 8 || L === 9 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}${L === 5 ? `<g filter="url(#wc5${sfx})">${art}</g>` : ''}${L === 10 ? `<g filter="url(#wk10${sfx})">${art}</g>` : ''}</g>`;
   // v2.15 (Alp: „flüssig ohne Abstriche“): die Filter-Aura wird einmal in Einzelbilder vorgerechnet und nur noch abgespielt
-  const aura = SPRITES && typeof document !== 'undefined' ? auraSprite(`${L}|${rar}|${id || ''}${tag}`, defs + outer, auraLive, L === 5 ? 12 : 8, L === 5 ? 1.1 : q2) : auraLive;
+  const aura = SPRITES && typeof document !== 'undefined' ? auraSprite(`${L}|${rar}|${id || ''}${tag}`, defs + outer, auraLive, L === 5 || L === 10 ? 12 : 8, L === 5 ? 1.1 : L === 10 ? .9 : q2) : auraLive;
   const [tx, ty] = (id && WTOP[id]) || [100, 44];
   const flames = ''; // v2.11 (Alp): keine drei Flammen oben mehr – stattdessen brennt die Aura selbst (s. AURA[5].f) mit aufsteigender blauer Glut
   const ground = ''; // v2.9.4 (Alp): kein runder Bodenschein mehr unter der Waffe
@@ -681,7 +682,7 @@ export function weaponAura(level, art, id = null, tag = '') {
   const sparks = !zh && (L === 5 || L === 9) ? `<g class="wsp${L === 5 ? ' blue' : ' hell'}">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${L === 5 ? (k % 3 ? '#BFE3FF' : '#2E7BFF') : (k % 3 ? '#FFB020' : '#FF4A1C')}"/>`).join('')}</g>` : '';
   // v2.14 geheime Stufen: Extras ohne Filter (laufen flüssig) – Scan-Laser, kreisendes Plasma, Sterne und Komet
   const hid = L >= 6 ? hiddenFx(L, art, sfx, id) : { defs: '', back: '' };
-  if (L === 10) hid.back = hid.back + (tag === '~off' && SHIELD_OFF.has(id) ? shieldThorns(k) : thorns(id, k)); // v2.19.6: Schild bekommt rundum Zacken
+  // v2.33.2 (Alp): keine harten Zacken mehr bei +10 – die schwarzen Flammen (Aura) übernehmen; Blitze bleiben (w10z)
   return { defs: (aura === auraLive ? defs + outer : '') + hid.defs, back: (L >= 6 ? `${ground}${aura}${rim}${sparks}` : `${ground}${rim}${aura}${sparks}`) + hid.back, front: flames };
 }
 // v2.17.1 (Alp: „+10 muss böse aussehen, kein Krikelkrakel“): harte schwarze Kante mit lila Rand …

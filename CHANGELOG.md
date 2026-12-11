@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.33.2 – +10 mit schwarzen Flammen (Alp 11.12.)
+
+- [x] +10-Aura: Die harten schwarzen Zacken sind weg – stattdessen lodern **schwarze Flammen mit violettem Rand** eng an der Waffe (jede Waffe bleibt erkennbar), 12 Bilder statt 8 für weicheres Lodern.
+- [x] Die Flammen **blitzen kräftig auf** (kurzes helles Zucken), die weißen Blitze kommen öfter und heller.
+- [x] Aura-Bildstreifen: jedes Einzelbild für sich beschnitten (hohe Flammen bluten nicht mehr ins Nachbarbild).
+
 ## v2.33.1 – Waffen in Bewegung (Alp 11.12.)
 
 - [x] Figuren schwingen etwa alle 11 s kurz ihre Waffe aus dem Handgelenk (Zweihand: beide Waffen leicht versetzt).
