@@ -19,6 +19,7 @@ import { itemGag, topRarity, dingArt } from './outfits.js';
 import { haptic } from './haptics.js';
 import { ANIMAL_VOICE } from './voices.js';
 import { attackSfx } from './attacksfx.js';
+import { hasVoice as hasVoiceFile } from './sounds.js';
 
 export const SEAT_COLORS = ['#C2570C', '#1D5FC2', '#B8285F', '#6D3FC0'];
 export const ANIMAL_COLORS = {
@@ -2510,7 +2511,7 @@ export function renderGame(root, ctx) {
     const n = st === 'countdown' ? specialNumber(v, t) : null;
     if (n != null && n <= 3 && n > 0 && !Object.keys(sp.buzzes).length && local.lastTick !== `${sp.startsAt}|${n}`) { local.lastTick = `${sp.startsAt}|${n}`; sounds.push('tick'); }
     const nb = Object.keys(sp.buzzes).length;
-    if ((local.prevBuzz ?? nb) < nb) sounds.push('buzz');
+    if ((local.prevBuzz ?? nb) < nb && !hasVoiceFile('buzzer')) sounds.push('buzz'); // v2.35.1 sonst kam alter + neuer Buzzer gleichzeitig
     local.prevBuzz = nb;
     // Schnick-Schnack-Schnuck: Hände schütteln, dann aufdecken
     const le2 = v.lastEvent;
