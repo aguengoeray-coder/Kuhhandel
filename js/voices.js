@@ -44,6 +44,11 @@ export const VOICES = {
   blitz_treffer: 'sounds/blitz_treffer.mp3', // OpenGameArt „Electricity game sound pack“ (hit)
   laser_summen: 'sounds/laser_summen.mp3', // OpenGameArt „Light sabre sounds“
   atombombe: 'sounds/atombombe.mp3', // Freesound 568876
+  w_wusch: 'sounds/w_wusch.mp3', // OpenGameArt „RPG Sound Pack“ (swing) – Ausholen/Bumerang
+  w_blau: 'sounds/w_blau.mp3', // OpenGameArt „Synthesized fire“, höher und zischender – blaues Feuer +5
+  w_beben: 'sounds/w_beben.mp3', // OpenGameArt „Earthquake“ (shake) – Beben +6, Nachbeben ab +8
+  w_lade: 'sounds/w_lade.mp3', // OpenGameArt „Electricity game sound pack“ (recharge) – Spezial aufladen
+  schritte_nah: 'sounds/schritte_nah.mp3', // OpenGameArt „Footsteps“ – Nahkampf hinlaufen
   aufdecken: 'sounds/aufdecken.mp3', // v2.35.1 Tierkarte umdrehen (Freesound 84322)
   // v2.35.3 alle restlichen Geräusche (von Alp ausgesucht, Freesound CC0, ID dahinter)
   money_draw: 'sounds/geldziehen.mp3', // 341979

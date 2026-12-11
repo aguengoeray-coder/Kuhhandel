@@ -124,8 +124,9 @@ document.addEventListener('pointerdown', () => setTimeout(preloadVoices, 0), { p
 const LOUD = { muh: 1.3, iah: 1.3, kikeriki: 1.3, grunz: 1.3, wuff: 1.3, miau: 1.3, maeh: 1.3, meck: 1.3, schnatter: 1.3, wieher: 1.3 };
 // Schleifen: '~name' spielt endlos (Ausschnitt ohne Anfangs-/Schlussschlag), bis '-name' kommt – höchstens LOOP_MAX Sekunden
 const LOOPS = { drum: [0.5, 2.9] };
+const LOOP_OK = new Set(['laser_summen', 'feuer_fauchen', 'blitz_laden', 'w_blau', 'w_beben', 'gift_schleim']); // v2.36 gleichmäßige Geräusche, die für einen langen Strahl wiederholt werden dürfen
 const LOOP_MAX = 600; // v2.35.5 (Alp: Variante A): läuft, bis aufgedeckt wird – egal wie lange (10 min nur als Notbremse)
-function playVoice(kind, loop = false) {
+function playVoice(kind, loop = false, maxMs = 0, vol = 1) { // v2.36: maxMs = so lange spielen (kürzen mit Ausblenden, länger = Schleife), vol = Stufen-Lautstärke
   const url = VOICES[kind];
   if (!url || !ctx) return false;
   const buf = voiceBuf[url];
@@ -133,11 +134,16 @@ function playVoice(kind, loop = false) {
   if (!level) return true;
   try {
     const src = ctx.createBufferSource(); src.buffer = buf;
-    const g = ctx.createGain(); g.gain.value = Math.min(1.6, level) * 0.9 * (LOUD[kind] || 1);
+    const g = ctx.createGain(); g.gain.value = Math.min(1.6, level) * 0.9 * (LOUD[kind] || 1) * vol;
     src.connect(g).connect(ctx.destination);
     if (kind === 'drum') stopVoice(kind); // v2.34.1 Trommelwirbel nie übereinander
     if (LOUD[kind]) window.dispatchEvent(new CustomEvent('kh-duck', { detail: buf.duration }));
     if (loop && LOOPS[kind]) { src.loop = true; [src.loopStart, src.loopEnd] = LOOPS[kind]; const t = ctx.currentTime; g.gain.setValueAtTime(g.gain.value, t + LOOP_MAX - 0.4); g.gain.linearRampToValueAtTime(0.0001, t + LOOP_MAX); src.stop(t + LOOP_MAX + 0.05); }
+    if (maxMs > 0) { // v2.36 Attacken: Strahl so lang wie die Animation, schwere Knalle nicht länger als nötig
+      const d = maxMs / 1000; const t = ctx.currentTime;
+      if (LOOP_OK.has(kind) && d > buf.duration - 0.05 && buf.duration > 0.8) { src.loop = true; src.loopStart = Math.min(0.3, buf.duration / 4); src.loopEnd = buf.duration - Math.min(0.3, buf.duration / 4); }
+      if (d < buf.duration || src.loop) { const f = Math.min(0.25, d / 3); g.gain.setValueAtTime(g.gain.value, t + d - f); g.gain.linearRampToValueAtTime(0.0001, t + d); src.stop(t + d + 0.03); }
+    }
     const list = running[kind] || (running[kind] = []); const item = { src, g }; list.push(item);
     src.onended = () => { const i = list.indexOf(item); if (i >= 0) list.splice(i, 1); };
     src.start();
@@ -157,6 +163,7 @@ export const hasVoice = (kind) => !!(VOICES[kind] && voiceBuf[VOICES[kind]]);
 export function playSound(kind) {
   if (kind[0] === '-') { if (ctx) stopVoice(kind.slice(1)); return; } // '-drum' = Trommelwirbel beenden
   if (kind[0] === '~') { playVoice(kind.slice(1), true); return; } // '~drum' = Trommelwirbel in Schleife (nur mit Datei)
+  if (kind.includes('@')) { const [k, d, v] = kind.split('@'); if (playVoice(k, false, Number(d) || 0, Number(v) || 1)) return; kind = k; } // v2.36 'name@ms@lautstärke'
   if (playVoice(kind)) return;
   if (!ctx || !SOUNDS[kind]) return;
   try { SOUNDS[kind](); } catch { /* egal */ }
