@@ -23,7 +23,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.35.2';
+export const APP_VERSION = '2.35.3';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -528,7 +528,7 @@ function renderRoom() {
   const ids = g.players.map((p) => p.id);
   if (roomSeen && roomSeen.code === g.code) {
     const neu = g.players.find((p) => !roomSeen.ids.includes(p.id) && p.id !== me.id);
-    if (neu) { roomJoin = { id: neu.id, name: neu.name, at: Date.now() }; setTimeout(() => { if (ui.screen === 'room') render(); }, 3200); }
+    if (neu) { roomJoin = { id: neu.id, name: neu.name, at: Date.now() }; if (soundOn() && !DEMO) playSound('join'); /* v2.35.3 */ setTimeout(() => { if (ui.screen === 'room') render(); }, 3200); }
   }
   roomSeen = { code: g.code, ids };
   const joinEl = roomJoin && Date.now() - roomJoin.at < 3000 ? roomJoin : null;

@@ -144,7 +144,9 @@ export function renderShop(root, ctx) {
     return '<div class="tv-risk bad">💥 <b>Ohne Trank: ' + ENH.brk[p] + ' % Bruchgefahr</b> bei Fehlschlag – ' + (cntOf(fsel) > 1 ? 'ein Exemplar ist dann weg.' : 'die Waffe ist dann weg!') + '</div>';
   };
   // Töne (im Browser erzeugt) + Vibration (Android; iPhone kann das im Browser nicht – dort wackelt der Bildschirm)
-  const sfx = (kind) => { try { const ac = typeof ctx.audio === 'function' ? ctx.audio() : null; if (!ac) return; const t = ac.currentTime; const g = ac.createGain(); g.connect(ac.destination);
+  // v2.35.3 echte Sounds (Amboss, Truhe) – sounds.js erst im Browser laden (Tests laufen ohne document)
+  const playFile = (k) => { import('./sounds.js').then((m) => m.playSound(k)).catch(() => {}); };
+  const sfx = (kind) => { if (kind === 'hit') { playFile('amboss'); return; } try { const ac = typeof ctx.audio === 'function' ? ctx.audio() : null; if (!ac) return; const t = ac.currentTime; const g = ac.createGain(); g.connect(ac.destination);
     const tone = (f, f2, d, type = 'square', v = 0.12, at = 0) => { const o = ac.createOscillator(); const gg = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + at + d); gg.gain.setValueAtTime(v, t + at); gg.gain.exponentialRampToValueAtTime(0.001, t + at + d); o.connect(gg); gg.connect(g); o.start(t + at); o.stop(t + at + d + 0.02); };
     const noise = (d, v = 0.25, at = 0, hp = 800) => { const b = ac.createBuffer(1, Math.floor(ac.sampleRate * d), ac.sampleRate); const ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length) ** 2; const src = ac.createBufferSource(); src.buffer = b; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; const gg = ac.createGain(); gg.gain.value = v; src.connect(f); f.connect(gg); gg.connect(g); src.start(t + at); };
     if (kind === 'hit') { noise(0.12, 0.35, 0, 1800); tone(1900, 1500, 0.25, 'triangle', 0.08); tone(120, 60, 0.12, 'sine', 0.3); }
@@ -787,7 +789,7 @@ export function renderShop(root, ctx) {
     if (busy || typeof ctx.openBox !== 'function') return;
     if (kind === 'waffe' && balance < WAFFE_BOX_PRICE) { notice = 'Dafür reichen deine Dublonen noch nicht.'; noticeKind = 'error'; render(); return; }
     if (kind !== 'waffe' && !boxFree() && balance < BOX_PRICE) { notice = 'Dafür reichen deine Dublonen noch nicht.'; noticeKind = 'error'; render(); return; }
-    busy = true; notice = ''; boxSkipReq = false; box = { st: 'shake', res: null }; render();
+    busy = true; notice = ''; boxSkipReq = false; box = { st: 'shake', res: null }; playFile('kiste'); render(); // v2.35.3 Truhe knarzt auf
     const t0 = Date.now();
     try {
       const r = await ctx.openBox(kind); if (r.luck != null) luck = Number(r.luck) || 0; if (r.luck_big != null) luckBig = Number(r.luck_big) || 0;
