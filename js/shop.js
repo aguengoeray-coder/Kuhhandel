@@ -163,16 +163,19 @@ export function renderShop(root, ctx) {
       '<b class="tvs-txt">+' + p0 + ' → +' + (p0 + 1) + ' · ' + enhFx.ch + ' %' + (enhFx.luck ? ' · 🧪' : '') + (enhFx.big ? ' · ⚗️' : '') + '</b></div></div>';
     const r = enhFx.res; const info = itemInfo(enhFx.id); const lvl = r.result === 'break' ? 0 : r.plus;
     return '<div class="tv-smith done r-' + r.result + '"><div class="tvs-stage"><div class="tvs-glow"></div><div class="tvs-w' + (r.result === 'break' ? ' broken' : '') + '">' + bigWeapon(enhFx.id, lvl) + (r.result === 'break' ? '<span class="tvs-shards">' + Array.from({ length: 10 }, (_, k) => '<i style="--a:' + (k * 36) + 'deg"></i>').join('') + '</span>' : '') + '</div>' +
-      '<b class="tvs-title">' + ENH_TXT[r.result] + '</b><span class="tvs-name">' + esc(info ? info.name : enhFx.id) + (r.result === 'break' ? (r.left > 0 ? ' · noch ' + r.left + '× übrig (+0)' : ' ist weg') : ' <b class="plus-badge pl-' + lvl + '">+' + lvl + '</b>') + (r.result === 'down' ? ' (vorher +' + p0 + ')' : '') + '</span>' +
-      againHtml(enhFx.id, r) + '<button class="tv-btn ghost" data-enhok>Weiter</button></div></div>';
+      '<div class="tvs-info"><b class="tvs-title">' + ENH_TXT[r.result] + '</b><span class="tvs-name">' + esc(info ? info.name : enhFx.id) + (r.result === 'break' ? (r.left > 0 ? ' · noch ' + r.left + '× übrig (+0)' : ' ist weg') : ' <b class="plus-badge pl-' + lvl + '">+' + lvl + '</b>') + (r.result === 'down' ? ' (vorher +' + p0 + ')' : '') + '</span>' +
+      againHtml(enhFx.id, r) + '<button class="tv-btn ghost small" data-enhok>Weiter</button></div></div></div>'; /* v2.33.2 (Alp): Waffe groß links im Fokus, rechts schmal Ergebnis + Tränke + Nochmal */
   };
   const againHtml = (id, r) => { // v2.27: „Nochmal“ direkt im Ergebnis, Trank gleich mit wählen oder kaufen
     if (r.result === 'break') return '';
     const p = plusMap[id] || r.plus || 0; if (p >= ENH.max) return '';
     const ch = enhChance(p); const dub = ENH.dub[p];
-    const lk = luck ? '<button class="tv-toggle mini' + (useLuck ? ' on' : '') + '" data-useluck><span class="sw"></span><span><b>🧪 ' + (useLuck ? 'Trank an' : 'Trank aus') + '</b><small>' + luck + ' übrig</small></span></button>'
-      : '<button class="tv-toggle mini off" data-buyluck ' + (balance < LUCK_PRICE || busy ? 'disabled' : '') + '><span class="sw"></span><span><b>🧪 Trank kaufen</b><small>' + LUCK_PRICE + ' ' + DUB + '</small></span></button>';
-    return '<div class="tvs-again">' + lk + '<button class="tv-btn big" data-enhagain="' + esc(id) + '" ' + (balance >= dub && !busy && (!useLuck || luck > 0) ? '' : 'disabled') + '>⚒️ Nochmal <small>+' + p + ' → +' + (p + 1 > ENH.shown ? '?' : p + 1) + ' · ' + ch + ' % · ' + dub + ' ' + DUB + '</small></button></div>';
+    // v2.33.2 (Alp): beide Tränke direkt hier – klein, damit die Waffe im Mittelpunkt bleibt
+    const lk = luck ? '<button class="tvs-pot' + (useLuck ? ' on' : '') + '" data-useluck><b>🧪 ' + (useLuck ? 'an' : 'aus') + '</b><small>+' + ENH.luck + ' % · ' + luck + '×</small></button>'
+      : '<button class="tvs-pot buy" data-buyluck ' + (balance < LUCK_PRICE || busy ? 'disabled' : '') + '><b>🧪 kaufen</b><small>' + LUCK_PRICE + ' ' + DUB + '</small></button>';
+    const bg = luckBig ? '<button class="tvs-pot big' + (useBig ? ' on' : '') + '" data-usebig><b>⚗️ ' + (useBig ? 'an' : 'aus') + '</b><small>+' + ENH.luckBig + ' % · ' + luckBig + '×</small></button>'
+      : '<button class="tvs-pot big buy" data-buybig ' + (balance < LUCK_BIG_PRICE || busy ? 'disabled' : '') + '><b>⚗️ kaufen</b><small>' + LUCK_BIG_PRICE + ' ' + DUB + '</small></button>';
+    return '<div class="tvs-again"><div class="tvs-pots">' + lk + bg + '</div><button class="tv-btn big" data-enhagain="' + esc(id) + '" ' + (balance >= dub && !busy && (!useLuck || luck > 0) && (!useBig || luckBig > 0) ? '' : 'disabled') + '>⚒️ Nochmal <small>+' + p + ' → +' + (p + 1 > ENH.shown ? '?' : p + 1) + ' · ' + ch + ' % · ' + dub + ' ' + DUB + '</small></button></div>';
   };
   const shownLevel = (id, p) => { const f = fxMap[id]; return f != null && f < p ? f : p; };
   async function doEnhance(id, sure = false) {
