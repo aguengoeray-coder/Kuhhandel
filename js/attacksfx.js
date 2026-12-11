@@ -11,7 +11,7 @@ export function attackSfx(kind, lvl) {
   const big = L >= 6 && E !== 'thunder' ? [['thunder', 0]] : []; // ab +6 zusätzlich ein großer Knall beim Einschlag
   const at = (list, t) => list.map(([k, d]) => [k, t + d]);
   const ko = (t) => (L >= 6 ? [['sob', t]] : []); // K.o. ab +6
-  if (kind === 'punch') return [['thud', 1050]];
+  if (kind === 'punch') return []; // Verprügeln hat eigene Treffer-Folge (punchFx in js/game.js)
   if (kind === 'waffe') { // Nahkampf: hinlaufen, Einschlag ~1,3 s
     if (!L) return [['thud', 1400]];
     return [[E, 1330], ...(L >= 5 ? [[E, 1900]] : []), ...at(big, 1330), ...ko(2600)];
