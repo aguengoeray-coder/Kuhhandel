@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.35.2 – Kein Rechteck mehr bei den Angriffen ab +6 (Alp 11.12.)
+
+- [x] Ursache: das neue Randglühen (v2.35) war nur so groß wie der Bildschirm *in Spielfeld-Maßen* – auf Handys mit Notch-Rand ist das Spielfeld kleiner als der Bildschirm, dadurch zeichnete sich ein helleres Rechteck in der Mitte ab.
+- [x] Jetzt 4000 px groß wie das Abdunkeln: das Glühen wird zum Rand hin stärker und läuft außerhalb des Spielfelds gleichmäßig weiter.
+- [x] Geprüft: alle Angriffe (Nahkampf, Fernkampf, Spezial, Fläche) Stufe 0–10 mit Notch-Rand automatisch auf Kanten am Spielfeldrand untersucht – keine mehr.
 ## v2.35.1 – Eigener Sound fürs Aufdecken, Attacken-Sounds bei allen vier Angriffen (Alp 11.12.)
 
 - [x] **Attacken**: Jede Waffenstufe hat ein Element (0 Treffer, 1 Blitz, 2 Eis, 3 Feuer, 4 Gift, 5 blaues Feuer, 6 Beben, 7 Seuche, 8 Plasma, 9 Hölle, 10 Supernova) – Nahkampf, Fernkampf, Spezial und Fläche klingen jetzt alle danach (Spezial und Fläche waren vorher stumm, Fernkampf/Nahkampf teils gemischt). Ab +6 zusätzlich großer Knall + K.o.-Schrei. `js/attacksfx.js`.

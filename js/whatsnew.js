@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.35.2', date: '11.12.', items: ['🟪 Angriffe ab +6: kein helles Rechteck mehr in der Mitte – das Glühen geht bis an den Bildschirmrand'] },
   { v: '2.35.1', date: '11.12.', items: ['🃏 Neuer Sound beim Aufdecken der Tierkarte', '⚔️ Alle vier Angriffe klingen jetzt nach dem Element deiner Waffe – auch Spezial und Fläche'] },
   { v: '2.35.0', date: '11.12.', items: ['⚡ Angriffe steigern sich sichtbar: Stufen-Stempel +1…+10, Funken, Druckwellen – je höher, desto mehr', '🌈 Ab +6 glüht der Bildschirmrand, ab +8 bebt es nach'] },
   { v: '2.34.4', date: '11.12.', items: ['⚔️ Attacken mit echten Sounds – Blitz, Eis, Feuerball, Laser, Explosion …', '🥁 Trommelwirbel, solange die Karte noch verdeckt ist – bis sie sich umdreht', '🐮 Tierlaute klar lauter als die Musik'] },
