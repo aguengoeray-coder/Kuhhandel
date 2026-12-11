@@ -78,6 +78,7 @@ const SOUNDS = {
   drum: () => { for (let i = 0; i < 14; i++) noise(i * 0.06, 0.05, { freq: 260 + (i % 2) * 40, vol: 0.18 + i * 0.012, q: 1.2 }); noise(0.86, 0.22, { freq: 180, vol: 0.45, q: 0.7 }); },
   wow: () => { tone(330, 0, 0.18, { type: 'triangle', vol: 0.16, slide: 260 }); tone(660, 0.16, 0.32, { type: 'triangle', vol: 0.14, slide: -120 }); },
   last: () => [[784, 0, .12], [988, .12, .12], [1175, .24, .3]].forEach(([f, d, l]) => tone(f, d, l, { type: 'square', vol: 0.1 })),
+  aufdecken: () => SOUNDS.flip(), // Ersatz, solange die Datei noch lädt
   flipcard: () => noise(0, 0.05, { freq: 3800, vol: 0.18 }),
   glitz: () => [2093, 2637, 3136, 2637, 3520].forEach((f, i) => tone(f, i * 0.07, 0.16, { type: 'sine', vol: 0.06 })), // Glitzern: helles Funkeln
   // Esel knüllt Scheine zusammen / Papierball trifft
