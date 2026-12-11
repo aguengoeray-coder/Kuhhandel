@@ -2471,7 +2471,7 @@ export function renderGame(root, ctx) {
     schleim: [['step', 150], ['heart', 1200], ['coins', 2700], ['heart', 3100], ['step', 3900]],
     verschwoerung: [['step', 150], ['puff', 1300], ['puff', 1900], ['nudge', 3050], ['step', 5200]],
     torte: [['step', 150], ['torte', 1300], ['haha', 1500], ['step', 2900]],
-    waffe: [['step', 150]], // v2.10: Rest je Stufe unten
+    waffe: [['schritte_nah', 150]], // v2.10: Rest je Stufe unten; v2.36 eigene Schritte (Alps Wahl)
     baum: [['step', 120], ['flipcard', 1500], ['crumple', 2450], ['flipcard', 3500], ['lighter', 4500], ['puff', 5200], ['puff', 5900], ['puff', 6600], ['step', 7000]],
   };
   // v0.65 Neue Handkarte: beim ersten Mal (pro Gerät und Kartenart) kurz erklären

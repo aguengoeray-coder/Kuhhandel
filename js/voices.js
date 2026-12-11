@@ -34,6 +34,23 @@ export const VOICES = {
   puke: 'sounds/gift.mp3',
   thunder: 'sounds/explosion.mp3',
   sob: 'sounds/ko.mp3',
+  // v2.36 (Alps Auswahl): je Element Abschuss/Strahl und Aufprall getrennt (alle CC0: OpenGameArt + Freesound)
+  gift_schleim: 'sounds/gift_schleim.mp3', // Freesound 266014
+  gift_knall: 'sounds/gift_knall.mp3', // OpenGameArt „Chunky Explosion“
+  eis_zauber: 'sounds/eis_zauber.mp3', // OpenGameArt „Ice spells“ (ice)
+  eis_knacken: 'sounds/eis_knacken.mp3', // OpenGameArt „Ice spells“ (coldsnap)
+  feuer_fauchen: 'sounds/feuer_fauchen.mp3', // OpenGameArt „Synthesized fire sound effect“
+  blitz_laden: 'sounds/blitz_laden.mp3', // OpenGameArt „Electricity game sound pack“ (charge)
+  blitz_treffer: 'sounds/blitz_treffer.mp3', // OpenGameArt „Electricity game sound pack“ (hit)
+  laser_summen: 'sounds/laser_summen.mp3', // OpenGameArt „Light sabre sounds“
+  atombombe: 'sounds/atombombe.mp3', // Freesound 568876
+  w_wusch: 'sounds/w_wusch.mp3', // OpenGameArt „RPG Sound Pack“ (swing) – Ausholen/Bumerang
+  w_blau: 'sounds/w_blau.mp3', // OpenGameArt „Synthesized fire“, höher und zischender – blaues Feuer +5
+  w_beben: 'sounds/w_beben.mp3', // OpenGameArt „Earthquake“ (shake) – Beben +6, Nachbeben ab +8
+  w_lade: 'sounds/w_lade.mp3', // OpenGameArt „Electricity game sound pack“ (recharge) – Spezial aufladen
+  schritte_nah: 'sounds/schritte_nah.mp3', // OpenGameArt „Footsteps“ – Nahkampf hinlaufen
+  w_schrei: 'sounds/w_schrei.mp3', // OpenGameArt „Rage mode“ – Schrei bei der Fläche
+  w_nova: 'sounds/w_nova.mp3', // OpenGameArt „Electricity game sound pack“ (chargestart) – Supernova schwillt an
   aufdecken: 'sounds/aufdecken.mp3', // v2.35.1 Tierkarte umdrehen (Freesound 84322)
   // v2.35.3 alle restlichen Geräusche (von Alp ausgesucht, Freesound CC0, ID dahinter)
   money_draw: 'sounds/geldziehen.mp3', // 341979
