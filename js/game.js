@@ -427,6 +427,26 @@ function fitSeats(root) {
     { const o3 = row.getBoundingClientRect().bottom - limit; if (o3 > 0) { const ch = chips.getBoundingClientRect(); const zz = Number(chips.style.zoom) || 1; chips.style.maxHeight = Math.max(0, (ch.height - o3) / zz) + 'px'; chips.style.overflow = 'hidden'; } } // letzter Ausweg: unten abschneiden statt überdecken
   }
 }
+// v2.32 (e2e-Wackler spiel4-spaet): „Zeig Batzen“ mit vielen Scheinen darf nicht auf dein Geld unten ragen – dann etwas kleiner
+// v2.32: ebenso die Kasse (Bezahlen) – nie auf deine Knöpfe, Tiere oder dein Geld
+function fitBatzen(root) {
+  const MINE = '.stage .auslage > *, .stage .money.fan, .stage .fansum, .stage .hand-row, .stage .dock > *'; // deine Reihe unten (wie im Layout-Test)
+  for (const sel of ['.stage .tcenter > .batzen', '.stage .kasse.side']) { const el = root.querySelector(sel); if (el) fitAbove(el, root, MINE); }
+  { const ow = root.querySelector('.stage .owners'); if (ow) fitAbove(ow, root, '.stage .gright > .prow'); } // „Haben schon“ nie in einen Platz daneben (e2e boerse4-anfang)
+}
+function fitAbove(bz, root, lowSel) {
+  const lows = [...root.querySelectorAll(lowSel)].filter((e) => !bz.contains(e) && !e.contains(bz)).map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0);
+  if (!lows.length) return;
+  for (let k = 0; k < 5; k++) {
+    const r = bz.getBoundingClientRect(); if (!r.height) return;
+    const hit = lows.filter((q) => Math.min(q.right, r.right) - Math.max(q.left, r.left) > 2 && Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) > 2);
+    if (!hit.length) return;
+    const below = hit.filter((q) => q.top > r.top);
+    const over = below.length ? r.bottom - Math.min(...below.map((q) => q.top)) + 4 : r.height * 0.1; // unten: genau so viel kleiner; seitlich: in Schritten
+    const z = Number(getComputedStyle(bz).zoom) || 1;
+    bz.style.zoom = String(Math.max(0.55, z * Math.min(0.97, (r.height - over) / r.height)).toFixed(3));
+  }
+}
 // v2.1.8: viele Scheine – Fächer so weit zusammenschieben, dass er nie unter die Knöpfe (rechts) oder die Geld-Summe (links) ragt
 function fitFan(root) {
   const fw = root.querySelector('.stage .fan-wrap.slots'); if (!fw || fw.classList.contains('picking')) return; // beim Auswählen bleiben die Scheine einzeln antippbar
@@ -1950,6 +1970,7 @@ export function renderGame(root, ctx) {
       <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="modal" data-v="bugs">🐞 Fehler melden</button></div>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="rules">Spielregeln</button>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="design">🎨 Aussehen</button>
+      ${ctx.isAdmin ? `<button type="button" class="pill pill-white pill-small" data-a="perfhud">📊 Leistung: ${ctx.perfHud ? 'an' : 'aus'}</button>` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="fxtoggle">✨ Set-Effekte: ${document.documentElement.dataset.fx === 'aus' ? 'aus' : 'an'}</button>
       ${ctx.push != null ? `<button type="button" class="pill pill-white pill-small" data-a="push">🔔 Benachrichtigung: ${ctx.push ? 'an' : 'aus'}</button>` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="pin">Wiedereinstieg-Code</button>
@@ -2043,6 +2064,7 @@ export function renderGame(root, ctx) {
   H.vibe = () => ctx.toggleVibe && ctx.toggleVibe();
   H.intros = () => ctx.toggleIntros && ctx.toggleIntros();
   H.push = () => ctx.togglePush && ctx.togglePush();
+  H.perfhud = () => ctx.togglePerfHud && ctx.togglePerfHud(); // v2.32 Leistungsanzeige (nur Admins)
   H.fxtoggle = () => ctx.toggleFx && ctx.toggleFx(); // v2.3.4: Set-Effekte schnell an/aus
   H.modal = (kind) => ctx.openModal(kind);
   H.gameRecap = () => ctx.openGameRecap?.(); // v2.1.6: Spiel-Rückblick direkt vom Endbildschirm
@@ -3126,6 +3148,7 @@ export function renderGame(root, ctx) {
   fitAuslage(root);
   fitFan(root);
   fitSeats(root);
+  fitBatzen(root);
   aimFly(root);
   aimFx(root);
   routeFx(root); podBeamFx(root); shelfFit(root);
