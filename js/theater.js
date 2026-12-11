@@ -300,7 +300,15 @@ function sceneScript0(s) {
     const COIL = [7, 8, 10].includes(L) ? '<b class="wcoil"></b><b class="wcoil c2"></b>' + [12, 34, 55, 78].map((x, n) => `<u class="wspark" style="--x:${x}%;--d:${n * .23}s;--r:${n % 2 ? 1 : -1}"></u>`).join('') : ''; // v2.22 (Alp: „wie ein starkes Kamehameha“): Blitze in der Gegenfarbe winden sich um den Strahl
     const beam = L ? free(`wbeam wb${L}${[7, 8, 10].includes(L) ? ' kame' : ''}${L === 8 ? ' twin' : ''}${L === 5 || L === 9 ? ' flame' : ''}${L === 9 ? ' hlaser' : ''}`, O, FIRE, BEAM, '<i></i>' + (L === 9 ? '<s></s>' : '') + COIL, { beam: F, lead: 56, style: ks + (L === 8 ? '--oy:-13px;' : '') }) + free(`wimpact wb${L}`, F, FIRE + 60, BEAM, '<i></i><i></i>', { style: ks }) : '';
     const T = FIRE + 120; // Treffer
-    let props = shout + gun + charge + beam, ouch = [[to, T, T + BEAM + 1200]];
+    // v2.35 (Alp: „Steigerung von +1 bis +10 – Zusätze, nichts wegnehmen“): Stufen-Schicht über jedem Fernkampf-Angriff
+    //  · Stufen-Stempel „+L“ am Angreifer (wächst mit der Stufe) · Funken fliegen den Strahl entlang (L Stück)
+    //  · Druckwellen-Ringe am Ziel (1 bei +1…+3, 2 bei +4…+6, 3 bei +7…+9, 4 bei +10) · ab +6 Farbschein am Bildschirmrand, ab +8 Nachbeben
+    const tier = !L ? '' : free(`wlvl wb${L}`, `head:seat:${from}`, 300, FIRE + 600, `<b>+${L}</b>`, { style: `--lv:${L};` })
+      + Array.from({ length: L }, (_, n) => free(`wdot wb${L}`, O, FIRE + 40 + n * Math.round(BEAM * 0.55 / L), 520, '<i></i>', { path: [O, F], tt: [FIRE + 40 + n * Math.round(BEAM * 0.55 / L), FIRE + 460 + n * Math.round(BEAM * 0.55 / L)], style: ks + `--lv:${L};` })).join('')
+      + Array.from({ length: Math.ceil(L / 3) }, (_, n) => free(`wring wb${L}`, F, T + n * 260, 1100, '<i></i>', { style: ks + `--lv:${L};` })).join('')
+      + (L >= 6 ? free(`wvig wb${L}`, 'midx:0,0', FIRE, BEAM + 300, '<i></i>', { style: `--lv:${L};` }) : '')
+      + (L >= 8 ? [0, 1].map((n) => free(`wring wb${L} big`, F, T + BEAM - 200 + n * 300, 1300, '<i></i>', { style: ks + `--lv:${L};` })).join('') : '');
+    let props = shout + gun + charge + beam + tier, ouch = [[to, T, T + BEAM + 1200]];
     if (L === 0) props = shout + free('wthrow boom', O, FIRE - 100, 1500, W, { path: [O, F, O], tt: [FIRE - 100, FIRE + 450, FIRE + 1300] }) + free('tbang', `head:${F}`, FIRE + 450, 700, 'KLONK!') + say(FIRE + 900, 1200, ['Aua! Von da drüben?!', 'Bumerang?!', 'Hey!']);
     else if (L === 1) props += free('wzap', F, T, BEAM + 400, '<i></i><i></i><i></i>', { style: ks }) + say(T + 700, 1500, ['Bzzzzzt!', 'Meine Haare!', 'Ferngesteuert?!']);
     else if (L === 2) props += free('wfreeze', S, T + 300, BEAM + 1500, '<i></i>', { style: ks }) + free('tsweat', HD, T + 500, 2400, '🥶') + say(T + 1000, 1500, ['Br-br-brrr…', 'Eiszeit!', 'Ich spür nix mehr…']);
@@ -309,14 +317,14 @@ function sceneScript0(s) {
     else if (L === 5) props += free('wtorn l', S, T + 100, BEAM + 1200, '<i></i>', { style: ks }) + free('wtorn r', S, T + 250, BEAM + 1100, '<i></i>', { style: ks }) + free('wburn blue', S, T, BEAM + 1400, '<i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i><i>🔥</i>', { style: ks }) + say(T + 900, 1500, ['Blaues Feuer?!', 'Das ist unfair!', 'AAAAH!']);
     else if (L >= 7) { // v2.22 (Alp: „die Angriffe müssen sich unterscheiden“): Fernkampf ab +7 eigene Geschosse – die alten Treffer bleiben beim Nahkampf
       const kb = `--k:${(k * 1.3).toFixed(2)};`; const KO = (t) => free('wko', S, t, 14000 - t, '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
-      if (L === 7) { props = shout + gun + charge + [0, 1, 2, 3, 4].map((n) => free('flarrow', O, FIRE + n * 160, 520, '<i></i>', { path: [O, F], tt: [FIRE + n * 160, FIRE + n * 160 + 380], style: ks })).join('')
+      if (L === 7) { props = shout + gun + charge + tier + [0, 1, 2, 3, 4].map((n) => free('flarrow', O, FIRE + n * 160, 520, '<i></i>', { path: [O, F], tt: [FIRE + n * 160, FIRE + n * 160 + 380], style: ks })).join('')
         + [0, 1, 2, 3, 4].map((n) => free('spexplo e6 tox', F, FIRE + 380 + n * 160, 900, '<i></i><i></i><i></i>', { dx: (n - 2) * 9, style: '--q:6;' })).join('')
         + free('sptoxcloud', S, T + 600, 3400, '<i></i><i></i><i></i>', { style: kb }) + free('tbang big', `head:${F}`, T + 500, 1000, 'GIFTPFEILE!') + say(T + 1400, 1600, ['Fünf Stück?!', 'Ich bin ein Nadelkissen!', 'Mir wird so grün…']); }
       else if (L === 8) { props += free('wbeam wb8 twin kame', O, FIRE + 40, BEAM, '<i></i>' + COIL, { beam: F, lead: 56, style: ks + '--oy:13px;--cc:#39FF6A;' }) /* v2.33.2 (Alp): beide Plasma-Strahlen mit Gegenfarben-Blitzen, nebeneinander */ + free('plball burst', F, T + BEAM - 500, 1200, '<i></i><b></b>', { style: kb })
         + free('tbang big', `head:${F}`, T + 150, 1000, 'PLASMA-KANONE!') + say(T + BEAM + 300, 1600, ['Ich bin neon!', 'Alles kribbelt!', 'Das war eine KANONE?!']); }
       else if (L === 9) { props += [0, 1].map((n) => free('spexplo e10', S, T + 300 + n * 520, 1200, '<i></i><i></i><i></i><b></b><b></b><b></b><b></b>', { style: '--q:10;' })).join('') /* v2.34.1 (Alp): +9 Höllenlaser – Laser-Kern im Flammenstrahl */
         + free('spflames on', F, T + 400, 3000, FLAME_SVG('h'), { style: kb }) + free('spchar', S, T + 400, 3000, '<i></i>', { style: kb }) + free('tbang big', `head:${F}`, T + 150, 1000, 'HÖLLENLASER!') + say(T + BEAM + 300, 1600, ['Laser UND Feuer?!', 'Ich bin ein Grillwürstchen!', 'FEUERWEHR!!']); }
-      else { props = shout + gun + charge + free('flsky', 'midx:0,0', FIRE - 200, BEAM + 900, '<i></i>', { style: ks }) + [0, 1, 2, 3, 4, 5].map((n) => free('flcomet cosmic', F, FIRE + n * 220, 600, '<i></i><b></b>', { dx: (n % 3 - 1) * 26, style: kb })).join('')
+      else { props = shout + gun + charge + tier + free('flsky', 'midx:0,0', FIRE - 200, BEAM + 900, '<i></i>', { style: ks }) + [0, 1, 2, 3, 4, 5].map((n) => free('flcomet cosmic', F, FIRE + n * 220, 600, '<i></i><b></b>', { dx: (n % 3 - 1) * 26, style: kb })).join('')
         + [0, 1, 2, 3, 4, 5].map((n) => free('spexplo e11 cosmic', S, FIRE + 560 + n * 220, 1000, '<i></i><i></i><i></i>', { dx: (n % 3 - 1) * 26, style: '--q:11;' })).join('')
         + free('tbang big', `head:${F}`, T + 700, 1100, 'KOMETENHAGEL!') + say(T + BEAM + 200, 1600, ['Der Himmel fällt runter!', 'Sternschnuppen?! AUA!', 'Ich wünsch mir … Ruhe!']); }
       props += KO(T + BEAM + 400); ouch = [[to, T, 14000]]; }
