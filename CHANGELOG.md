@@ -1,6 +1,6 @@
 # Änderungsprotokoll
 
-## v2.34.1 – Trommelwirbel und „Sold!“ richtig getimt, neue Sounds fürs Bieten und den Buzzer (Alp 11.12.)
+## v2.34.2 – Trommelwirbel und „Sold!“ richtig getimt, neue Sounds fürs Bieten und den Buzzer (Alp 11.12.)
 
 - [x] Bieten: Pokerchips statt Piepton (Freesound 540368). Spezialkarte: echter Gameshow-Buzzer, sobald jemand im Countdown buzzert – beim eigenen Drücken sofort (Freesound 259290).
 - [x] Trommelwirbel hört auf, sobald sich die Karte umdreht und das Tier sichtbar wird (teure Tiere, letzte Karte); beim Kuhhandel nur solange das KUHHANDEL-Bild steht, beim Finale bis zur Fanfare. Zwei Trommelwirbel laufen nie mehr übereinander (Wertung Zeile für Zeile).
