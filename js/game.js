@@ -2233,7 +2233,7 @@ export function renderGame(root, ctx) {
     const podState = (r) => { const k = losers.indexOf(r); return k < 0 ? ['', ''] : [` ph ${POD_STATE[wL] || ''}`, `;--pt:${hitAt(k)}ms`]; };
     const podWeapon = (r) => {
       if (!wL || r !== top[0]) return '';
-      const beams = wL === 6 ? '' : losers.map((x, k) => `<i class="podbeam wb${wL}" data-to="${esc(x.id)}" style="--pt:${PODT + PODW + k * PODGAP}ms;--pd:900ms"><i></i></i>`).join('');
+      const beams = wL === 6 ? '' : losers.map((x, k) => `<i class="podbeam wb${wL}" data-to="${esc(x.id)}" style="--pt:${PODT + PODW + k * PODGAP}ms;--pd:900ms"><i></i>${wL === 9 ? '<s></s>' : ''}</i>`).join('');
       return `<span class="podwfx l${wL}" style="--pt:${PODT}ms" aria-hidden="true"><i class="podcharge"></i>${wL === 6 ? '<i class="podflash"></i>' : ''}</span>${beams}`;
     };
     const step = (r) => {
