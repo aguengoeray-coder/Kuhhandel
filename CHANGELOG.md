@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.33.1 – Waffen in Bewegung (Alp 11.12.)
+
+- [x] Figuren schwingen etwa alle 11 s kurz ihre Waffe aus dem Handgelenk (Zweihand: beide Waffen leicht versetzt).
+- [x] Roter Laser-Stab (Doppel-Lichtschwert): hin und her schwingen, dann zweimal um die eigene Mitte wirbeln (alle 13 s).
+- [x] Schmiede, Ergebnis nach dem Uppen: Waffe groß links im Lichtkegel (schwebt leicht), rechts schmal Ergebnis, **beide Tränke** (🧪 klein + ⚗️ groß – an/aus oder kaufen) und „Nochmal“.
+- [x] Jubel, Siegerehrung und Quartett-Show behalten ihren eigenen Schwung; am Tisch gilt weiter „Set-Effekte: ruhig“ (dann bewegt sich nur deine Figur) und der Ruhe-Modus in Auktionen.
+
 ## v2.33.0 – Börsen-Chaos: Duell (Alp 11.12.)
 
 - [x] Neue Handkarte **✊ Duell** (Börsen-Chaos, Standard 1×, im Warteraum 0–3): statt deines Zuges forderst du einen Mitspieler um ein Tier heraus, das ihr beide habt (wie beim Kuhhandel; 2 gegen 2 → um 2).
