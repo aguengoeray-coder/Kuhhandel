@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.34.3 – Musik auch auf dem Startbildschirm (Alp 11.12.)
+
+- [x] Die ruhige Hintergrundmusik läuft jetzt auch auf Startbildschirm und im Warteraum (nach dem ersten Tippen); am Tisch geht es wie gehabt mit ruhig ↔ Beat weiter.
+- [x] ⚙️ Einstellungen → „🎵 Musik: aus/leise/mittel“ (dieselbe Einstellung wie im Spiel-Menü).
+
 ## v2.34.2 – Trommelwirbel und „Sold!“ richtig getimt, neue Sounds fürs Bieten und den Buzzer (Alp 11.12.)
 
 - [x] Bieten: Pokerchips statt Piepton (Freesound 540368). Spezialkarte: echter Gameshow-Buzzer, sobald jemand im Countdown buzzert – beim eigenen Drücken sofort (Freesound 259290).
