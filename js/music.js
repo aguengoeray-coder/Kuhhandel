@@ -7,7 +7,7 @@ import { audio } from './sounds.js';
 export const CALM = ['music/ruhig-1.mp3', 'music/ruhig-2.mp3', 'music/ruhig-3.mp3'];
 export const BEAT = ['music/beat-1.mp3', 'music/beat-2.mp3', 'music/beat-3.mp3'];
 const FADE = 1.6; // Sekunden Überblenden
-const BASE = 0.32; // Musik leiser als die Geräusche
+const BASE = 0.26; // Musik leiser als die Geräusche (v2.34.4: etwas leiser, Tierlaute klar darüber)
 
 let level = 0; // 0 = aus
 let pair = null; // { key, calm, beat }
@@ -85,6 +85,14 @@ function stopVoice(part) {
 }
 function stopAll() { stopVoice('calm'); stopVoice('beat'); }
 
+// v2.34.4 Tierlaut: Musik kurz auf 40 % ducken
+window.addEventListener('kh-duck', (e) => {
+  const ac = audio(); if (!master || !ac || !level) return;
+  const t = ac.currentTime; const d = Math.min(3, Number(e.detail) || 1.5);
+  master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t);
+  master.gain.linearRampToValueAtTime(BASE * level * 0.4, t + 0.08);
+  master.gain.setValueAtTime(BASE * level * 0.4, t + d); master.gain.linearRampToValueAtTime(BASE * level, t + d + 0.6);
+});
 // Bildschirm aus / App im Hintergrund: Musik pausieren
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopAll(); else sync(); });
 document.addEventListener('pointerdown', () => setTimeout(sync, 50), { passive: true });

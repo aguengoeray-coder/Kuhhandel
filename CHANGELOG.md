@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.34.4 – Attacken-Sounds, Trommelwirbel vor dem Aufdecken, lautere Tiere (Alp 11.12.)
+
+- [x] **Attacken** mit echten Sounds (von Alp ausgesucht, Freesound CC0): Treffer, Blitz, Eis, Feuer(ball), Retro-Laser, Gift-Splat, große Explosion, K.o.-Schrei – gilt für alle Waffen und Stufen mit diesem Effekt.
+- [x] **Trommelwirbel**: läuft jetzt bei jeder Karte, solange sie verdeckt auf dem Stapel liegt und aufgedeckt werden kann, und hört auf, sobald sie sich beim Aufdecken umdreht (sofort, wenn stattdessen Kuhhandel o. Ä. kommt; höchstens 12 s). Kein Trommelwirbel mehr nach dem Aufdecken („Nur noch 5 Karten“ klingelt stattdessen).
+- [x] **Tierlaute lauter als die Musik**: Tiere etwas lauter, Musik etwas leiser und kurz gedämpft, solange ein Tier ruft.
+
 ## v2.34.3 – Musik auch auf dem Startbildschirm (Alp 11.12.)
 
 - [x] Die ruhige Hintergrundmusik läuft jetzt auch auf Startbildschirm und im Warteraum (nach dem ersten Tippen); am Tisch geht es wie gehabt mit ruhig ↔ Beat weiter.
