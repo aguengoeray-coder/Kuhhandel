@@ -23,7 +23,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.34.2';
+export const APP_VERSION = '2.34.3';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -189,7 +189,7 @@ function renderInner() {
   renderVersionBar();
   if (!DEMO) keepAwake(ui.screen === 'playing' || ui.screen === 'room');
   app.classList.toggle('playing', ui.screen === 'playing');
-  if (ui.screen !== 'playing') { app.onclick = null; musicUpdate(null); } // v2.33 Musik nur am Tisch
+  if (ui.screen !== 'playing') { app.onclick = null; musicUpdate(DEMO ? null : 'start', false); } // v2.34.3 (Alp): ruhige Musik auch auf Startbildschirm und im Warteraum
   if (ui.screen === 'login') renderLogin();
   else if (ui.screen === 'room' && ui.game) renderRoom();
   else if (ui.screen === 'playing' && ui.game) renderPlaying();
@@ -2771,6 +2771,7 @@ function renderModal() {
     body = `<h2>⚙️ Einstellungen</h2><div class="srows">
       ${row('go', 'profile', '🖼️', 'Profilbild', pr ? esc(ANIMALS.find((a) => a.id === pr.animal)?.name || '') + ' ›' : '›')}
       ${row('go', 'design', '🎨', 'Aussehen')}
+      ${row('music', '', '🎵', 'Musik', `${MUSIC_NAMES[musicLevel()]} ›`)}
       ${PUSH_PUBLIC_KEY ? row('push', '', '🔔', 'Benachrichtigen', `<span class="stog ${pushOn() ? 'on' : ''}"></span>`) : ''}
       ${isStandalone() ? '' : row('go', 'install', '📲', 'Als App installieren')}
       ${row('go', 'mystats', '📊', 'Meine Statistik')}
@@ -2836,6 +2837,7 @@ function renderModal() {
     if (b.dataset.m === 'tutNext' || b.dataset.m === 'tutPrev') { modal.step = Math.max(0, Math.min(TUT_STEPS.length - 1, (modal.step || 0) + (b.dataset.m === 'tutNext' ? 1 : -1))); return render(); }
     if (b.dataset.m === 'tutDone' || b.dataset.m === 'tutKiste') { if (me?.id) store.set('kh_tut_' + me.id, '1'); modal = null; render(); if (b.dataset.m === 'tutKiste') openShop('kiste'); return; }
     if (b.dataset.m === 'push') { await togglePush(); return render(); }
+    if (b.dataset.m === 'music') { const order = ['off', 'low', 'on']; const next = order[(order.indexOf(musicLevel()) + 1) % order.length]; store.set('kh_music', next); setMusicLevel(DEMO ? 0 : MUSIC_LEVELS[next]); return render(); }
     if (b.dataset.m === 'logout') { modal = null; render(); return doLogout(); }
     if (b.dataset.m === 'doInstall' && installPrompt) { installPrompt.prompt(); installPrompt = null; modal = null; return render(); }
     if (b.dataset.m === 'animal') { if (shopMe.active || shopAvatars.get(me.id)) return setMyAvatar(null, b.dataset.v); return saveProfile({ animal: b.dataset.v }); }
