@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.34.1', date: '11.12.', items: ['🥁 Trommelwirbel endet, sobald das Tier aufgedeckt ist', '🔨 „Sold!“ nur noch, wenn wirklich verkauft wurde', '🪙 Bieten klingt nach Pokerchips, die Spezialkarte hat einen echten Buzzer'] },
   { v: '2.34.1', date: '11.12.', items: ['🥁 Trommelwirbel endet, sobald das Tier aufgedeckt ist', '🔨 „Sold!“ nur noch, wenn wirklich verkauft wurde'] },
   { v: '2.34.1', date: '11.12.', items: ['🏆 Siegerehrung: Der Sieger greift wieder sicher mit seiner Waffe an – Waffe und Stufe werden zum Spielende frisch geladen', '🔥 +9 Höllenlaser: Laser-Kern mitten im Höllen-Flammenstrahl'] },
   { v: '2.34.0', date: '11.12.', items: ['🐮 Echte Tiergeräusche für alle 10 Tiere – Muh, Iah, Wuff, Miau …', '🔨 Echter Auktionshammer, Münzen, Ka-ching und Fanfare', '🎵 Neu: Hintergrundmusik – ruhig, und bei Kuhhandel und teuren Versteigerungen kommen die Beats (Menü → 🎵 Musik)'] },

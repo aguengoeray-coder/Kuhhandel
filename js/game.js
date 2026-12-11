@@ -1511,7 +1511,7 @@ export function renderGame(root, ctx) {
     } else {
       aucLeft = `<div class="ldecide">${esc(nameOf(sp.revealer))} entscheidet …</div>`;
     }
-    H.buzz = () => { const t = ctx.now(); haptic('buzz', ctx.vibe !== false); const n = specialNumber(v, t); if (n > 0 && !(top != null && n < top) && ctx.sendBuzz) ctx.sendBuzz(n); ctx.act((s) => buzz(s, meId, t)); };
+    H.buzz = () => { const t = ctx.now(); haptic('buzz', ctx.vibe !== false); const n = specialNumber(v, t); if (n > 0 && !(top != null && n < top) && ctx.sendBuzz) { ctx.sendBuzz(n); if (local.buzzSnd !== state.special?.startsAt) { local.buzzSnd = state.special?.startsAt; ctx.playSound?.('buzzer'); } } ctx.act((s) => buzz(s, meId, t)); };
     H.rps = (c) => { const k = `${state.special?.rps?.round}|${state.special?.startsAt}`; ctx.act((s) => (`${s.special?.rps?.round}|${s.special?.startsAt}` === k && !s.special?.rps?.picks?.[meId] ? rpsPick(s, meId, c, ctx.now()) : null)); }; // v2.32.1: wie oben
     H.spSell = () => { if (spRes && Date.now() - (local.spArm?.at || 0) < SP_ARM_MS) return; ctx.act((s) => specialDecide(s, meId, 'sell', ctx.now())); };
     H.spBuy = () => { if (spRes && Date.now() - (local.spArm?.at || 0) < SP_ARM_MS) return; ctx.act((s) => specialDecide(s, meId, 'buy', ctx.now())); };
@@ -2525,6 +2525,8 @@ export function renderGame(root, ctx) {
     const winAt = TALLY_START + (sc.length - 1) * TALLY_STEP + 1100;
     later.push(['glitz', winAt]); later.push([last ? 'boo' : 'fanfare', winAt + 300]);
   }
+  // v2.34.1 Gameshow-Buzzer, sobald jemand bei der Spezialkarte buzzert (einmal pro Countdown)
+  if (state.phase === 'special' && state.special && Object.keys(state.special.buzzes || {}).length && local.buzzSnd !== state.special.startsAt) { local.buzzSnd = state.special.startsAt; sounds.push('buzzer'); }
   if (entered && state.phase === 'auction') {
     sounds.push('flip');
     if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['thud', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }

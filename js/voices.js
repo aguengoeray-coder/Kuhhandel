@@ -3,7 +3,7 @@
 // spielt das Spiel den erzeugten Platzhalter-Ton (js/sounds.js).
 // Quellen (Freesound-ID): muh 700379, iah 856360, kikeriki 582624, grunz 442904, wuff 630648, miau 763906,
 // maeh 692900, meck 683259, schnatter 805297, wieher 521246, sold 692529, coins 788073, kaching 184438,
-// dran 878603, fanfare/quartet 580310, drum 672596.
+// dran 878603, fanfare/quartet 580310, drum 672596, bid 540368, buzzer 259290.
 export const VOICES = {
   // Tiere (beim Aufdecken in der Versteigerung)
   muh: 'sounds/muh.mp3',
@@ -24,6 +24,8 @@ export const VOICES = {
   fanfare: 'sounds/fanfare.mp3',
   quartet: 'sounds/fanfare.mp3',
   drum: 'sounds/drum.mp3',
+  bid: 'sounds/bid.mp3', // v2.34.1 Pokerchips beim Bieten
+  buzzer: 'sounds/buzzer.mp3', // v2.34.1 Gameshow-Buzzer bei der Spezialkarte
 };
 
 // Tierart → Geräusch
