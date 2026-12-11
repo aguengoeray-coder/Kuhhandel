@@ -127,13 +127,26 @@ function playVoice(kind) {
   try {
     const src = ctx.createBufferSource(); src.buffer = buf;
     const g = ctx.createGain(); g.gain.value = Math.min(1.6, level) * 0.9;
-    src.connect(g).connect(ctx.destination); src.start();
+    src.connect(g).connect(ctx.destination);
+    if (kind === 'drum') stopVoice(kind); // v2.34.1 Trommelwirbel nie übereinander
+    const list = running[kind] || (running[kind] = []); const item = { src, g }; list.push(item);
+    src.onended = () => { const i = list.indexOf(item); if (i >= 0) list.splice(i, 1); };
+    src.start();
     return true;
   } catch { return false; }
+}
+// v2.34.1 laufende Aufnahme kurz ausblenden und stoppen (z. B. Trommelwirbel, sobald die Karte aufgedeckt ist)
+const running = {};
+function stopVoice(kind) {
+  for (const { src, g } of running[kind] || []) {
+    try { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + 0.12); src.stop(t + 0.14); } catch { /* egal */ }
+  }
+  running[kind] = [];
 }
 export const hasVoice = (kind) => !!(VOICES[kind] && voiceBuf[VOICES[kind]]);
 
 export function playSound(kind) {
+  if (kind[0] === '-') { if (ctx) stopVoice(kind.slice(1)); return; } // '-drum' = Trommelwirbel beenden
   if (playVoice(kind)) return;
   if (!ctx || !SOUNDS[kind]) return;
   try { SOUNDS[kind](); } catch { /* egal */ }
