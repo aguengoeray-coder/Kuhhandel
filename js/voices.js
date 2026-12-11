@@ -49,7 +49,10 @@ export const VOICES = {
   w_beben: 'sounds/w_beben.mp3', // OpenGameArt „Earthquake“ (shake) – Beben +6, Nachbeben ab +8
   w_lade: 'sounds/w_lade.mp3', // OpenGameArt „Electricity game sound pack“ (recharge) – Spezial aufladen
   schritte_nah: 'sounds/schritte_nah.mp3', // OpenGameArt „Footsteps“ – Nahkampf hinlaufen
-  w_schrei: 'sounds/w_schrei.mp3', // OpenGameArt „Rage mode“ – Schrei bei der Fläche
+  w_schrei1: 'sounds/w_schrei1.mp3', // v2.36.1 Schrei Stufe 0–2: Wut-Schrei höher
+  w_schrei: 'sounds/w_schrei.mp3', // OpenGameArt „Rage mode“ – Schrei bei der Fläche, Stufe 3–5
+  w_schrei3: 'sounds/w_schrei3.mp3', // Stufe 6–8: Wut-Schrei tief
+  w_schrei4: 'sounds/w_schrei4.mp3', // Stufe 9–10: Wut-Schrei + Drachen-Brüllen (Steampunk Fantasy Voices, CC0)
   w_nova: 'sounds/w_nova.mp3', // OpenGameArt „Electricity game sound pack“ (chargestart) – Supernova schwillt an
   aufdecken: 'sounds/aufdecken.mp3', // v2.35.1 Tierkarte umdrehen (Freesound 84322)
   // v2.35.3 alle restlichen Geräusche (von Alp ausgesucht, Freesound CC0, ID dahinter)
