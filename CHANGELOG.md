@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.35.0 – Angriffe steigern sich sichtbar von +1 bis +10 (Alp 11.12.)
+
+- [x] Nur Zusätze – alle bisherigen Strahlen, Geschosse und Treffer bleiben. Neue Stufen-Schicht für Fernkampf, Nahkampf und Siegerehrung:
+- [x] **Stufen-Stempel** „+1“ … „+10“ über dem Angreifer, in der Farbe der Stufe, wird mit jeder Stufe größer und heller.
+- [x] **Funken** fliegen mit: so viele wie die Stufe (1 bis 10), werden größer.
+- [x] **Druckwellen** am Ziel: 1 Ring (+1…+3), 2 (+4…+6), 3 (+7…+9), 4 (+10), jede Stufe weiter und dicker.
+- [x] **Ab +6** glüht der Bildschirmrand in der Stufenfarbe, **ab +8** Nachbeben mit zwei großen Druckwellen.
+- [x] Effekte aus (Aussehen) schaltet Funken, Ringe und Randglühen ab.
 ## v2.34.4 – Attacken-Sounds, Trommelwirbel vor dem Aufdecken, lautere Tiere (Alp 11.12.)
 
 - [x] **Attacken** mit echten Sounds (von Alp ausgesucht, Freesound CC0): Treffer, Blitz, Eis, Feuer(ball), Retro-Laser, Gift-Splat, große Explosion, K.o.-Schrei – gilt für alle Waffen und Stufen mit diesem Effekt.
