@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.34.1 – Siegerehrung: Attacke des Siegers wieder sicher (Alp 11.12.)
+
+- [x] Ursache: Die Waffe samt Stufe der Mitspieler wurde bis v2.30 nur einmal pro Sitzung geladen – wer danach geuppt oder die Stufe gewechselt hatte, stand bei den anderen mit alter/ohne Stufe da → bei der Siegerehrung keine Attacke (die letzten Partien liefen noch auf v2.28).
+- [x] Seit v2.31 wird frisch geladen; jetzt zusätzlich: zum Spielende immer neu laden (ohne 20-s-Sperre) und die eigene Ausrüstung erst verschicken, wenn der eigene Shop geladen ist (vorher konnte kurz „nichts an“ rausgehen und die Waffe beim anderen löschen).
+
 ## v2.34.0 – Echte Geräusche und Hintergrundmusik (Alp 11.12.)
 
 - [x] **Echte Tiergeräusche** für alle 10 Tiere beim Aufdecken (vorher nur Kuh, Esel, Hahn als erzeugte Töne): Muh, Iah, Kikeriki, Grunzen, Wuff, Miau, Mäh, Meck, Schnattern, Wiehern.
