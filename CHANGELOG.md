@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.35.5 – Trommelwirbel bis zum Aufdecken, Hinweis verschwindet (Alp/Nico 11.12.)
+
+- [x] Trommelwirbel (Alps Wahl A): läuft, solange die Karte verdeckt ist – ohne die alte 12-s-Grenze, bis sie sich umdreht.
+- [x] Nico: Nach dem Öffnen und Schließen eines Raums blieb „Das Spiel wurde geschlossen.“ auf der Startseite stehen – verschwindet jetzt nach 3 s.
+
 ## v2.35.4 – Abdunkeln bis an den Bildschirmrand, kein Rechteck mehr (Alp 11.12.)
 
 - [x] Ursache: Abdunkel-Ebenen waren nur so groß wie das Spielfeld, und das Spielfeld schnitt alles an seinem Rand ab. Auf Handys mit Notch-Rand und auf dem iPad ist der Bildschirm größer → in der Mitte dunkel, außen hell.
