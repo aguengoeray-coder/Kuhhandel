@@ -6085,3 +6085,13 @@ svg.wspr { overflow: hidden !important; }
 .duelrps .dmid { display: flex; align-items: center; gap: 4px; color: #fff; font-weight: 800; }
 .duelrps .dmid .dmc { width: 30px; }
 .hcard.duell { background: #FFE9A6; }
+/* v2.33.1 (Alp): Figuren bewegen ab und zu ihre Waffe – kurzer Schwung aus dem Handgelenk, sonst Ruhe.
+   Roter Laser-Stab (Doppel-Lichtschwert): hin und her schwingen, dann zweimal um die Mitte wirbeln.
+   :where() = niedrigste Priorität, Jubel/Siegerehrung/Quartett-Show behalten ihren eigenen Schwung. */
+:where(.shop-avatar-full .sa-ding) { animation: dingIdle 11s ease-in-out infinite; animation-delay: calc(var(--bd, 0s) * 3 - 2s); }
+:where(.shop-avatar-full .sa-ding.sa-off) { animation-delay: calc(var(--bd, 0s) * 3 - 1.6s); }
+@keyframes dingIdle { 0%, 80% { rotate: 0deg; } 83% { rotate: -22deg; } 86% { rotate: 14deg; } 89% { rotate: -8deg; } 92% { rotate: 3deg; } 95%, 100% { rotate: 0deg; } }
+.shop-avatar-full .sa-ding.w-laser2-rot { transform-origin: 92px 124px; } /* Mitte des Stabs */
+:where(.shop-avatar-full .sa-ding.w-laser2-rot) { animation: dingMaul 13s cubic-bezier(.45, .05, .35, 1) infinite; animation-delay: calc(var(--bd, 0s) * 3 - 4s); }
+@keyframes dingMaul { 0%, 58% { rotate: 0deg; } 62% { rotate: -32deg; } 66% { rotate: 26deg; } 70% { rotate: -18deg; } 80% { rotate: 702deg; } 84%, 100% { rotate: 720deg; } }
+@media (prefers-reduced-motion: reduce) { :where(.shop-avatar-full .sa-ding) { animation: none; } }
