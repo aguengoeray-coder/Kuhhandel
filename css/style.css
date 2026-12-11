@@ -6161,7 +6161,9 @@ html[data-fx="aus"] .plus-glow.pl-10 .wspr { animation: none; }
 .wring.big .tin > i { border-color: var(--bcore); animation-duration: 1.3s; }
 @keyframes wRing { 0% { scale: .2; opacity: 1; } 100% { scale: calc(2.4 + var(--lv) * .25 * var(--k, 1)); opacity: 0; } }
 .wring.big .tin > i { animation-name: wRingBig; } @keyframes wRingBig { 0% { scale: .3; opacity: 1; } 100% { scale: calc(6 + var(--lv) * .3); opacity: 0; } }
-.wvig .tin > i { position: absolute; left: -50vw; top: -50vh; width: 100vw; height: 100vh; background: radial-gradient(ellipse 70% 75% at 50% 50%, transparent 45%, color-mix(in srgb, var(--bc) calc(var(--lv) * 2.5%), transparent) 82%, color-mix(in srgb, var(--bc) calc(var(--lv) * 4.5%), transparent)); box-shadow: inset 0 0 calc(var(--lv) * 6px) color-mix(in srgb, var(--bc) 65%, transparent); animation: wVig var(--d) ease-in-out var(--t0) both; }
+.wvig .tin > i { /* v2.35.1 (Alp: „Rechteck in der Mitte“): 4000px groß wie das Abdunkeln – das Glühen wird zum Rand hin stärker und geht außerhalb des Spielfelds gleichmäßig weiter, keine Kante mehr */
+  position: absolute; left: -2000px; top: -2000px; width: 4000px; height: 4000px; --vc: color-mix(in srgb, var(--bc) calc(var(--lv) * 4%), transparent);
+  background: radial-gradient(ellipse 520px 260px at 50% 50%, transparent 55%, var(--vc) 100%); animation: wVig var(--d) ease-in-out var(--t0) both; }
 @keyframes wVig { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } 50% { opacity: .7; } }
 html[data-fx="aus"] :is(.wdot, .wring, .wvig) { display: none; }
 @media (prefers-reduced-motion: reduce) { .wlvl .tin > b, .wdot .tin > i, .wring .tin > i { animation-duration: .01s; animation-iteration-count: 1; } }

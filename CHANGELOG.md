@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.35.1 – Kein Rechteck mehr bei den Angriffen ab +6 (Alp 11.12.)
+
+- [x] Ursache: das neue Randglühen (v2.35) war nur so groß wie der Bildschirm *in Spielfeld-Maßen* – auf Handys mit Notch-Rand ist das Spielfeld kleiner als der Bildschirm, dadurch zeichnete sich ein helleres Rechteck in der Mitte ab.
+- [x] Jetzt 4000 px groß wie das Abdunkeln: das Glühen wird zum Rand hin stärker und läuft außerhalb des Spielfelds gleichmäßig weiter.
+- [x] Geprüft: alle Angriffe (Nahkampf, Fernkampf, Spezial, Fläche) Stufe 0–10 mit Notch-Rand automatisch auf Kanten am Spielfeldrand untersucht – keine mehr.
+
 ## v2.35.0 – Angriffe steigern sich sichtbar von +1 bis +10 (Alp 11.12.)
 
 - [x] Nur Zusätze – alle bisherigen Strahlen, Geschosse und Treffer bleiben. Neue Stufen-Schicht für Fernkampf, Nahkampf und Siegerehrung:
