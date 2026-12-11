@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.35.0 – Angriffe steigern sich sichtbar von +1 bis +10 (Alp 11.12.)
+
+- [x] Nur Zusätze – alle bisherigen Strahlen, Geschosse und Treffer bleiben. Neue Stufen-Schicht für Fernkampf, Nahkampf und Siegerehrung:
+- [x] **Stufen-Stempel** „+1“ … „+10“ über dem Angreifer, in der Farbe der Stufe, wird mit jeder Stufe größer und heller.
+- [x] **Funken** fliegen mit: so viele wie die Stufe (1 bis 10), werden größer.
+- [x] **Druckwellen** am Ziel: 1 Ring (+1…+3), 2 (+4…+6), 3 (+7…+9), 4 (+10), jede Stufe weiter und dicker.
+- [x] **Ab +6** glüht der Bildschirmrand in der Stufenfarbe, **ab +8** Nachbeben mit zwei großen Druckwellen.
+- [x] Effekte aus (Aussehen) schaltet Funken, Ringe und Randglühen ab.
+
 ## v2.34.1 – Siegerehrung-Attacke wieder sicher, +9 Höllenlaser (Alp 11.12.)
 
 - [x] Ursache: Die Waffe samt Stufe der Mitspieler wurde bis v2.30 nur einmal pro Sitzung geladen – wer danach geuppt oder die Stufe gewechselt hatte, stand bei den anderen mit alter/ohne Stufe da → bei der Siegerehrung keine Attacke (die letzten Partien liefen noch auf v2.28).

@@ -186,6 +186,12 @@ function sceneScript0(s) {
         + free('wko', S, 3000, 10000, '<b>K.O.</b><span>💫</span><em>Z</em><em>z</em><em>z</em>', { style: ks });
       ouch = [[to, 1300, 13000]];
     }
+    // v2.35 Stufen-Schicht auch im Nahkampf: Stempel über dem Angreifer, Funkenregen beim Schlag, Druckwellen, ab +6 Randglühen, ab +8 Nachbeben
+    if (L) props += free(`wlvl wb${L}`, `head:near:${to}`, 950, 1300, `<b>+${L}</b>`, { style: `--lv:${L};` })
+      + Array.from({ length: L }, (_, n) => free(`wdot wb${L}`, H, 1080 + n * 25, 520, '<i></i>', { path: [H, F], tt: [1080 + n * 25, 1300 + n * 25], dx: ((n * 37) % 21) - 10, dy: ((n * 53) % 21) - 10, style: ks + `--lv:${L};` })).join('')
+      + Array.from({ length: Math.ceil(L / 3) }, (_, n) => free(`wring wb${L}`, F, 1330 + n * 240, 1100, '<i></i>', { style: ks + `--lv:${L};` })).join('')
+      + (L >= 6 ? free(`wvig wb${L}`, 'midx:0,0', 1250, 1800, '<i></i>', { style: `--lv:${L};` }) : '')
+      + (L >= 8 ? [0, 1].map((n) => free(`wring wb${L} big`, F, 2300 + n * 300, 1300, '<i></i>', { style: ks + `--lv:${L};` })).join('') : '');
     return { ms, actors: [actor], props, ouch, ko: L >= 6 ? [to, L === 6 ? 3000 : 3700, 13000] : null };
   }
   if (s.kind === 'flaeche') {
