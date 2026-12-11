@@ -8,6 +8,11 @@
 - [x] **Druckwellen** am Ziel: 1 Ring (+1…+3), 2 (+4…+6), 3 (+7…+9), 4 (+10), jede Stufe weiter und dicker.
 - [x] **Ab +6** glüht der Bildschirmrand in der Stufenfarbe, **ab +8** Nachbeben mit zwei großen Druckwellen.
 - [x] Effekte aus (Aussehen) schaltet Funken, Ringe und Randglühen ab.
+## v2.34.3 – Musik auch auf dem Startbildschirm (Alp 11.12.)
+
+- [x] Die ruhige Hintergrundmusik läuft jetzt auch auf Startbildschirm und im Warteraum (nach dem ersten Tippen); am Tisch geht es wie gehabt mit ruhig ↔ Beat weiter.
+- [x] ⚙️ Einstellungen → „🎵 Musik: aus/leise/mittel“ (dieselbe Einstellung wie im Spiel-Menü).
+
 ## v2.34.2 – Trommelwirbel und „Sold!“ richtig getimt, neue Sounds fürs Bieten und den Buzzer (Alp 11.12.)
 
 - [x] Bieten: Pokerchips statt Piepton (Freesound 540368). Spezialkarte: echter Gameshow-Buzzer, sobald jemand im Countdown buzzert – beim eigenen Drücken sofort (Freesound 259290).
