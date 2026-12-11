@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.32.1 – Ruhmeshalle ⓘ, Schnick-Schnack-Schnuck-Tipps (Alp 11.12.)
+
+- [x] Ruhmeshalle: ⓘ rechts neben dem Zeitraum erklärt je Liste, was zählt (Siege, Quote, Rekord, Handel, Demütiger, Pechvogel, Waffen, Buch).
+- [x] Schnick-Schnack-Schnuck (Start und Spezialkarte): Ein zweiter, schneller Tipp wurde bisher gemerkt und bei Gleichstand automatisch in der **nächsten** Runde gewählt. Jetzt zählt ein Tipp nur für die Runde, in der er gedrückt wurde.
+- [x] Ruhe-Modus (v2.31) gilt nicht, solange ein Angriff läuft – getroffene Figuren reagieren immer voll.
+
 ## v2.32.0 – Leistungsanzeige, stabile Tests, CSS aufgeräumt (Alp 10./11.12.)
 
 - [x] **📊 Leistungsanzeige** (nur Admins, Menü → „📊 Leistung“, bleibt gespeichert): Bilder pro Sekunde, Ruckler (>0,1 s), Zeichenzeit Ø/max, Server-Antwort für den eigenen Zug Ø/max (+ wie oft jemand schneller war), Verzögerung der Züge der anderen. „📤“ speichert die Werte als Bericht (`error_reports`, „Leistung: …“). `js/perfhud.js`, `?perf=1` für Tests.

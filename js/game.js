@@ -1381,7 +1381,7 @@ export function renderGame(root, ctx) {
     if (inIt && !picked) aucLeft = `<div class="lhead">Wähle!</div><div class="rpsgrid">${RPS.map((c) => `<button type="button" class="rpsbtn" data-a="startRps" data-v="${c}"><b>${RPS_ICON[c]}</b><small>${RPS_NAME[c]}</small></button>`).join('')}</div>`;
     else if (inIt) aucLeft = `<div class="ldecide">Du hast ${RPS_ICON[picked]} gewählt.<br>Warte auf die anderen …</div>`;
     else aucLeft = `<div class="ldecide">${r.players.map((id) => esc(nameOf(id))).join(' und ')} spielen noch …</div>`;
-    H.startRps = (c) => { haptic('tap', ctx.vibe !== false); ctx.act((s) => startPick(s, meId, c, ctx.now())); };
+    H.startRps = (c) => { haptic('tap', ctx.vibe !== false); const rd = state.start?.round; ctx.act((s) => (s.start?.round === rd && !s.start?.picks?.[meId] ? startPick(s, meId, c, ctx.now()) : null)); }; // v2.32.1 (Alp): ein zweiter Tipp landet nie in der nächsten Runde
   }
 
   // ----- Spezialkarte: Buzzer-Countdown, Schnick-Schnack-Schnuck, Entscheidung -----
@@ -1489,7 +1489,7 @@ export function renderGame(root, ctx) {
       aucLeft = `<div class="ldecide">${esc(nameOf(sp.revealer))} entscheidet …</div>`;
     }
     H.buzz = () => { const t = ctx.now(); haptic('buzz', ctx.vibe !== false); const n = specialNumber(v, t); if (n > 0 && !(top != null && n < top) && ctx.sendBuzz) ctx.sendBuzz(n); ctx.act((s) => buzz(s, meId, t)); };
-    H.rps = (c) => ctx.act((s) => rpsPick(s, meId, c, ctx.now()));
+    H.rps = (c) => { const k = `${state.special?.rps?.round}|${state.special?.startsAt}`; ctx.act((s) => (`${s.special?.rps?.round}|${s.special?.startsAt}` === k && !s.special?.rps?.picks?.[meId] ? rpsPick(s, meId, c, ctx.now()) : null)); }; // v2.32.1: wie oben
     H.spSell = () => { if (spRes && Date.now() - (local.spArm?.at || 0) < SP_ARM_MS) return; ctx.act((s) => specialDecide(s, meId, 'sell', ctx.now())); };
     H.spBuy = () => { if (spRes && Date.now() - (local.spArm?.at || 0) < SP_ARM_MS) return; ctx.act((s) => specialDecide(s, meId, 'buy', ctx.now())); };
   }
@@ -3059,7 +3059,7 @@ export function renderGame(root, ctx) {
   if (pausedLeft > 0) { if (!wake || wake > state.pausedUntil + 30) wake = state.pausedUntil + 30; }
   // v2.31 (Alp: „lagt“): große, unveränderte Teile (Spielerleiste, Tisch, deine Figur) gar nicht erst neu einlesen – nur ein Platzhalter, der alte Teil bleibt stehen
   const memoPart = (key, html) => { local.memo = local.memo || {}; const nh = html.replace(/(--[a-z]+|animation-delay)\s*:\s*-?\d+(?:\.\d+)?m?s/g, '$1'); const ok = local.memo[key] === nh && root.querySelector(`#stage > .${key}`); local.memo[key] = nh; return ok ? `<div class="${key}" data-same></div>` : html; };
-  const calmFx = CALM_PHASES.includes(state.phase); // v2.31 (Alp: „bei Auktionen lagt es“): in den heißen Momenten stehen die Deko-Animationen der Figuren still
+  const calmFx = CALM_PHASES.includes(state.phase) && !(local.fx || []).some((f) => f.tag === 'scene' && f.until > Date.now()); // v2.32.1: während eines Angriffs (Szene) läuft alles voll // v2.31 (Alp: „bei Auktionen lagt es“): in den heißen Momenten stehen die Deko-Animationen der Figuren still
   const stageHtml = `<div class="stage-wrap"><div class="stage p${v.players.length}${calmFx ? ' calm-fx' : ''}" id="stage">
     ${pausedLeft > 0 ? '<div class="clockpause" role="status">⏸ Uhr steht kurz</div>' : ''}
     ${memoPart('gleft', left)}

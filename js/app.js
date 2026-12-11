@@ -22,7 +22,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.32.0';
+export const APP_VERSION = '2.32.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1974,6 +1974,17 @@ async function loadStats() {
   loadHall();
 }
 // v2.18 (Alp, Variante A): Ruhmeshalle – Reiter, Top 3 als ganze Figuren auf dem Podest, darunter die Liste
+// v2.32.1 (Alp): kleines ⓘ – was genau zählt in welcher Liste
+const HALL_INFO = {
+  wins: 'Wie oft jemand Platz 1 war – alle Spielarten (Klassisch, Turbo, Börsen-Chaos, Zu zweit, Teams). Bei Gleichstand zählt der Sieg für alle Gewinner. Klein darunter: gespielte Partien.',
+  rate: 'Siege geteilt durch Partien. In der Wertung erst ab 3 Partien – vorher stehen Spieler unten.',
+  best: 'Die höchste Punktzahl in einer einzigen Partie (Endwertung mit Quartetten, Spezialkarten und Aufträgen). Klein darunter: Ø Quartette pro Partie.',
+  trade: 'Wie oft jemand einen Kuhhandel gewonnen hat – als Herausforderer oder als Verteidiger (wer das Tier am Ende bekommt).',
+  demut: 'Wie oft jemand eine Spezialattacke ausgeteilt hat.',
+  pech: 'Wie oft jemand Letzter wurde – nur Partien mit mindestens 3 Spielern. Wer gewonnen hat, zählt nie als Letzter.',
+  plus: 'Die höchste Stufe, auf die jemand eine Waffe gebracht hat (geheime Stufen bleiben geheim). Der Zeitraum gilt hier nicht – zählt immer der aktuelle Stand.',
+  book: 'Wie viele verschiedene Teile jemand gesammelt hat (Kleidung, Waffen, Untergründe …) – wie im Sammelbuch.',
+};
 const HALL_TABS = [['wins', '🏆 Siege'], ['rate', '📈 Quote'], ['best', '⭐ Rekord'], ['trade', '🐄 Handel'], ['demut', '💥 Demütiger'], ['pech', '🌧️ Pechvogel'], ['plus', '⚔️ Waffen'], ['book', '📖 Buch']];
 const plusTxt = (n) => (n > ENH.shown ? '+?' : '+' + n); // geheime Stufen bleiben geheim
 function hallRows(rows, tab) {
@@ -2002,6 +2013,7 @@ function hallBody(rows) {
   const rest = list.slice(3).map((x, i) => `<button type="button" class="hall-row ${x.r.id === me?.id ? 'me' : ''}" data-m="statsOf" data-pid="${esc(x.r.id)}"><i>${i + 4}.</i>${avatarHtml(x.r.id, x.r.name, 'tiny')}<span>${nm(x.r)}<small>${x.sub}</small></span><b>${x.main}</b></button>`).join('');
   const meIdx = list.findIndex((x) => x.r.id === me?.id);
   return `<div class="hall-tabs" role="tablist">${HALL_TABS.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === tab}" class="hall-tab ${k === tab ? 'on' : ''}" data-m="hallTab" data-v="${k}">${t}</button>`).join('')}</div>
+    <div class="hall-inforow">${['plus', 'book'].includes(tab) ? '<span></span>' : ''}<button type="button" class="hall-ibtn ${modal.hallInfo ? 'on' : ''}" data-m="hallInfo" aria-expanded="${!!modal.hallInfo}" aria-label="Was zählt hier?">ⓘ</button></div>${modal.hallInfo ? `<p class="hall-info">${esc(HALL_INFO[tab] || '')}${['plus', 'book', 'demut'].includes(tab) ? '' : ' Nur echte Partien zählen, keine Testspiele.'}</p>` : ''}
     ${['plus', 'book'].includes(tab) ? '' : `<div class="hall-per" role="group" aria-label="Zeitraum">${[['all', 'Allzeit'], ['month', 'Diesen Monat']].map(([k, t]) => `<button type="button" class="${(modal.hallPer || 'all') === k ? 'on' : ''}" data-m="hallPer" data-v="${k}" aria-pressed="${(modal.hallPer || 'all') === k}">${t}</button>`).join('')}</div>`}
     ${(['plus', 'book', 'demut'].includes(tab)) && !modal.hall ? '<p class="mtext small">Lädt …</p>' : ''}${tab === 'pech' ? '<p class="mtext small hall-note">Zum Lachen: wer am öftesten Letzter wurde (ab 3 Spielern).</p>' : ''}${zero ? `<p class="mtext hall-empty">${{ trade: 'Noch kein Kuhhandel gewonnen', demut: 'Noch niemand gedemütigt – Spezialattacke im Shop 💥', pech: 'Noch kein Pechvogel – gut so!' }[tab]}${modal.hallPer === 'month' ? ' (diesen Monat)' : ''}.</p>` : pod}
     ${rest ? `<div class="hall-list">${rest}</div>` : ''}${meIdx >= 3 ? '' : ''}`;
@@ -2800,6 +2812,7 @@ function renderModal() {
     if ((b.dataset.m === 'hallTab' || b.dataset.m === 'statsOf') && Date.now() - (el._tapDone || 0) < 700) return; // schon beim Loslassen erledigt
     if (b.dataset.m === 'hallTab') { modal.hallTab = b.dataset.v; render(); return; } // v2.18 Ruhmeshalle-Reiter
     if (b.dataset.m === 'statMode') { modal.statMode = b.dataset.v || null; return render(); } // v2.23 Statistik je Spielart
+    if (b.dataset.m === 'hallInfo') { modal.hallInfo = !modal.hallInfo; render(); return; } // v2.32.1
     if (b.dataset.m === 'hallPer') { modal.hallPer = b.dataset.v; if (modal.raw) modal.stats = aggStats(modal.raw, modal.hallPer); render(); if (!DEMO) loadHall(); return; } // v2.19.1 Monat/Allzeit
     if (b.dataset.m === 'statsOf') { const pid = b.dataset.pid; if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = pid; modal.gid = null; modal.duel = null; modal.showAll = false; return render(); }
     if (b.dataset.m === 'statsGame' && b.dataset.gid) { modal.gid = b.dataset.gid; render(); document.querySelector('.mbox')?.scrollTo?.(0, 0); return; } // v2.1.4
