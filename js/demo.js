@@ -1,7 +1,7 @@
 // Beispiel-Spielstände für Screenshots (?demo=turn, auction, …). Im echten Spiel nicht benutzt.
 import { pay,
   createGame, drawForAuction, bid, closeAuction, startTrade, counterTrade, acceptTrade, ANIMALS,
-  RAT, ratLay, buzz, scores, specialDecide, rpsPick, SPECIAL_DELAY_MS, showBatzen, playPfaendung,
+  RAT, ratLay, buzz, scores, specialDecide, rpsPick, SPECIAL_DELAY_MS, showBatzen, playPfaendung, playDuell, duelPick,
   divideLook, divideChoose, waitAuction,
 } from '../src/engine.js';
 
@@ -392,6 +392,15 @@ function buildDemoState0(kind, local) {
       const b = base(); g.players = b.players; g.deck = b.deck; g.donkeysDrawn = 1;
       g.kurse = { kuh: 50, pferd: -50, schaf: 100 }; g.hektik = 2;
       { const top = new URLSearchParams(location.search).get('top'); if (top === 'news') g.deck.unshift('news-hype-kuh'); if (top === 'money') g.deck.unshift('geld-100'); }
+      return g;
+    }
+    case 'duel': { // v2.33 Duell: &d=pick (du wählst), d=wait (du hast gewählt), d=veto (Nico wird gefragt), sonst dein Zug mit Duell-Karte
+      g = createGame({ players: P3 ? PLAYERS.slice(0, 3) : PLAYERS, seed: 7, settings: { boerse: true } });
+      const b = base(); g.players = b.players; g.deck = b.deck; g.donkeysDrawn = 1; g.turn = 0; g.phase = 'turn';
+      g.hands = Object.fromEntries(g.players.map((p) => [p.id, []])); g.hands.u1 = ['duell', 'einspruch'];
+      const dq = new URLSearchParams(location.search).get('d'); const t = Date.now();
+      if (dq === 'veto') { g.hands.u2 = ['einspruch']; return playDuell(g, 'u1', 'u2', 'kuh', t); }
+      if (dq === 'pick' || dq === 'wait') { g = playDuell(g, 'u1', 'u2', 'kuh', t); g = duelPick(duelPick(g, 'u1', 'stein', t), 'u2', 'schere', t); if (dq === 'wait') g = duelPick(g, 'u1', 'papier', t); return g; }
       return g;
     }
     case 'blind': { // v0.81 Blindmarkt: verdeckte Versteigerung (&rev=1: Aufdecken nach dem Zuschlag, &esel=1 mit Esel-Bonus)

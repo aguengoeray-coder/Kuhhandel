@@ -22,7 +22,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.32.1';
+export const APP_VERSION = '2.33.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -631,7 +631,7 @@ function renderRoom() {
 }
 
 const MONEY_CARD_COLORS = { 0: '#ECE7DB', 10: '#F6D98B', 20: '#F2B880', 50: '#A8D5B5', 100: '#9FC9E8', 200: '#C9B6E4', 500: '#E7A1A0' };
-const NEWS_LABEL = { rallye: ['📈', 'Kursrallye'], crash: ['📉', 'Kurssturz'], hype: ['🚀', 'Hype'], blase: ['🫧', 'Blase platzt'], kapital: ['📊', 'Kapitalmaßnahme'], dividende: ['💰', 'Dividende'], steuer: ['🧾', 'Steuerprüfung'], panik: ['🔀', 'Marktpanik'], hektik: ['⚡', 'Hektik'], blind: ['🙈', 'Blindmarkt'], pfaendung: ['🔨', 'Pfändung'], einspruch: ['🛡️', 'Einspruch'] };
+const NEWS_LABEL = { rallye: ['📈', 'Kursrallye'], crash: ['📉', 'Kurssturz'], hype: ['🚀', 'Hype'], blase: ['🫧', 'Blase platzt'], kapital: ['📊', 'Kapitalmaßnahme'], dividende: ['💰', 'Dividende'], steuer: ['🧾', 'Steuerprüfung'], panik: ['🔀', 'Marktpanik'], hektik: ['⚡', 'Hektik'], blind: ['🙈', 'Blindmarkt'], pfaendung: ['🔨', 'Pfändung'], einspruch: ['🛡️', 'Einspruch'], duell: ['✊', 'Duell'] };
 const DEFAULT_MONEY = { 0: 3, 10: 2, 50: 2, 100: 1, 200: 1, 500: 1 };
 
 // Einstellungen im Warteraum speichern (nur Gastgeber). Liegen bis zum Start in games.state.settings.
@@ -2026,7 +2026,7 @@ const DEMO_MYSTATS = Array.from({ length: 12 }, (_, k) => ({ score: [1500, 4870,
 const bugCtx = () => { const g = window.__khGame && Date.now() - window.__khGame.at < 10 * 60 * 1000 ? window.__khGame : null; const ua = navigator.userAgent;
   const dev = /iPad|Macintosh.*Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'Computer';
   return { v: APP_VERSION, geraet: dev, bild: `${innerWidth}×${innerHeight}`, ...(g ? { phase: g.phase, zug: g.zug, spieler: g.spieler, modus: g.modus } : { ort: 'Startseite' }) }; };
-const PHASE_DE = { turn: 'Zug', auction: 'Versteigerung', trade: 'Kuhhandel', rat: 'Rattenrunde', special: 'Spezialkarte', divide: 'Aufteilen', ended: 'Spielende', pfaendung: 'Pfändung' };
+const PHASE_DE = { duel: 'Duell', turn: 'Zug', auction: 'Versteigerung', trade: 'Kuhhandel', rat: 'Rattenrunde', special: 'Spezialkarte', divide: 'Aufteilen', ended: 'Spielende', pfaendung: 'Pfändung' };
 const bugCtxText = (c) => [c.v && 'v' + c.v, c.geraet, c.bild, c.phase ? `${PHASE_DE[c.phase] || c.phase}, Zug ${c.zug}, ${c.spieler} Spieler, ${c.modus}` : c.ort].filter(Boolean).join(' · ');
 async function loadBugs() {
   if (DEMO) { modal.bugs = modal.bugs || [{ id: 2, name: 'Nico', text: 'Beim Kuhhandel springt das Angebot manchmal zurück.', context: { v: '1.2.0', geraet: 'iPhone', bild: '852×393', phase: 'trade', zug: 88, spieler: 4, modus: 'klassisch' }, votes: ['x'], done: false, created_at: new Date().toISOString() }, { id: 1, name: 'Alp', text: 'Shop-Knopf brauchte zwei Tipps.', context: { v: '1.1.0', geraet: 'iPad', bild: '1180×820', ort: 'Startseite' }, votes: [], done: true, created_at: new Date(Date.now() - 3600e3).toISOString() }]; return render(); }

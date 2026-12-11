@@ -236,12 +236,14 @@ test('Wertung: Summe der Quartettwerte × Anzahl der Quartette', () => {
 
 // Zufällige Komplettspiele mit einfachen Bots: Spiel muss immer sauber zu Ende gehen
 let clock = 0;
+import * as E33 from '../src/engine.js'; // v2.33 Duell im Zufallsspiel
 function botStep(g, rand) {
   const pick = (arr) => arr[Math.floor(rand() * arr.length)];
   clock += 400;
   if (g.phase === 'turn') {
     const me = currentPlayer(g);
     const trades = possibleTrades(g, me.id);
+    if (!g.mustDraw && (g.hands?.[me.id] || []).includes('duell') && rand() < 0.4) { const dt = E33.duelTargets(g, me.id); if (dt.length) { const t = pick(dt); return E33.playDuell(g, me.id, t.target, t.animal, clock); } } // v2.33
     if (g.deck.length > 0 && (g.mustDraw || trades.length === 0 || rand() < 0.7)) return drawForAuction(g, me.id, clock);
     const t = pick(trades);
     const n = Math.min(me.money.length, 1 + Math.floor(rand() * 3));
@@ -301,6 +303,8 @@ function botStep(g, rand) {
     for (const [v, i] of order) { if (s >= g.payment.amount) break; idx.push(i); s += v; }
     return pay(g, p.id, idx);
   }
+  if (g.phase === 'veto') return E33.vetoDecide(g, g.veto.target, rand() < 0.5, clock); // v2.33
+  if (g.phase === 'duel') { const d = g.duel; const id = [d.by, d.target].find((x) => !d.picks[x]); return E33.duelPick(g, id, pick(['stein', 'schere', 'papier']), clock); }
   if (g.phase === 'trade') {
     const tg = g.players.find((x) => x.id === g.trade.target);
     if (rand() < 0.4 || tg.money.length === 0) return acceptTrade(g, tg.id);
@@ -727,12 +731,12 @@ test('Debug: Spiel sofort beenden – nur wenn alle Quartette verteilt, dann reg
 });
 
 // ---------- Börsen-Chaos ----------
-test('Börsen-Chaos: 69 Karten (54 + 15 News inkl. Hype, Blase, Kapitalerhöhung, Blindmarkt, 2× Zwangsversteigerung + Einspruch), nie zusammen mit Turbo', async () => {
+test('Börsen-Chaos: 70 Karten (54 + 16 News inkl. Hype, Blase, Kapitalmaßnahme, Blindmarkt, 2× Zwangsversteigerung, Einspruch, Duell), nie zusammen mit Turbo', async () => {
   const { isNewsCard, newsOf, isBoerse } = await import('../src/engine.js');
   const g = createGame({ players: P, seed: 9, settings: { boerse: true } });
-  assert.equal(g.deck.length, 69);
+  assert.equal(g.deck.length, 70);
   const news = g.deck.filter(isNewsCard).map((c) => newsOf(c).kind).sort();
-  assert.deepEqual(news, ['blase', 'blind', 'crash', 'crash', 'dividende', 'einspruch', 'hektik', 'hype', 'kapital', 'panik', 'pfaendung', 'pfaendung', 'rallye', 'rallye', 'steuer']);
+  assert.deepEqual(news, ['blase', 'blind', 'crash', 'crash', 'dividende', 'duell', 'einspruch', 'hektik', 'hype', 'kapital', 'panik', 'pfaendung', 'pfaendung', 'rallye', 'rallye', 'steuer']);
   assert.deepEqual(g.kurse, {});
   const t = createGame({ players: P.slice(0, 3), seed: 9, settings: { boerse: true, turbo: true } });
   assert.equal(t.deck.filter(isNewsCard).length, 0);
@@ -1336,9 +1340,9 @@ test('v2.23 hideDiff: Unbeteiligte sehen beim Kuhhandel keine Differenz', () => 
   assert.equal(viewFor(g2, P[2].id).lastEvent.diff, 10);
 });
 
-test('v2.28 Börsen-News: Anzahl je Karte einstellbar (0–3), Standard = 15', async () => {
+test('v2.28 Börsen-News: Anzahl je Karte einstellbar (0–3), Standard = 16 (v2.33 mit Duell)', async () => {
   const { isNewsCard, newsOf, newsCountsOf, NEWS_DEFAULT } = await import('../src/engine.js');
-  assert.equal(Object.values(NEWS_DEFAULT).reduce((a, b) => a + b, 0), 15);
+  assert.equal(Object.values(NEWS_DEFAULT).reduce((a, b) => a + b, 0), 16);
   const g = createGame({ players: P, seed: 9, settings: { boerse: true, news: { kapital: 3, hype: 0, steuer: 9 } } });
   const kinds = g.deck.filter(isNewsCard).map((c) => newsOf(c).kind);
   assert.equal(kinds.filter((k) => k === 'kapital').length, 3);
@@ -1401,4 +1405,41 @@ test('v2.29 Revanche-Sperre: 5 Ratten 4 : 1 ohne Geld enden auch', async () => {
     else throw new Error('Phase ' + s.phase);
   }
   assert.equal(s.phase, 'ended', 'Spiel endet (Schritte: ' + steps + ')');
+});
+
+test('v2.33 Duell: Handkarte, Best-of-3, Sieger bekommt die Tiere gratis, Einspruch blockt', async () => {
+  const E = await import('../src/engine.js');
+  const base = () => { const g = structuredClone(E.createGame({ players: P.slice(0, 3), seed: 4, settings: { boerse: true } }));
+    g.phase = 'turn'; g.turn = 0; g.mustDraw = false; g.hands = { [g.players[0].id]: ['duell'], [g.players[1].id]: [], [g.players[2].id]: [] };
+    for (const p of g.players) for (const a of E.ANIMALS) p.animals[a.id] = 0;
+    g.players[0].animals.kuh = 2; g.players[1].animals.kuh = 2; g.players[2].animals.kuh = 0; return g; };
+  const A = (g) => g.players[0].id, B = (g) => g.players[1].id;
+  let g = base();
+  assert.deepEqual(E.duelTargets(g, A(g)).map((x) => x.animal), ['kuh']);
+  assert.throws(() => E.playDuell(g, A(g), g.players[2].id, 'kuh', 0), /kein Duell/);
+  let s = E.playDuell(g, A(g), B(g), 'kuh', 0);
+  assert.equal(s.phase, 'duel'); assert.equal(s.duel.count, 2); assert.equal(s.hands[A(g)].length, 0);
+  // fremde Wahl verdeckt
+  s = E.duelPick(s, A(g), 'stein', 0);
+  assert.equal(E.viewFor(s, B(g)).duel.picks[A(g)], true);
+  assert.throws(() => E.duelPick(s, A(g), 'papier', 0), /schon gewählt/);
+  s = E.duelPick(s, B(g), 'stein', 0); // Gleichstand zählt nicht
+  assert.equal(s.duel.round, 2); assert.equal(s.duel.wins[A(g)], 0);
+  s = E.duelPick(E.duelPick(s, A(g), 'stein', 0), B(g), 'schere', 0);
+  s = E.duelPick(E.duelPick(s, A(g), 'papier', 0), B(g), 'stein', 0);
+  assert.equal(s.phase === 'turn' || s.phase === 'ended', true);
+  assert.equal(s.players[0].animals.kuh, 4); assert.equal(s.players[1].animals.kuh, 0);
+  assert.equal(s.lastEvent.type, 'duel_end');
+  // Zeit abgelaufen → automatische Wahl, endet immer
+  let t = E.playDuell(base(), A(g), B(g), 'kuh', 0); let k = 0;
+  while (t.phase === 'duel' && k++ < 20) t = E.duelTimeout(t, t.duel.until + 1);
+  assert.notEqual(t.phase, 'duel');
+  // Einspruch
+  g = base(); g.hands[B(g)] = ['einspruch'];
+  s = E.playDuell(g, A(g), B(g), 'kuh', 0);
+  assert.equal(s.phase, 'veto'); assert.equal(s.veto.kind, 'duell');
+  const blocked = E.vetoDecide(s, B(g), true, 0);
+  assert.equal(blocked.players[0].animals.kuh, 2); assert.equal(blocked.hands[B(g)].length, 0); assert.equal(blocked.lastEvent.kind, 'duell');
+  const acc = E.vetoDecide(s, B(g), false, 0);
+  assert.equal(acc.phase, 'duel');
 });

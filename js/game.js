@@ -6,7 +6,7 @@ import {
   drawForAuction, bid, passAuction, closeAuction, pay,
   startTrade, acceptTrade, counterTrade, bestPay,
   RAT, RAT_COUNT, SPECIAL_VALUE, awards, SPECIAL_TICK_MS, SPECIAL_FROM, BATZEN_SHOW_MS, scoreFor,
-  isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets,
+  isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets, playDuell, duelTargets, duelPick, duelTimeout, DUEL_WINS,
   ratCurrent, ratLay, ratTake, buzz, rpsPick, specialDecide, specialStage, specialNumber, specialResult, specialDecideAt, chooseBlock, waitAuction, waitExtraMs, tradeWait, divideWait, batzenStage, showBatzen,
   isDuo, setVetoMin, vetoMinOf, VETO_STEPS, vetoDecide, vetoTimeout, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
 } from '../src/engine.js';
@@ -377,7 +377,7 @@ function renderStage(root, html) {
 // v2.1.9: Fenster auf dem Tisch, die beim Neuzeichnen erhalten bleiben (statt abgerissen und neu eingeblendet zu werden)
 const KEEP_POPS = ['.menu', '.misspop']; // tiefer liegende Fenster: werden umgesetzt (keine Einblend-Animation)
 // alten Knoten an den neuen angleichen: gleiche Teile bleiben (laufende Animationen, Scroll), nur Geändertes wird ersetzt
-const CALM_PHASES = ['auction', 'special', 'trade', 'rat', 'divide', 'veto', 'payment'];
+const CALM_PHASES = ['auction', 'special', 'trade', 'rat', 'divide', 'veto', 'payment', 'duel'];
 // SVG-eigene Animationen (<animate>) lassen sich nicht per CSS anhalten → am Tisch passend pausieren
 function calmSmil(root) { const st = root.querySelector('#stage'); if (!st) return; const on = st.classList.contains('calm-fx'); st.querySelectorAll('.prow svg, .meplate svg').forEach((sv) => { if (sv.ownerSVGElement) return; try { if (on && !sv.animationsPaused()) sv.pauseAnimations(); else if (!on && sv.animationsPaused()) sv.unpauseAnimations(); } catch { /* egal */ } }); }
 const FRESH_SEL = '[data-fxat], [data-route], .actor, .tprop, .fly[data-flyto], [data-aim-to], [data-aim-from]';
@@ -1359,13 +1359,31 @@ export function renderGame(root, ctx) {
     const vt = v.veto; const tnow = ctx.now(); const left = vt.until != null ? Math.max(0, Math.ceil((vt.until - tnow) / 1000)) : null;
     if (vt.until != null) { if (tnow >= vt.until) { if (local.vetoTo !== vt.until) { local.vetoTo = vt.until; setTimeout(() => ctx.act((s) => vetoTimeout(s, ctx.now())), 50); } } else wakeLocal(Date.now() + Math.min(1000, vt.until - tnow + 30)); }
     const mine = vt.target === meId; const an = esc(aname(vt.animal)); const kurs = kursValue(vt.animal, KURSE);
-    aucBanner = `⚖️ ${esc(vt.by === meId ? 'Du pfändest' : `${nameOf(vt.by)} pfändet`)} ${mine ? 'dein' : `${esc(nameOf(vt.target))}s`} Tier`;
+    const isDu = vt.kind === 'duell'; // v2.33 Duell: gleiche Frage, anderer Text
+    aucBanner = isDu ? `✊ ${esc(vt.by === meId ? 'Du forderst' : `${nameOf(vt.by)} fordert`)} ${mine ? 'dich' : esc(nameOf(vt.target))} zum Duell` : `⚖️ ${esc(vt.by === meId ? 'Du pfändest' : `${nameOf(vt.by)} pfändet`)} ${mine ? 'dein' : `${esc(nameOf(vt.target))}s`} Tier`;
     aucCenter = `<div class="auc vetoask ${mine ? 'mine' : ''}"><div class="revealcard forced">${playCard(vt.animal)}</div><div class="aucinfo">${mine
-      ? `<b>🛡️ Einspruch?</b><small>${an} · Kurs ${kurs}<br>Ja: Pfändung abgewehrt.<br>Nein: ${an} wird versteigert.</small>`
+      ? (isDu ? `<b>🛡️ Einspruch?</b><small>Duell um ${an} · Schnick-Schnack-Schnuck<br>Ja: Duell abgeblockt.<br>Nein: Best-of-3 – wer gewinnt, bekommt die Tiere.</small>` : `<b>🛡️ Einspruch?</b><small>${an} · Kurs ${kurs}<br>Ja: Pfändung abgewehrt.<br>Nein: ${an} wird versteigert.</small>`)
       : `<b>🛡️ ${esc(nameOf(vt.target))}</b><small>überlegt: Einspruch oder nicht?</small>`}${left != null ? `<span class="vetoleft">${left} s</span>` : ''}</div></div>`;
-    aucLeft = mine ? `<div class="vetobtns"><button type="button" class="pill pill-red" data-a="vetoUse" data-v="1">🛡️ EINSPRUCH</button><button type="button" class="pill pill-white" data-a="vetoUse" data-v="0">Versteigern lassen</button></div>`
+    aucLeft = mine ? `<div class="vetobtns"><button type="button" class="pill pill-red" data-a="vetoUse" data-v="1">🛡️ EINSPRUCH</button><button type="button" class="pill pill-white" data-a="vetoUse" data-v="0">${isDu ? 'Duell annehmen' : 'Versteigern lassen'}</button></div>`
       : `<div class="ldecide">Einspruch? …</div>`;
     H.vetoUse = (val) => ctx.act((s) => vetoDecide(s, meId, val === '1', ctx.now()));
+  }
+
+  // ----- v2.33 Duell (Börsen-Chaos): Best-of-3 Schnick-Schnack-Schnuck um ein Tier -----
+  if (state.phase === 'duel' && v.duel) {
+    const d = v.duel; const tnow = ctx.now(); const left = d.until != null ? Math.max(0, Math.ceil((d.until - tnow) / 1000)) : null;
+    if (d.until != null) { if (tnow >= d.until) { if (local.duelTo !== d.until) { local.duelTo = d.until; setTimeout(() => ctx.act((s) => duelTimeout(s, ctx.now())), 50); } } else wakeLocal(Date.now() + Math.min(1000, d.until - tnow + 30)); }
+    const inIt = d.by === meId || d.target === meId; const picked = d.picks[meId];
+    const nm = (id) => esc(id === meId ? 'Du' : nameOf(id));
+    const dots = (id) => Array.from({ length: DUEL_WINS }, (_, k) => `<i class="${k < (d.wins[id] || 0) ? 'on' : ''}"></i>`).join('');
+    const last = d.last ? `<div class="rpslast">Runde ${d.last.round}: ${nm(d.by)} ${RPS_ICON[d.last.picks[d.by]]} · ${nm(d.target)} ${RPS_ICON[d.last.picks[d.target]]} → ${d.last.winner ? `${nm(d.last.winner)} punktet` : 'Gleichstand, zählt nicht'}</div>` : '';
+    aucBanner = `✊ Duell um ${d.count}× ${esc(aname(d.animal))}`;
+    aucCenter = `<div class="auc startrps duelrps"><div class="srps-h">✊✌️✋ Duell · Best-of-3</div><div class="srps-sub">Wer zuerst ${DUEL_WINS} Runden gewinnt, bekommt die Tiere des anderen${left != null ? ` · noch <b>${left}</b> s` : ''}</div>
+      <div class="duelrow"><span class="dside ${d.picks[d.by] ? 'done' : ''}">${nm(d.by)} ${d.picks[d.by] ? '✓' : '…'}<span class="ddots">${dots(d.by)}</span></span><span class="dmid">${miniCard(d.animal, 'dmc')}<b>${d.count}×</b></span><span class="dside ${d.picks[d.target] ? 'done' : ''}">${nm(d.target)} ${d.picks[d.target] ? '✓' : '…'}<span class="ddots">${dots(d.target)}</span></span></div>${last}</div>`;
+    if (inIt && !picked) aucLeft = `<div class="lhead">Wähle!</div><div class="rpsgrid">${RPS.map((c) => `<button type="button" class="rpsbtn" data-a="duelRps" data-v="${c}"><b>${RPS_ICON[c]}</b><small>${RPS_NAME[c]}</small></button>`).join('')}</div>`;
+    else if (inIt) aucLeft = `<div class="ldecide">Du hast ${RPS_ICON[picked]} gewählt.<br> Warte auf ${nm(d.by === meId ? d.target : d.by)} …</div>`;
+    else aucLeft = `<div class="ldecide">${nm(d.by)} und ${nm(d.target)} duellieren sich …</div>`;
+    H.duelRps = (c) => { haptic('tap', ctx.vibe !== false); const rd = state.duel?.round; ctx.act((s) => (s.duel?.round === rd && !s.duel?.picks?.[meId] ? duelPick(s, meId, c, ctx.now()) : null)); }; // nur für die Runde, in der getippt wurde
   }
 
   // ----- v2.0 Spielstart: Schnick-Schnack-Schnuck, wer anfängt -----
@@ -1838,9 +1856,10 @@ export function renderGame(root, ctx) {
       evStrip = `${who2(le0.winner)}${ea(hat(le0.winner))}${ea(`<b>${le0.count}×</b> ${aname(le0.animal)}`)}${miniCard(le0.animal)}${ea('von')}${who2(loser, 'dir')}${ea('ertauscht')}${tdiff(le0)}`;
     } else if (le0.type === 'money_drawn') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} einen Geldschein gezogen`)}${moneyCard(le0.value)}`;
 
-    else if (le0.type === 'hand') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} eine Börsen-Karte auf die Hand genommen${le0.kind ? `: <b>${le0.kind === 'pfaendung' ? '⚖️ Zwangsversteigerung' : '🛡️ Einspruch'}</b>` : ''}`)}`;
+    else if (le0.type === 'hand') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} eine Börsen-Karte auf die Hand genommen${le0.kind ? `: <b>${({ pfaendung: '⚖️ Zwangsversteigerung', einspruch: '🛡️ Einspruch', duell: '✊ Duell' }[le0.kind] || '')}</b>` : ''}`)}`;
     else if (le0.type === 'pfaendung') evStrip = `${who2(le0.by)}${ea(`${hat(le0.by)}`)}${who2(le0.target, 'dir')}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea('gepfändet ⚖️')}`;
-    else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt 🛡️ – keine Pfändung von`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}`;
+    else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt 🛡️ – ${le0.kind === 'duell' ? 'kein Duell um' : 'keine Pfändung von'}`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}`;
+    else if (le0.type === 'duel_end') evStrip = `${who2(le0.winner)}${ea(`${hat(le0.winner)} das Duell ${le0.score[le0.winner]}:${le0.score[le0.loser]} gewonnen ✊ –`)}${ea(`<b>${le0.count}×</b> ${aname(le0.animal)}`)}${miniCard(le0.animal)}${ea('von')}${who2(le0.loser, 'dir')}${ea('gratis')}`;
     else if (le0.type === 'news') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} Börsen-News aufgedeckt:`)}${ea(`<b>${esc(newsTitle(le0))}</b>`)}`;
     else if (le0.type === 'rat_taken') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} die Ratte genommen`)}${miniCard(RAT)}${ea(`und ${karten(le0.count)} bekommen`)}`;
   }
@@ -1916,6 +1935,13 @@ export function renderGame(root, ctx) {
   const pfTargets = state.phase === 'turn' && myTurn && myHand.includes('pfaendung') ? pfaendTargets(state, meId) : [];
   const pfaendBtn = myHand.includes('pfaendung') && state.phase === 'turn' && myTurn
     ? `<button type="button" class="pill pill-gold pfbtn" data-a="pfOpen" ${pfTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : pfTargets.length ? '' : 'Gerade kann nichts gepfändet werden'}">⚖️ Pfänden</button>` : '';
+  const duTargets = state.phase === 'turn' && myTurn && myHand.includes('duell') ? duelTargets(state, meId) : []; // v2.33
+  const duelBtn = myHand.includes('duell') && state.phase === 'turn' && myTurn
+    ? `<button type="button" class="pill pill-gold pfbtn dubtn" data-a="duOpen" ${duTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : duTargets.length ? '' : 'Gerade habt ihr kein gemeinsames Tier'}">✊ Duell</button>` : '';
+  if (local.duOpen && !duTargets.length) local.duOpen = false;
+  H.duOpen = () => { local.duOpen = true; local.pfOpen = false; ctx.rerender(); };
+  H.duClose = () => { local.duOpen = false; ctx.rerender(); };
+  H.duGo = (val) => { if (showBusy() || calmLeft) return; const [tid, an] = String(val).split('|'); local.duOpen = false; ctx.act((s) => playDuell(s, meId, tid, an, ctx.now())); };
   if (local.pfOpen && !pfTargets.length) local.pfOpen = false;
   H.pfOpen = () => { local.pfOpen = true; ctx.rerender(); };
   H.pfClose = () => { local.pfOpen = false; ctx.rerender(); };
@@ -1925,7 +1951,7 @@ export function renderGame(root, ctx) {
   if (state.phase === 'turn' && myTurn && !local.tradeOpen) {
     leftActionsHtml = `
       <button type="button" class="pill pill-red ${calmLeft ? 'calm' : 'hintme'}" data-a="auction" ${v.deck > 0 && !calmLeft ? '' : 'disabled'} ${calmLeft ? `style="--el:-${(local.calmDur || CALM_MS) - calmLeft}ms;--calm:${local.calmDur || CALM_MS}ms"` : ''}>${isDuo(state) ? 'KARTE<br>ANSEHEN' : 'KARTE<br>AUFDECKEN'}</button>
-      <button type="button" class="pill pill-white" data-a="tradeOpen" ${trades.length && !v.mustDraw && !calmLeft ? '' : 'disabled'}>Kuhhandel</button>${pfaendBtn}${isDuo(state) && v.deck === 0 ? `<button type="button" class="pill pill-white pill-small duopass" data-a="duoPass" ${calmLeft ? 'disabled' : ''} title="Verzichten beide nacheinander, ist das Spiel vorbei">Verzichten${state.duoPasses ? ' · dann Ende' : ''}</button>` : ''}`;
+      <button type="button" class="pill pill-white" data-a="tradeOpen" ${trades.length && !v.mustDraw && !calmLeft ? '' : 'disabled'}>Kuhhandel</button>${pfaendBtn}${duelBtn}${isDuo(state) && v.deck === 0 ? `<button type="button" class="pill pill-white pill-small duopass" data-a="duoPass" ${calmLeft ? 'disabled' : ''} title="Verzichten beide nacheinander, ist das Spiel vorbei">Verzichten${state.duoPasses ? ' · dann Ende' : ''}</button>` : ''}`;
   }
   const askMe = local.urgeNow || (state.phase === 'turn' && myTurn && !local.tradeOpen) || (state.phase === 'payment' && v.payment.payer === meId)
     || (state.phase === 'trade' && v.trade.target === meId) || (state.phase === 'rat' && ratCurrent(v) === meId) || (state.phase === 'block' && v.block.player === meId);
@@ -2441,7 +2467,7 @@ export function renderGame(root, ctx) {
   { const leh = v.lastEvent;
     if (evFresh && leh && leh.type === 'hand' && leh.player === meId && leh.kind) {
       let seen = false; try { seen = localStorage.getItem(`kh_handtip_${leh.kind}`) === '1'; localStorage.setItem(`kh_handtip_${leh.kind}`, '1'); } catch { /* egal */ }
-      if (!seen || DEMO_HANDTIP) keepFx(`<div class="handtip" role="status"><b>${leh.kind === 'pfaendung' ? '⚖️ Zwangsversteigerung' : '🛡️ Einspruch'}</b> ist jetzt auf deiner Hand (nur du siehst, welche Karte).<br>${leh.kind === 'pfaendung' ? 'Spiel sie später <u>statt</u> deines Zuges: Knopf „⚖️ Pfänden“ – ein Tier eines Mitspielers wird versteigert, er muss verkaufen.' : 'Will dich jemand pfänden, wehrt sie das automatisch ab.'}</div>`, 6500);
+      if (!seen || DEMO_HANDTIP) keepFx(`<div class="handtip" role="status"><b>${({ pfaendung: '⚖️ Zwangsversteigerung', einspruch: '🛡️ Einspruch', duell: '✊ Duell' }[leh.kind] || '')}</b> ist jetzt auf deiner Hand (nur du siehst, welche Karte).<br>${leh.kind === 'pfaendung' ? 'Spiel sie später <u>statt</u> deines Zuges: Knopf „⚖️ Pfänden“ – ein Tier eines Mitspielers wird versteigert, er muss verkaufen.' : leh.kind === 'duell' ? 'Spiel sie <u>statt</u> deines Zuges: Knopf „✊ Duell“ – Schnick-Schnack-Schnuck (Best-of-3) um ein Tier, das ihr beide habt. Wer gewinnt, bekommt die Tiere gratis.' : 'Will dich jemand pfänden oder zum Duell fordern, wirst du gefragt, ob du ihn einsetzt.'}</div>`, 6500);
     }
   }
   // v0.65 Zwangsversteigerung / Einspruch: Auftritt des Gerichtsvollziehers (bei allen)
@@ -2568,13 +2594,19 @@ export function renderGame(root, ctx) {
   const RPS_MS = 5500;
   { const le3 = v.lastEvent; const sig3 = le3?.type === 'startrps' ? JSON.stringify(le3) : null; // v2.0 Start-Schnick-Schnack-Schnuck zeigen
     if (sig3 && local.rpsSig !== sig3) { local.rpsSig = sig3; if (fresh) { local.rpsShow = { ev: JSON.parse(sig3), at: Date.now() }; sounds.push('rps'); } } }
+  { const le4 = v.lastEvent; // v2.33 Duell: jede Runde mit Händen zeigen
+    if (le4 && (le4.type === 'duel_round' || le4.type === 'duel_end') && le4.last && local.rpsSig !== `d${le4.n}`) {
+      local.rpsSig = `d${le4.n}`;
+      if (fresh) { const L = le4.last; const nmx = (id) => (id === meId ? 'Du' : nameOf(id)); const sc = le4.type === 'duel_end' ? le4.score : le4.wins;
+        const txt = le4.type === 'duel_end' ? `${nmx(le4.winner)} ${le4.winner === meId ? 'gewinnst' : 'gewinnt'} das Duell ${sc[le4.winner]}:${sc[le4.loser]}!` : L.winner ? `${nmx(L.winner)} ${L.winner === meId ? 'punktest' : 'punktet'} (${sc[le4.by]}:${sc[le4.target]})` : 'Gleichstand – zählt nicht';
+        local.rpsShow = { ev: { type: 'duel', picks: L.picks, txt }, at: Date.now() }; sounds.push('rps'); } } }
   if (local.rpsShow) {
     const el = Date.now() - local.rpsShow.at;
     if (el < RPS_MS) {
       const le2 = local.rpsShow.ev;
       const names = Object.keys(le2.picks);
       const nm = (id) => esc(id === meId ? 'Du' : nameOf(id));
-      const result = le2.type === 'startrps' && le2.winner ? `${nm(le2.winner)} ${le2.winner === meId ? 'fängst' : 'fängt'} an!` : le2.winners ? (le2.winners.length === 1 ? `${nm(le2.winners[0])} ${le2.winners[0] === meId ? 'gewinnst' : 'gewinnt'}!` : 'Weiter geht’s!') : 'Unentschieden – nochmal!';
+      const result = le2.txt ? esc(le2.txt) : le2.type === 'startrps' && le2.winner ? `${nm(le2.winner)} ${le2.winner === meId ? 'fängst' : 'fängt'} an!` : le2.winners ? (le2.winners.length === 1 ? `${nm(le2.winners[0])} ${le2.winners[0] === meId ? 'gewinnst' : 'gewinnt'}!` : 'Weiter geht’s!') : 'Unentschieden – nochmal!';
       effects += `<div class="rpsshow v2" data-a="rpsClose" role="button" aria-live="polite" style="--el:-${el}ms">
         <div class="rpswords"><span>Schnick</span><span>Schnack</span><span>Schnuck!</span></div>
         <div class="rpshands">${names.map((id) => `<div class="rh"><div class="hand"><b class="shake">✊</b><b class="real">${RPS_ICON[le2.picks[id]]}</b></div><small>${nm(id)}</small></div>`).join('')}</div>
@@ -3068,7 +3100,7 @@ export function renderGame(root, ctx) {
       const pr = avatarLookup(meId); const now = Date.now(); const jub = DEMO_JUB || (local.meJubAt && now >= local.meJubAt && now < local.meJubAt + 1700);
       if (local.meJubAt && now < local.meJubAt + 1700) wakeLocal(now < local.meJubAt ? local.meJubAt : local.meJubAt + 1710);
       const meOut = local.out && local.out[meId] && local.out[meId].from <= now && now < local.out[meId].until;
-      return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<i class="hcard ${k}" title="Einspruch: wirst du gepfändet, entscheidest du dann, ob du ihn einsetzt">🛡️</i>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
+      return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<i class="hcard ${k}" title="Einspruch: wirst du gepfändet oder zum Duell gefordert, entscheidest du dann, ob du ihn einsetzt">🛡️</i>` : k === 'duell' ? `<i class="hcard ${k}" title="Duell: statt eines Zuges um ein gemeinsames Tier Schnick-Schnack-Schnuck spielen">✊</i>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
         <span class="mefig ${jub ? 'swing' : ''} " ${ctx.reactionList ? `data-a="reactTo" data-v="${esc(meId)}" role="button" aria-label="Reaktion an alle (💬)"` : ''}>${pr?.shop ? shopAvatarFull(pr.shop, '', pr.outfit) : aliveFig(me, meIdx, null)}${kingHat(meId)}${ouchOn(meId) ? OUCH : ''}${moodHtml(meId)}${titleBits(pr)}</span><span class="mename">Du</span>${jub ? '<i class="mejubstar" aria-hidden="true">🎉</i>' : ''}</div>`;
     })())}
     ${memoPart('gright', `<div class="gright">${playersCol}</div>`)}
@@ -3084,6 +3116,11 @@ export function renderGame(root, ctx) {
       <div class="rphead"><span>⚖️ Zwangsversteigerung – welches Tier wird gepfändet?</span><button type="button" data-a="pfClose" aria-label="Schließen">✕</button></div>
       <p class="pfhint">Der Besitzer muss verkaufen und bekommt das Geld. Geschützt: fertige Quartette, Ratten, Spieler ohne Geld.</p>
       ${v.players.filter((p) => pfTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${esc(p.name)}</b></span><div class="pfcards">${pfTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard" data-a="pfGo" data-v="${esc(p.id)}|${x.animal}" aria-label="${esc(p.name)}: ${esc(ANIMAL_BY_ID[x.animal].name)} pfänden">${playCard(x.animal)}<small>${p.animals[x.animal]}×</small></button>`).join('')}</div></div>`).join('')}
+    </div>` : ''}
+    ${local.duOpen ? `<div class="rpback" data-a="duClose" aria-hidden="true"></div><div class="pfpick duelpick" role="dialog" aria-label="Duell">
+      <div class="rphead"><span>✊ Duell – gegen wen, um welches Tier?</span><button type="button" data-a="duClose" aria-label="Schließen">✕</button></div>
+      <p class="pfhint">Best-of-3 Schnick-Schnack-Schnuck. Wer gewinnt, bekommt die eingesetzten Tiere des anderen – ohne Geld (2 gegen 2 → um 2). Einspruch blockt das Duell.</p>
+      ${v.players.filter((p) => duTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${esc(p.name)}</b></span><div class="pfcards">${duTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard" data-a="duGo" data-v="${esc(p.id)}|${x.animal}" aria-label="Duell mit ${esc(p.name)} um ${esc(ANIMAL_BY_ID[x.animal].name)}">${playCard(x.animal)}<small>${me.animals[x.animal] || 0}:${p.animals[x.animal]}</small></button>`).join('')}</div></div>`).join('')}
     </div>` : ''}
     ${ctx.toastMsg ? `<div class="toast" role="alert">${esc(ctx.toastMsg)}</div>` : ''}
   </div></div>`;
