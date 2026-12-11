@@ -8,6 +8,11 @@
 - [x] **Druckwellen** am Ziel: 1 Ring (+1…+3), 2 (+4…+6), 3 (+7…+9), 4 (+10), jede Stufe weiter und dicker.
 - [x] **Ab +6** glüht der Bildschirmrand in der Stufenfarbe, **ab +8** Nachbeben mit zwei großen Druckwellen.
 - [x] Effekte aus (Aussehen) schaltet Funken, Ringe und Randglühen ab.
+## v2.34.2 – Trommelwirbel und „Sold!“ richtig getimt, neue Sounds fürs Bieten und den Buzzer (Alp 11.12.)
+
+- [x] Bieten: Pokerchips statt Piepton (Freesound 540368). Spezialkarte: echter Gameshow-Buzzer, sobald jemand im Countdown buzzert – beim eigenen Drücken sofort (Freesound 259290).
+- [x] Trommelwirbel hört auf, sobald sich die Karte umdreht und das Tier sichtbar wird (teure Tiere, letzte Karte); beim Kuhhandel nur solange das KUHHANDEL-Bild steht, beim Finale bis zur Fanfare. Zwei Trommelwirbel laufen nie mehr übereinander (Wertung Zeile für Zeile).
+- [x] „Sold!“ kommt nur noch bei einem echten Verkauf (Versteigerung oder Spezialkarte mit Bezahlung). Beim „Wer zahlt?“-Moment, bei Pfändung, Duell-Intro und wenn der Auktionator ein Tier umsonst bekommt, klopft wieder der kurze Hammer.
 
 ## v2.34.1 – Siegerehrung-Attacke wieder sicher, +9 Höllenlaser (Alp 11.12.)
 

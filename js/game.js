@@ -263,6 +263,8 @@ const DEMO_JUB = typeof location !== 'undefined' && new URLSearchParams(location
 export const CALM_MS = 2500;
 // Ergebnis-Fenster: so lange bleibt es stehen
 // v0.78 (Alp): Ergebnis-Fenster länger – ohne Spielverlauf ist es die einzige Stelle, an der man sieht, wer was bekommt/zahlt
+// v2.34.1 Aufdecken (css revealbig, 1,5 s): bei 48 % steht die Karte hochkant und das Tier wird sichtbar → Trommelwirbel endet
+const REVEAL_FACE_MS = 720;
 const EV_WAIT = { auction_won: 4500, special_won: 4500, trade: 5800, rat_taken: 4500 }; // Kuhhandel: inkl. ~1 s Aufdecken
 // Tempo der laufenden Partie (Gemütlich/Normal/Schnell) – wird bei jedem Zeichnen gesetzt.
 // INFO_F = Info-Fenster (Ergebnis, VS, News, Quartett-Show): folgen dem Tempo nur leicht (×1,3 / ×1 / ×0,85), damit man sie immer lesen kann
@@ -1509,7 +1511,7 @@ export function renderGame(root, ctx) {
     } else {
       aucLeft = `<div class="ldecide">${esc(nameOf(sp.revealer))} entscheidet …</div>`;
     }
-    H.buzz = () => { const t = ctx.now(); haptic('buzz', ctx.vibe !== false); const n = specialNumber(v, t); if (n > 0 && !(top != null && n < top) && ctx.sendBuzz) ctx.sendBuzz(n); ctx.act((s) => buzz(s, meId, t)); };
+    H.buzz = () => { const t = ctx.now(); haptic('buzz', ctx.vibe !== false); const n = specialNumber(v, t); if (n > 0 && !(top != null && n < top) && ctx.sendBuzz) { ctx.sendBuzz(n); if (local.buzzSnd !== state.special?.startsAt) { local.buzzSnd = state.special?.startsAt; ctx.playSound?.('buzzer'); } } ctx.act((s) => buzz(s, meId, t)); };
     H.rps = (c) => { const k = `${state.special?.rps?.round}|${state.special?.startsAt}`; ctx.act((s) => (`${s.special?.rps?.round}|${s.special?.startsAt}` === k && !s.special?.rps?.picks?.[meId] ? rpsPick(s, meId, c, ctx.now()) : null)); }; // v2.32.1: wie oben
     H.spSell = () => { if (spRes && Date.now() - (local.spArm?.at || 0) < SP_ARM_MS) return; ctx.act((s) => specialDecide(s, meId, 'sell', ctx.now())); };
     H.spBuy = () => { if (spRes && Date.now() - (local.spArm?.at || 0) < SP_ARM_MS) return; ctx.act((s) => specialDecide(s, meId, 'buy', ctx.now())); };
@@ -2161,7 +2163,7 @@ export function renderGame(root, ctx) {
   const FINALE_MS = 3200;
   const finaleOn = state.phase === 'ended' && !endWait && !awardsOn && !local.recap && !tallyOn && tallyEl < tallyTotal + FINALE_MS && !ctx.demoPodium;
   if (finaleOn) wakeLocal(local.tallyAt + awMs + tallyTotal + FINALE_MS + 20);
-  if (finaleOn && !local.finaleSound) { local.finaleSound = true; sounds.push('drum'); later.push(['fanfare', 1700]); }
+  if (finaleOn && !local.finaleSound) { local.finaleSound = true; sounds.push('drum'); later.push(['-drum', 1700]); later.push(['fanfare', 1700]); }
   const podiumIn = state.phase === 'ended' && !endWait && !awardsOn && !tallyOn && !finaleOn && !local.recap && !local.podiumShown;
   if (podiumIn) { local.podiumShown = true; local.podAt = Date.now(); }
   if (state.phase === 'ended' && local.recap) {
@@ -2524,11 +2526,13 @@ export function renderGame(root, ctx) {
     const winAt = TALLY_START + (sc.length - 1) * TALLY_STEP + 1100;
     later.push(['glitz', winAt]); later.push([last ? 'boo' : 'fanfare', winAt + 300]);
   }
+  // v2.34.1 Gameshow-Buzzer, sobald jemand bei der Spezialkarte buzzert (einmal pro Countdown)
+  if (state.phase === 'special' && state.special && Object.keys(state.special.buzzes || {}).length && local.buzzSnd !== state.special.startsAt) { local.buzzSnd = state.special.startsAt; sounds.push('buzzer'); }
   if (entered && state.phase === 'auction') {
     sounds.push('flip');
     if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['thud', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
     const VOICE = ANIMAL_VOICE; // v2.33: alle 10 Tiere mit echtem Geräusch
-    if (auction.animal && aval(auction.animal) >= 650) { sounds.push('drum'); later.push(['glitz', 1050]); } // teure Karte: Trommelwirbel, nach dem Umdrehen Glitzern
+    if (auction.animal && aval(auction.animal) >= 650) { later.push(['drum', 0]); later.push(['-drum', REVEAL_FACE_MS]); later.push(['glitz', 1050]); } // teure Karte: Trommelwirbel, bis sich die Karte umdreht (v2.34.1), dann Glitzern
     if (auction.animal && VOICE[auction.animal]) later.push([VOICE[auction.animal], 1350]);
   }
   else if (fresh && state.phase === 'auction' && auction.high) sounds.push('bid');
@@ -2544,8 +2548,9 @@ export function renderGame(root, ctx) {
     sounds.push('bell');
   }
   if (evFresh && le && (state.phase === 'turn' || state.phase === 'ended')) {
-    if (le.type === 'auction_won') { sounds.push('gavel'); if (le.amount > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
-    if (le.type === 'special_won') { sounds.push('gavel'); if (le.count > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
+    if (le.type === 'auction_won') { sounds.push(le.amount > 0 ? 'sold' : 'gavel'); // v2.34.1 „Sold!“ nur bei echtem Verkauf
+      if (le.amount > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
+    if (le.type === 'special_won') { sounds.push(le.count > 0 ? 'sold' : 'gavel'); if (le.count > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
     if (le.type === 'rat_taken' && le.count > 0) sounds.push('coins');
     if (le.type === 'money_drawn') { sounds.push('flip'); sounds.push('coins'); if (le.value >= 100) later.push(['glitz', 300]); }
     if (le.type === 'trade') sounds.push('trade');
@@ -2563,7 +2568,7 @@ export function renderGame(root, ctx) {
       <b>${isRat ? 'RATTENHANDEL!' : 'KUHHANDEL!'}</b>
       <div class="khduo"><span class="khl" style="--c:${SEAT_COLORS[ci]}">${avatar(v.players[ci], ci)}<i>${nmx(t.challenger)}</i></span><em>⚔</em><span class="khr" style="--c:${SEAT_COLORS[ti]}">${avatar(v.players[ti], ti)}<i>${nmx(t.target)}</i></span></div>
       <small>um ${t.count}× ${esc(isRat ? 'Ratte' : aname(t.animal))}</small></div>`, 1500);
-    later.push(['drum', 0]);
+    later.push(['drum', 0]); later.push(['-drum', 1500]); // v2.34.1 nur solange das KUHHANDEL-Bild steht
     const oc = Math.min(Array.isArray(t.offer) ? t.offer.length : t.offer || 0, 8);
     if (oc) keepFx(Array.from({ length: oc }, (_, k) => `<div class="mfly topot" data-aim-from="@cash:${esc(t.challenger)}" data-aim-to="@offer" style="animation-delay:${OFFER_FLY + k * MSTEP}ms"></div>`).join(''), OFFER_FLY + MFLY_MS + oc * MSTEP + 100);
   }
@@ -2974,7 +2979,7 @@ export function renderGame(root, ctx) {
   // v0.63 „Letzte Karte!“: die letzte Stapelkarte wird aufgedeckt → Scheinwerfer auf die Mitte, Trommelwirbel
   if (local.prevDeck === 1 && v.deck === 0 && ['auction', 'special', 'rat'].includes(state.phase)) {
     keepFx(`<div class="spotlight" aria-hidden="true"><b>LETZTE KARTE!</b></div>`, 2600);
-    sounds.push('drum');
+    sounds.push('drum'); if (state.phase === 'auction') later.push(['-drum', REVEAL_FACE_MS]); // v2.34.1 bis die Karte umgedreht ist
   }
   local.prevDeck = v.deck;
   // Großes Gebot (+100 oder mehr auf einmal): Wow-Effekt am Gebots-Schild
