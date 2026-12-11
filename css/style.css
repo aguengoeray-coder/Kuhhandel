@@ -6181,3 +6181,18 @@ html.in-stage .stage-wrap, html.in-stage #stage { overflow: visible; }
 html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bildschirmrand (sonst wird die Seite breiter) */
 #stage :is(.khscrim, .spotlight, .rpback, .dback, .setspop, .outbidfx) {
   inset: calc(-1 * var(--ovt, 0px)) calc(-1 * var(--ovr, 0px)) calc(-1 * var(--ovb, 0px)) calc(-1 * var(--ovl, 0px)); }
+
+/* v2.36.1 (Alp: Variante A): Waffen-Reiter – farbige Stufen oben (Farbe/Symbol/Name des Elements), Waffen kleiner darunter */
+.reactpick .rp-wfx { margin: 2px 4px 8px; padding: 6px 8px 8px; }
+.reactpick .rp-wfx > div { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; flex-wrap: nowrap; }
+.reactpick .rp-wfx button { min-width: 0; min-height: 44px; padding: 2px 1px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.05;
+  background: var(--bc, #fff); border-color: rgba(0,0,0,.18); color: #1a1410; font: 900 14px var(--font-head); }
+.reactpick .rp-wfx button i { font-style: normal; font-size: 13px; line-height: 1; }
+.reactpick .rp-wfx button small { font: 700 8.5px var(--font-body, inherit); opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.reactpick .rp-wfx button.wb5, .reactpick .rp-wfx button.wb10 { color: #fff; } .reactpick .rp-wfx button.wb0 { background: #fff; }
+.reactpick .rp-wfx button.on { border-color: #2A2420; box-shadow: 0 0 0 3px #2A2420, 0 0 14px var(--bc, #FFE58A); transform: scale(1.06); background: var(--bc, #FFE58A); }
+.reactpick .rp-wpns { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 5px; }
+.reactpick .rp-wpn { min-height: 54px; padding: 3px 2px 4px; }
+.reactpick .rp-wpn svg { width: 18px; height: 30px; } .reactpick .rp-wpn > i { font-size: 17px; line-height: 30px; }
+.reactpick .rp-wpn small { font-size: 9px; -webkit-line-clamp: 1; }
+.reactpick .rp-wpn em { top: 1px; right: 2px; font-size: 9.5px; padding: 0 4px; }

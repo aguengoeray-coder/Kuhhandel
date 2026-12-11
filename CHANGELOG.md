@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.36.1 – Waffen-Reiter neu (Variante A), Schreie je Stufe (Alp 11.12.)
+
+- [x] Waffen-Reiter (💬 → Waffe): Stufen stehen jetzt oben in einer Reihe, jede in der Farbe ihrer Attacke mit Symbol und Element (⚡ +1 Blitz, ❄️ +2 Eis …) – schneller wechseln; Waffen-Kacheln kleiner darunter.
+- [x] Fläche: Der Schrei wird mit der Stufe größer – 0–2 heller Wut-Schrei, 3–5 Wut-Schrei, 6–8 tief, 9–10 Wut-Schrei mit Drachen-Brüllen.
+
 ## v2.36.0 – Neue Attacken-Sounds: Abschuss + Aufprall je Element (Alps Auswahl 11.12.)
 
 - [x] Jedes Element hat jetzt einen Abschuss/Strahl-Sound und einen Aufprall-Sound (Alp hat alle aus Hörproben ausgesucht, alle CC0 von OpenGameArt/Freesound).
