@@ -2391,7 +2391,7 @@ export function renderGame(root, ctx) {
   if (state.phase === 'rat') local.ratLaid = { ...v.rat.laid }; else if (state.phase !== 'turn') local.ratLaid = null;
 
   // Geräusche zu den Ereignissen
-  if (entered && (state.phase === 'rat' || state.phase === 'special')) sounds.push('flip');
+  if (entered && (state.phase === 'rat' || state.phase === 'special')) sounds.push('aufdecken'); // v2.35.3 Karte umdrehen statt alter Ton
   // Ratte aufgedeckt: Quieken, eine kleine Ratte huscht über den Tisch
   if (entered && state.phase === 'rat') later.push(['quiek', 500]); // v0.78 (Alp): kein Rattenrudel mehr – nur die eine Ratte aus der Karte knabbert reihum am Geld
   if (fresh && state.phase === 'rat' && !entered) sounds.push('bid');
@@ -2409,7 +2409,7 @@ export function renderGame(root, ctx) {
   if (newsSig && evFresh && local.newsSig !== newsSig) {
     local.newsSig = newsSig;
     keepFx(newsReveal(lem, meId, nameOf), newsMs());
-    sounds.push('flip'); later.push([lem.kind === 'crash' || lem.kind === 'blase' || lem.kind === 'steuer' ? 'boo' : lem.kind === 'hektik' ? 'tick' : 'coins', 600]);
+    sounds.push('news'); later.push([lem.kind === 'crash' || lem.kind === 'blase' || lem.kind === 'steuer' ? 'boo' : lem.kind === 'hektik' ? 'tick' : 'coins', 600]);
     // v0.69 Kurssprung: alle Karten dieses Tiers (Auslagen, Mitspieler, Kurszettel) blinken ▲/▼, Börsenglocke
     if (KURS_UP[lem.kind] != null && lem.from !== lem.to) { local.kursFx = { animal: lem.animal, up: KURS_UP[lem.kind], at: Date.now() + newsMs() }; later.push(['bell', newsMs()]); }
     // v0.72 (Alp): jede Geldbewegung sichtbar – nach der News-Karte fliegen die Scheine
@@ -2451,9 +2451,9 @@ export function renderGame(root, ctx) {
     });
     for (const e of le.esel || []) { const t = 250 + parts.length * 450 + 500; for (const p of v.players) fx += moneyFly('@card', p.id, 2, t); later.push(['iah', t - 200]); later.push(['coins', t + 600]); } // v0.85 Esel-Bonus zu zweit
     keepFx(fx, 250 + parts.length * 450 + FLY_MS + 400 + ((le.esel || []).length ? 1400 : 0));
-    sounds.push('flip'); later.push(['trade', 300]);
+    sounds.push('intro'); later.push(['trade', 300]);
   }
-  if (entered && state.phase === 'divide') sounds.push('flip');
+  if (entered && state.phase === 'divide') sounds.push('aufdecken');
   // v0.61 Admin-Fähigkeit „Verprügeln“: Figur läuft hin, Prügelwolke, läuft zurück (bei allen)
   for (const pu of ctx.punches || []) {
     const sig = `${pu.from}|${pu.to}|${pu.at}`;
@@ -2470,7 +2470,7 @@ export function renderGame(root, ctx) {
     laugh: [['step', 150], ['haha', 1700], ['haha', 2600], ['step', 3800]],
     schleim: [['step', 150], ['heart', 1200], ['coins', 2700], ['heart', 3100], ['step', 3900]],
     verschwoerung: [['step', 150], ['puff', 1300], ['puff', 1900], ['nudge', 3050], ['step', 5200]],
-    torte: [['step', 150], ['thud', 1300], ['haha', 1500], ['step', 2900]],
+    torte: [['step', 150], ['torte', 1300], ['haha', 1500], ['step', 2900]],
     waffe: [['step', 150]], // v2.10: Rest je Stufe unten
     baum: [['step', 120], ['flipcard', 1500], ['crumple', 2450], ['flipcard', 3500], ['lighter', 4500], ['puff', 5200], ['puff', 5900], ['puff', 6600], ['step', 7000]],
   };
@@ -2488,7 +2488,7 @@ export function renderGame(root, ctx) {
       if (evFresh && idxOf(lep.by) >= 0 && idxOf(lep.target) >= 0) {
         const r = sceneFx({ kind: lep.type === 'pfaendung' ? 'pfaend' : 'einspruch', from: lep.by, to: lep.target, at: Date.now(), seed: lep.n });
         if (r) keepFx(r.html, r.ms, 'scene');
-        (lep.type === 'pfaendung' ? [['step', 100], ['gavel', 1120], ['thud', 1150], ['step', 2150]] : [['step', 100], ['buzz', 1050], ['boo', 1700], ['step', 2400]]).forEach((x) => later.push(x));
+        (lep.type === 'pfaendung' ? [['pfaendung', 0], ['step', 100], ['gavel', 1120], ['step', 2150]] : [['step', 100], ['buzz', 1050], ['boo', 1700], ['step', 2400]]).forEach((x) => later.push(x));
       }
     }
   }
@@ -2544,7 +2544,7 @@ export function renderGame(root, ctx) {
   if (entered && state.phase === 'auction') {
     // v2.35.1 (Alp): eigener Aufdeck-Sound (Freesound 84322) beim Umdrehen der Tierkarte; gepfändete Karten drehen sich nicht → alter Ton
     if (auction && !auction.forced) later.push(['aufdecken', auction.animal && aval(auction.animal) >= 650 ? 360 : 0]); else sounds.push('flip');
-    if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['thud', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
+    if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['papierball', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
     const VOICE = ANIMAL_VOICE; // v2.33: alle 10 Tiere mit echtem Geräusch
     if (auction.animal && aval(auction.animal) >= 650) { later.push(['glitz', 1050]); } // teure Karte: Glitzern nach dem Umdrehen (Trommelwirbel siehe v2.34.4 oben) ; bis sich die Karte umdreht (v2.34.1), dann Glitzern
     if (auction.animal && VOICE[auction.animal]) later.push([VOICE[auction.animal], 1350]);
@@ -2566,7 +2566,7 @@ export function renderGame(root, ctx) {
       if (le.amount > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
     if (le.type === 'special_won') { sounds.push(le.count > 0 ? 'sold' : 'gavel'); if (le.count > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
     if (le.type === 'rat_taken' && le.count > 0) sounds.push('coins');
-    if (le.type === 'money_drawn') { sounds.push('flip'); sounds.push('coins'); if (le.value >= 100) later.push(['glitz', 300]); }
+    if (le.type === 'money_drawn') { sounds.push('money_draw'); if (le.value >= 100) later.push(['glitz', 300]); }
     if (le.type === 'trade') sounds.push('trade');
   }
   if (local.qSound) sounds.push('quartet');
@@ -2662,7 +2662,7 @@ export function renderGame(root, ctx) {
     if (ctx.introsOff) return 0;
     const dur = introDur(opts);
     keepFx(encounterHtml(opts), dur, 'intro');
-    if (sfx) { sounds.push('flip'); later.push(['flip', 140]); later.push(['gavel', opts.short ? 320 : 700]); if (!opts.short) feel('heavy'); }
+    if (sfx) { sounds.push(opts.sound || 'intro'); if (!opts.short) feel('heavy'); } // v2.35.3 eigener Intro-Sound (Spielstart: 'start')
     return dur;
   };
   H.introSkip = () => {}; // v0.76 (Alp): VS-Auftritte lassen sich nicht mehr wegtippen
@@ -2702,7 +2702,7 @@ export function renderGame(root, ctx) {
   // Spielstart: alle Spieler, „Die Börse ist eröffnet!“
   if (((state.phase === 'start' && v.start?.round === 1 && !v.start.last) || (state.phase === 'turn' && !v.lastEvent)) && logNo(state) <= 2 && v.players.length >= 2) {
     playIntro(`start|${v.players.map((p) => p.id).join(',')}|${state.log[0] || ''}`, {
-      parts: v.players.map((p) => partOf(p.id)), title: isDuo(state) ? 'DUELL ZU ZWEIT!' : 'DIE BÖRSE IST ERÖFFNET!', vs: isDuo(state) ? 'VS' : 'LOS!', ms: INTRO_START_MS,
+      parts: v.players.map((p) => partOf(p.id)), title: isDuo(state) ? 'DUELL ZU ZWEIT!' : 'DIE BÖRSE IST ERÖFFNET!', vs: isDuo(state) ? 'VS' : 'LOS!', ms: INTRO_START_MS, sound: 'start',
       badge: isTurbo(state) ? '⚡ Turbo' : isBoerse(state) ? '📈 Börsen-Chaos' : '',
     });
   }

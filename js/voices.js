@@ -23,7 +23,7 @@ export const VOICES = {
   kaching: 'sounds/kaching.mp3',
   dran: 'sounds/dran.mp3',
   fanfare: 'sounds/fanfare.mp3',
-  quartet: 'sounds/fanfare.mp3',
+  quartet: 'sounds/quartett.mp3', // v2.35.3 eigener Jingle (Freesound 878321)
   drum: 'sounds/drum.mp3',
   // v2.34.4 Attacken (von Alp ausgesucht) – gelten für alle Waffen/Stufen mit diesem Effekt
   thud: 'sounds/treffer.mp3',
@@ -35,6 +35,39 @@ export const VOICES = {
   thunder: 'sounds/explosion.mp3',
   sob: 'sounds/ko.mp3',
   aufdecken: 'sounds/aufdecken.mp3', // v2.35.1 Tierkarte umdrehen (Freesound 84322)
+  // v2.35.3 alle restlichen Geräusche (von Alp ausgesucht, Freesound CC0, ID dahinter)
+  money_draw: 'sounds/geldziehen.mp3', // 341979
+  news: 'sounds/news.mp3', // 156060
+  intro: 'sounds/intro.mp3', // 350978
+  wow: 'sounds/wow.mp3', // 818869
+  tick: 'sounds/tick.mp3', // 509714
+  warte: 'sounds/warte.mp3', // 577972
+  gavel: 'sounds/hammer.mp3', // 386226
+  glitz: 'sounds/glitzer.mp3', // 511485
+  buzz: 'sounds/abgelehnt.mp3', // 648462
+  trade: 'sounds/kuhhandel.mp3', // 82523
+  ehrlich: 'sounds/ehrlich.mp3', // 508862
+  boo: 'sounds/buh.mp3', // 752707
+  bell: 'sounds/glocke.mp3', // 879808
+  last: 'sounds/letzte.mp3', // 72128
+  nudge: 'sounds/anstupsen.mp3', // 540788
+  react: 'sounds/reaktion.mp3', // 669918
+  rps: 'sounds/klatsch.mp3', // 493717
+  step: 'sounds/schritte.mp3', // 651463
+  haha: 'sounds/lachen.mp3', // 857083
+  heart: 'sounds/kuss.mp3', // 444494
+  puff: 'sounds/puff.mp3', // 442873
+  lighter: 'sounds/feuerzeug.mp3', // 827023
+  flipcard: 'sounds/kartenschnipp.mp3', // 571577
+  crumple: 'sounds/knuellen.mp3', // 13845
+  quiek: 'sounds/ratte.mp3', // 445958
+  papierball: 'sounds/papierball.mp3', // 468132
+  torte: 'sounds/torte.mp3', // 719131
+  kiste: 'sounds/kiste.mp3', // 771164
+  amboss: 'sounds/amboss.mp3', // 270588
+  join: 'sounds/beitritt.mp3', // 879790
+  start: 'sounds/spielstart.mp3', // 368691
+  pfaendung: 'sounds/klopfen.mp3', // 629987
   bid: 'sounds/bid.mp3', // v2.34.1 Pokerchips beim Bieten
   buzzer: 'sounds/buzzer.mp3', // v2.34.1 Gameshow-Buzzer bei der Spezialkarte
 };

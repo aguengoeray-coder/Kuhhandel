@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.35.3 – Alle restlichen Geräusche echt (Alp 11.12.)
+
+- [x] 34 neue echte Sounds (von Alp ausgesucht, Freesound CC0, IDs in `js/voices.js`): Geld ziehen, Börsen-News, Duell-/Kuhhandel-Intro, Wow, Ticken, „Warte!“, kurzer Hammer, Glitzern, Abgelehnt, Kuhhandel-Gong, „Ehrlich?“, Buh, eigener Quartett-Jingle, Glocke, Letzte Karte, Anstupsen, Reaktion, Schnick-Schnack-Schnuck (Klatschen), Schritte, Lachen, Kuss, Puff, Feuerzeug, Karten schnippen, Papier knüllen, Ratte.
+- [x] Der alte Kartenton ist aufgeteilt: Ratte/Spezialkarte/Aufteilen nutzen jetzt das Karten-Umdrehen, Börsen-News, Geld ziehen und Intros haben eigene Sounds.
+- [x] Esel-Papierball und Torte haben eigene Sounds statt des Faust-Treffers.
+- [x] Neu mit Sound: Spieler tritt dem Warteraum bei, Spielstart, Pfändung (Klopfen an der Tür), Shop-Truhe öffnen, Schmiede (Amboss).
+- [x] „Zeig Batzen!“ und „Überboten“ bleiben wie gewählt beim alten Ton.
+
 ## v2.35.2 – Kein Rechteck mehr bei den Angriffen ab +6 (Alp 11.12.)
 
 - [x] Ursache: das neue Randglühen (v2.35) war nur so groß wie der Bildschirm *in Spielfeld-Maßen* – auf Handys mit Notch-Rand ist das Spielfeld kleiner als der Bildschirm, dadurch zeichnete sich ein helleres Rechteck in der Mitte ab.
