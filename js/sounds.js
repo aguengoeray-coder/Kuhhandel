@@ -118,7 +118,12 @@ function loadVoice(kind) {
 // Alle Geräusche vorladen, sobald Ton erlaubt ist (klein: zusammen ~350 KB)
 export function preloadVoices() { if (ctx) Object.keys(VOICES).forEach(loadVoice); }
 document.addEventListener('pointerdown', () => setTimeout(preloadVoices, 0), { passive: true, once: true });
-function playVoice(kind) {
+// v2.34.4 Tierlaute lauter als Musik + Musik kurz leiser (ducken), solange ein Tier ruft
+const LOUD = { muh: 1.3, iah: 1.3, kikeriki: 1.3, grunz: 1.3, wuff: 1.3, miau: 1.3, maeh: 1.3, meck: 1.3, schnatter: 1.3, wieher: 1.3 };
+// Schleifen: '~name' spielt endlos (Ausschnitt ohne Anfangs-/Schlussschlag), bis '-name' kommt – höchstens LOOP_MAX Sekunden
+const LOOPS = { drum: [0.5, 2.9] };
+const LOOP_MAX = 12;
+function playVoice(kind, loop = false) {
   const url = VOICES[kind];
   if (!url || !ctx) return false;
   const buf = voiceBuf[url];
@@ -126,9 +131,11 @@ function playVoice(kind) {
   if (!level) return true;
   try {
     const src = ctx.createBufferSource(); src.buffer = buf;
-    const g = ctx.createGain(); g.gain.value = Math.min(1.6, level) * 0.9;
+    const g = ctx.createGain(); g.gain.value = Math.min(1.6, level) * 0.9 * (LOUD[kind] || 1);
     src.connect(g).connect(ctx.destination);
     if (kind === 'drum') stopVoice(kind); // v2.34.1 Trommelwirbel nie übereinander
+    if (LOUD[kind]) window.dispatchEvent(new CustomEvent('kh-duck', { detail: buf.duration }));
+    if (loop && LOOPS[kind]) { src.loop = true; [src.loopStart, src.loopEnd] = LOOPS[kind]; const t = ctx.currentTime; g.gain.setValueAtTime(g.gain.value, t + LOOP_MAX - 0.4); g.gain.linearRampToValueAtTime(0.0001, t + LOOP_MAX); src.stop(t + LOOP_MAX + 0.05); }
     const list = running[kind] || (running[kind] = []); const item = { src, g }; list.push(item);
     src.onended = () => { const i = list.indexOf(item); if (i >= 0) list.splice(i, 1); };
     src.start();
@@ -147,6 +154,7 @@ export const hasVoice = (kind) => !!(VOICES[kind] && voiceBuf[VOICES[kind]]);
 
 export function playSound(kind) {
   if (kind[0] === '-') { if (ctx) stopVoice(kind.slice(1)); return; } // '-drum' = Trommelwirbel beenden
+  if (kind[0] === '~') { playVoice(kind.slice(1), true); return; } // '~drum' = Trommelwirbel in Schleife (nur mit Datei)
   if (playVoice(kind)) return;
   if (!ctx || !SOUNDS[kind]) return;
   try { SOUNDS[kind](); } catch { /* egal */ }

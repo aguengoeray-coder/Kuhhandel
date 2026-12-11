@@ -265,6 +265,7 @@ export const CALM_MS = 2500;
 // v0.78 (Alp): Ergebnis-Fenster länger – ohne Spielverlauf ist es die einzige Stelle, an der man sieht, wer was bekommt/zahlt
 // v2.34.1 Aufdecken (css revealbig, 1,5 s): bei 48 % steht die Karte hochkant und das Tier wird sichtbar → Trommelwirbel endet
 const REVEAL_FACE_MS = 720;
+const REVEAL_FACE_MS_SMALL = 600; // normale Karte (revealflip): bei 40 % hochkant
 const EV_WAIT = { auction_won: 4500, special_won: 4500, trade: 5800, rat_taken: 4500 }; // Kuhhandel: inkl. ~1 s Aufdecken
 // Tempo der laufenden Partie (Gemütlich/Normal/Schnell) – wird bei jedem Zeichnen gesetzt.
 // INFO_F = Info-Fenster (Ergebnis, VS, News, Quartett-Show): folgen dem Tempo nur leicht (×1,3 / ×1 / ×0,85), damit man sie immer lesen kann
@@ -2527,11 +2528,22 @@ export function renderGame(root, ctx) {
   }
   // v2.34.1 Gameshow-Buzzer, sobald jemand bei der Spezialkarte buzzert (einmal pro Countdown)
   if (state.phase === 'special' && state.special && Object.keys(state.special.buzzes || {}).length && local.buzzSnd !== state.special.startsAt) { local.buzzSnd = state.special.startsAt; sounds.push('buzzer'); }
+  // v2.34.4 (Alp): Trommelwirbel, solange die oberste Karte noch verdeckt ist und aufgedeckt werden kann (Phase „turn“),
+  // bis sie sich beim Aufdecken umdreht; geht es anders weiter (Kuhhandel, Pfändung …), endet er sofort. Höchstens 12 s (js/sounds.js).
+  {
+    const wantDrum = state.phase === 'turn' && v.deck > 0;
+    if (wantDrum && !local.drumOn) { local.drumOn = true; sounds.push('~drum'); }
+    else if (!wantDrum && local.drumOn) {
+      local.drumOn = false;
+      const flipping = state.phase === 'auction' && auction && auction.animal && !auction.forced;
+      if (flipping) later.push(['-drum', aval(auction.animal) >= 650 ? REVEAL_FACE_MS : REVEAL_FACE_MS_SMALL]); else sounds.push('-drum');
+    }
+  }
   if (entered && state.phase === 'auction') {
     sounds.push('flip');
     if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['thud', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
     const VOICE = ANIMAL_VOICE; // v2.33: alle 10 Tiere mit echtem Geräusch
-    if (auction.animal && aval(auction.animal) >= 650) { later.push(['drum', 0]); later.push(['-drum', REVEAL_FACE_MS]); later.push(['glitz', 1050]); } // teure Karte: Trommelwirbel, bis sich die Karte umdreht (v2.34.1), dann Glitzern
+    if (auction.animal && aval(auction.animal) >= 650) { later.push(['glitz', 1050]); } // teure Karte: Glitzern nach dem Umdrehen (Trommelwirbel siehe v2.34.4 oben) ; bis sich die Karte umdreht (v2.34.1), dann Glitzern
     if (auction.animal && VOICE[auction.animal]) later.push([VOICE[auction.animal], 1350]);
   }
   else if (fresh && state.phase === 'auction' && auction.high) sounds.push('bid');
@@ -2966,7 +2978,7 @@ export function renderGame(root, ctx) {
   // v2.1 (Alp): „Nur noch 5 Karten!“ für alle, danach zählt der Stapel sichtbar runter
   if (local.prevDeck != null && local.prevDeck > 5 && v.deck <= 5 && v.deck > 1 && state.phase !== 'ended') {
     keepFx(`<div class="fivecards" role="status"><span class="fc-fan" aria-hidden="true">${[0, 1, 2, 3, 4].map((k) => `<i style="--k:${k}"></i>`).join('')}</span><b>Nur noch ${v.deck} Karten!</b><small>Jetzt zählt jede Versteigerung</small></div>`, 3400, 'five');
-    sounds.push('drum');
+    sounds.push('bell'); // v2.34.4 kein Trommelwirbel mehr nach dem Aufdecken
   }
   if (local.prevDeck != null && v.deck < local.prevDeck && v.deck <= 5) { local.deckTick = Date.now(); wakeLocal(Date.now() + 30); }
   if (local.deckTick && Date.now() - local.deckTick < 1600) wakeLocal(local.deckTick + 1620);
@@ -2978,7 +2990,7 @@ export function renderGame(root, ctx) {
   // v0.63 „Letzte Karte!“: die letzte Stapelkarte wird aufgedeckt → Scheinwerfer auf die Mitte, Trommelwirbel
   if (local.prevDeck === 1 && v.deck === 0 && ['auction', 'special', 'rat'].includes(state.phase)) {
     keepFx(`<div class="spotlight" aria-hidden="true"><b>LETZTE KARTE!</b></div>`, 2600);
-    sounds.push('drum'); if (state.phase === 'auction') later.push(['-drum', REVEAL_FACE_MS]); // v2.34.1 bis die Karte umgedreht ist
+    if (state.phase !== 'auction') sounds.push('drum'); // v2.34.4 beim Aufdecken läuft schon der Trommelwirbel vom Zug
   }
   local.prevDeck = v.deck;
   // Großes Gebot (+100 oder mehr auf einmal): Wow-Effekt am Gebots-Schild
