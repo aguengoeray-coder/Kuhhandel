@@ -41,6 +41,7 @@ Besitzer: Alp. Mitentwickler: Nico. Sprache im Spiel und in Absprachen: **Deutsc
 | `js/animals.js` | Eigene Tierbilder (SVG) |
 | `js/bots.js` | Test-Spieler für den Debug-Modus |
 | `js/sounds.js`, `js/voices.js` | Geräusche: erzeugte Töne + echte Aufnahmen aus `sounds/` (v2.33, Freesound CC0; `voices.js` hat Vorrang) |
+| `js/attacksfx.js` | v2.35.1 Angriffs-Geräusche: Element je Waffenstufe, gleiche Sounds für Nahkampf/Fernkampf/Spezial/Fläche |
 | `js/music.js` | v2.33 Hintergrundmusik aus `music/` (ruhig ↔ Beat bei spannenden Momenten, wie Balatro) |
 | `js/theme.js` | Aussehen: Farben/Muster für Spielfeld, Hintergrund, Kartenrücken (CSS-Variablen, pro Gerät gespeichert) |
 | `js/demo.js` | Beispiel-Spielstände für Screenshots (`?demo=turn`, `auction`, `tradesetup` …) |

@@ -18,6 +18,7 @@ import { animalBody } from './beasts.js';
 import { itemGag, topRarity, dingArt } from './outfits.js';
 import { haptic } from './haptics.js';
 import { ANIMAL_VOICE } from './voices.js';
+import { attackSfx } from './attacksfx.js';
 
 export const SEAT_COLORS = ['#C2570C', '#1D5FC2', '#B8285F', '#6D3FC0'];
 export const ANIMAL_COLORS = {
@@ -43,7 +44,7 @@ const MONEY_COLORS = { 0: '#ECE7DB', 10: '#F6D98B', 20: '#F2B880', 50: '#A8D5B5'
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 // v2.14 geheime Stufen: Töne der Treffer (+7 Laser-Zischen, +8 Plasma, +9 Feuer, +10 Donner-Kosmos)
-const SECRET_SFX = (lvl, t) => ({ 7: [['laser', t - 200], ['zap', t], ['zap', t + 500], ['sob', t + 2600]], 8: [['laser', t - 200], ['zap', t], ['laser', t + 600], ['sob', t + 2700]], 9: [['fire', t], ['fire', t + 500], ['fire', t + 1000], ['sob', t + 2900]], 10: [['laser', t - 200], ['thunder', t + 1500], ['thunder', t + 1800], ['thunder', t + 2100], ['sob', t + 3300]] }[lvl] || []);
+// v2.35.1: SECRET_SFX ersetzt durch attackSfx() in js/attacksfx.js
 const aname = (id) => (id === RAT ? 'Ratte' : ANIMAL_BY_ID[id].name);
 // Tier mit Artikel im Akkusativ: „den Hahn“, „die Kuh“, „das Schwein“
 const ART_AKK = { hahn: 'den', gans: 'die', katze: 'die', hund: 'den', schaf: 'das', ziege: 'die', esel: 'den', schwein: 'das', kuh: 'die', pferd: 'das', [RAT]: 'die' };
@@ -2500,8 +2501,7 @@ export function renderGame(root, ctx) {
     if (!r) continue;
     keepFx(r.html, r.ms, 'scene');
     (SCENE_SFX[s.kind] || []).forEach((x) => later.push(x));
-    if (s.kind === 'waffe2') ({ 0: [['thud', 1950]], 1: [['zap', 1500], ['zap', 2200], ['zap', 2900]], 2: [['freeze', 1500], ['freeze', 2400]], 3: [['fire', 1500], ['fire', 2200], ['fire', 2900]], 4: [['laser', 1500], ['laser', 2400], ['puke', 3800]], 5: [['laser', 1500], ['fire', 1700], ['laser', 2600], ['fire', 3300]], 6: [['laser', 1500], ['thunder', 1650], ['thunder', 2300], ['thunder', 3000], ['thunder', 3700], ['sob', 4600]] }[Math.max(0, Math.min(10, s.lvl | 0))] || SECRET_SFX(s.lvl, 1500)).forEach((x) => later.push(x));
-    if (s.kind === 'waffe') ({ 0: [['thud', 1400]], 1: [['zap', 1300]], 2: [['freeze', 1350]], 3: [['fire', 1330]], 4: [['laser', 1080], ['puke', 1900]], 5: [['laser', 1080], ['fire', 1330], ['fire', 1900]], 6: [['thunder', 1150], ['thunder', 1450], ['sob', 1750]] }[Math.max(0, Math.min(10, s.lvl | 0))] || SECRET_SFX(s.lvl, 1300)).forEach((x) => later.push(x));
+    attackSfx(s.kind, s.lvl).forEach((x) => later.push(x)); // v2.35.1 alle vier Angriffe klingen nach dem Element der Stufe
   }
   if (state.phase === 'special') {
     const sp = v.special;
