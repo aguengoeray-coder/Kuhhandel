@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.35.4 – Abdunkeln bis an den Bildschirmrand, kein Rechteck mehr (Alp 11.12.)
+
+- [x] Ursache: Abdunkel-Ebenen waren nur so groß wie das Spielfeld, und das Spielfeld schnitt alles an seinem Rand ab. Auf Handys mit Notch-Rand und auf dem iPad ist der Bildschirm größer → in der Mitte dunkel, außen hell.
+- [x] Betroffen und behoben: Kuhhandel-/Rattenhandel-Auftritt, große Auftritte (Geschenkt, Gleichstand, Bluff …), „Letzte Karte!“, roter „Überboten“-Rand, Schatten hinter Menüs/Auswahlfenstern, Sets-Fenster.
+- [x] Das Spielfeld schneidet nichts mehr ab; der Abstand bis zum Bildschirmrand wird gemessen (`--ovl/--ovt/--ovr/--ovb` in `fitStage`).
+- [x] Geprüft: alle Demo-Ansichten + ganze Partien mit Test-Spielern mit Notch-Rand automatisch auf Kanten am Spielfeldrand untersucht – nur noch die VS-Intros (gewollt, eigenes Bild).
+
 ## v2.35.3 – Alle restlichen Geräusche echt (Alp 11.12.)
 
 - [x] 34 neue echte Sounds (von Alp ausgesucht, Freesound CC0, IDs in `js/voices.js`): Geld ziehen, Börsen-News, Duell-/Kuhhandel-Intro, Wow, Ticken, „Warte!“, kurzer Hammer, Glitzern, Abgelehnt, Kuhhandel-Gong, „Ehrlich?“, Buh, eigener Quartett-Jingle, Glocke, Letzte Karte, Anstupsen, Reaktion, Schnick-Schnack-Schnuck (Klatschen), Schritte, Lachen, Kuss, Puff, Feuerzeug, Karten schnippen, Papier knüllen, Ratte.

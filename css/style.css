@@ -6174,3 +6174,10 @@ html[data-fx="aus"] :is(.wdot, .wring, .wvig) { display: none; }
 .podring { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: calc(2px + var(--lv) * .3px) solid var(--bc); box-shadow: 0 0 10px var(--bc); opacity: 0; animation: podRing 1s cubic-bezier(.1,.7,.3,1) calc(var(--pt) + var(--rk) * 240ms) both; }
 @keyframes podRing { 0% { opacity: 1; scale: .2; } 100% { opacity: 0; scale: calc(2.2 + var(--lv) * .22); } }
 html[data-fx="aus"] .podring { display: none; }
+
+/* v2.35.4 (Alp: „wo auch immer das Rechteck herkommt – durchs ganze Spiel“): Ebenen, die das ganze Bild abdunkeln, aufhellen
+   oder einrahmen, reichen bis an den Bildschirmrand (--ovl/--ovt/--ovr/--ovb setzt fitStage). Das Spielfeld schneidet nichts mehr ab. */
+html.in-stage .stage-wrap, html.in-stage #stage { overflow: visible; }
+html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bildschirmrand (sonst wird die Seite breiter) */
+#stage :is(.khscrim, .spotlight, .rpback, .dback, .setspop, .outbidfx) {
+  inset: calc(-1 * var(--ovt, 0px)) calc(-1 * var(--ovr, 0px)) calc(-1 * var(--ovb, 0px)) calc(-1 * var(--ovl, 0px)); }
