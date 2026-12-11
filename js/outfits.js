@@ -504,7 +504,9 @@ export const LASER2 = {}; // id → { a, b, out-Name }
     LASER2['ding:' + id] = { a: A[0], b: B[0] };
   })); }
 DING_ART.galaxielaser = laser('#FFB8F6', '#C51FFF'); DING_OFF.galaxielaser = laser('#9FF6FF', '#1F7BFF'); LASERS.add('ding:galaxielaser'); // v2.25 mythisch, in jeder Hand eine
-export function dingOff(id) { return DING_OFF[String(id || '').replace(/^ding:/, '')] || ''; }
+export function dingOff(id) { const k = String(id || '').replace(/^ding:/, ''); const a = DING_OFF[k] || '';
+  if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') { const u = ++RBW_N; return a + `<g class="wrbw${/laser/.test(k) ? ' lz' : ''}" style="--rbw:url(#rbw-myth-${u})"><defs>${lavaFill(u)}</defs>${a}</g>`; } // v2.33.2: zweite Waffe ebenfalls Lava
+  return a; }
 const DING_FIX = { donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' };
 // v2.9.6 (Alp): mythische Gegenstände tragen einen Regenbogen-Farbverlauf – man sieht sofort, dass sie mythisch sind
 // v2.12.1 (Alp: Variante A): ein Band aus drei Farben (Pink → Lila → Cyan) wandert ruhig durch die Waffe – edler als der bunte Regenbogen
@@ -512,8 +514,18 @@ const DING_FIX = { donnerhammer: 'translate(7 0)', drachenaxt: 'translate(6 0)' 
 let RBW_N = 0;
 const RBW = '<linearGradient id="rbw-myth" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="70" y1="30" x2="120" y2="80"><stop offset="0" stop-color="#2F5BFF"/><stop offset=".5" stop-color="#E0115F"/><stop offset="1" stop-color="#8A2BE2"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="100 100" dur="5s" repeatCount="indefinite"/></linearGradient>';
 const SHINE = '<linearGradient id="rbw-shine" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="160" y2="180"><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-150 -190;-150 -190;150 190" keyTimes="0;.7;1" dur="4s" repeatCount="indefinite"/></linearGradient>'; // seltener Glanz-Streifen
+// v2.33.2 (Alp: „mystisch soll wie Lava in der Waffe fließen, verschwinden, verschwimmen – nicht statisch pink-blau“):
+// dunkles Violett als Grund, darin glühende Lava-Blasen (gold → orange → magenta), die langsam aufsteigen, sich mischen und verglühen
+function lavaFill(u) {
+  const blobs = [[70, 150, 44, 'h', 6.5, 0], [115, 120, 40, 'p', 5.2, -1.4], [92, 90, 48, 'h', 7.4, -3.1], [60, 60, 36, 'p', 4.6, -2.2], [125, 50, 42, 'h', 6.1, -4.4], [95, 20, 38, 'p', 5.6, -0.7], [80, 175, 34, 'h', 4.9, -2.9], [105, 140, 30, 'p', 3.9, -1.9], [85, 45, 30, 'h', 4.3, -3.6]];
+  return `<pattern id="rbw-myth-${u}" patternUnits="userSpaceOnUse" x="20" y="-20" width="160" height="220"><radialGradient id="lvh-${u}"><stop offset="0" stop-color="#FFF1A8"/><stop offset=".3" stop-color="#FFA21F"/><stop offset=".62" stop-color="#FF2E6E" stop-opacity=".85"/><stop offset="1" stop-color="#FF2E6E" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="lvp-${u}"><stop offset="0" stop-color="#FF5FD2"/><stop offset=".45" stop-color="#B026FF" stop-opacity=".9"/><stop offset="1" stop-color="#5B12C9" stop-opacity="0"/></radialGradient>`
+    + `<rect x="20" y="-20" width="160" height="220" fill="#2E0850"/>`
+    + blobs.map(([x, y, r, c, d, dl]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#lv${c}-${u})"><animate attributeName="cy" values="${y + 26};${y - 34}" dur="${d}s" begin="${dl}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x};${x + 14};${x - 10};${x}" dur="${(d * 1.3).toFixed(1)}s" begin="${dl}s" repeatCount="indefinite"/><animate attributeName="r" values="${r * .55};${r};${r * .7};${r * .4}" dur="${d}s" begin="${dl}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;.9;0" dur="${d}s" begin="${dl}s" repeatCount="indefinite"/></circle>`).join('')
+    + `</pattern>`;
+}
 export function dingArt(id) { const k = String(id || '').replace(/^ding:/, ''); let a = DING_ART[k] || ''; if (a && DING_FIX[k]) a = `<g transform="${DING_FIX[k]}">${a}</g>`;
-  if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') { const u = ++RBW_N; a += `<g class="wrbw" style="--rbw:url(#rbw-myth-${u})"><defs>${RBW.replace('id="rbw-myth"', `id="rbw-myth-${u}"`)}${SHINE.replace('id="rbw-shine"', `id="rbw-shine-${u}"`)}</defs>${a}</g><g class="wshine" style="--rbs:url(#rbw-shine-${u})">${a}</g>`; } // v2.16.1: eigene IDs je Bild (Safari nimmt sonst ein verstecktes)
+  if (a && BOX_ITEMS['ding:' + k]?.rarity === 'mythisch') { const u = ++RBW_N; a += `<g class="wrbw${/laser/.test(k) ? ' lz' : ''}" style="--rbw:url(#rbw-myth-${u})"><defs>${lavaFill(u)}${SHINE.replace('id="rbw-shine"', `id="rbw-shine-${u}"`)}</defs>${a}</g><g class="wshine" style="--rbs:url(#rbw-shine-${u})">${a}</g>`; } // v2.16.1: eigene IDs je Bild (Safari nimmt sonst ein verstecktes)
   return a; }
 export function itemInfo(id) { return BOX_ITEMS[id] || null; }
 export function boxPool(rarity) { return Object.entries(BOX_ITEMS).filter(([, it]) => it.rarity === rarity).map(([id]) => id); }
@@ -651,7 +663,7 @@ function auraSprite(key, defs, live, n, cyc) {
   let url = SPR.get(key);
   if (!url) {
     const frames = Array.from({ length: n }, (_, k) => { const sfx = '_' + k; const d = freezeAt(defs, k / n, k).replace(/id="([^"]+)"/g, `id="$1${sfx}"`); const body = live.replace(/url\(#([^)]+)\)/g, (m, id) => (defs.includes(`id="${id}"`) ? `url(#${id}${sfx})` : m));
-      return `<defs>${d}</defs><g transform="translate(${k * SW - SX} ${-SY})">${body}</g>`; }).join('');
+      return `<svg x="${k * SW}" y="0" width="${SW}" height="${SH}" viewBox="${SX} ${SY} ${SW} ${SH}" overflow="hidden"><defs>${d}</defs>${body}</svg>`; }).join(''); // v2.33.2: jedes Bild für sich beschnitten (hohe Flammen bluten sonst ins Nachbarbild)
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SW * n * 2}" height="${SH * 2}" viewBox="0 0 ${SW * n} ${SH}"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${frames}</svg>`;
     url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); SPR.set(key, url);
   }
@@ -667,13 +679,14 @@ export function weaponAura(level, art, id = null, tag = '') {
   const defs = (L === 5 ? flameFilter('wa5' + sfx, '#2E7BFF', q0 * 1.05, q1 * 1.35, .55) + flameFilter('wc5' + sfx, '#CFE6FF', Math.max(1.2, q0 * .45), q1 * .7, .4) : wfilter('wa' + L + sfx, A.c, q0, q1, A.f, q2, S1, .7)) + (L === 3 || L === 4 || L === 8 || L === 9 ? wfilter('wb' + L + sfx, A.core, Math.max(1.2, q0 - 1.6), q1 * .5, A.f * 1.4, q2 * 1.3, S2, .35) : '');
   // v2.9.2 (Alp): +5 zusätzlich ein weiter, hellblauer Außenschein; +6 schwarze Blitz-Umrandung außen (so erkennt man +6 sofort)
   const OUT = { 7: ['#0B7A2E', 3.0, 1.3, .06, .7, 1], 8: ['#2BD2FF', 3.6, 1.35, .04, .7, 1.6], 9: ['#1A0000', 4.4, 1.45, '.03 .12', .5, .4], /* v2.18.1 (Alp): Außengröße wächst Stufe für Stufe */ 10: ['#0A0220', 6, 1.6, .02, 1.6, 1.4] }[L];
-  const outer = (L === 10 ? shardFilter('wo10' + sfx, '#05010C', q0 * .6 + 3 * k, q1 * 1.15) : OUT ? wfilter('wo' + L + sfx, OUT[0], q0 + OUT[1] * k, q1 * OUT[2], OUT[3], OUT[4], '3;7;1;9;5;2;8;4', OUT[5]) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 4.4 * k, q1 * 1.35, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
+  // v2.33.2 (Alp: „Zacken zu schwarzen Flammen, die stark blitzen und hoch brennen“): +10 = violetter Flammenrand + schwarze Flammenzungen darin
+  const outer = (L === 10 ? flameFilter('wo10' + sfx, '#9B4DFF', q0 * .6 + 3.8 * k, q1 * 1.45, .45) + flameFilter('wk10' + sfx, '#05010C', q0 * .45 + 2.8 * k, q1 * 1.25, .38) : OUT ? wfilter('wo' + L + sfx, OUT[0], q0 + OUT[1] * k, q1 * OUT[2], OUT[3], OUT[4], '3;7;1;9;5;2;8;4', OUT[5]) : L === 6 ? wfilter('wo6' + sfx, '#0B0B14', q0 + 4.4 * k, q1 * 1.35, .16, .55, '3;7;1;9;5;2;8;4', .15).replace('numOctaves="1"', 'numOctaves="2"') : '')
     .replace('x="-60%" y="-50%" width="220%" height="220%"', 'x="-70%" y="-55%" width="240%" height="240%"'); // Außenschicht braucht mehr Platz
   const W = [0, 1, 1.3, 1.6, 1.8, 2, 2.3, 2.2, 2.4, 2.4, 2.8][L] * (.55 + .45 * k);
   const rim = `<g class="wgl" style="--gc:${G}">${(L === 6 ? [[2.2, .95]] : L === 10 ? [[3.4, 1]] : L >= 7 ? [[2.6, .9]] : [[9, .14], [6, .28], [3.2, .55]]).map(([w, o]) => `<g class="wgs" style="--gw:${(w * W).toFixed(1)}px;opacity:${o}">${art}</g>`).join('')}</g>`;
-  const auraLive = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 || L === 8 || L === 9 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}${L === 5 ? `<g filter="url(#wc5${sfx})">${art}</g>` : ''}</g>`;
+  const auraLive = `<g class="wfa">${outer ? `<g filter="url(#wo${L}${sfx})"${L === 5 ? ' opacity=".75"' : ''}>${art}</g>` : ''}<g filter="url(#wa${L}${sfx})">${art}</g>${L === 3 || L === 4 || L === 8 || L === 9 ? `<g filter="url(#wb${L}${sfx})">${art}</g>` : ''}${L === 5 ? `<g filter="url(#wc5${sfx})">${art}</g>` : ''}${L === 10 ? `<g filter="url(#wk10${sfx})">${art}</g>` : ''}</g>`;
   // v2.15 (Alp: „flüssig ohne Abstriche“): die Filter-Aura wird einmal in Einzelbilder vorgerechnet und nur noch abgespielt
-  const aura = SPRITES && typeof document !== 'undefined' ? auraSprite(`${L}|${rar}|${id || ''}${tag}`, defs + outer, auraLive, L === 5 ? 12 : 8, L === 5 ? 1.1 : q2) : auraLive;
+  const aura = SPRITES && typeof document !== 'undefined' ? auraSprite(`${L}|${rar}|${id || ''}${tag}`, defs + outer, auraLive, L === 5 || L === 10 ? 12 : 8, L === 5 ? 1.1 : L === 10 ? .9 : q2) : auraLive;
   const [tx, ty] = (id && WTOP[id]) || [100, 44];
   const flames = ''; // v2.11 (Alp): keine drei Flammen oben mehr – stattdessen brennt die Aura selbst (s. AURA[5].f) mit aufsteigender blauer Glut
   const ground = ''; // v2.9.4 (Alp): kein runder Bodenschein mehr unter der Waffe
@@ -681,7 +694,7 @@ export function weaponAura(level, art, id = null, tag = '') {
   const sparks = !zh && (L === 5 || L === 9) ? `<g class="wsp${L === 5 ? ' blue' : ' hell'}">${[[84, 150, 0], [104, 146, .5], [92, 158, 1], [110, 154, 1.5], [80, 140, 2], [98, 150, 2.5], [88, 146, 3], [106, 158, 3.5]].map(([x, y, d], k) => `<path class="sp" style="animation-delay:-${d}s" d="M${x} ${y - 3.5}L${x + 1.2} ${y - 1.2}L${x + 3.5} ${y}L${x + 1.2} ${y + 1.2}L${x} ${y + 3.5}L${x - 1.2} ${y + 1.2}L${x - 3.5} ${y}L${x - 1.2} ${y - 1.2}z" fill="${L === 5 ? (k % 3 ? '#BFE3FF' : '#2E7BFF') : (k % 3 ? '#FFB020' : '#FF4A1C')}"/>`).join('')}</g>` : '';
   // v2.14 geheime Stufen: Extras ohne Filter (laufen flüssig) – Scan-Laser, kreisendes Plasma, Sterne und Komet
   const hid = L >= 6 ? hiddenFx(L, art, sfx, id) : { defs: '', back: '' };
-  if (L === 10) hid.back = hid.back + (tag === '~off' && SHIELD_OFF.has(id) ? shieldThorns(k) : thorns(id, k)); // v2.19.6: Schild bekommt rundum Zacken
+  // v2.33.2 (Alp): keine harten Zacken mehr bei +10 – die schwarzen Flammen (Aura) übernehmen; Blitze bleiben (w10z)
   return { defs: (aura === auraLive ? defs + outer : '') + hid.defs, back: (L >= 6 ? `${ground}${aura}${rim}${sparks}` : `${ground}${rim}${aura}${sparks}`) + hid.back, front: flames };
 }
 // v2.17.1 (Alp: „+10 muss böse aussehen, kein Krikelkrakel“): harte schwarze Kante mit lila Rand …

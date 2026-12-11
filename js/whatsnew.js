@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.33.2', date: '11.12.', items: ['🖤 +10: statt harter Zacken brennen jetzt schwarze Flammen mit violettem Rand und zucken mit Blitzen auf', '🌋 Mythische Waffen: Lava fließt durch die Waffe', '🔥 Angriffe: +5 Flammenwerfer, +9 Höllen-Feuerball, +8 Doppel-Plasma mit Blitzen'] },
   { v: '2.33.1', date: '11.12.', items: ['🗡️ Figuren schwingen ab und zu ihre Waffe – der rote Laser-Stab wirbelt sogar einmal herum', '⚒️ Nach dem Uppen: Waffe groß im Mittelpunkt, beide Tränke direkt wählbar'] },
   { v: '2.33.0', date: '11.12.', items: ['✊ Börsen-Chaos: neue Handkarte „Duell“ – Schnick-Schnack-Schnuck (Best-of-3) um ein Tier, das ihr beide habt. Der Sieger bekommt die Tiere gratis, Einspruch blockt.'] },
   { v: '2.32.1', date: '11.12.', items: ['ⓘ Ruhmeshalle: kleines i erklärt, was jede Liste genau zählt', '✊ Schnick-Schnack-Schnuck: ein zweiter Tipp landet nicht mehr in der nächsten Runde'] },

@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.33.2 – +10 mit schwarzen Flammen (Alp 11.12.)
+
+- [x] +10-Aura: Die harten schwarzen Zacken sind weg – stattdessen lodern **schwarze Flammen mit violettem Rand** eng an der Waffe (jede Waffe bleibt erkennbar), 12 Bilder statt 8 für weicheres Lodern.
+- [x] Die Flammen **blitzen kräftig auf** (kurzes helles Zucken), die weißen Blitze kommen öfter und heller.
+- [x] **Mythische Waffen: Lava statt Farbkreisel** – in der Waffe steigen glühende Blasen (gold → orange → magenta) in dunklem Violett auf, mischen sich und verglühen; warmes Glühen pulsiert. Laser-Klingen (auch die zweite Hand) werden selbst zur Lava.
+- [x] Angriffe: **+5 Fernkampf als blauer Flammenwerfer** (Kegel wird zum Ziel breiter, lodernde Ränder, Glut), Siegerehrung +5/+9 ebenso; Nahkampf **+5 blauer Feuerball, +9 Höllen-Feuerball** statt Laser-Strich.
+- [x] **+8 Plasma: zwei Strahlen nebeneinander, beide mit grünen Gegenfarben-Blitzen.**
+- [x] Aura-Bildstreifen: jedes Einzelbild für sich beschnitten (hohe Flammen bluten nicht mehr ins Nachbarbild).
+
 ## v2.33.1 – Waffen in Bewegung (Alp 11.12.)
 
 - [x] Figuren schwingen etwa alle 11 s kurz ihre Waffe aus dem Handgelenk (Zweihand: beide Waffen leicht versetzt).
