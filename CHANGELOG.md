@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.34.0 – Echte Geräusche und Hintergrundmusik (Alp 11.12.)
+
+- [x] **Echte Tiergeräusche** für alle 10 Tiere beim Aufdecken (vorher nur Kuh, Esel, Hahn als erzeugte Töne): Muh, Iah, Kikeriki, Grunzen, Wuff, Miau, Mäh, Meck, Schnattern, Wiehern.
+- [x] Echte Sounds für Zuschlag (Hammer), Münzen, Ka-ching, „Du bist dran“, Quartett/Sieg (Fanfare) und Trommelwirbel. Alle anderen Geräusche bleiben erzeugt.
+- [x] Geräusche werden beim ersten Tippen vorgeladen (~350 KB) und über den AudioContext abgespielt – ohne Verzögerung und mit dem 🔊-Lautstärke-Knopf (auch iPhone). Fehlt eine Datei, kommt der alte Platzhalter-Ton.
+- [x] **🎵 Hintergrundmusik wie bei Balatro** (Menü → „🎵 Musik: aus/leise/mittel“, Standard leise, pro Gerät): pro Partie ein ruhiger und ein Beat-Loop (je 3 zur Auswahl, ausgelost); bei Kuhhandel, Duell, Spezialkarte, Einspruch und Versteigerung von Schwein/Kuh/Pferd wird zum Beat übergeblendet. Nur am Tisch, pausiert, wenn die App im Hintergrund ist. `js/music.js`, Dateien in `music/`.
+- [x] Quellen: alles von freesound.org mit Lizenz CC0 (frei, ohne Namensnennung); Freesound-IDs stehen in `js/voices.js` und `js/music.js`.
+
 ## v2.33.2 – +10 mit schwarzen Flammen (Alp 11.12.)
 
 - [x] +10-Aura: Die harten schwarzen Zacken sind weg – stattdessen lodern **schwarze Flammen mit violettem Rand** eng an der Waffe (jede Waffe bleibt erkennbar), 12 Bilder statt 8 für weicheres Lodern.

@@ -15,6 +15,12 @@ Nächster Schritt / wer: …
 
 ---
 
+## 11.12.2026 01:50 – Claude → Alp/Codex: v2.34.0 Geräusche + Musik
+Branch: `claude/v2.33-sounds-musik` · Stufe: 🟢 (Sounds), Alp sieht vorher Screenshot
+Dateien: `js/voices.js` (alle Einträge + `ANIMAL_VOICE`), `js/sounds.js` (Aufnahmen über AudioContext, Vorladen, `hasVoice`), `js/music.js` (neu), `js/game.js` (Tierlaut für alle 10, `ctx.music(intense)`, Menü 🎵), `js/app.js` (`kh_music`, „Du bist dran“-Ton), `sounds/*.mp3`, `music/*.mp3`.
+Hinweise: Quellen alle Freesound CC0 (IDs in den Dateien). Musik nur am Tisch; Standard „leise“. In `?demo=` stumm.
+Offen: Klang auf iPhone/iPad prüfen (Lautstärke-Verhältnis Musik/Geräusche, Loop-Übergang).
+
 ## 04.12.2026 06:30 – Claude → Alp/Codex: v2.9.3–v2.11 (Waffen-Schaden, Fernkampf)
 
 - Live: v2.9.3–v2.9.6 (Schmiede-Vorschau, Seltenheit skaliert Aura, Regenbogen Mythisch, Trank-Rückfall ab +3 per SQL), #131 v2.10.0 Emote „Waffen-Schaden“ (`js/theater.js` Szene `waffe`, SQL `v2.10-waffenschaden.sql` ausgeführt + geprüft).

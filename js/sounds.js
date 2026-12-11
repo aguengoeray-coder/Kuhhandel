@@ -102,14 +102,36 @@ const SOUNDS = {
   sob: () => [0, 0.35, 0.7].forEach((d) => tone(520, d, 0.3, { type: 'triangle', vol: 0.07, slide: -220 })),
 };
 
-// Eigene Aufnahmen (z. B. „Muh“ von Nico) haben Vorrang vor den erzeugten Tönen
+// Echte Geräusche aus sounds/ (js/voices.js) haben Vorrang vor den erzeugten Tönen.
+// v2.33: über den AudioContext statt <audio> – startet ohne Verzögerung und hört auf den Lautstärke-Knopf (auch auf dem iPhone).
 import { VOICES } from './voices.js';
-const voiceCache = {};
+const voiceBuf = {};
+const voiceLoad = {};
+function loadVoice(kind) {
+  const url = VOICES[kind];
+  if (!url || !ctx || voiceLoad[url]) return;
+  voiceLoad[url] = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+    .then((b) => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no)))
+    .then((buf) => { voiceBuf[url] = buf; })
+    .catch(() => { voiceBuf[url] = null; }); // Datei fehlt → Platzhalter-Ton
+}
+// Alle Geräusche vorladen, sobald Ton erlaubt ist (klein: zusammen ~350 KB)
+export function preloadVoices() { if (ctx) Object.keys(VOICES).forEach(loadVoice); }
+document.addEventListener('pointerdown', () => setTimeout(preloadVoices, 0), { passive: true, once: true });
 function playVoice(kind) {
   const url = VOICES[kind];
-  if (!url || !level) return false;
-  try { const a = voiceCache[kind] || (voiceCache[kind] = new Audio(url)); a.currentTime = 0; a.volume = Math.min(1, level); a.play().catch(() => {}); return true; } catch { return false; }
+  if (!url || !ctx) return false;
+  const buf = voiceBuf[url];
+  if (!buf) { loadVoice(kind); return false; } // noch nicht geladen → diesmal Platzhalter
+  if (!level) return true;
+  try {
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const g = ctx.createGain(); g.gain.value = Math.min(1.6, level) * 0.9;
+    src.connect(g).connect(ctx.destination); src.start();
+    return true;
+  } catch { return false; }
 }
+export const hasVoice = (kind) => !!(VOICES[kind] && voiceBuf[VOICES[kind]]);
 
 export function playSound(kind) {
   if (playVoice(kind)) return;

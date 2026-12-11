@@ -17,6 +17,7 @@ import { SHOP_EMOTES } from './shop.js';
 import { animalBody } from './beasts.js';
 import { itemGag, topRarity, dingArt } from './outfits.js';
 import { haptic } from './haptics.js';
+import { ANIMAL_VOICE } from './voices.js';
 
 export const SEAT_COLORS = ['#C2570C', '#1D5FC2', '#B8285F', '#6D3FC0'];
 export const ANIMAL_COLORS = {
@@ -891,6 +892,8 @@ export function renderGame(root, ctx) {
   const later = []; // Geräusche mit Verzögerung (z. B. Tierlaut, wenn die Karte umgedreht ist)
   const feel = (k) => { if (!local.haptAt || Date.now() - local.haptAt > 300) { local.haptAt = Date.now(); haptic(k, ctx.vibe !== false); } };
   const v = viewFor(state, meId);
+  // v2.33 Musik wie bei Balatro: spannende Momente → Beat-Loop, sonst ruhig
+  if (ctx.music) { const ph = state.phase; const an = state.auction?.animal; ctx.music(ph === 'trade' || ph === 'duel' || ph === 'special' || ph === 'veto' || ((ph === 'auction' || ph === 'payment') && an && an !== RAT && (aval(an) || 0) >= 650)); }
   const meIdx = v.players.findIndex((p) => p.id === meId);
   const me = v.players[meIdx];
   const idxOf = (id) => v.players.findIndex((p) => p.id === id);
@@ -1990,6 +1993,7 @@ export function renderGame(root, ctx) {
     ${local.menu ? `<div class="menu">
       <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="sound">🔊 Ton: ${ctx.soundName || (ctx.sound ? 'an' : 'aus')}</button>
       <button type="button" class="pill pill-white pill-small" data-a="vibe">Vibration: ${ctx.vibe !== false ? 'an' : 'aus'}</button></div>
+      ${ctx.musicName ? `<button type="button" class="pill pill-white pill-small" data-a="music">🎵 Musik: ${ctx.musicName}</button>` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="intros">⚔️ Duell-Intros: ${ctx.introsOff ? 'aus' : 'an'}</button>
       <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="modal" data-v="mystats">📊 Statistik</button>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="stats">🏆 Bestenliste</button></div>
@@ -2087,6 +2091,7 @@ export function renderGame(root, ctx) {
   H.react = (i) => { const to = local.reactTo; local.reactTo = null; ctx.react(ctx.reactionList[Number(i)], to === meId ? null : to); };
   H.exit = () => ctx.onExit();
   H.sound = () => ctx.toggleSound();
+  H.music = () => ctx.toggleMusic?.();
   H.vibe = () => ctx.toggleVibe && ctx.toggleVibe();
   H.intros = () => ctx.toggleIntros && ctx.toggleIntros();
   H.push = () => ctx.togglePush && ctx.togglePush();
@@ -2521,7 +2526,7 @@ export function renderGame(root, ctx) {
   if (entered && state.phase === 'auction') {
     sounds.push('flip');
     if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['thud', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
-    const VOICE = { kuh: 'muh', esel: 'iah', hahn: 'kikeriki' };
+    const VOICE = ANIMAL_VOICE; // v2.33: alle 10 Tiere mit echtem Geräusch
     if (auction.animal && aval(auction.animal) >= 650) { sounds.push('drum'); later.push(['glitz', 1050]); } // teure Karte: Trommelwirbel, nach dem Umdrehen Glitzern
     if (auction.animal && VOICE[auction.animal]) later.push([VOICE[auction.animal], 1350]);
   }
