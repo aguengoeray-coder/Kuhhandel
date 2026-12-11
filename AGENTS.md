@@ -40,7 +40,8 @@ Besitzer: Alp. Mitentwickler: Nico. Sprache im Spiel und in Absprachen: **Deutsc
 | `js/game.js` | Spieltisch im Querformat (alle Phasen) |
 | `js/animals.js` | Eigene Tierbilder (SVG) |
 | `js/bots.js` | Test-Spieler für den Debug-Modus |
-| `js/sounds.js` | Geräusche (im Browser erzeugt) |
+| `js/sounds.js`, `js/voices.js` | Geräusche: erzeugte Töne + echte Aufnahmen aus `sounds/` (v2.33, Freesound CC0; `voices.js` hat Vorrang) |
+| `js/music.js` | v2.33 Hintergrundmusik aus `music/` (ruhig ↔ Beat bei spannenden Momenten, wie Balatro) |
 | `js/theme.js` | Aussehen: Farben/Muster für Spielfeld, Hintergrund, Kartenrücken (CSS-Variablen, pro Gerät gespeichert) |
 | `js/demo.js` | Beispiel-Spielstände für Screenshots (`?demo=turn`, `auction`, `tradesetup` …) |
 | `css/style.css` | Gestaltung |

@@ -7,7 +7,8 @@ import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showB
 import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
 import { debugChips, debugPanel } from './debug.js';
-import { audio, playSound, setVolume } from './sounds.js';
+import { audio, playSound, setVolume, hasVoice } from './sounds.js';
+import { setMusicLevel, musicUpdate } from './music.js';
 import { art } from './animals.js';
 import { MODES, modeArt } from './modes.js';
 import { haptic } from './haptics.js';
@@ -22,7 +23,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.33.2';
+export const APP_VERSION = '2.34.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -188,7 +189,7 @@ function renderInner() {
   renderVersionBar();
   if (!DEMO) keepAwake(ui.screen === 'playing' || ui.screen === 'room');
   app.classList.toggle('playing', ui.screen === 'playing');
-  if (ui.screen !== 'playing') app.onclick = null;
+  if (ui.screen !== 'playing') { app.onclick = null; musicUpdate(null); } // v2.33 Musik nur am Tisch
   if (ui.screen === 'login') renderLogin();
   else if (ui.screen === 'room' && ui.game) renderRoom();
   else if (ui.screen === 'playing' && ui.game) renderPlaying();
@@ -784,6 +785,9 @@ function renderPlaying() {
     act,
     now,
     sound: soundOn(),
+    musicName: MUSIC_NAMES[musicLevel()], // v2.33 Hintergrundmusik
+    toggleMusic: () => { const order = ['off', 'low', 'on']; const next = order[(order.indexOf(musicLevel()) + 1) % order.length]; store.set('kh_music', next); setMusicLevel(DEMO ? 0 : MUSIC_LEVELS[next]); render(); },
+    music: (intense) => musicUpdate(DEMO ? null : ui.game.id || 'test', intense),
     soundName: SOUND_NAMES[soundLevel()],
     toggleSound: () => { const order = ['off', 'low', 'on', 'high']; const next = order[(order.indexOf(soundLevel()) + 1) % order.length]; store.set('kh_sound', next); setVolume(SOUND_LEVELS[next]); if (next !== 'off') playSound('bid'); render(); },
     vibe: vibeOn(),
@@ -963,6 +967,11 @@ const SOUND_LEVELS = { off: 0, low: 0.35, on: 1, high: 1.8 };
 const SOUND_NAMES = { off: 'aus', low: 'leise', on: 'mittel', high: 'laut' };
 const soundLevel = () => (SOUND_LEVELS[store.get('kh_sound')] != null ? store.get('kh_sound') : 'on');
 setVolume(SOUND_LEVELS[soundLevel()]);
+// v2.33 Musik: aus / leise / mittel (Standard leise)
+const MUSIC_LEVELS = { off: 0, low: 0.6, on: 1 };
+const MUSIC_NAMES = { off: 'aus', low: 'leise', on: 'mittel' };
+const musicLevel = () => (MUSIC_LEVELS[store.get('kh_music')] != null ? store.get('kh_music') : 'low');
+setMusicLevel(DEMO ? 0 : MUSIC_LEVELS[musicLevel()]);
 const vibeOn = () => store.get('kh_vibe') !== 'off';
 let lastNeed = '';
 const baseTitle = document.title;
@@ -970,6 +979,7 @@ const baseTitle = document.title;
 function beep() {
   haptic('turn', vibeOn());
   if (!soundOn()) return;
+  if (hasVoice('dran')) { playSound('dran'); return; } // v2.33 echter „Du bist dran“-Ton
   const ac = audio();
   if (!ac) return;
   const t = ac.currentTime;

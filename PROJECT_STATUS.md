@@ -1,11 +1,13 @@
 # PROJECT_STATUS.md – gemeinsamer Projektstand
 
-Stand: 04.12.2026, 06:30 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live: https://kuhhandel.a-guengoeray.workers.dev
+Stand: 11.12.2026, 01:50 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live: https://kuhhandel.a-guengoeray.workers.dev
 
 > Maßgeblich sind GitHub (`main`, PRs, Workflow-Ergebnisse). Diese Datei wird nach jeder Arbeitseinheit aktualisiert.
 > Freigaben laufen nach der **Ampel** in `AGENTS.md` (🟢 KI mergt bei grünen Tests · 🟡 Alps Go · 🔴 nur Alp).
 
 ## 1. Was ist live?
+
+> 11.12.: Branch `claude/v2.33-sounds-musik` (v2.34.0) – echte Geräusche (`sounds/`, `js/voices.js`) + Hintergrundmusik (`music/`, `js/music.js`), nach Alps Go gemergt (PR #177).
 
 | | |
 |---|---|
