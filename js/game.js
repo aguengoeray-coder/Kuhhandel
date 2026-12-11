@@ -2541,7 +2541,8 @@ export function renderGame(root, ctx) {
     }
   }
   if (entered && state.phase === 'auction') {
-    sounds.push('flip');
+    // v2.35.1 (Alp): eigener Aufdeck-Sound (Freesound 84322) beim Umdrehen der Tierkarte; gepfändete Karten drehen sich nicht → alter Ton
+    if (auction && !auction.forced) later.push(['aufdecken', auction.animal && aval(auction.animal) >= 650 ? 360 : 0]); else sounds.push('flip');
     if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['thud', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
     const VOICE = ANIMAL_VOICE; // v2.33: alle 10 Tiere mit echtem Geräusch
     if (auction.animal && aval(auction.animal) >= 650) { later.push(['glitz', 1050]); } // teure Karte: Glitzern nach dem Umdrehen (Trommelwirbel siehe v2.34.4 oben) ; bis sich die Karte umdreht (v2.34.1), dann Glitzern

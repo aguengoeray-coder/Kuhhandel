@@ -34,6 +34,7 @@ export const VOICES = {
   puke: 'sounds/gift.mp3',
   thunder: 'sounds/explosion.mp3',
   sob: 'sounds/ko.mp3',
+  aufdecken: 'sounds/aufdecken.mp3', // v2.35.1 Tierkarte umdrehen (Freesound 84322)
   bid: 'sounds/bid.mp3', // v2.34.1 Pokerchips beim Bieten
   buzzer: 'sounds/buzzer.mp3', // v2.34.1 Gameshow-Buzzer bei der Spezialkarte
 };

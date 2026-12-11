@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.35.1 – Eigener Sound fürs Aufdecken (Alp 11.12.)
+
+- [x] Tierkarte aufdecken: echtes Karten-Umdrehen (Freesound 84322, CC0) statt des Rausch-Tons, der auch an 7 anderen Stellen kommt; bei teuren Tieren passend erst, wenn sich die Karte nach dem Wackeln dreht. Gepfändete Karten (drehen sich nicht) behalten den alten Ton.
+
 ## v2.35.0 – Angriffe steigern sich sichtbar von +1 bis +10 (Alp 11.12.)
 
 - [x] Nur Zusätze – alle bisherigen Strahlen, Geschosse und Treffer bleiben. Neue Stufen-Schicht für Fernkampf, Nahkampf und Siegerehrung:
