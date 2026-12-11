@@ -23,7 +23,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.34.0';
+export const APP_VERSION = '2.34.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1368,14 +1368,15 @@ function syncMyOutfit() {
 let outfitSentAt = 0;
 function sendMyOutfit() {
   if (!me || !ui.game || ui.game.local || DEMO || !roomChannel) return;
+  if (shopMe.state !== 'ok') return; // v2.34.1: erst wenn der eigene Shop geladen ist – sonst ging „nichts an“ raus und die anderen sahen keine Waffe/Stufe (keine Attacke bei der Siegerehrung)
   outfitSentAt = Date.now();
   try { roomChannel.send({ type: 'broadcast', event: 'outfit', payload: { uid: me.id, outfit: shopOutfits.get(me.id) || {} } }); } catch { /* egal */ }
 }
 // v2.31: Ausrüstung der Mitspieler frisch laden (vorher nur einmal pro Sitzung → nach einem Wechsel im Shop sahen die anderen die alte Waffe)
 const outfitsFreshAt = new Map();
-async function refreshOutfits(ids) {
+async function refreshOutfits(ids, force = false) {
   if (!sb || DEMO) return;
-  const list = [...new Set(ids)].filter((id) => id && id !== me?.id && Date.now() - (outfitsFreshAt.get(id) || 0) > 20000);
+  const list = [...new Set(ids)].filter((id) => id && id !== me?.id && (force || Date.now() - (outfitsFreshAt.get(id) || 0) > 20000));
   if (!list.length) return;
   list.forEach((id) => outfitsFreshAt.set(id, Date.now()));
   const r = await sb.rpc('shop_public_outfits', { p_ids: list }).then((x) => x, () => ({ error: true }));
@@ -2465,7 +2466,7 @@ function showGame(g) {
     return openStart();
   }
   loadProfiles(g.players.map((p) => p.id));
-  if (!ui.game || ui.game.id !== g.id || ui.game.status !== g.status) refreshOutfits(g.players.map((p) => p.id)); // v2.31: neuer Tisch / Partie startet → Ausrüstung frisch
+  if (!ui.game || ui.game.id !== g.id || ui.game.status !== g.status) refreshOutfits(g.players.map((p) => p.id), g.status === 'ended'); // v2.34.1: zur Siegerehrung immer frisch (Waffe + Stufe des Siegers); v2.31: neuer Tisch / Partie startet → Ausrüstung frisch
   ui.game = g; syncPause(g);
   ui.screen = g.status === 'lobby' ? 'room' : 'playing';
   render();

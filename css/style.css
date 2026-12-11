@@ -6133,6 +6133,16 @@ html[data-fx="aus"] .plus-glow.pl-10 .wspr { animation: none; }
 .wfireshot.hell { --f1: #2A0000; --f2: #FF2A00; --f3: #FFA21F; }
 .wfireshot.hell .tin > i { width: 40px; height: 40px; }
 @keyframes wFbFlick { 50% { scale: 1.12 .92; } }
+/* v2.34.1 (Alp: „+9 Mischung aus Laser und Feuerstrahl“): Höllenlaser – gerader, weißglühender Laser-Kern mitten im Höllen-Flammenstrahl */
+.wbeam.hlaser .tin > s, .podbeam.wb9 > s { position: absolute; left: 0; z-index: 2; width: 100%; height: calc(var(--bh) * var(--k, 1) * .46); top: calc(var(--bh) * var(--k, 1) * -.23); border-radius: 99px;
+  background: linear-gradient(to bottom, transparent, #C80000 14%, #FF3A00 30%, #FFE9A8 44% 56%, #FF3A00 70%, #C80000 86%, transparent);
+  box-shadow: 0 0 6px #fff, 0 0 16px #FF2A00, 0 0 30px #FF0000; transform-origin: 0 50%; animation: wBeamIn var(--d) linear var(--t0) both, hlZap .07s steps(2) infinite; }
+.podbeam.wb9 > s { width: var(--bl, 0); height: calc(var(--bh) * .46); top: calc(var(--bh) * -.23); opacity: 0; animation: podBeam var(--pd) linear calc(var(--pt) + 300ms) both, hlZap .07s steps(2) infinite; }
+.wbeam.hlaser .tin > s::after, .podbeam.wb9 > s::after { content: ''; position: absolute; inset: 42% 0; border-radius: 99px; background: #fff; }
+.wbeam.hlaser .tin > s::before, .podbeam.wb9 > s::before { content: ''; position: absolute; inset: -60% 0; background: repeating-linear-gradient(90deg, transparent 0 14px, #FFF3A0 15px 17px, transparent 18px 34px); opacity: .75; animation: hlRun .18s linear infinite; mix-blend-mode: screen; }
+@keyframes hlZap { 50% { filter: brightness(1.45) saturate(1.3); } }
+@keyframes hlRun { to { background-position: 34px 0; } }
+@media (prefers-reduced-motion: reduce) { .wbeam.hlaser .tin > s, .wbeam.hlaser .tin > s::before { animation-iteration-count: 1; } }
 /* +8 Plasma: zwei Strahlen nebeneinander, beide mit grünen Gegenfarben-Blitzen */
 .wbeam.twin .tin > * { translate: 0 var(--oy, 0); }
 @media (prefers-reduced-motion: reduce) { .wbeam.flame .tin > i, .wbeam.flame .tin > i::before, .wfireshot .tin > i { animation: none; } }
