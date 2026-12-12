@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.45.1 – Anhören im Studio repariert (Alp 12.12.)
+
+- [x] ▶ bei eigenen (und fremden) Aufnahmen spielt wieder: war die Aufnahme noch nicht geladen (seit dem sparsamen Laden in v2.43 kommen sie nach und nach), passierte nichts. Jetzt wird sie beim Antippen sofort geholt („Aufnahme wird geladen …“) und dann abgespielt.
+
 ## v2.45.0 – Ratten-Stimmen (Alp 12.12.)
 
 - [x] Sprach-Studio: Ratte bei den Tierlauten (eigenes Quieken, zufällig mit dem echten), „Ich nehm die Ratte!“ (wenn jemand die Ratte nimmt) und „Rattenkönig!“ (zur Rattenkönig-Show) unter Ereignisse.

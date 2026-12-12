@@ -188,7 +188,7 @@ function asBuffer(e) {
     return b;
   } catch { return null; }
 }
-const queue = []; let running = 0; const MAX_LOADS = 2;
+const queue = []; let running = 0; const MAX_LOADS = 2; const inflight = {};
 function enqueue(uid, line, ver, take, front = false) {
   const k = key(uid, line, ver, take);
   if (k in bufs || loads[k] || !sbRef) return;
@@ -200,7 +200,7 @@ function enqueue(uid, line, ver, take, front = false) {
 function pump() {
   while (running < MAX_LOADS && queue.length) {
     const job = queue.shift(); running++;
-    loadJob(job).catch(() => { bufs[job.k] = null; }).finally(() => { running--; setTimeout(pump, 40); }); // kleine Pause: Spiel hat Vorrang
+    inflight[job.k] = loadJob(job).catch(() => { bufs[job.k] = null; }).finally(() => { running--; delete inflight[job.k]; setTimeout(pump, 40); }); // kleine Pause: Spiel hat Vorrang
   }
 }
 async function loadJob({ k, uid, line, take }) {
@@ -228,6 +228,21 @@ export function preloadClips() {
   preloadAt = Date.now();
   const all = []; for (const line in clips) { const pr = prio(line); if (pr < 9) for (const c of clips[line]) all.push([pr, line, c]); }
   all.sort((a, b) => a[0] - b[0]).forEach(([, line, c]) => loadClip(c.uid, line, c.ver, c.take));
+}
+// v2.45.1 (Alp: „eigene Sounds anhören geht nicht“): im Studio sofort laden, statt auf die Warteschlange zu warten
+export async function fetchClip(uid, line, take = null) {
+  const c = takesOf(uid, line).find((x) => take == null || x.take === take); if (!c) return null;
+  const k = key(uid, line, c.ver, c.take);
+  if (!bufs[k] && sbRef) {
+    if (inflight[k]) await inflight[k];
+    else {
+      const qi = queue.findIndex((j) => j.k === k); if (qi >= 0) queue.splice(qi, 1);
+      delete bufs[k]; loads[k] = true;
+      inflight[k] = loadJob({ k, uid, line, take: c.take }).catch(() => { bufs[k] = null; }).finally(() => { delete inflight[k]; });
+      await inflight[k];
+    }
+  }
+  return asBuffer(bufs[k]);
 }
 // neue eigene Aufnahme sofort benutzbar machen (ohne neu zu laden)
 export function putClip(uid, line, ver, buf, take = 1) {
