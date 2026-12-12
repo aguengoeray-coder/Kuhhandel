@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.44.0', date: '12.12.', items: ['☀️ Tagesbonus: jeden Tag Dublonen – bis zu 100 am 7. Tag in Folge'] },
   { v: '2.43.0', date: '12.12.', items: ['▶ Sprach-Studio: alles am Stück durchsprechen', '📛 Namen und 🏆 eigener Siegerspruch einsprechen', '🎙️ Namensschild zeigt, wer gerade spricht', '👍👎 Aufnahmen der anderen bewerten', '⚡ Stimmen laden sparsamer – das Spiel bleibt flüssig'] },
   { v: '2.42.0', date: '12.12.', items: ['🎙️ Bis zu 3 Aufnahmen pro Satz – im Spiel kommt zufällig eine davon'] },
   { v: '2.41.0', date: '12.12.', items: ['💬 Sprüche einsprechen: im Sprach-Studio ganz oben – beim Schicken hört man dann eure Stimme'] },

@@ -16,7 +16,7 @@ import { art } from './animals.js';
 import { MODES, modeArt } from './modes.js';
 import { haptic } from './haptics.js';
 import { sceneScript } from './theater.js';
-import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES } from './shop.js';
+import { renderShop, SHOP_SAYINGS, SHOP_CUSTOM, SCENE_ITEM, SHOP_EMOTES, DUB } from './shop.js';
 import { WHATS_NEW } from './whatsnew.js';
 import { tutorialBody, TUT_STEPS } from './tutorial.js'; // v2.8 Tutorial (Börsen-Berta)
 import { shopAvatar, shopAvatarHead, shopAvatarFull, SHOP_AVATARS, SHOP_AVATAR_CSS, SHOP_AVATAR_FULL_CSS } from './shopavatars.js';
@@ -26,7 +26,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.43.0';
+export const APP_VERSION = '2.44.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1427,7 +1427,7 @@ function kistePopMaybe() {
   if (DEMO || !me.id || ui.game || modal || ui.screen !== 'start') return;
   if (!store.get('kh_tut_' + me.id)) { openModal('tutorial'); render(); return; } // v2.8: Tutorial einmal pro Konto/Gerät, vor der Kisten-Erinnerung
   const today = new Date().toLocaleDateString('de-DE');
-  if (!shopMe.daily || store.get('kh_kistepop') === today) return;
+  if ((!shopMe.daily && !shopMe.bonus?.claimed) || store.get('kh_kistepop') === today) return; // v2.44 auch für den Tagesbonus
   store.set('kh_kistepop', today); openModal('kistepop'); render();
 }
 function nearSets() { // Sets, bei denen genau 1 Teil fehlt
@@ -1484,6 +1484,9 @@ async function loadShop(force = false) {
     sb.from('shop_wrecks').select('item_id, n').eq('user_id', me.id).then((r) => { shopMe.wrecks = Object.fromEntries((r?.data || []).map((x) => [x.item_id, x.n])); }, () => {}); // v2.16 Wracks
     sb.from('shop_box_state').select('book_claimed').eq('user_id', me.id).maybeSingle().then((r) => { if (Array.isArray(r?.data?.book_claimed)) shopMe.bookClaimed = r.data.book_claimed; }, () => {}); // v1.7
     loadGifts(); // v1.7.1
+    sb.rpc('shop_daily_bonus').then((r) => { // v2.44 (Alp, Variante B): Tagesbonus – Server zahlt einmal pro Tag aus
+      if (!r?.data) return; shopMe.bonus = r.data; if (r.data.claimed) { shopMe.balance = Number(r.data.balance) || shopMe.balance; render(); kistePopMaybe(); }
+    }, () => {});
     sb.from('profiles').select('id, name').neq('id', me.id).order('name').limit(60).then((r) => { if (Array.isArray(r?.data)) shopMe.friends = r.data.filter((x) => x.name); }, () => {});
     shopMe.boxState = bs?.data || { since_legend: 0, since_epic: 0 }; shopMe.boxOk = !inv?.error && Array.isArray(inv?.data);
     syncMyOutfit();
@@ -2769,7 +2772,10 @@ function renderModal() {
   if (modal.kind === 'bugs') body = bugsBody();
   if (modal.kind === 'gift') body = giftBody();
   if (modal.kind === 'kistepop') { const st = shopMe.streak || 0; const nx = 7 - (st % 7); const near = nearSets().filter((x) => !BOX_ITEMS[x.miss[0]]?.forge && x.id !== 'goldkuh').slice(0, 3);
-    body = `<div class="kpop"><div class="kpop-box" aria-hidden="true">🎁</div><h2>Deine Gratis-Truhe ist bereit!</h2>
+    const bo = shopMe.bonus; // v2.44 Tagesbonus: Tag 1–7 mit steigenden Dublonen
+    const bonusHtml = bo?.claimed ? `<div class="kpop-bonus"><b>☀️ Tagesbonus: +${bo.amount} ${DUB}</b><div class="kpop-bdays">${(bo.plan || []).map((a, i) => `<i class="${i + 1 < bo.day ? 'on' : i + 1 === bo.day ? 'now' : ''}"><small>Tag ${i + 1}</small>${a}</i>`).join('')}</div><small>${bo.day < 7 ? `Morgen: <b>+${bo.next}</b> – einen Tag auslassen, und es geht bei Tag 1 los.` : 'Tag 7 geschafft! Morgen geht’s wieder bei Tag 1 los.'}</small></div>` : '';
+    if (!shopMe.daily) { body = `<div class="kpop">${bonusHtml}<button type="button" class="abtn primary kpop-go" data-m="close">Super!</button></div>`; }
+    else body = `<div class="kpop">${bonusHtml}<div class="kpop-box" aria-hidden="true">🎁</div><h2>Deine Gratis-Truhe ist bereit!</h2>
       <p class="kpop-streak">🔥 ${st ? `Serie: <b>${st} Tag${st === 1 ? '' : 'e'}</b> · ` : ''}${nx === 7 && st ? '<b>Heute gibt’s 5 Bonus-Truhen dazu!</b>' : `noch <b>${nx}</b> Tag${nx === 1 ? '' : 'e'} bis zu <b>5 Bonus-Truhen</b>`}</p>
       <div class="kpop-days">${[1, 2, 3, 4, 5, 6, 7].map((d) => `<i class="${d <= (st % 7 || (st ? 7 : 0)) ? 'on' : ''}">${d === 7 ? '🎁' : d}</i>`).join('')}</div>
       ${near.length ? `<div class="kpop-near">${near.map((x) => `<span>🧩 Nur noch 1 Teil zum <b>${esc(x.s.name)}</b>-Set!</span>`).join('')}</div>` : ''}
@@ -3194,4 +3200,4 @@ async function main() {
 
 main();
 if (DEMO && params.get('tut')) setTimeout(() => { openModal('tutorial'); modal.step = Number(params.get('tut')) - 1 || 0; render(); }, 400); // Screenshot: ?demo=start&tut=1 … 8
-if (DEMO && params.get('kpop')) setTimeout(() => { shopMe.streak = 3; openModal('kistepop'); render(); }, 400); // Screenshot: ?demo=start&kpop=1
+if (DEMO && params.get('kpop')) setTimeout(() => { shopMe.streak = 3; shopMe.daily = true; shopMe.bonus = { claimed: true, day: 3, amount: 50, next: 60, plan: [30, 40, 50, 60, 70, 80, 100] }; openModal('kistepop'); render(); }, 400); // Screenshot: ?demo=start&kpop=1

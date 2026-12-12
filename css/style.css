@@ -6293,3 +6293,15 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .st-oth .st-vote.on.bad { background: #FCEBEB; }
 .st-ov em { font-style: normal; font-size: 11px; font-weight: 800; color: #2E7D4F; padding-right: 3px; }
 .st-ov em.bad { color: #B4232F; }
+
+/* v2.44 Tagesbonus im Tages-Fenster */
+.kpop-bonus { display: flex; flex-direction: column; align-items: center; gap: 6px; background: #FFF3D6; border: 2px solid #E9C46A; border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; width: 100%; box-sizing: border-box; }
+.kpop-bonus > b { font: 800 17px var(--font-head, system-ui); color: var(--ink); display: inline-flex; align-items: center; gap: 4px; }
+.kpop-bonus > small { font-size: 11.5px; color: #7A5A1E; text-align: center; }
+.kpop-bdays { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.kpop-bdays i { font-style: normal; display: flex; flex-direction: column; align-items: center; min-width: 38px; padding: 3px 2px; border-radius: 10px; background: #fff; border: 1.5px solid #ECE5D6; font: 800 13px var(--font-head, system-ui); color: #7A7468; }
+.kpop-bdays i small { font: 700 9.5px var(--font-body, system-ui); }
+.kpop-bdays i.on { background: #E6F4EA; border-color: #9FD3B2; color: #2E7D4F; }
+.kpop-bdays i.now { background: #E04848; border-color: #B4232F; color: #fff; transform: scale(1.08); }
+.kpop-bdays i:last-child { border-style: dashed; }
+.kpop-bdays i.now small { color: #fff; }
