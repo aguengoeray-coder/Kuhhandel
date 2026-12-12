@@ -8,8 +8,10 @@ export const LINE_GROUPS = [
   // v2.38 (Alp): jede Summe ganz eingesprochen – nicht zusammengesetzt (klingt sonst nach Roboter)
   ['Gebote 10–500', '💰', Array.from({ length: 50 }, (_, i) => [`n${(i + 1) * 10}`, String((i + 1) * 10)])],
   ['Gebote 510–1000', '💰', Array.from({ length: 50 }, (_, i) => [`n${510 + i * 10}`, String(510 + i * 10)])],
+  ['Tierlaute', '🐮', [['t_kuh', 'Kuh: Muuuh'], ['t_esel', 'Esel: I-Aah'], ['t_pferd', 'Pferd: Wiehern'], ['t_schwein', 'Schwein: Grunzen'], ['t_hund', 'Hund: Wuff'], ['t_katze', 'Katze: Miau'],
+    ['t_schaf', 'Schaf: Mäh'], ['t_ziege', 'Ziege: Meck'], ['t_gans', 'Gans: Schnattern'], ['t_hahn', 'Hahn: Kikeriki']]],
   ['Countdown', '🚀', [['c9', 'Neun'], ['c8', 'Acht'], ['c7', 'Sieben'], ['c6', 'Sechs'], ['c5', 'Fünf'], ['c4', 'Vier'], ['c3', 'Drei'], ['c2', 'Zwei'], ['c1', 'Eins']]],
-  ['Versteigerung', '🔨', [['passen', 'Passt schon!'], ['passen2', 'Ich bin raus!'], ['verkauft', 'Verkauft!'], ['weg', 'Und weg!'], ['warte', 'Warte, warte, warte!']]],
+  ['Versteigerung', '🔨', [['passen', 'Passt schon!'], ['passen2', 'Ich bin raus!'], ['ueberboten', 'Überboten!'], ['verkauft', 'Verkauft!'], ['weg', 'Und weg!'], ['warte', 'Warte, warte, warte!']]],
   ['Ereignisse', '⚡', [['kuhhandel', 'Kuhhandel!'], ['ratte', 'Iiih, eine Ratte!'], ['einspruch', 'Einspruch!'], ['pfaendung', 'Pfändung!'], ['duell', 'Duell!'], ['quartett', 'Quartett!'], ['batzen', 'Zeig Batzen!']]],
   ['Spielende', '🏆', [['jubel', 'Gewonnen!'], ['loser', 'Loser!'], ['lachen', 'Auslachen']]],
   ['Kampfschreie', '⚔️', [['schrei1', 'Kurzer Ruf'], ['schrei2', 'Wut-Schrei'], ['schrei3', 'Kampfschrei'], ['schrei4', 'Urschrei']]],
@@ -19,10 +21,12 @@ export const LINE_GROUPS = [
 const GROUP_INFO = {
   'Gebote 10–500': [1, 1.5, 'Wenn jemand bietet – laut und deutlich, wie ein Auktionator'],
   'Gebote 510–1000': [1.2, 1.8, 'Wenn jemand bietet – je höher, desto aufgeregter'],
+  Tierlaute: [1.2, 1.8, 'Wenn das Tier aufgedeckt wird – abwechselnd mit dem echten Tierlaut. Ruhig albern!'],
   Countdown: [0.6, 0.9, 'Raketen-Countdown bei der Spezialkarte (eine Zahl pro Sekunde!) – kurz und knackig'],
 };
 const LINE_INFO = {
   passen: [1, 1.5, 'Wenn jemand bei der Versteigerung passt'], passen2: [1, 1.5, 'Wenn jemand passt (abwechselnd mit „Passt schon!“)'],
+  ueberboten: [0.9, 1.3, 'Hört nur, wer gerade überboten wurde'],
   verkauft: [1, 1.5, 'Nach dem Hammer, wenn ein Tier verkauft ist'], weg: [1, 1.5, 'Nach dem Hammer (abwechselnd mit „Verkauft!“)'],
   warte: [1.5, 2.2, 'Wenn jemand „Warte, warte, warte!“ drückt'],
   kuhhandel: [1, 1.5, 'Wenn jemand einen Kuhhandel startet'], ratte: [1.3, 2, 'Wenn eine Ratte aufgedeckt wird – angeekelt!'],

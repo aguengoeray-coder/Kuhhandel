@@ -22,7 +22,7 @@ import { attackSfx, ELEMENT_NAME } from './attacksfx.js';
 const WFX_ICON = ['✋', '⚡', '❄️', '🔥', '☢️', '💠', '🌋', '☣️', '✴️', '😈', '🌟']; // v2.36.1 Stufen-Knöpfe im Waffen-Reiter
 const WFX_SHORT = ['', ...ELEMENT_NAME.slice(1)].map((n) => n.replace('Blaues Feuer', 'Blaufeuer').replace('Supernova', 'Nova'));
 import { hasVoice as hasVoiceFile } from './sounds.js';
-import { vline, numberParts, COUNT_LINE } from './stimmen.js'; // v2.38 eigene Stimmen (Sprach-Studio)
+import { vline, numberParts, COUNT_LINE, hash } from './stimmen.js'; // v2.38 eigene Stimmen (Sprach-Studio)
 
 export const SEAT_COLORS = ['#C2570C', '#1D5FC2', '#B8285F', '#6D3FC0'];
 export const ANIMAL_COLORS = {
@@ -2552,7 +2552,7 @@ export function renderGame(root, ctx) {
     if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['papierball', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
     const VOICE = ANIMAL_VOICE; // v2.33: alle 10 Tiere mit echtem Geräusch
     if (auction.animal && aval(auction.animal) >= 650) { later.push(['glitz', 1050]); } // teure Karte: Glitzern nach dem Umdrehen (Trommelwirbel siehe v2.34.4 oben) ; bis sich die Karte umdreht (v2.34.1), dann Glitzern
-    if (auction.animal && VOICE[auction.animal]) later.push([VOICE[auction.animal], 1350]);
+    if (auction.animal && VOICE[auction.animal]) later.push([hash(`${auction.opensAt}`) % 2 ? vline(`t_${auction.animal}`, `t${auction.opensAt}`, VOICE[auction.animal]) : VOICE[auction.animal], 1350]); // v2.38 jedes zweite Mal (zufällig) euer eigener Tierlaut
   }
   else if (fresh && state.phase === 'auction' && auction.high) { // v2.38 (Alp): Gebot laut ansagen – jede Zahl von einem anderen aus der Runde, je höher, desto lauter
     const am = auction.high.amount; const bs = `${auction.opensAt}:${am}:${auction.high.player}`;
@@ -2561,7 +2561,7 @@ export function renderGame(root, ctx) {
     if (fresh && np > (local.prevPassN ?? np)) sounds.push(vline('passen', `${auction.opensAt}:p${np}`, 'passen')); local.prevPassN = np; }
   // Überboten: du lagst vorne, jetzt jemand anderes
   if (state.phase === 'auction' && prev.phase === 'auction' && prev.highMe && auction.high && auction.high.player !== meId) {
-    sounds.push('outbid'); feel('outbid');
+    sounds.push('outbid'); feel('outbid'); later.push([vline('ueberboten', `o${auction.opensAt}:${auction.high.amount}`), 350]); // v2.38 eigene Stimme
     // v0.87 (Alp): größere Animation – roter Rand-Blitz und großes „ÜBERBOTEN!“ mit wer und wie viel (blockiert nichts)
     keepFx(`<div class="outbidfx" role="status" aria-live="assertive"><i class="obedge"></i><div class="obbox"><b>ÜBERBOTEN!</b><small>${esc(nameOf(auction.high.player))} bietet ${auction.high.amount}</small></div></div>`, 1500);
   }
