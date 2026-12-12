@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.41.0 – Sprüche mit euren Stimmen (Alp 12.12.)
+
+- [x] Sprach-Studio: neue Gruppe „💬 Sprüche“ ganz oben – alle Sprüche aus dem 💬-Fenster, auch eigene und gekaufte.
+- [x] Schickt jemand einen Spruch, kommt zum Plopp eine eurer Aufnahmen (zufällig wer). Bei „Ehrliches/Unehrliches Angebot“ lost der alte Ton mit.
+- [x] Lautstärke über „Eure Stimmen“ in Ton & Sounds.
+
 ## v2.40.0 – 💬-Fenster einhändig, Sprüche sortieren, Ruhmeshalle nach Spielart (Alp 12.12.)
 
 - [x] 💬-Fenster (Sprüche, Aktionen, Waffe, Emojis, Karten): Reiter jetzt senkrecht links, alles auf einen Blick ohne Scrollen (Alp: Variante C).

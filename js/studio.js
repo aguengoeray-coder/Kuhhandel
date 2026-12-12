@@ -1,7 +1,7 @@
 // v2.38 Sprach-Studio: jeder nimmt seine Sätze selbst auf (Einstellungen → 🎙️ Sprach-Studio).
 // Aufnahme im Browser (Mikrofon), danach automatisch: Stille vorn/hinten weg, gleiche Lautstärke, 22 kHz mono WAV (~40 KB je Satz).
 // Gespeichert in Supabase („stimmen/<uid>/<satz>.wav“ + Zeile in voice_clips). Im Spiel mischt js/stimmen.js die Sprecher.
-import { LINE_GROUPS, LINES, lineInfo, speakerName, clipList, refreshVoices, putClip, dropClip, clipBuffer, voicesOn, setVoicesOn } from './stimmen.js';
+import { LINE_GROUPS, LINES, lineInfo, sayings, speakerName, clipList, refreshVoices, putClip, dropClip, clipBuffer, voicesOn, setVoicesOn } from './stimmen.js';
 import { audio } from './sounds.js';
 
 const RATE = 22050;
@@ -140,7 +140,8 @@ export function studioBody() {
   const mine = myCount(uid);
   const others = {}; for (const l of LINES) for (const x of c[l] || []) if (x.uid !== uid) others[x.uid] = (others[x.uid] || 0) + 1;
   const who = Object.entries(others).map(([id, n]) => `<span class="st-who">${esc(speakerName(id) || 'Jemand')} <b>${n}</b></span>`).join('');
-  const rows = LINE_GROUPS.map(([title, icon, list]) => {
+  const groups = [...(sayings().length ? [['Sprüche', '💬', sayings()]] : []), ...LINE_GROUPS]; // v2.41 Sprüche aus dem 💬-Fenster ganz oben
+  const rows = groups.map(([title, icon, list]) => {
     const done = list.filter(([l]) => (c[l] || []).some((x) => x.uid === uid)).length;
     return `<section class="st-grp ${title.startsWith('Gebote') ? 'st-nums' : ''}"><h3>${icon} ${esc(title)} <small>${done}/${list.length}</small></h3>${list.map(([l, txt]) => {
       const has = (c[l] || []).some((x) => x.uid === uid); const isOpen = st.open === l; const rec = st.rec === l; const busy = st.busy === l; const take = st.take?.line === l;

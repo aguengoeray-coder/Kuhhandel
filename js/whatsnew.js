@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.41.0', date: '12.12.', items: ['💬 Sprüche einsprechen: im Sprach-Studio ganz oben – beim Schicken hört man dann eure Stimme'] },
   { v: '2.40.0', date: '12.12.', items: ['👍 💬-Fenster: Reiter links, alles ohne Scrollen – besser mit einer Hand', '↔️ Sprüche selbst anordnen (Aufräumen → ◀ ▶)', '🏛️ Ruhmeshalle: nach Spielart filtern'] },
   { v: '2.39.0', date: '12.12.', items: ['🔊 Ton & Sounds: jede Sound-Gruppe selbst aus, leise oder laut stellen – auch mitten im Spiel (☰ → Ton & Sounds)', '🎲 Eure Stimmen und die normalen Sounds wechseln sich jetzt zufällig ab'] },
   { v: '2.38.1', date: '12.12.', items: ['🐮 Eure eigenen Tierlaute kommen jetzt immer – auch zu zweit', '🔕 Kein Gong mehr, wenn du dran bist, und kein Trommelwirbel', '🛠️ Menü im Spiel bleibt offen, auch wenn die anderen spielen'] },

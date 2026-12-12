@@ -36,7 +36,13 @@ const LINE_INFO = {
   schrei1: [0.6, 1, 'Flächen-Angriff Stufe 0–2: kurzer Ruf („Ha!“)'], schrei2: [1.2, 1.6, 'Flächen-Angriff Stufe 3–5: Wut-Schrei'],
   schrei3: [1.8, 2.3, 'Flächen-Angriff Stufe 6–8: lauter Kampfschrei'], schrei4: [2.5, 3, 'Flächen-Angriff Stufe 9–10: riesiger Urschrei, alles raus'],
 };
+// v2.41 (Alp): Sprüche aus dem 💬-Fenster mit euren Stimmen – Satz-Name aus dem Text („s_“ + Kurzschlüssel)
+export const sayLine = (text) => `s_${hash(String(text)).toString(36)}`;
+let sayList = []; // [[satz, text]] – Standard-Sprüche + eigene/gekaufte (setzt app.js)
+export function setSayings(texts) { sayList = [...new Set(texts)].map((t) => [sayLine(t), t]); }
+export const sayings = () => sayList;
 export function lineInfo(id) {
+  if (id.startsWith('s_')) { const t = sayList.find(([x]) => x === id)?.[1]; return [1.5, 2.5, t ? `„${t}“ – kommt, wenn jemand diesen Spruch im 💬-Fenster schickt` : 'Spruch aus dem 💬-Fenster']; }
   if (LINE_INFO[id]) return LINE_INFO[id];
   const g = LINE_GROUPS.find(([, , l]) => l.some(([x]) => x === id));
   return GROUP_INFO[g?.[0]] || [1, 1.5, ''];
