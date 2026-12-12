@@ -1025,6 +1025,7 @@ export function renderGame(root, ctx) {
     showUntilAt = Math.max(showUntilAt, Date.now() + kd + km + 250);
     kingExtra = kd + km + 300;
     later.push(['quiek', kd + Math.round(km * 0.08)]); later.push(['quiek', kd + Math.round(km * 0.3)]); later.push(['puff', kd + Math.round(km * 0.48)]); later.push(['fanfare', kd + Math.round(km * 0.6)]);
+    later.push([vline('rattenkoenig', `rk${kingKey}`), kd + Math.round(km * 0.62)]); // v2.45 (Alp): „Rattenkönig!“ mit euren Stimmen
   }
   const kingHat = (pid) => (king && pid === king && Date.now() >= (local.kingAt || 0) ? ratHat() : '');
   if (evN != null) local.seenEvN = evN;
@@ -2398,7 +2399,8 @@ export function renderGame(root, ctx) {
   // Geräusche zu den Ereignissen
   if (entered && (state.phase === 'rat' || state.phase === 'special')) sounds.push('aufdecken'); // v2.35.3 Karte umdrehen statt alter Ton
   // Ratte aufgedeckt: Quieken, eine kleine Ratte huscht über den Tisch
-  if (entered && state.phase === 'rat') { later.push(['quiek', 500]); later.push([vline('ratte', `r${logNo(state)}`), 700]); } // v0.78 (Alp): kein Rattenrudel mehr – nur die eine Ratte aus der Karte knabbert reihum am Geld
+  if (entered && state.phase === 'rat') { later.push([vline('t_ratte', `tr${logNo(state)}`, 'quiek'), 500]); // v2.45 eigenes Quieken (zufällig mit dem echten)
+    later.push([vline('ratte', `r${logNo(state)}`), 700]); } // v0.78 (Alp): kein Rattenrudel mehr – nur die eine Ratte aus der Karte knabbert reihum am Geld
   if (fresh && state.phase === 'rat' && !entered) sounds.push('bid');
   // Geldschein aus dem Stapel: Karte groß für alle zeigen, dann fliegt sie zum Spieler
   const lem = v.lastEvent;
@@ -2580,6 +2582,7 @@ export function renderGame(root, ctx) {
     if (le.type === 'special_won') { sounds.push(le.count > 0 ? vline('verkauft', `w${logNo(state)}`, 'sold') : 'gavel'); if (le.count > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
     if (le.type === 'rat_taken' && le.count > 0) sounds.push('coins');
     if (le.type === 'rat_taken' && le.player === meId) sounds.push('ratte_piep'); // v2.37
+    if (le.type === 'rat_taken') later.push([vline('rattenimm', `rn${le.n ?? logNo(state)}`), 350]); // v2.45 „Ich nehm die Ratte!“
     if (le.type === 'duel_end' && [le.winner, le.loser].includes(meId)) later.push([le.winner === meId ? 'gewonnen' : 'verloren', 400]); // v2.37
     if (le.type === 'money_drawn') { sounds.push('money_draw'); if (le.value >= 100) later.push(['glitz', 300]); }
     if (le.type === 'trade') sounds.push([le.challenger, le.target].includes(meId) ? (le.winner === meId ? 'gewonnen' : 'verloren') : 'trade'); // v2.37 Gewinner/Verlierer hören es

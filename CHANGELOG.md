@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.45.0 – Ratten-Stimmen (Alp 12.12.)
+
+- [x] Sprach-Studio: Ratte bei den Tierlauten (eigenes Quieken, zufällig mit dem echten), „Ich nehm die Ratte!“ (wenn jemand die Ratte nimmt) und „Rattenkönig!“ (zur Rattenkönig-Show) unter Ereignisse.
+- [x] Leere oder kaputte Aufnahme im Studio: nur noch „bitte nochmal“, kein zusätzlicher Fehlerbericht mehr.
+
 ## v2.44.0 – Tagesbonus (Alp 12.12., Variante B)
 
 - [x] Beim ersten Öffnen am Tag gibt es Dublonen – steigend mit der Serie: Tag 1: 30 · 2: 40 · 3: 50 · 4: 60 · 5: 70 · 6: 80 · 7: 100, danach wieder von vorn. Einen Tag ausgelassen → wieder Tag 1.

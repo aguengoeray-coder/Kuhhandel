@@ -56,7 +56,10 @@ async function finish(line, blob) {
     play(buf);
   } catch { st.err = 'Aufnahme konnte nicht verarbeitet werden. Bitte nochmal.'; st.busy = null; deps.render(); }
 }
-async function decodeBlob(blob) { const ab = await blob.arrayBuffer(); return new Promise((ok, no) => ac().decodeAudioData(ab, ok, no)); }
+async function decodeBlob(blob) { // v2.45: leere/kaputte Aufnahme → nur „bitte nochmal“, kein extra Fehlerbericht (Safari lehnte sonst zweimal ab)
+  const ab = await blob.arrayBuffer(); if (!ab.byteLength) return null;
+  return new Promise((ok) => { try { const p = ac().decodeAudioData(ab, ok, () => ok(null)); if (p?.catch) p.catch(() => ok(null)); } catch { ok(null); } });
+}
 
 // Stille abschneiden, Lautstärke angleichen, auf 22 kHz mono umrechnen
 async function clean(src) {
