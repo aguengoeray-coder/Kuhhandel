@@ -7,7 +7,7 @@ import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showB
 import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
 import { debugChips, debugPanel } from './debug.js';
-import { audio, playSound, setVolume, hasVoice } from './sounds.js';
+import { audio, playSound, setVolume, hasVoice, SOUND_CATS, catLevel, setCatLevel } from './sounds.js';
 import { refreshVoices, demoVoices } from './stimmen.js';
 import { initStudio, studioBody, studioAction, closeStudio, myCount, studioDemo } from './studio.js'; // v2.38 Sprach-Studio
 import { LINES as VOICE_LINES } from './stimmen.js';
@@ -26,7 +26,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.38.1';
+export const APP_VERSION = '2.39.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -2768,7 +2768,7 @@ function renderModal() {
       ${row('go', 'profile', '🖼️', 'Profilbild', pr ? esc(ANIMALS.find((a) => a.id === pr.animal)?.name || '') + ' ›' : '›')}
       ${row('go', 'design', '🎨', 'Aussehen')}
       ${row('go', 'studio', '🎙️', 'Sprach-Studio', `${myCount(me.id)}/${VOICE_LINES.length} ›`)}
-      ${row('music', '', '🎵', 'Musik', `${MUSIC_NAMES[musicLevel()]} ›`)}
+      ${row('go', 'sound', '🔊', 'Ton & Sounds', `${SOUND_NAMES[soundLevel()]} ›`)}
       ${PUSH_PUBLIC_KEY ? row('push', '', '🔔', 'Benachrichtigen', `<span class="stog ${pushOn() ? 'on' : ''}"></span>`) : ''}
       ${isStandalone() ? '' : row('go', 'install', '📲', 'Als App installieren')}
       ${row('go', 'mystats', '📊', 'Meine Statistik')}
@@ -2780,6 +2780,18 @@ function renderModal() {
     </div>`;
   }
   if (modal.kind === 'studio') body = studioBody();
+  if (modal.kind === 'sound') { // v2.39 (Alp, Variante B): jede Sound-Gruppe aus / leise / laut
+    const seg = (key, cur, opts) => `<div class="sseg">${opts.map(([v, l]) => `<button type="button" class="${cur === v ? 'on' : ''}" data-m="snd" data-v="${key}:${v}">${l}</button>`).join('')}</div>`;
+    const line = (icon, label, desc, ctl, cls = '') => `<div class="sndrow ${cls}"><i>${icon}</i><div><b>${label}</b>${desc ? `<small>${desc}</small>` : ''}</div>${ctl}</div>`;
+    const lvl3 = [['off', 'aus'], ['low', 'leise'], ['high', 'laut']];
+    const off = soundLevel() === 'off';
+    body = `<h2>🔊 Ton & Sounds</h2><p class="mtext">Gilt nur auf diesem Gerät. Antippen spielt gleich eine Hörprobe.</p><div class="sndrows">
+      ${line('🔊', 'Ton gesamt', 'Lautstärke für alles (außer Musik)', seg('all', soundLevel(), [['off', 'aus'], ['low', 'leise'], ['on', 'normal'], ['high', 'laut']]), 'master')}
+      ${line('🎵', 'Musik', '', seg('music', musicLevel(), [['off', 'aus'], ['low', 'leise'], ['on', 'mittel']]))}
+      ${SOUND_CATS.map(([k, icon, label, desc]) => line(icon, label, desc, seg(`cat.${k}`, catLevel(k), lvl3), off ? 'dim' : '')).join('')}
+      ${line('📳', 'Vibration', 'Wenn du dran bist und bei Treffern', seg('vibe', vibeOn() ? 'on' : 'off', [['off', 'aus'], ['on', 'an']]))}
+    </div>`;
+  }
   if (modal.kind === 'rejoin') {
     body = `<h2>🔑 Mit Code zurück ins Spiel</h2>
       <p class="mtext">Code und PIN findest du auf deinem alten Gerät im Spiel unter Menü → „Wiedereinstieg-Code“.</p>
@@ -2833,6 +2845,14 @@ function renderModal() {
     if (b.dataset.m === 'close' || b.dataset.m === 'giftOk') { if (modal?.kind === 'gift' && !DEMO) sb.rpc('shop_gifts_seen').then(() => {}, () => {}); modal = null; return render(); }
     if (b.dataset.m === 'go') return openModal(b.dataset.v);
     if (b.dataset.m === 'studio') return studioAction(b.dataset.v);
+    if (b.dataset.m === 'snd') { // v2.39 Ton & Sounds
+      const [key, val] = String(b.dataset.v).split(':');
+      if (key === 'all') { store.set('kh_sound', val); setVolume(SOUND_LEVELS[val]); if (val !== 'off') playSound('bid'); }
+      else if (key === 'music') { store.set('kh_music', val); setMusicLevel(DEMO ? 0 : MUSIC_LEVELS[val]); }
+      else if (key === 'vibe') { store.set('kh_vibe', val); if (val === 'on') haptic('turn', true); }
+      else if (key.startsWith('cat.')) { const c = key.slice(4); setCatLevel(c, val); const smp = SOUND_CATS.find((x) => x[0] === c)?.[4]; if (smp && soundOn()) playSound(smp); }
+      return render();
+    }
     if (b.dataset.m === 'tutNext' || b.dataset.m === 'tutPrev') { modal.step = Math.max(0, Math.min(TUT_STEPS.length - 1, (modal.step || 0) + (b.dataset.m === 'tutNext' ? 1 : -1))); return render(); }
     if (b.dataset.m === 'tutDone' || b.dataset.m === 'tutKiste') { if (me?.id) store.set('kh_tut_' + me.id, '1'); modal = null; render(); if (b.dataset.m === 'tutKiste') openShop('kiste'); return; }
     if (b.dataset.m === 'push') { await togglePush(); return render(); }

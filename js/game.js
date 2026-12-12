@@ -1999,9 +1999,7 @@ export function renderGame(root, ctx) {
       <button type="button" class="round rinfo" data-a="modal" data-v="rules:${isDuo(state) ? 'duo' : isBoerse(state) ? 'boerse' : isTurbo(state) ? 'turbo' : 'classic'}" aria-label="Regeln dieser Spielart">i</button>${missPop}
     </div>
     ${local.menu ? `<div class="menu">
-      <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="sound">🔊 Ton: ${ctx.soundName || (ctx.sound ? 'an' : 'aus')}</button>
-      <button type="button" class="pill pill-white pill-small" data-a="vibe">Vibration: ${ctx.vibe !== false ? 'an' : 'aus'}</button></div>
-      ${ctx.musicName ? `<button type="button" class="pill pill-white pill-small" data-a="music">🎵 Musik: ${ctx.musicName}</button>` : ''}
+      <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="sound">🔊 Ton & Sounds ›</button>
       <button type="button" class="pill pill-white pill-small" data-a="intros">⚔️ Duell-Intros: ${ctx.introsOff ? 'aus' : 'an'}</button>
       <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="modal" data-v="mystats">📊 Statistik</button>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="stats">🏆 Bestenliste</button></div>
