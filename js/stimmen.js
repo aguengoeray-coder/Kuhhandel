@@ -21,7 +21,7 @@ export const LINE_GROUPS = [
 const GROUP_INFO = {
   'Gebote 10–500': [1, 1.5, 'Wenn jemand bietet – laut und deutlich, wie ein Auktionator'],
   'Gebote 510–1000': [1.2, 1.8, 'Wenn jemand bietet – je höher, desto aufgeregter'],
-  Tierlaute: [1.2, 1.8, 'Wenn das Tier aufgedeckt wird – abwechselnd mit dem echten Tierlaut. Ruhig albern!'],
+  Tierlaute: [1.2, 1.8, 'Wenn das Tier aufgedeckt wird (statt des echten Tierlauts). Ruhig albern!'],
   Countdown: [0.6, 0.9, 'Raketen-Countdown bei der Spezialkarte (eine Zahl pro Sekunde!) – kurz und knackig'],
 };
 const LINE_INFO = {
@@ -185,10 +185,13 @@ export function playLine(spec, vol = 1) {
   const picked = []; const caps = [];
   let avoid = lastSpk;
   for (let i = 0; i < parts.length; i++) {
-    const have = (clips[parts[i]] || []).map((c) => c.uid);
+    const all = clips[parts[i]] || [];
+    // v2.38.1: nur unter den schon geladenen auslosen – sonst kam beim ersten Mal noch der alte Sound (Alp: „beim Esel kommt manchmal der alte“)
+    all.forEach((c) => { if (!(key(c.uid, parts[i], c.ver) in bufs)) loadClip(c.uid, parts[i], c.ver); });
+    const have = all.map((c) => c.uid).filter((u) => clipBuffer(u, parts[i]));
     const uid = pickSpeaker(have, seed.includes('~') || seed === '*' ? seed : `${seed}.${i}`, speakers, avoid);
     const buf = uid ? clipBuffer(uid, parts[i]) : null;
-    if (!buf) { if (uid) { const c = clips[parts[i]].find((x) => x.uid === uid); loadClip(uid, parts[i], c.ver); } return false; }
+    if (!buf) return false;
     picked.push(buf); caps.push(lineInfo(parts[i])[1]);
     avoid = uid;
   }

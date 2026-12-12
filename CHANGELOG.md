@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.38.1 – Eigene Tierlaute immer (Alp 12.12.)
+
+- [x] Gibt es für ein Tier Aufnahmen aus dem Sprach-Studio, kommt beim Aufdecken immer eine davon (zufällig wer) – der echte Tierlaut nur noch, wenn niemand eine aufgenommen hat.
+- [x] Ausgelost wird nur unter schon geladenen Aufnahmen (vorher kam beim ersten Mal manchmal noch der alte Sound); fehlende werden sofort nachgeladen.
+
 ## v2.38.0 – Sprach-Studio: eure eigenen Stimmen im Spiel (Alp 12.12.)
 
 - [x] Neu unter ⚙️ Einstellungen → 🎙️ Sprach-Studio: 139 Sätze (alle Gebote 10 … 1000 in Zehnern, Countdown, Passen, Verkauft, Kuhhandel, Ratte, Einspruch, Pfändung, Duell, Quartett, Zeig Batzen, Gewonnen, Loser, Auslachen, 4 Kampfschreie) selbst aufnehmen, anhören, neu aufnehmen oder löschen.
