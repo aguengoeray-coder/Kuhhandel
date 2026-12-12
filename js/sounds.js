@@ -121,7 +121,7 @@ function loadVoice(kind) {
 export function preloadVoices() { if (ctx) Object.keys(VOICES).forEach(loadVoice); }
 document.addEventListener('pointerdown', () => setTimeout(preloadVoices, 0), { passive: true, once: true });
 // v2.34.4 Tierlaute lauter als Musik + Musik kurz leiser (ducken), solange ein Tier ruft
-const LOUD = { muh: 1.3, iah: 1.3, kikeriki: 1.3, grunz: 1.3, wuff: 1.3, miau: 1.3, maeh: 1.3, meck: 1.3, schnatter: 1.3, wieher: 1.3 };
+const LOUD = { drum: 1.5, muh: 1.3, iah: 1.3, kikeriki: 1.3, grunz: 1.3, wuff: 1.3, miau: 1.3, maeh: 1.3, meck: 1.3, schnatter: 1.3, wieher: 1.3 };
 // Schleifen: '~name' spielt endlos (Ausschnitt ohne Anfangs-/Schlussschlag), bis '-name' kommt – höchstens LOOP_MAX Sekunden
 const LOOPS = { drum: [0.5, 2.9] };
 const LOOP_OK = new Set(['laser_summen', 'feuer_fauchen', 'blitz_laden', 'w_blau', 'w_beben', 'gift_schleim']); // v2.36 gleichmäßige Geräusche, die für einen langen Strahl wiederholt werden dürfen

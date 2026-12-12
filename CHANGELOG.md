@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.37.0 – Neue Spiel-Sounds (Alps Auswahl 12.12.)
+
+- [x] „Du bist dran“: neues Glöckchen.
+- [x] Neu: Passen (leises Wusch), Kuhhandel und Duell gewonnen/verloren (nur die Beteiligten hören es), Alarm wenn dein Tier gepfändet wird, Glocke beim Einspruch, Piepsen wenn du die Ratte nimmst.
+- [x] Spielende: Fanfare für den Sieger, „Loser!“ für den Letzten (statt Buh).
+- [x] Shop: echte Sounds beim Schmieden (Amboss bei Erfolg, traurig bei Fehlschlag), Fanfare bei legendärem/mythischem Fund. Truhe knarzt wie bisher.
+- [x] „Warte, warte, warte!“ bekommt ein Glöckchen dazu.
+- [x] Trommelwirbel lauter, die Musik wird währenddessen leiser.
+
 ## v2.36.1 – Waffen-Reiter neu (Variante A), Schreie je Stufe (Alp 11.12.)
 
 - [x] Waffen-Reiter (💬 → Waffe): Stufen stehen jetzt oben in einer Reihe, jede in der Farbe ihrer Attacke mit Symbol und Element (⚡ +1 Blitz, ❄️ +2 Eis …) – schneller wechseln; Waffen-Kacheln kleiner darunter.
