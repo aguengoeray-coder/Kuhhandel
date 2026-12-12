@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.42.0 – Mehrere Aufnahmen pro Satz (Alp 12.12.)
+
+- [x] Sprach-Studio: bis zu 3 eigene Aufnahmen pro Satz („＋ Noch eine“), jede einzeln anhören, neu aufnehmen oder löschen. Nicht bei Zahlen und Countdown.
+- [x] Im Spiel wird erst gelost, wer spricht (jeder gleich oft, der normale Ton lost mit), dann welche seiner Aufnahmen.
+- [x] SQL `supabase/v2.42-mehrere-aufnahmen.sql`: Spalte `take` (1–3) in `voice_clips`, bisherige Aufnahmen = Aufnahme 1.
+
 ## v2.41.0 – Sprüche mit euren Stimmen (Alp 12.12.)
 
 - [x] Sprach-Studio: neue Gruppe „💬 Sprüche“ ganz oben – alle Sprüche aus dem 💬-Fenster, auch eigene und gekaufte.

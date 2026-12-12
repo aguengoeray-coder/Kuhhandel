@@ -98,9 +98,12 @@ export function pickSpeaker(have, seed, pool = have, avoid = null) {
 }
 
 // ---------- Laufzeit (nur im Browser) ----------
-let clips = {}; // Satz → [{ uid, ver }] (nach uid sortiert)
+// v2.42 (Alp): bis zu 3 Aufnahmen pro Satz und Person („zweimal das Schwein einsprechen“) – nicht bei Zahlen und Countdown
+export const maxTakes = (line) => (/^(n|c)\d/.test(line) ? 1 : 3);
+export const clipPath = (uid, line, take = 1) => `${uid}/${line}${take > 1 ? `_t${take}` : ''}.wav`;
+let clips = {}; // Satz → [{ uid, ver, take }] (nach uid, dann Nummer sortiert)
 let speakers = []; // alle, die irgendwas aufgenommen haben
-const bufs = {}; // 'uid/satz?v' → AudioBuffer | null
+const bufs = {}; // 'uid/satz_tN.wav?v' → AudioBuffer | null
 const loads = {};
 let sbRef = null;
 let lastSpk = null; // wer zuletzt gesprochen hat
@@ -112,17 +115,18 @@ export const voicesOn = () => store.get('kh_stimmen') !== 'off';
 export function setVoicesOn(on) { store.set('kh_stimmen', on ? 'on' : 'off'); }
 export const clipList = () => clips;
 export const speakerList = () => speakers;
+const byUidTake = (a, b) => (a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : a.take - b.take);
 
 // Liste der Aufnahmen holen (nach dem Anmelden, beim Spielstart und nach dem Speichern im Studio)
 export async function refreshVoices(sb) {
   if (sb) sbRef = sb;
   if (!sbRef) return;
   try {
-    const { data, error } = await sbRef.from('voice_clips').select('user_id, line, ver, name');
+    const { data, error } = await sbRef.from('voice_clips').select('*'); // „*“: klappt auch, solange die Spalte take noch fehlt
     if (error || !data) return;
     const c = {};
-    for (const r of data) (c[r.line] || (c[r.line] = [])).push({ uid: r.user_id, ver: r.ver });
-    for (const k in c) c[k].sort((a, b) => (a.uid < b.uid ? -1 : 1));
+    for (const r of data) (c[r.line] || (c[r.line] = [])).push({ uid: r.user_id, ver: r.ver, take: r.take || 1 });
+    for (const k in c) c[k].sort(byUidTake);
     clips = c;
     speakers = [...new Set(data.map((r) => r.user_id))].sort();
     for (const r of data) if (r.name) names[r.user_id] = r.name;
@@ -133,9 +137,9 @@ export async function refreshVoices(sb) {
 let ctxFn = () => null;
 let levelFn = () => 1;
 export function bindAudio(getCtx, getLevel) { ctxFn = getCtx; levelFn = getLevel; }
-const key = (uid, line, ver) => `${uid}/${line}.wav?v=${ver}`;
-async function loadClip(uid, line, ver) {
-  const k = key(uid, line, ver);
+const key = (uid, line, ver, take = 1) => `${clipPath(uid, line, take)}?v=${ver}`;
+async function loadClip(uid, line, ver, take = 1) {
+  const k = key(uid, line, ver, take);
   if (k in bufs || loads[k] || !sbRef) return loads[k];
   const ac = ctxFn();
   if (!ac) return null;
@@ -145,7 +149,7 @@ async function loadClip(uid, line, ver) {
     let cache = null;
     try { cache = await caches.open('kh-stimmen'); const hit = await cache.match(cacheUrl); if (hit) ab = await hit.arrayBuffer(); } catch { /* kein Cache */ }
     if (!ab) {
-      const { data, error } = await sbRef.storage.from('stimmen').download(`${uid}/${line}.wav`);
+      const { data, error } = await sbRef.storage.from('stimmen').download(clipPath(uid, line, take));
       if (error || !data) throw new Error('fehlt');
       ab = await data.arrayBuffer();
       try { cache?.put(cacheUrl, new Response(ab.slice(0), { headers: { 'content-type': 'audio/wav' } })); } catch { /* egal */ }
@@ -156,23 +160,27 @@ async function loadClip(uid, line, ver) {
 }
 export function preloadClips() {
   if (!voicesOn() || !ctxFn()) return;
-  for (const line in clips) for (const { uid, ver } of clips[line]) loadClip(uid, line, ver);
+  for (const line in clips) for (const { uid, ver, take } of clips[line]) loadClip(uid, line, ver, take);
 }
 // neue eigene Aufnahme sofort benutzbar machen (ohne neu zu laden)
-export function putClip(uid, line, ver, buf) {
-  bufs[key(uid, line, ver)] = buf;
-  const l = (clips[line] || []).filter((c) => c.uid !== uid);
-  l.push({ uid, ver }); l.sort((a, b) => (a.uid < b.uid ? -1 : 1));
+export function putClip(uid, line, ver, buf, take = 1) {
+  bufs[key(uid, line, ver, take)] = buf;
+  const l = (clips[line] || []).filter((c) => !(c.uid === uid && c.take === take));
+  l.push({ uid, ver, take }); l.sort(byUidTake);
   clips = { ...clips, [line]: l };
   if (!speakers.includes(uid)) speakers = [...speakers, uid].sort();
 }
-export function dropClip(uid, line) {
-  clips = { ...clips, [line]: (clips[line] || []).filter((c) => c.uid !== uid) };
+export function dropClip(uid, line, take = 1) {
+  clips = { ...clips, [line]: (clips[line] || []).filter((c) => !(c.uid === uid && c.take === take)) };
 }
-export function clipBuffer(uid, line) {
-  const c = (clips[line] || []).find((x) => x.uid === uid);
-  return c ? bufs[key(uid, line, c.ver)] || null : null;
+export const takesOf = (uid, line) => (clips[line] || []).filter((c) => c.uid === uid);
+// Puffer einer Aufnahme; ohne Nummer die erste geladene dieser Person
+export function clipBuffer(uid, line, take = null) {
+  const l = takesOf(uid, line).filter((c) => take == null || c.take === take);
+  for (const c of l) { const b = bufs[key(uid, line, c.ver, c.take)]; if (b) return b; }
+  return null;
 }
+const loadedTakes = (uid, line) => takesOf(uid, line).map((c) => bufs[key(uid, line, c.ver, c.take)]).filter(Boolean);
 
 // Ansage-Text für sounds.js: 'v:n100+n30#Samen|Ersatz'
 export const vline = (lines, seed, fallback = '', vol = 1) => `v:${Array.isArray(lines) ? lines.join('+') : lines}#${String(seed).replace(/[#|@+]/g, '')}${vol !== 1 ? `@${vol.toFixed(2)}` : ''}|${fallback}`;
@@ -194,12 +202,13 @@ export function playLine(spec, vol = 1, withDefault = false) { // v2.39 withDefa
   for (let i = 0; i < parts.length; i++) {
     const all = clips[parts[i]] || [];
     // v2.38.1: nur unter den schon geladenen auslosen – sonst kam beim ersten Mal noch der alte Sound (Alp: „beim Esel kommt manchmal der alte“)
-    all.forEach((c) => { if (!(key(c.uid, parts[i], c.ver) in bufs)) loadClip(c.uid, parts[i], c.ver); });
-    const have = all.map((c) => c.uid).filter((u) => clipBuffer(u, parts[i]));
+    all.forEach((c) => { if (!(key(c.uid, parts[i], c.ver, c.take) in bufs)) loadClip(c.uid, parts[i], c.ver, c.take); });
+    const have = [...new Set(all.map((c) => c.uid))].filter((u) => clipBuffer(u, parts[i])); // erst die Person losen (jeder gleich oft), dann ihre Aufnahme
     if (withDefault && have.length && parts.length === 1) have.push(DEF); // der bisherige Ton ist einer von vielen Sprechern
     const uid = pickSpeaker(have, seed.includes('~') || seed === '*' ? seed : `${seed}.${i}`, withDefault ? [...speakers, DEF] : speakers, avoid);
     if (uid === DEF) { lastSpk = DEF; return false; }
-    const buf = uid ? clipBuffer(uid, parts[i]) : null;
+    const tk = uid ? loadedTakes(uid, parts[i]) : [];
+    const buf = tk.length ? tk[seed === '*' || seed.includes('~') ? Math.floor(Math.random() * tk.length) : hash(`${seed}.${i}|take`) % tk.length] : null;
     if (!buf) return false;
     picked.push(buf); caps.push(lineInfo(parts[i])[1]);
     avoid = uid;
@@ -230,4 +239,5 @@ export function demoVoices(meId) {
   LINES.slice(0, 63).forEach((l) => putClip(meId, l, 1, null));
   LINES.slice(0, 110).forEach((l) => putClip('nico', l, 1, null));
   LINES.slice(5, 47).forEach((l) => putClip('ben', l, 1, null));
+  putClip(meId, 't_schwein', 1, null, 1); putClip(meId, 't_schwein', 1, null, 2); // v2.42 zwei Varianten
 }
