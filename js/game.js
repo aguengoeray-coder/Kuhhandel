@@ -3228,7 +3228,9 @@ export function renderGame(root, ctx) {
     const b = e.target.closest('[data-a]');
     if (!b || b.disabled) return;
     const f = tapState.fired;
-    if (f && f.a === b.dataset.a && f.v === b.dataset.v && Date.now() - f.t < 700) { tapState.fired = null; return; }
+    // v2.45.3 (Alp: „am iPad wird +10 doppelt geklickt“): nach dem Gebot steht auf demselben Knopf schon der nächste Betrag (data-v neu) –
+    // der nachkommende Klick zählte dann als zweites Gebot. Deshalb nur noch die Aktion vergleichen, nicht den Wert.
+    if (f && f.a === b.dataset.a && Date.now() - f.t < 700) { tapState.fired = null; return; }
     const fn = H[b.dataset.a];
     if (fn) fn(b.dataset.v);
   };
