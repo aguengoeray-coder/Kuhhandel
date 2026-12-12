@@ -6242,3 +6242,16 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .st-info span { font-size: 12px; color: #7A7468; font-weight: 700; }
 .st-len { margin: 0; font-size: 12px; font-weight: 700; color: #2E7D4F; }
 .st-len.warn { color: #B4232F; }
+
+/* v2.39 Ton & Sounds */
+.sndrows { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.sndrow { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; background: #fff; border: 2px solid #ECE5D6; border-radius: 12px; padding: 8px 10px; }
+.sndrow > i { font-style: normal; font-size: 20px; text-align: center; }
+.sndrow b { display: block; font-size: 14px; color: var(--ink); }
+.sndrow small { display: block; font-size: 11px; color: #7A7468; line-height: 1.25; }
+.sndrow.master { border-color: #E9D9B8; background: #FFF8EC; }
+.sndrow.dim { opacity: .45; }
+.sseg { display: inline-flex; background: #F1ECE1; border-radius: 99px; padding: 3px; gap: 2px; }
+.sseg button { border: 0; background: transparent; border-radius: 99px; padding: 6px 11px; font: 800 12px var(--font-body); color: #7A7468; cursor: pointer; white-space: nowrap; }
+.sseg button.on { background: #E04848; color: #fff; box-shadow: 0 2px 0 #B4232F; }
+@media (max-width: 520px) { .sndrow { grid-template-columns: 28px minmax(0, 1fr); } .sndrow .sseg { grid-column: 1 / -1; justify-self: end; } }

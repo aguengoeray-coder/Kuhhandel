@@ -171,9 +171,53 @@ export const hasVoice = (kind) => !!(VOICES[kind] && voiceBuf[VOICES[kind]]);
 import { playLine, bindAudio, preloadClips } from './stimmen.js';
 bindAudio(() => ctx, () => level);
 
+// v2.39 (Alp, Variante B): jede Sound-Gruppe einzeln aus / leise / laut – pro Gerät, im Spiel unter ☰ → 🔊 Ton & Sounds
+export const SOUND_CATS = [
+  ['stimmen', '🎙️', 'Eure Stimmen', 'Ansagen, Sprüche, Countdown aus dem Sprach-Studio', 'v:verkauft#*|sold'],
+  ['tiere', '🐮', 'Tierlaute', 'Beim Aufdecken – eure und die echten', 'muh'],
+  ['spiel', '🔨', 'Spielgeräusche', 'Hammer, Münzen, Karten, Bieten', 'gavel'],
+  ['jingles', '🏆', 'Jingles', 'Gewonnen, Verloren, Fanfare, Quartett, Schmiede', 'fanfare'],
+  ['reaktionen', '💬', 'Reaktionen', 'Emojis, Sprüche, Torte & Co. am Tisch', 'haha'],
+  ['attacken', '⚔️', 'Attacken', 'Waffen-Effekte und Kampfschreie', 'atk:fire@900@1'],
+  ['ticken', '⏱️', 'Ticken & Buzzer', 'Letzte Sekunden, Buzzer, „Warte“-Ping', 'tick'],
+];
+export const CAT_LEVELS = { off: 0, low: 0.4, high: 1 };
+const CAT_OF = {};
+const tag = (cat, names) => names.split(' ').forEach((n) => { CAT_OF[n] = cat; });
+tag('tiere', 'muh iah kikeriki grunz wuff miau maeh meck schnatter wieher quiek ratte_piep');
+tag('jingles', 'fanfare quartet sieg letzter gewonnen verloren selten schmiede_ok schmiede_fail intro bell wow glitz amboss kiste');
+tag('reaktionen', 'react ehrlich boo haha heart puff lighter crumple papierball torte nudge rps rain');
+tag('ticken', 'tick buzz buzzer warte_ping last');
+tag('stimmen', 'warte');
+tag('attacken', 'thud zap freeze fire laser puke thunder sob gift_schleim gift_knall eis_zauber eis_knacken feuer_fauchen blitz_laden blitz_treffer laser_summen atombombe w_wusch w_blau w_beben w_lade schritte_nah w_schrei1 w_schrei w_schrei3 w_schrei4 w_nova');
+const catStore = (c) => { try { return localStorage.getItem(`kh_snd_${c}`); } catch { return null; } };
+export const catLevel = (c) => (CAT_LEVELS[catStore(c)] != null ? catStore(c) : 'high');
+export function setCatLevel(c, v) { try { localStorage.setItem(`kh_snd_${c}`, v); } catch { /* egal */ } }
+const catOf = (k) => CAT_OF[k.split('@')[0]] || 'spiel';
+// Ton mit der Lautstärke seiner Gruppe abspielen (alles hier läuft sofort – danach gilt wieder die normale Lautstärke)
+function withCat(cat, fn) {
+  const f = CAT_LEVELS[catLevel(cat)];
+  if (!f) return false;
+  const saved = level; level = saved * f;
+  try { return fn(); } finally { level = saved; }
+}
+
 export function playSound(kind) {
+  if (kind.startsWith('atk:')) { const k = kind.slice(4); withCat('attacken', () => playSoundRaw(k, true)); return; }
+  playSoundRaw(kind, false);
+}
+function playSoundRaw(kind, atk) {
   if (/^[~-]?drum/.test(kind)) return; // v2.38.1 (Alp): Trommelwirbel ganz raus – „zu anstrengend“
-  if (kind.startsWith('v:')) { const [spec, fb] = kind.slice(2).split('|'); const [s, v] = spec.split('@'); if (playLine(s, Number(v) || 1)) return; if (!fb) return; kind = fb; }
+  if (kind.startsWith('v:')) {
+    const [spec, fb] = kind.slice(2).split('|'); const [s, v] = spec.split('@');
+    const cat = atk ? null : s.startsWith('t_') ? 'tiere' : 'stimmen'; // eure Stimmen: aus → dann eben der normale Ersatz-Ton
+    if (cat ? withCat(cat, () => playLine(s, Number(v) || 1)) : playLine(s, Number(v) || 1)) return;
+    if (!fb) return; kind = fb;
+  }
+  if (!atk) { const k = kind; return void withCat(k[0] === '-' ? 'spiel' : catOf(k.replace(/^~/, '')), () => playOne(k)); }
+  playOne(kind);
+}
+function playOne(kind) {
   if (kind[0] === '-') { if (ctx) stopVoice(kind.slice(1)); return; } // '-drum' = Trommelwirbel beenden
   if (kind[0] === '~') { playVoice(kind.slice(1), true); return; } // '~drum' = Trommelwirbel in Schleife (nur mit Datei)
   if (kind.includes('@')) { const [k, d, v] = kind.split('@'); if (playVoice(k, false, Number(d) || 0, Number(v) || 1)) return; kind = k; } // v2.36 'name@ms@lautstärke'

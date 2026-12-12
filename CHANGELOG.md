@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.39.0 – Ton & Sounds selbst einstellen (Alp 12.12., Variante B)
+
+- [x] Neues Fenster „🔊 Ton & Sounds“ (im Spiel ☰ → Ton & Sounds, auf der Startseite in den Einstellungen): jede Gruppe einzeln **aus / leise / laut** – Eure Stimmen, Tierlaute, Spielgeräusche, Jingles, Reaktionen, Attacken, Ticken & Buzzer.
+- [x] Dazu Ton gesamt, Musik und Vibration an einer Stelle; Antippen spielt gleich eine Hörprobe. Gilt pro Gerät.
+- [x] Stimmen aus → statt eurer Aufnahme kommt der normale Ton (z. B. echter Tierlaut).
+
 ## v2.38.1 – Tierlaute, Menü, weniger Lärm (Alp 12.12.)
 
 - [x] Kein Ton mehr, wenn man dran ist (nur noch Vibration) und kein Trommelwirbel mehr – „zu anstrengend“.

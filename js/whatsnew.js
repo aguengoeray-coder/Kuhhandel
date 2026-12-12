@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.39.0', date: '12.12.', items: ['🔊 Ton & Sounds: jede Sound-Gruppe selbst aus, leise oder laut stellen – auch mitten im Spiel (☰ → Ton & Sounds)'] },
   { v: '2.38.1', date: '12.12.', items: ['🐮 Eure eigenen Tierlaute kommen jetzt immer – auch zu zweit', '🔕 Kein Gong mehr, wenn du dran bist, und kein Trommelwirbel', '🛠️ Menü im Spiel bleibt offen, auch wenn die anderen spielen'] },
   { v: '2.38.0', date: '12.12.', items: ['🎙️ Sprach-Studio (Einstellungen): nehmt eure eigenen Sprüche, Zahlen und Schreie auf', '🎲 Im Spiel werden eure Stimmen durchgemischt – die 10 sagt Nico, die 20 Alp …', '🚀 Raketen-Countdown bei der Spezialkarte mit euren Stimmen', '🐮 Muht selbst! Eure Tierlaute wechseln sich mit den echten ab'] },
   { v: '2.37.1', date: '12.12.', items: ['🥁 Trommelwirbel jetzt wirklich hörbar – und alle neuen Attacken-Sounds auch', '🔔 „Du bist dran“ erst, wenn Geld und Tier angekommen sind'] },
