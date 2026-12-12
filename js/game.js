@@ -243,6 +243,10 @@ function bigAnimalCard(id, extraRows = '', cls = '') {
 const HIDE_KEY = 'kh_hidden_says';
 function hiddenSays() { try { const v = JSON.parse(localStorage.getItem(HIDE_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
 function setHiddenSays(v) { try { localStorage.setItem(HIDE_KEY, JSON.stringify(v)); } catch { /* egal */ } }
+// v2.40 (Alp): eigene Reihenfolge der Sprüche (Aufräumen → ◀ ▶), pro Gerät
+const ORDER_KEY = 'kh_say_order';
+function sayOrder() { try { const v = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
+function setSayOrder(v) { try { localStorage.setItem(ORDER_KEY, JSON.stringify(v)); } catch { /* egal */ } }
 let avatarLookup = () => null; // wird pro Darstellung gesetzt (Spielerbild aus dem Profil)
 function avatar(p, idx, extra = '') {
   const pr = avatarLookup(p.id);
@@ -3090,13 +3094,18 @@ export function renderGame(root, ctx) {
     // v2.1.5 (Alp): Sprüche ausblenden (eigene Auswahl aufräumen) – gilt nur auf diesem Gerät
     const hid = hiddenSays(); const edit = !!local.sayEdit;
     const btn = (r, i, cls = '') => edit
-      ? `<button type="button" class="${cls} rp-hide${r.length > 18 ? ' long' : ''}" data-a="sayHide" data-v="${i}" aria-label="„${esc(r)}“ ausblenden">${esc(r)}<i>✕</i></button>`
+      ? `<div class="${cls} rp-mv${r.length > 18 ? ' long' : ''}"><button type="button" data-a="sayMove" data-v="${i}:-1" aria-label="„${esc(r)}“ nach vorn">◀</button><span>${esc(r)}</span><button type="button" data-a="sayMove" data-v="${i}:1" aria-label="„${esc(r)}“ nach hinten">▶</button><button type="button" class="rp-x" data-a="sayHide" data-v="${i}" aria-label="„${esc(r)}“ ausblenden">✕</button></div>`
       : `<button type="button" class="${cls}${r.length > 18 ? ' long' : ''}" data-a="react" data-v="${i}">${esc(r)}</button>`;
     const vis = (r) => !hid.includes(r);
-    const std = list.slice(nE, base).map((r, k) => (vis(r) ? btn(r, nE + k, 'rp-say') : '')).join('');
-    const own = list.slice(base).map((r, k) => (vis(r) ? btn(r, base + k, 'rp-say bought') : '')).join('');
+    // v2.40: eigene Reihenfolge (unbekannte Sprüche hinten, in der alten Reihenfolge)
+    const ord = sayOrder(); const pos = (r) => { const k = ord.indexOf(r); return k < 0 ? 1e6 : k; };
+    const sorted = (from, to) => list.slice(from, to).map((r, k) => [r, from + k]).sort((a, b) => pos(a[0]) - pos(b[0]) || a[1] - b[1]);
+    const stdL = sorted(nE, base); const ownL = sorted(base);
+    local.sayGroups = [ownL.filter(([r]) => vis(r)).map(([r]) => r), stdL.filter(([r]) => vis(r)).map(([r]) => r)];
+    const std = stdL.map(([r, i]) => (vis(r) ? btn(r, i, 'rp-say') : '')).join('');
+    const own = ownL.map(([r, i]) => (vis(r) ? btn(r, i, 'rp-say bought') : '')).join('');
     const hiddenHtml = edit && hid.length ? `<div class="rp-hidden"><small>Ausgeblendet – antippen zum Zurückholen</small><div class="rp-says">${list.map((r, i) => (hid.includes(r) ? `<button type="button" class="rp-say rp-back${r.length > 18 ? ' long' : ''}" data-a="sayShow" data-v="${i}">↺ ${esc(r)}</button>` : '')).join('')}</div></div>` : '';
-    const sayBar = `<div class="rp-saybar"><button type="button" class="rp-edit ${edit ? 'on' : ''}" data-a="sayEdit">${edit ? '✓ Fertig' : '✏️ Aufräumen'}</button>${edit ? '<small>✕ = ausblenden (nur bei dir)</small>' : hid.length ? `<small>${hid.length} ausgeblendet</small>` : ''}</div>`;
+    const sayBar = `<div class="rp-saybar"><button type="button" class="rp-edit ${edit ? 'on' : ''}" data-a="sayEdit">${edit ? '✓ Fertig' : '✏️ Aufräumen'}</button>${edit ? '<small>◀ ▶ = verschieben · ✕ = ausblenden (nur bei dir)</small>' : hid.length ? `<small>${hid.length} ausgeblendet</small>` : ''}</div>`;
     const body = tab === 'emo' ? `<div class="rp-emogrid">${EMO.map((e, i) => `<button type="button" class="rp-e" data-a="emoji" data-v="${i}" aria-label="${e} senden">${e}</button>`).join('')}</div>`
       : tab === 'say' ? `${sayBar}${own ? `<div class="rp-says own">${own}</div>` : ''}<div class="rp-says">${std || (own ? '' : '<small class="rp-empty">Alle Sprüche ausgeblendet – „Aufräumen“ zum Zurückholen.</small>')}</div>${hiddenHtml}`
       : tab === 'act' ? emoteTiles(to, self)
@@ -3104,8 +3113,8 @@ export function renderGame(root, ctx) {
       : playerDetail(v.players[idxOf(to)], self);
     return `<div class="reactpick v3 ${self ? 'self' : ''}" role="dialog" aria-label="${self ? 'Reaktion an alle' : `Reaktion an ${esc(nameOf(to))}`}">
       <div class="rphead"><span>${self ? '💬 An alle' : `💬 An ${esc(nameOf(to))}`}</span><button type="button" data-a="reactClose" aria-label="Schließen">✕</button></div>
-      <div class="rp-tabs" role="tablist">${tabs.map(([k, ic, nm]) => `<button type="button" role="tab" class="rp-tab ${k === tab ? 'on' : ''}" aria-selected="${k === tab}" data-a="rpTab" data-v="${k}"><i>${ic}</i>${nm}</button>`).join('')}</div>
-      <div class="rp-body">${body}</div>
+      <div class="rp-main"><div class="rp-tabs" role="tablist" aria-orientation="vertical">${tabs.map(([k, ic, nm]) => `<button type="button" role="tab" class="rp-tab ${k === tab ? 'on' : ''}" aria-selected="${k === tab}" data-a="rpTab" data-v="${k}"><i>${ic}</i>${nm}</button>`).join('')}</div>
+      <div class="rp-body">${body}</div></div>
     </div>`;
   }
   H.rpTab = (k) => { local.rpTab = k; local.sayEdit = false; ctx.rerender(); };
@@ -3113,6 +3122,13 @@ export function renderGame(root, ctx) {
   H.wearW = (id) => { if (typeof ctx.wearWeapon === 'function') ctx.wearWeapon(id || null); }; // v2.18.5: Waffe im Spiel wechseln
   H.sayEdit = () => { local.sayEdit = !local.sayEdit; ctx.rerender(); };
   H.sayHide = (i) => { const r = ctx.reactionList[Number(i)]; if (r) setHiddenSays([...new Set([...hiddenSays(), r])]); ctx.rerender(); };
+  H.sayMove = (v) => { // v2.40: Spruch eine Stelle nach vorn/hinten (innerhalb seiner Gruppe)
+    const [i, d] = String(v).split(':').map(Number); const r = ctx.reactionList[i];
+    const groups = (local.sayGroups || []).map((g) => [...g]); const g = groups.find((x) => x.includes(r)); if (!g) return;
+    const k = g.indexOf(r); const j = k + d; if (j < 0 || j >= g.length) return;
+    [g[k], g[j]] = [g[j], g[k]];
+    const all = groups.flat(); setSayOrder([...all, ...sayOrder().filter((x) => !all.includes(x))]); ctx.rerender();
+  };
   H.sayShow = (i) => { const r = ctx.reactionList[Number(i)]; setHiddenSays(hiddenSays().filter((x) => x !== r)); ctx.rerender(); };
   H.vetoOpen = () => { local.vetoOpen = !local.vetoOpen; ctx.rerender(); };
   H.vetoSet = (val) => { local.vetoOpen = false; const m = Number(val); ctx.act((s) => setVetoMin(s, meId, m)); };

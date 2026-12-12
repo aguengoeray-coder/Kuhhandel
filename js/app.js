@@ -26,7 +26,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.39.0';
+export const APP_VERSION = '2.40.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1943,13 +1943,16 @@ const DEMO_STATS = [
   { id: 'u4', name: 'Mo', games: 4, wins: 0, best: 1300, quartets: 6 },
 ];
 
-const DEMO_RAW = () => { const now = Date.now(); const out = []; DEMO_STATS.forEach((p, i) => { for (let k = 0; k < p.games; k++) out.push({ game_id: `g${k}`, player_id: p.id, name: p.name, score: k === 0 ? p.best : Math.round(p.best * (.3 + ((k * 7 + i * 3) % 6) / 10)), quartets: Math.round(p.quartets / p.games), won: k < p.wins, created_at: new Date(now - (k * 9 + i) * 86400000).toISOString(), extras: { tradesWon: (k + i) % 4 } }); }); return out; };
+const DEMO_RAW = () => { const now = Date.now(); const out = []; DEMO_STATS.forEach((p, i) => { for (let k = 0; k < p.games; k++) out.push({ game_id: `g${k}`, player_id: p.id, name: p.name, score: k === 0 ? p.best : Math.round(p.best * (.3 + ((k * 7 + i * 3) % 6) / 10)), quartets: Math.round(p.quartets / p.games), won: k < p.wins, created_at: new Date(now - (k * 9 + i) * 86400000).toISOString(), extras: { tradesWon: (k + i) % 4, mode: ['klassisch', 'boerse', 'klassisch', 'duo'][(k + i) % 4] } }); }); return out; };
 const DEMO_HALL = { u1: { best_plus: 6, best_item: 'ding:donnerhammer', book: 41, demuetig: 7 }, u2: { best_plus: 8, best_item: 'ding:regenbogenklinge', book: 33, demuetig: 12 }, u3: { best_plus: 3, best_item: 'ding:katana', book: 52, demuetig: 2 }, u4: { best_plus: 0, best_item: null, book: 12, demuetig: 0 } };
 // v2.19.1 (Alp): Monat/Allzeit + neue Listen – Bestenliste aus den Spielergebnissen (im Browser zusammengezählt)
 const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); };
-function aggStats(data, per) {
+// v2.40 (Alp): Ruhmeshalle nach Spielart – ältere Partien ohne gespeicherte Spielart: zu zweit = „Zu zweit“, sonst nur unter „Alle“
+const HALL_MODES = [['all', 'Alle'], ['klassisch', 'Klassisch'], ['turbo', 'Turbo'], ['boerse', 'Börse'], ['duo', 'Zu zweit']];
+const modeOfRow = (r) => r.extras?.mode || (r.players === 2 ? 'duo' : null);
+function aggStats(data, per, mode = 'all') {
   const since = per === 'month' ? monthStart().getTime() : 0;
-  const rows = data.filter((r) => !since || new Date(r.created_at).getTime() >= since);
+  const rows = data.filter((r) => (!since || new Date(r.created_at).getTime() >= since) && (mode === 'all' || modeOfRow(r) === mode));
   const games = new Map(); rows.forEach((r) => { if (r.game_id) { const g = games.get(r.game_id) || []; g.push(r); games.set(r.game_id, g); } });
   const lastOf = new Set(); for (const g of games.values()) if (g.length >= 3) { const lo = Math.min(...g.map((x) => x.score)); g.filter((x) => x.score === lo && !x.won).forEach((x) => lastOf.add(`${x.game_id}|${x.player_id}`)); }
   const by = new Map();
@@ -1969,10 +1972,10 @@ async function loadHall() {
   if (modal?.kind === 'stats') { modal.hall = Object.fromEntries((h?.data || []).map((r) => [r.user_id, r])); render(); }
 }
 async function loadStats() {
-  if (DEMO) { modal.raw = DEMO_RAW(); modal.stats = aggStats(modal.raw, modal.hallPer); modal.hall = DEMO_HALL; return render(); }
-  const { data, error } = await sb.from('game_results').select('game_id, player_id, name, score, quartets, won, created_at, extras').order('created_at', { ascending: false }).limit(2000);
+  if (DEMO) { modal.raw = DEMO_RAW(); modal.stats = aggStats(modal.raw, modal.hallPer, modal.hallMode || 'all'); modal.hall = DEMO_HALL; return render(); }
+  const { data, error } = await sb.from('game_results').select('game_id, player_id, name, score, quartets, won, players, created_at, extras').order('created_at', { ascending: false }).limit(2000);
   if (error) { modal.error = 'Bestenliste konnte nicht geladen werden.'; return render(); }
-  modal.raw = data; modal.stats = aggStats(data, modal.hallPer);
+  modal.raw = data; modal.stats = aggStats(data, modal.hallPer, modal.hallMode || 'all');
   loadProfiles(modal.stats.map((x) => x.id));
   render();
   loadHall();
@@ -2012,6 +2015,7 @@ function hallBody(rows) {
   const nm = (r) => esc(profiles.get(r.id)?.name || r.name);
   const zero = ['trade', 'demut', 'pech'].includes(tab) && list.every((x) => x.main === '0'); // v2.19.1: noch niemand in dieser Liste
   if (zero) list.length = 0;
+  const noMode = !rows.length; // v2.40: in dieser Spielart noch keine Partie
   const top = list.slice(0, 3); const order = [1, 0, 2].filter((k) => top[k]);
   const pod = `<div class="hall-pod">${order.map((k) => { const x = top[k]; return `<button type="button" class="hall-p p${k + 1}" data-m="statsOf" data-pid="${esc(x.r.id)}"><div class="hall-fig">${hallFig(x.r.id, k === 0)}</div><div class="hall-step"><b>${k + 1}.</b> ${nm(x.r)}<em>${x.main}</em></div></button>`; }).join('')}</div>`;
   const rest = list.slice(3).map((x, i) => `<button type="button" class="hall-row ${x.r.id === me?.id ? 'me' : ''}" data-m="statsOf" data-pid="${esc(x.r.id)}"><i>${i + 4}.</i>${avatarHtml(x.r.id, x.r.name, 'tiny')}<span>${nm(x.r)}<small>${x.sub}</small></span><b>${x.main}</b></button>`).join('');
@@ -2019,7 +2023,8 @@ function hallBody(rows) {
   return `<div class="hall-tabs" role="tablist">${HALL_TABS.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === tab}" class="hall-tab ${k === tab ? 'on' : ''}" data-m="hallTab" data-v="${k}">${t}</button>`).join('')}</div>
     <div class="hall-inforow">${['plus', 'book'].includes(tab) ? '<span></span>' : ''}<button type="button" class="hall-ibtn ${modal.hallInfo ? 'on' : ''}" data-m="hallInfo" aria-expanded="${!!modal.hallInfo}" aria-label="Was zählt hier?">ⓘ</button></div>${modal.hallInfo ? `<p class="hall-info">${esc(HALL_INFO[tab] || '')}${['plus', 'book', 'demut'].includes(tab) ? '' : ' Nur echte Partien zählen, keine Testspiele.'}</p>` : ''}
     ${['plus', 'book'].includes(tab) ? '' : `<div class="hall-per" role="group" aria-label="Zeitraum">${[['all', 'Allzeit'], ['month', 'Diesen Monat']].map(([k, t]) => `<button type="button" class="${(modal.hallPer || 'all') === k ? 'on' : ''}" data-m="hallPer" data-v="${k}" aria-pressed="${(modal.hallPer || 'all') === k}">${t}</button>`).join('')}</div>`}
-    ${(['plus', 'book', 'demut'].includes(tab)) && !modal.hall ? '<p class="mtext small">Lädt …</p>' : ''}${tab === 'pech' ? '<p class="mtext small hall-note">Zum Lachen: wer am öftesten Letzter wurde (ab 3 Spielern).</p>' : ''}${zero ? `<p class="mtext hall-empty">${{ trade: 'Noch kein Kuhhandel gewonnen', demut: 'Noch niemand gedemütigt – Spezialattacke im Shop 💥', pech: 'Noch kein Pechvogel – gut so!' }[tab]}${modal.hallPer === 'month' ? ' (diesen Monat)' : ''}.</p>` : pod}
+    ${['plus', 'book'].includes(tab) ? '' : `<div class="hall-per hall-mode" role="group" aria-label="Spielart">${HALL_MODES.map(([k, t]) => `<button type="button" class="${(modal.hallMode || 'all') === k ? 'on' : ''}" data-m="hallMode" data-v="${k}" aria-pressed="${(modal.hallMode || 'all') === k}">${t}</button>`).join('')}</div>`}
+    ${(['plus', 'book', 'demut'].includes(tab)) && !modal.hall ? '<p class="mtext small">Lädt …</p>' : ''}${tab === 'pech' ? '<p class="mtext small hall-note">Zum Lachen: wer am öftesten Letzter wurde (ab 3 Spielern).</p>' : ''}${noMode ? '<p class="mtext hall-empty">In dieser Spielart gibt es noch keine Partie.</p>' : ''}${zero ? `<p class="mtext hall-empty">${{ trade: 'Noch kein Kuhhandel gewonnen', demut: 'Noch niemand gedemütigt – Spezialattacke im Shop 💥', pech: 'Noch kein Pechvogel – gut so!' }[tab]}${modal.hallPer === 'month' ? ' (diesen Monat)' : ''}.</p>` : pod}
     ${rest ? `<div class="hall-list">${rest}</div>` : ''}${meIdx >= 3 ? '' : ''}`;
 }
 
@@ -2755,7 +2760,7 @@ function renderModal() {
   if (modal.kind === 'stats') {
     const rows = modal.stats;
     body = `<h2>🏛️ Ruhmeshalle</h2>
-      ${!rows ? '<p class="mtext">Lädt …</p>' : !rows.length ? '<p class="mtext">Noch keine fertigen Spiele. Nach dem ersten Spielende steht hier, wer vorne liegt.</p>' : hallBody(rows)}
+      ${!rows ? '<p class="mtext">Lädt …</p>' : !rows.length && !(modal.raw || []).length ? '<p class="mtext">Noch keine fertigen Spiele. Nach dem ersten Spielende steht hier, wer vorne liegt.</p>' : hallBody(rows)}
       ${modal.error ? `<div class="error">${esc(modal.error)}</div>` : ''}`;
   }
   if (modal.kind === 'news') {
@@ -2835,7 +2840,8 @@ function renderModal() {
     if (b.dataset.m === 'hallTab') { modal.hallTab = b.dataset.v; render(); return; } // v2.18 Ruhmeshalle-Reiter
     if (b.dataset.m === 'statMode') { modal.statMode = b.dataset.v || null; return render(); } // v2.23 Statistik je Spielart
     if (b.dataset.m === 'hallInfo') { modal.hallInfo = !modal.hallInfo; render(); return; } // v2.32.1
-    if (b.dataset.m === 'hallPer') { modal.hallPer = b.dataset.v; if (modal.raw) modal.stats = aggStats(modal.raw, modal.hallPer); render(); if (!DEMO) loadHall(); return; } // v2.19.1 Monat/Allzeit
+    if (b.dataset.m === 'hallMode') { modal.hallMode = b.dataset.v; if (modal.raw) modal.stats = aggStats(modal.raw, modal.hallPer, modal.hallMode); return render(); } // v2.40 Spielart
+    if (b.dataset.m === 'hallPer') { modal.hallPer = b.dataset.v; if (modal.raw) modal.stats = aggStats(modal.raw, modal.hallPer, modal.hallMode || 'all'); render(); if (!DEMO) loadHall(); return; } // v2.19.1 Monat/Allzeit
     if (b.dataset.m === 'statsOf') { const pid = b.dataset.pid; if (modal?.kind !== 'mystats') openModal('mystats'); modal.pid = pid; modal.gid = null; modal.duel = null; modal.showAll = false; return render(); }
     if (b.dataset.m === 'statsGame' && b.dataset.gid) { modal.gid = b.dataset.gid; render(); document.querySelector('.mbox')?.scrollTo?.(0, 0); return; } // v2.1.4
     if (b.dataset.m === 'statsBack') { if (modal.gid && modal.duel) modal.gid = null; else { modal.gid = null; modal.duel = null; } return render(); }
@@ -3138,7 +3144,7 @@ function demo(kind) {
     ui.screen = 'playing';
     ui.game = { id: 'g0', code: 'HOFX', host: 'u1', status: 'playing', version: 5, players: demoState.players, state: demoState };
   }
-  if (params.get('modal')) { modal = { kind: params.get('modal'), gifts: [{ from: 'Nico', item: params.get('gift') || 'ding:egitarre' }], pin: '4821', stats: params.get('modal') === 'stats' ? DEMO_STATS : undefined }; }
+  if (params.get('modal')) { modal = { kind: params.get('modal'), gifts: [{ from: 'Nico', item: params.get('gift') || 'ding:egitarre' }], pin: '4821', stats: params.get('modal') === 'stats' ? DEMO_STATS : undefined, raw: params.get('modal') === 'stats' ? DEMO_RAW() : undefined }; }
   if (params.get('modal') === 'stats') { modal.hall = DEMO_HALL; modal.hallTab = params.get('htab') || 'wins'; } // v2.18 Screenshots: ?modal=stats&htab=plus
   if (params.get('modal') === 'mystats') { modal.all = DEMO_ALLSTATS(); if (params.get('pid')) modal.pid = params.get('pid'); if (params.get('gid')) modal.gid = params.get('gid'); }
   if (params.get('modal') === 'kasse') modal.kasse = DEMO_KASSE;
