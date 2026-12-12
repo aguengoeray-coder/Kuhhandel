@@ -5,9 +5,15 @@ let ctx = null;
 document.addEventListener('pointerdown', () => {
   try {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {}); // auch „interrupted“ (iPhone nach einem Anruf)
   } catch { /* kein Ton möglich */ }
 }, { passive: true });
+// v2.38.1 (Alp: „beim Telefonieren hört man keine Sounds“): Während eines Anrufs schaltet iOS den Ton der Webseite stumm –
+// danach blieb er aus, bis man irgendwo hintippte. Jetzt geht er von selbst wieder an, sobald das Spiel wieder sichtbar ist.
+const wake = () => { try { if (ctx && ctx.state !== 'running' && document.visibilityState === 'visible') ctx.resume().catch(() => {}); } catch { /* egal */ } };
+document.addEventListener('visibilitychange', wake);
+window.addEventListener('focus', wake);
+setInterval(wake, 3000);
 
 export const audio = () => ctx;
 
@@ -166,6 +172,7 @@ import { playLine, bindAudio, preloadClips } from './stimmen.js';
 bindAudio(() => ctx, () => level);
 
 export function playSound(kind) {
+  if (/^[~-]?drum/.test(kind)) return; // v2.38.1 (Alp): Trommelwirbel ganz raus – „zu anstrengend“
   if (kind.startsWith('v:')) { const [spec, fb] = kind.slice(2).split('|'); const [s, v] = spec.split('@'); if (playLine(s, Number(v) || 1)) return; if (!fb) return; kind = fb; }
   if (kind[0] === '-') { if (ctx) stopVoice(kind.slice(1)); return; } // '-drum' = Trommelwirbel beenden
   if (kind[0] === '~') { playVoice(kind.slice(1), true); return; } // '~drum' = Trommelwirbel in Schleife (nur mit Datei)

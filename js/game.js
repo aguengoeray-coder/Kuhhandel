@@ -2450,6 +2450,7 @@ export function renderGame(root, ctx) {
       } else {
         const an = isSpecialCard(x.card) ? specialAnimal(x.card) : x.card;
         fx += homeWalk(an, '@card', `@stall:${x.to}:${an}`, d, { star: isSpecialCard(x.card) });
+        if (ANIMAL_VOICE[an]) later.push([vline(`t_${an}`, `dv${le.n}.${k}`, ANIMAL_VOICE[an]), d + 150]); // v2.38.1 (Alp): Tierlaute auch zu zweit (eure eigenen, sonst die echten)
       }
     });
     for (const e of le.esel || []) { const t = 250 + parts.length * 450 + 500; for (const p of v.players) fx += moneyFly('@card', p.id, 2, t); later.push(['iah', t - 200]); later.push(['coins', t + 600]); } // v0.85 Esel-Bonus zu zweit
@@ -3128,7 +3129,8 @@ export function renderGame(root, ctx) {
   const pausedLeft = state.pausedUntil ? state.pausedUntil - ctx.now() : 0;
   if (pausedLeft > 0) { if (!wake || wake > state.pausedUntil + 30) wake = state.pausedUntil + 30; }
   // v2.31 (Alp: „lagt“): große, unveränderte Teile (Spielerleiste, Tisch, deine Figur) gar nicht erst neu einlesen – nur ein Platzhalter, der alte Teil bleibt stehen
-  const memoPart = (key, html) => { local.memo = local.memo || {}; const nh = html.replace(/(--[a-z]+|animation-delay)\s*:\s*-?\d+(?:\.\d+)?m?s/g, '$1'); const ok = local.memo[key] === nh && root.querySelector(`#stage > .${key}`); local.memo[key] = nh; return ok ? `<div class="${key}" data-same></div>` : html; };
+  const memoHit = new Set(); // v2.38.1: Teile, die unverändert stehen bleiben
+  const memoPart = (key, html) => { local.memo = local.memo || {}; const nh = html.replace(/(--[a-z]+|animation-delay)\s*:\s*-?\d+(?:\.\d+)?m?s/g, '$1'); const ok = local.memo[key] === nh && root.querySelector(`#stage > .${key}`); local.memo[key] = nh; if (ok) memoHit.add(key); return ok ? `<div class="${key}" data-same></div>` : html; };
   const calmFx = CALM_PHASES.includes(state.phase) && !(local.fx || []).some((f) => f.tag === 'scene' && f.until > Date.now()); // v2.32.1: während eines Angriffs (Szene) läuft alles voll // v2.31 (Alp: „bei Auktionen lagt es“): in den heißen Momenten stehen die Deko-Animationen der Figuren still
   const stageHtml = `<div class="stage-wrap"><div class="stage p${v.players.length}${calmFx ? ' calm-fx' : ''}" id="stage">
     ${pausedLeft > 0 ? '<div class="clockpause" role="status">⏸ Uhr steht kurz</div>' : ''}
@@ -3171,7 +3173,9 @@ export function renderGame(root, ctx) {
   if (!unchanged) {
     local.lastNorm = normHtml;
     // v2.1.9 (Alp): offene Fenster bleiben beim Neuzeichnen stehen (kein Flackern, Einblenden nur einmal) – nur Geändertes wird darin ausgetauscht
-    oldPops = KEEP_POPS.map((sel) => { const el = root.querySelector(`#stage :not(#stage) ${sel}`); if (el) el.remove(); return el; }); // tiefer liegende (Menü, Auftrag)
+    // v2.38.1 (Alp: „Menü im Spiel schließt sich von allein“): liegt das Fenster in einem Teil, der unverändert stehen bleibt (memoPart),
+    // darf es nicht herausgenommen werden – sonst fehlte es danach (das Menü verschwand beim nächsten Spielzug der anderen)
+    oldPops = KEEP_POPS.map((sel) => { const el = root.querySelector(`#stage :not(#stage) ${sel}`); if (!el || [...memoHit].some((k) => el.closest(`#stage > .${k}`))) return null; el.remove(); return el; }); // tiefer liegende (Menü, Auftrag)
     root.dataset.me = meId;
     renderStage(root, stageHtml);
   } else {

@@ -1,7 +1,11 @@
 # Änderungsprotokoll
 
-## v2.38.1 – Eigene Tierlaute immer (Alp 12.12.)
+## v2.38.1 – Tierlaute, Menü, weniger Lärm (Alp 12.12.)
 
+- [x] Kein Ton mehr, wenn man dran ist (nur noch Vibration) und kein Trommelwirbel mehr – „zu anstrengend“.
+- [x] Zu zweit: beim Aufteilen kommen jetzt auch die Tierlaute (eure eigenen, sonst die echten).
+- [x] Fehler behoben: Das Menü im Spiel ging von selbst zu, sobald die anderen etwas machten.
+- [x] Nach einem Telefonat (iPhone) kommt der Ton von selbst wieder, ohne dass man erst tippen muss. Während des Anrufs selbst schaltet iOS den Spielton stumm.
 - [x] Gibt es für ein Tier Aufnahmen aus dem Sprach-Studio, kommt beim Aufdecken immer eine davon (zufällig wer) – der echte Tierlaut nur noch, wenn niemand eine aufgenommen hat.
 - [x] Ausgelost wird nur unter schon geladenen Aufnahmen (vorher kam beim ersten Mal manchmal noch der alte Sound); fehlende werden sofort nachgeladen.
 

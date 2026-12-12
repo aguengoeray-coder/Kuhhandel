@@ -982,24 +982,7 @@ let lastNeed = '';
 const baseTitle = document.title;
 
 function beep() {
-  haptic('turn', vibeOn());
-  if (!soundOn()) return;
-  if (hasVoice('dran')) { playSound('dran'); return; } // v2.33 echter „Du bist dran“-Ton
-  const ac = audio();
-  if (!ac) return;
-  const t = ac.currentTime;
-  [[660, 0], [880, 0.14]].forEach(([f, d]) => {
-    const o = ac.createOscillator();
-    const g = ac.createGain();
-    o.frequency.value = f;
-    o.type = 'triangle';
-    g.gain.setValueAtTime(0.0001, t + d);
-    g.gain.exponentialRampToValueAtTime(0.25, t + d + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.18);
-    o.connect(g).connect(ac.destination);
-    o.start(t + d);
-    o.stop(t + d + 0.2);
-  });
+  haptic('turn', vibeOn()); // v2.38.1 (Alp): kein Ton mehr, wenn man dran ist – nur noch Vibration
 }
 
 // Prüft bei jedem Neuzeichnen, ob man neu gefragt ist: dran, herausgefordert oder muss zahlen
