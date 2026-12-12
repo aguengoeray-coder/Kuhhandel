@@ -8,6 +8,9 @@ import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
 import { debugChips, debugPanel } from './debug.js';
 import { audio, playSound, setVolume, hasVoice } from './sounds.js';
+import { refreshVoices, demoVoices } from './stimmen.js';
+import { initStudio, studioBody, studioAction, closeStudio, myCount, studioDemo } from './studio.js'; // v2.38 Sprach-Studio
+import { LINES as VOICE_LINES } from './stimmen.js';
 import { setMusicLevel, musicUpdate } from './music.js';
 import { art } from './animals.js';
 import { MODES, modeArt } from './modes.js';
@@ -23,7 +26,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.37.1';
+export const APP_VERSION = '2.38.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -164,7 +167,9 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // ---------- Darstellung ----------
 
+let voiceGame = null; // v2.38 bei jedem neuen Spiel die Stimmen-Liste auffrischen (neue Aufnahmen der anderen)
 function render() {
+  if (ui.game?.id && ui.game.id !== voiceGame && sb && !DEMO) { voiceGame = ui.game.id; refreshVoices(sb); }
   // v0.68: Fenster und Listen behalten beim Neuzeichnen ihren Scroll-Stand (sprang vorher immer nach oben)
   const KEEP = ['.mbox', '.games-list', '.news'];
   const kept = KEEP.map((sel) => { const el = document.querySelector(sel); return el ? el.scrollTop : 0; });
@@ -1285,6 +1290,7 @@ function setMe(user) {
   me.id = user.id;
   me.name = user.user_metadata?.name || store.get('kh_name') || 'Spieler';
   store.set('kh_name', me.name);
+  if (sb && !DEMO) refreshVoices(sb); // v2.38 Liste der eigenen Stimmen holen
 }
 
 function authMessage(err) {
@@ -2656,6 +2662,7 @@ function openModal(kind) {
   if (kind === 'kasse') loadKasse();
   if (kind === 'profile') { modal.tab = 'figur'; loadMyStats(); loadShop(); } // v0.80 Mein Profil
   if (kind === 'admin') { modal.tab = 'home'; loadAdmin(); }
+  if (kind === 'studio' && sb && !DEMO) refreshVoices(sb).then(render);
   render();
 }
 async function loadPin() {
@@ -2715,7 +2722,9 @@ function rulesBody(tab = 'classic') {
   return `<h2>📖 Spielregeln</h2>${tabs}<div class="rules">${body}</div>`;
 }
 
+initStudio({ sb: () => sb, me: () => me, render: () => render() });
 function renderModal() {
+  if (modal?.kind !== 'studio') closeStudio(); // v2.38 Mikrofon nur, solange das Sprach-Studio offen ist
   let el = document.getElementById('modal');
   if (!modal) { el?.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'modal'; document.body.appendChild(el); }
@@ -2775,6 +2784,7 @@ function renderModal() {
     body = `<h2>⚙️ Einstellungen</h2><div class="srows">
       ${row('go', 'profile', '🖼️', 'Profilbild', pr ? esc(ANIMALS.find((a) => a.id === pr.animal)?.name || '') + ' ›' : '›')}
       ${row('go', 'design', '🎨', 'Aussehen')}
+      ${row('go', 'studio', '🎙️', 'Sprach-Studio', `${myCount(me.id)}/${VOICE_LINES.length} ›`)}
       ${row('music', '', '🎵', 'Musik', `${MUSIC_NAMES[musicLevel()]} ›`)}
       ${PUSH_PUBLIC_KEY ? row('push', '', '🔔', 'Benachrichtigen', `<span class="stog ${pushOn() ? 'on' : ''}"></span>`) : ''}
       ${isStandalone() ? '' : row('go', 'install', '📲', 'Als App installieren')}
@@ -2786,6 +2796,7 @@ function renderModal() {
       ${row('logout', '', '🚪', 'Abmelden', '', 'out')}
     </div>`;
   }
+  if (modal.kind === 'studio') body = studioBody();
   if (modal.kind === 'rejoin') {
     body = `<h2>🔑 Mit Code zurück ins Spiel</h2>
       <p class="mtext">Code und PIN findest du auf deinem alten Gerät im Spiel unter Menü → „Wiedereinstieg-Code“.</p>
@@ -2838,6 +2849,7 @@ function renderModal() {
     if (b.dataset.m === 'close' && modal?.kind === 'tutorial' && me?.id) store.set('kh_tut_' + me.id, '1');
     if (b.dataset.m === 'close' || b.dataset.m === 'giftOk') { if (modal?.kind === 'gift' && !DEMO) sb.rpc('shop_gifts_seen').then(() => {}, () => {}); modal = null; return render(); }
     if (b.dataset.m === 'go') return openModal(b.dataset.v);
+    if (b.dataset.m === 'studio') return studioAction(b.dataset.v);
     if (b.dataset.m === 'tutNext' || b.dataset.m === 'tutPrev') { modal.step = Math.max(0, Math.min(TUT_STEPS.length - 1, (modal.step || 0) + (b.dataset.m === 'tutNext' ? 1 : -1))); return render(); }
     if (b.dataset.m === 'tutDone' || b.dataset.m === 'tutKiste') { if (me?.id) store.set('kh_tut_' + me.id, '1'); modal = null; render(); if (b.dataset.m === 'tutKiste') openShop('kiste'); return; }
     if (b.dataset.m === 'push') { await togglePush(); return render(); }
@@ -3127,6 +3139,7 @@ function demo(kind) {
   if (params.get('modal') === 'stats') { modal.hall = DEMO_HALL; modal.hallTab = params.get('htab') || 'wins'; } // v2.18 Screenshots: ?modal=stats&htab=plus
   if (params.get('modal') === 'mystats') { modal.all = DEMO_ALLSTATS(); if (params.get('pid')) modal.pid = params.get('pid'); if (params.get('gid')) modal.gid = params.get('gid'); }
   if (params.get('modal') === 'kasse') modal.kasse = DEMO_KASSE;
+  if (params.get('modal') === 'studio') { demoVoices(me.id || 'me'); studioDemo(params.get('line') || 'n30', params.get('take') === '1'); } // v2.38 Screenshots
   if (params.get('modal') === 'admin') { modal.tab = params.get('tab') || 'users'; modal.adminData = { ...ADMIN_DEMO }; modal.pwFor = params.get('pwfor') || null; modal.confirm = params.get('confirm') || null; }
   render();
   if (demoState) return;

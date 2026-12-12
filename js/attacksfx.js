@@ -55,7 +55,8 @@ export function attackSfx(kind, lvl) {
   }
   if (kind === 'flaeche') { // Schrei ab 0,2 s, Beben bis 2,4 s, Entladung auf alle 3,1 s
     const scream = L <= 2 ? 'w_schrei1' : L <= 5 ? 'w_schrei' : L <= 8 ? 'w_schrei3' : 'w_schrei4'; // v2.36.1 (Alp): Schrei wird mit der Stufe größer
-    return [snd(scream, 250), ...(L === 6 ? [snd('w_beben', 1300, 1800)] : []), ...at(E.shot, 2000, 1100), ...hit(3100), ...end(3350), ...rep(3400), ...rep(3700), ...big(3100), ...(L === 10 ? [snd('thunder', 4600, HIT_MAX.thunder)] : [])];
+    const own = `v:schrei${L <= 2 ? 1 : L <= 5 ? 2 : L <= 8 ? 3 : 4}#*|`; // v2.38 eigener Schrei aus dem Sprach-Studio (zufällig wer), sonst der normale
+    return [[own + snd(scream, 250)[0], 250], ...(L === 6 ? [snd('w_beben', 1300, 1800)] : []), ...at(E.shot, 2000, 1100), ...hit(3100), ...end(3350), ...rep(3400), ...rep(3700), ...big(3100), ...(L === 10 ? [snd('thunder', 4600, HIT_MAX.thunder)] : [])];
   }
   return [];
 }

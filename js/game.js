@@ -22,6 +22,7 @@ import { attackSfx, ELEMENT_NAME } from './attacksfx.js';
 const WFX_ICON = ['✋', '⚡', '❄️', '🔥', '☢️', '💠', '🌋', '☣️', '✴️', '😈', '🌟']; // v2.36.1 Stufen-Knöpfe im Waffen-Reiter
 const WFX_SHORT = ['', ...ELEMENT_NAME.slice(1)].map((n) => n.replace('Blaues Feuer', 'Blaufeuer').replace('Supernova', 'Nova'));
 import { hasVoice as hasVoiceFile } from './sounds.js';
+import { vline, numberParts, COUNT_LINE, hash } from './stimmen.js'; // v2.38 eigene Stimmen (Sprach-Studio)
 
 export const SEAT_COLORS = ['#C2570C', '#1D5FC2', '#B8285F', '#6D3FC0'];
 export const ANIMAL_COLORS = {
@@ -1315,7 +1316,7 @@ export function renderGame(root, ctx) {
     H.pass = () => ctx.act((s) => passAuction(s, meId, ctx.now()));
     H.aWait = () => { haptic('tap', ctx.vibe !== false); ctx.act((s) => waitAuction(s, meId, ctx.now())); };
     const lw = a.lastWait; const wsig = lw ? `${lw.player}|${lw.at}` : null;
-    if (wsig && local.aWaitSig !== wsig) { local.aWaitSig = wsig; if (ctx.now() - lw.at < 2500) { local.waitQ = waitPop(lw.player, Math.round(lw.ms / 1000)); later.push(['warte', 0]); later.push(['warte_ping', 0]); } }
+    if (wsig && local.aWaitSig !== wsig) { local.aWaitSig = wsig; if (ctx.now() - lw.at < 2500) { local.waitQ = waitPop(lw.player, Math.round(lw.ms / 1000)); later.push([vline('warte', `${logNo(state)}w`, 'warte'), 0]); later.push(['warte_ping', 0]); } }
     H.sell = () => ctx.act((s) => closeAuction(s, meId, 'sell', ctx.now()));
     H.buy = () => ctx.act((s) => closeAuction(s, meId, 'buy', ctx.now()));
   }
@@ -1711,7 +1712,7 @@ export function renderGame(root, ctx) {
       const tkey = `${logNo(state)}|${t.challenger}|${t.animal}`;
       if (local.ttKey !== tkey) { local.ttKey = tkey; local.ttAt = Date.now() + (local.ttDelay || 0); local.ttDelay = 0; local.ttBuzzed = false; }
       const left = Math.max(0, Math.ceil((local.ttAt + (TT + (t.extraSec || 0)) * 1000 - Date.now()) / 1000));
-      if (t.waited && local.ttWaitSig !== tkey) { local.ttWaitSig = tkey; if (local.ttBuzzed && left > 0) local.ttBuzzed = false; if (!entered) { local.waitQ = waitPop(t.target, t.extraSec); later.push(['warte', 0]); later.push(['warte_ping', 0]); } }
+      if (t.waited && local.ttWaitSig !== tkey) { local.ttWaitSig = tkey; if (local.ttBuzzed && left > 0) local.ttBuzzed = false; if (!entered) { local.waitQ = waitPop(t.target, t.extraSec); later.push([vline('warte', `${logNo(state)}w`, 'warte'), 0]); later.push(['warte_ping', 0]); } }
       ttHtml = `<span class="ttimer ${left <= 5 ? 'low' : ''} ${left === 0 ? 'out' : ''}">${left ? `⏱ ${left} s` : '⏰ Zeit um!'}</span>${t.target === meId && !t.waited ? waitBtn(true, `+${TT} s`, 'tWait', 'tt') : ''}`;
       H.tWait = () => { haptic('tap', ctx.vibe !== false); ctx.act((s) => tradeWait(s, meId)); };
       if (left > 0) wakeLocal(Date.now() + 1000 - ((Date.now() - local.ttAt) % 1000) + 20);
@@ -1800,7 +1801,7 @@ export function renderGame(root, ctx) {
     const nextTxt = nxt == null ? 'Danach: keine Karte mehr' : isMoneyCard(nxt) ? 'Danach: 💰 ein Geldschein' : 'Danach: 🐄 eine Tierkarte';
     const nextBack = nxt == null ? '' : `<span class="divnext ${isMoneyCard(nxt) ? 'money' : ''}" aria-hidden="true">${isMoneyCard(nxt) ? '💰' : `<span class="deckcow">${art('kuh')}</span>`}</span>`;
     const dsig = v.divide.waited ? `${by}|${v.divide.card ?? ''}|${logNo(state)}` : null;
-    if (dsig && local.dWaitSig !== dsig) { local.dWaitSig = dsig; if (!entered) { local.waitQ = waitPop(by, Math.round(DIVIDE_MS * tempoFactor(state) / 1000)); later.push(['warte', 0]); later.push(['warte_ping', 0]); } }
+    if (dsig && local.dWaitSig !== dsig) { local.dWaitSig = dsig; if (!entered) { local.waitQ = waitPop(by, Math.round(DIVIDE_MS * tempoFactor(state) / 1000)); later.push([vline('warte', `${logNo(state)}w`, 'warte'), 0]); later.push(['warte_ping', 0]); } }
     const timer = `<span class="ttimer divtimer ${left <= 3 ? 'low' : ''}">⏱ ${left} s</span>`;
     aucBanner = mine ? 'Behalten oder abgeben?' : `${esc(nameOf(by))} teilt auf`;
     if (mine) {
@@ -2395,7 +2396,7 @@ export function renderGame(root, ctx) {
   // Geräusche zu den Ereignissen
   if (entered && (state.phase === 'rat' || state.phase === 'special')) sounds.push('aufdecken'); // v2.35.3 Karte umdrehen statt alter Ton
   // Ratte aufgedeckt: Quieken, eine kleine Ratte huscht über den Tisch
-  if (entered && state.phase === 'rat') later.push(['quiek', 500]); // v0.78 (Alp): kein Rattenrudel mehr – nur die eine Ratte aus der Karte knabbert reihum am Geld
+  if (entered && state.phase === 'rat') { later.push(['quiek', 500]); later.push([vline('ratte', `r${logNo(state)}`), 700]); } // v0.78 (Alp): kein Rattenrudel mehr – nur die eine Ratte aus der Karte knabbert reihum am Geld
   if (fresh && state.phase === 'rat' && !entered) sounds.push('bid');
   // Geldschein aus dem Stapel: Karte groß für alle zeigen, dann fliegt sie zum Spieler
   const lem = v.lastEvent;
@@ -2490,7 +2491,7 @@ export function renderGame(root, ctx) {
       if (evFresh && idxOf(lep.by) >= 0 && idxOf(lep.target) >= 0) {
         const r = sceneFx({ kind: lep.type === 'pfaendung' ? 'pfaend' : 'einspruch', from: lep.by, to: lep.target, at: Date.now(), seed: lep.n });
         if (r) keepFx(r.html, r.ms, 'scene');
-        (lep.type === 'pfaendung' ? [['pfaendung', 0], ...(lep.target === meId ? [['pfaend_alarm', 300]] : []), ['step', 100], ['gavel', 1120], ['step', 2150]] : [['step', 100], ['einspruch', 1050], ['boo', 1700], ['step', 2400]]).forEach((x) => later.push(x));
+        (lep.type === 'pfaendung' ? [['pfaendung', 0], [vline('pfaendung', `pf${lep.n}`), 250], ...(lep.target === meId ? [['pfaend_alarm', 300]] : []), ['step', 100], ['gavel', 1120], ['step', 2150]] : [['step', 100], [vline('einspruch', `ej${lep.n}`), 800], ['einspruch', 1050], ['boo', 1700], ['step', 2400]]).forEach((x) => later.push(x));
       }
     }
   }
@@ -2511,7 +2512,8 @@ export function renderGame(root, ctx) {
     const t = ctx.now();
     const st = specialStage(v, t);
     const n = st === 'countdown' ? specialNumber(v, t) : null;
-    if (n != null && n <= 3 && n > 0 && !Object.keys(sp.buzzes).length && local.lastTick !== `${sp.startsAt}|${n}`) { local.lastTick = `${sp.startsAt}|${n}`; sounds.push('tick'); }
+    // v2.38 (Alp): Raketen-Countdown mit euren Stimmen – nach 1–3 Zahlen übernimmt der Nächste; ohne Aufnahmen wie bisher Ticken bei 3, 2, 1
+    if (n != null && n > 0 && !Object.keys(sp.buzzes).length && local.lastTick !== `${sp.startsAt}|${n}`) { local.lastTick = `${sp.startsAt}|${n}`; sounds.push(vline(COUNT_LINE(n), `${sp.startsAt}~${10 - n}`, n <= 3 ? 'tick' : '')); }
     const nb = Object.keys(sp.buzzes).length;
     if ((local.prevBuzz ?? nb) < nb && !hasVoiceFile('buzzer')) sounds.push('buzz'); // v2.35.1 sonst kam alter + neuer Buzzer gleichzeitig
     local.prevBuzz = nb;
@@ -2522,13 +2524,14 @@ export function renderGame(root, ctx) {
   } else {
     local.prevBuzz = undefined;
   }
-  if (evFresh && v.lastEvent?.type === 'batzen') sounds.push('batzen');
+  if (evFresh && v.lastEvent?.type === 'batzen') { sounds.push('batzen'); later.push([vline('batzen', `b${logNo(state)}`), 150]); }
   if (entered && state.phase === 'ended') {
     const sc = scores(state).sort((a, b) => b.score - a.score);
     const last = sc.length > 1 && sc[sc.length - 1].id === meId && sc[sc.length - 1].score < sc[0].score;
     sc.forEach((_, k) => later.push(['drum', TALLY_START + k * TALLY_STEP])); // Trommelwirbel je Zeile
     const winAt = TALLY_START + (sc.length - 1) * TALLY_STEP + 1100;
-    later.push(['glitz', winAt]); later.push([last ? 'letzter' : sc[0].id === meId && sc[0].score > (sc[1]?.score ?? -1) ? 'sieg' : 'fanfare', winAt + 300]); // v2.37 eigener Sieg-/Verlierer-Sound
+    later.push(['glitz', winAt]); later.push([last ? vline('loser', 'end', 'letzter') : sc[0].id === meId && sc[0].score > (sc[1]?.score ?? -1) ? 'sieg' : 'fanfare', winAt + 300]);
+    if (!last && sc[0].id === meId) later.push([vline('jubel', 'end'), winAt + 1500]); else if (!last && sc.length > 1) later.push([vline('lachen', 'end'), winAt + 1500]); // v2.38 eigene Stimmen // v2.37 eigener Sieg-/Verlierer-Sound
   }
   // v2.34.1 Gameshow-Buzzer, sobald jemand bei der Spezialkarte buzzert (einmal pro Countdown)
   if (state.phase === 'special' && state.special && Object.keys(state.special.buzzes || {}).length && local.buzzSnd !== state.special.startsAt) { local.buzzSnd = state.special.startsAt; sounds.push('buzzer'); }
@@ -2549,14 +2552,16 @@ export function renderGame(root, ctx) {
     if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['papierball', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
     const VOICE = ANIMAL_VOICE; // v2.33: alle 10 Tiere mit echtem Geräusch
     if (auction.animal && aval(auction.animal) >= 650) { later.push(['glitz', 1050]); } // teure Karte: Glitzern nach dem Umdrehen (Trommelwirbel siehe v2.34.4 oben) ; bis sich die Karte umdreht (v2.34.1), dann Glitzern
-    if (auction.animal && VOICE[auction.animal]) later.push([VOICE[auction.animal], 1350]);
+    if (auction.animal && VOICE[auction.animal]) later.push([hash(`${auction.opensAt}`) % 2 ? vline(`t_${auction.animal}`, `t${auction.opensAt}`, VOICE[auction.animal]) : VOICE[auction.animal], 1350]); // v2.38 jedes zweite Mal (zufällig) euer eigener Tierlaut
   }
-  else if (fresh && state.phase === 'auction' && auction.high) sounds.push('bid');
+  else if (fresh && state.phase === 'auction' && auction.high) { // v2.38 (Alp): Gebot laut ansagen – jede Zahl von einem anderen aus der Runde, je höher, desto lauter
+    const am = auction.high.amount; const bs = `${auction.opensAt}:${am}:${auction.high.player}`;
+    if (local.bidSig !== bs) { local.bidSig = bs; const np = numberParts(am); sounds.push(np ? vline(np, bs, 'bid', 0.85 + Math.min(0.5, am / 2000)) : 'bid'); } }
   { const np = state.phase === 'auction' && auction ? (auction.passed || []).length : 0; // v2.37 Passen hörbar
-    if (fresh && np > (local.prevPassN ?? np)) sounds.push('passen'); local.prevPassN = np; }
+    if (fresh && np > (local.prevPassN ?? np)) sounds.push(vline('passen', `${auction.opensAt}:p${np}`, 'passen')); local.prevPassN = np; }
   // Überboten: du lagst vorne, jetzt jemand anderes
   if (state.phase === 'auction' && prev.phase === 'auction' && prev.highMe && auction.high && auction.high.player !== meId) {
-    sounds.push('outbid'); feel('outbid');
+    sounds.push('outbid'); feel('outbid'); later.push([vline('ueberboten', `o${auction.opensAt}:${auction.high.amount}`), 350]); // v2.38 eigene Stimme
     // v0.87 (Alp): größere Animation – roter Rand-Blitz und großes „ÜBERBOTEN!“ mit wer und wie viel (blockiert nichts)
     keepFx(`<div class="outbidfx" role="status" aria-live="assertive"><i class="obedge"></i><div class="obbox"><b>ÜBERBOTEN!</b><small>${esc(nameOf(auction.high.player))} bietet ${auction.high.amount}</small></div></div>`, 1500);
   }
@@ -2566,20 +2571,21 @@ export function renderGame(root, ctx) {
     sounds.push('bell');
   }
   if (evFresh && le && (state.phase === 'turn' || state.phase === 'ended')) {
-    if (le.type === 'auction_won') { sounds.push(le.amount > 0 ? 'sold' : 'gavel'); // v2.34.1 „Sold!“ nur bei echtem Verkauf
+    if (le.type === 'auction_won') { sounds.push(le.amount > 0 ? vline('verkauft', `w${logNo(state)}`, 'sold') : 'gavel'); // v2.34.1 „Sold!“ nur bei echtem Verkauf
       if (le.amount > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
-    if (le.type === 'special_won') { sounds.push(le.count > 0 ? 'sold' : 'gavel'); if (le.count > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
+    if (le.type === 'special_won') { sounds.push(le.count > 0 ? vline('verkauft', `w${logNo(state)}`, 'sold') : 'gavel'); if (le.count > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
     if (le.type === 'rat_taken' && le.count > 0) sounds.push('coins');
     if (le.type === 'rat_taken' && le.player === meId) sounds.push('ratte_piep'); // v2.37
     if (le.type === 'duel_end' && [le.winner, le.loser].includes(meId)) later.push([le.winner === meId ? 'gewonnen' : 'verloren', 400]); // v2.37
     if (le.type === 'money_drawn') { sounds.push('money_draw'); if (le.value >= 100) later.push(['glitz', 300]); }
     if (le.type === 'trade') sounds.push([le.challenger, le.target].includes(meId) ? (le.winner === meId ? 'gewonnen' : 'verloren') : 'trade'); // v2.37 Gewinner/Verlierer hören es
   }
-  if (local.qSound) sounds.push('quartet');
+  if (local.qSound) { sounds.push('quartet'); later.push([vline('quartett', `q${logNo(state)}`), 900]); }
   if (local.qMine) feel('quartet');
   local.qMine = false;
   // Kuhhandel-Herausforderung an dich / kann nicht zahlen: spürbar
   if (entered && state.phase === 'trade' && v.trade.target === meId) feel('challenge');
+  if (entered && state.phase === 'duel') later.push([vline('duell', `d${logNo(state)}`), 200]); // v2.38 eigene Stimme
   // „KUHHANDEL!“: kurzer, großer Auftritt bei allen – wer fordert wen heraus, um was
   if (entered && state.phase === 'trade' && v.trade) {
     const t = v.trade; const ci = idxOf(t.challenger); const ti = idxOf(t.target); const isRat = t.animal === RAT;
@@ -2589,6 +2595,7 @@ export function renderGame(root, ctx) {
       <div class="khduo"><span class="khl" style="--c:${SEAT_COLORS[ci]}">${avatar(v.players[ci], ci)}<i>${nmx(t.challenger)}</i></span><em>⚔</em><span class="khr" style="--c:${SEAT_COLORS[ti]}">${avatar(v.players[ti], ti)}<i>${nmx(t.target)}</i></span></div>
       <small>um ${t.count}× ${esc(isRat ? 'Ratte' : aname(t.animal))}</small></div>`, 1500);
     later.push(['drum', 0]); later.push(['-drum', 1500]); // v2.34.1 nur solange das KUHHANDEL-Bild steht
+    later.push([vline('kuhhandel', `k${logNo(state)}`), 250]); // v2.38 eigene Stimme
     const oc = Math.min(Array.isArray(t.offer) ? t.offer.length : t.offer || 0, 8);
     if (oc) keepFx(Array.from({ length: oc }, (_, k) => `<div class="mfly topot" data-aim-from="@cash:${esc(t.challenger)}" data-aim-to="@offer" style="animation-delay:${OFFER_FLY + k * MSTEP}ms"></div>`).join(''), OFFER_FLY + MFLY_MS + oc * MSTEP + 100);
   }

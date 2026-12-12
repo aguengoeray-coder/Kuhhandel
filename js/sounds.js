@@ -118,7 +118,7 @@ function loadVoice(kind) {
     .catch(() => { voiceBuf[url] = null; }); // Datei fehlt → Platzhalter-Ton
 }
 // Alle Geräusche vorladen, sobald Ton erlaubt ist (klein: zusammen ~350 KB)
-export function preloadVoices() { if (ctx) Object.keys(VOICES).forEach(loadVoice); }
+export function preloadVoices() { if (ctx) { Object.keys(VOICES).forEach(loadVoice); preloadClips(); } }
 document.addEventListener('pointerdown', () => setTimeout(preloadVoices, 0), { passive: true, once: true });
 // v2.34.4 Tierlaute lauter als Musik + Musik kurz leiser (ducken), solange ein Tier ruft
 const LOUD = { drum: 1.5, muh: 1.3, iah: 1.3, kikeriki: 1.3, grunz: 1.3, wuff: 1.3, miau: 1.3, maeh: 1.3, meck: 1.3, schnatter: 1.3, wieher: 1.3 };
@@ -161,7 +161,12 @@ function stopVoice(kind) {
 }
 export const hasVoice = (kind) => !!(VOICES[kind] && voiceBuf[VOICES[kind]]);
 
+// v2.38 eigene Stimmen (Sprach-Studio): 'v:n100+n30#Samen|Ersatz' – fehlt die Aufnahme, kommt der Ersatz-Sound
+import { playLine, bindAudio, preloadClips } from './stimmen.js';
+bindAudio(() => ctx, () => level);
+
 export function playSound(kind) {
+  if (kind.startsWith('v:')) { const [spec, fb] = kind.slice(2).split('|'); const [s, v] = spec.split('@'); if (playLine(s, Number(v) || 1)) return; if (!fb) return; kind = fb; }
   if (kind[0] === '-') { if (ctx) stopVoice(kind.slice(1)); return; } // '-drum' = Trommelwirbel beenden
   if (kind[0] === '~') { playVoice(kind.slice(1), true); return; } // '~drum' = Trommelwirbel in Schleife (nur mit Datei)
   if (kind.includes('@')) { const [k, d, v] = kind.split('@'); if (playVoice(k, false, Number(d) || 0, Number(v) || 1)) return; kind = k; } // v2.36 'name@ms@lautstärke'
