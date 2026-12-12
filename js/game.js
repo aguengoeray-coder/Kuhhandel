@@ -495,6 +495,16 @@ function fitFan(root) {
   const gap = parseFloat(cs.columnGap) || 0; // Abstand zwischen den Scheinen zählt mit (sonst blieb der Fächer zu breit)
   fw.style.setProperty('--ov', Math.min(bills[0].offsetWidth + gap - (picking ? 11 : 9), ov + Math.ceil((used - avW) / zf / (bills.length - 1))) + 'px');
 }
+// v2.45.2: Bezahl-Kasse darf nie unter deine Knöpfe rutschen (spät im Spiel: viele Scheine, zwei Knöpfe übereinander) → nach links schieben
+function fitKasse(root) {
+  const k = root.querySelector('#stage .kasse.side'); if (!k) return;
+  k.style.translate = '';
+  const kr = k.getBoundingClientRect(); const st = root.querySelector('#stage'); const sc = st ? st.getBoundingClientRect().width / Math.max(1, st.offsetWidth) : 1;
+  const hit = [...root.querySelectorAll('#stage .dock > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.left < kr.right && r.right > kr.left && r.top < kr.bottom && r.bottom > kr.top);
+  if (!hit.length) return;
+  const dx = kr.right - Math.min(...hit.map((r) => r.left)) + 8;
+  k.style.translate = `${-Math.ceil(dx / sc)}px 0`;
+}
 function fitAuslage(root) {
   const a = root.querySelector('.auslage');
   if (!a || !a.children.length) return;
@@ -3259,6 +3269,7 @@ export function renderGame(root, ctx) {
     fitStage();
     fitSeats(root); // v2.0.1: Figur kann sich ohne Neuzeichnen ändern (Jubel, Aura)
     fitFan(root); // v2.45.2
+    fitKasse(root);
     if (ctx.playSound) { [...new Set(sounds)].forEach((k, i) => setTimeout(() => ctx.playSound(k), i * 180)); later.forEach(([k, ms]) => setTimeout(() => ctx.playSound(k), ms)); }
     return;
   }
@@ -3270,6 +3281,7 @@ export function renderGame(root, ctx) {
   fitFan(root);
   fitSeats(root);
   fitFan(root);
+  fitKasse(root); // v2.45.2
   fitBatzen(root);
   aimFly(root);
   aimFx(root);
