@@ -8,7 +8,7 @@ import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
 import { debugChips, debugPanel } from './debug.js';
 import { audio, playSound, setVolume, hasVoice, SOUND_CATS, catLevel, setCatLevel } from './sounds.js';
-import { refreshVoices, demoVoices } from './stimmen.js';
+import { refreshVoices, demoVoices, setSayings, sayLine, vline } from './stimmen.js';
 import { initStudio, studioBody, studioAction, closeStudio, myCount, studioDemo } from './studio.js'; // v2.38 Sprach-Studio
 import { LINES as VOICE_LINES } from './stimmen.js';
 import { setMusicLevel, musicUpdate } from './music.js';
@@ -26,7 +26,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.40.0';
+export const APP_VERSION = '2.41.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1382,6 +1382,7 @@ async function refreshOutfits(ids, force = false) {
   if (changed && (ui.screen === 'playing' || ui.screen === 'room')) render();
 }
 function myReactions() {
+  setSayings([...REACTIONS, ...(shopMe.owned.has(SHOP_CUSTOM.id) && shopMe.custom ? [shopMe.custom] : []), ...SHOP_SAYINGS.filter((x) => shopMe.owned.has(x.id)).map((x) => x.text)]); // v2.41 fürs Sprach-Studio
   // v1.3 Fix: auch direkt im Spiel (nach Neuladen/Update) die gekauften Sachen laden – vorher nur über die Startseite → Sprüche/Emotes „weg“
   if (shopMe.state === 'idle') loadShop();
   return [...REACTIONS, ...(shopMe.owned.has(SHOP_CUSTOM.id) && shopMe.custom ? [shopMe.custom] : []), ...SHOP_SAYINGS.filter((x) => shopMe.owned.has(x.id)).map((x) => x.text)]; // v0.58: nur Sprüche; v0.63: eigener Spruch zuerst
@@ -1762,7 +1763,12 @@ function activeReactions() {
 function showReaction(seat, text, to = null) {
   const at = to || seat;
   reactions.set(at, { text, from: to ? seat : null, until: Date.now() + 3200 });
-  if (soundOn() && !DEMO) playSound(text === EHRLICH ? 'ehrlich' : text === UNEHRLICH ? 'boo' : 'react');
+  if (soundOn() && !DEMO) {
+    // v2.41 (Alp): eure Stimme zum Spruch – bei „Ehrliches/Unehrliches Angebot“ lost der alte Ton mit, sonst kommt der Plopp und dazu eine Aufnahme (wenn es eine gibt)
+    const seed = `${seat}|${text}|${Math.floor(Date.now() / 4000)}`;
+    if (text === EHRLICH || text === UNEHRLICH) playSound(vline(sayLine(text), seed, text === EHRLICH ? 'ehrlich' : 'boo'));
+    else { playSound('react'); playSound(vline(sayLine(text), seed)); }
+  }
   render();
   setTimeout(render, 3300);
 }
@@ -2650,6 +2656,7 @@ function openModal(kind) {
   if (kind === 'kasse') loadKasse();
   if (kind === 'profile') { modal.tab = 'figur'; loadMyStats(); loadShop(); } // v0.80 Mein Profil
   if (kind === 'admin') { modal.tab = 'home'; loadAdmin(); }
+  if (kind === 'studio') myReactions(); // v2.41 Sprüche-Liste fürs Studio
   if (kind === 'studio' && sb && !DEMO) refreshVoices(sb).then(render);
   render();
 }
@@ -3148,7 +3155,7 @@ function demo(kind) {
   if (params.get('modal') === 'stats') { modal.hall = DEMO_HALL; modal.hallTab = params.get('htab') || 'wins'; } // v2.18 Screenshots: ?modal=stats&htab=plus
   if (params.get('modal') === 'mystats') { modal.all = DEMO_ALLSTATS(); if (params.get('pid')) modal.pid = params.get('pid'); if (params.get('gid')) modal.gid = params.get('gid'); }
   if (params.get('modal') === 'kasse') modal.kasse = DEMO_KASSE;
-  if (params.get('modal') === 'studio') { demoVoices(me.id || 'me'); studioDemo(params.get('line') || 'n30', params.get('take') === '1'); } // v2.38 Screenshots
+  if (params.get('modal') === 'studio') { myReactions(); demoVoices(me.id || 'me'); studioDemo(params.get('line') || 'n30', params.get('take') === '1'); } // v2.38 Screenshots
   if (params.get('modal') === 'admin') { modal.tab = params.get('tab') || 'users'; modal.adminData = { ...ADMIN_DEMO }; modal.pwFor = params.get('pwfor') || null; modal.confirm = params.get('confirm') || null; }
   render();
   if (demoState) return;
