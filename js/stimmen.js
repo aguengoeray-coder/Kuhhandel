@@ -98,6 +98,7 @@ const bufs = {}; // 'uid/satz?v' → AudioBuffer | null
 const loads = {};
 let sbRef = null;
 let lastSpk = null; // wer zuletzt gesprochen hat
+const DEF = '_normal'; // Platzhalter-Sprecher: der normale Ton
 const names = {}; // uid → Name (für das Studio)
 export const speakerName = (uid) => names[uid] || '';
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* egal */ } } };
@@ -171,7 +172,7 @@ export function clipBuffer(uid, line) {
 export const vline = (lines, seed, fallback = '', vol = 1) => `v:${Array.isArray(lines) ? lines.join('+') : lines}#${String(seed).replace(/[#|@+]/g, '')}${vol !== 1 ? `@${vol.toFixed(2)}` : ''}|${fallback}`;
 
 // Ansage abspielen: Teile nacheinander, jeder Teil eigener Sprecher (möglichst nicht derselbe wie davor). false = nichts da → Ersatz-Sound
-export function playLine(spec, vol = 1) {
+export function playLine(spec, vol = 1, withDefault = false) { // v2.39 withDefault: der normale Ton losen mit (Alp: „Nico, ich und der Sound von vorher“)
   const ac = ctxFn();
   if (!ac || !voicesOn()) return false;
   const level = levelFn();
@@ -189,7 +190,9 @@ export function playLine(spec, vol = 1) {
     // v2.38.1: nur unter den schon geladenen auslosen – sonst kam beim ersten Mal noch der alte Sound (Alp: „beim Esel kommt manchmal der alte“)
     all.forEach((c) => { if (!(key(c.uid, parts[i], c.ver) in bufs)) loadClip(c.uid, parts[i], c.ver); });
     const have = all.map((c) => c.uid).filter((u) => clipBuffer(u, parts[i]));
-    const uid = pickSpeaker(have, seed.includes('~') || seed === '*' ? seed : `${seed}.${i}`, speakers, avoid);
+    if (withDefault && have.length && parts.length === 1) have.push(DEF); // der bisherige Ton ist einer von vielen Sprechern
+    const uid = pickSpeaker(have, seed.includes('~') || seed === '*' ? seed : `${seed}.${i}`, withDefault ? [...speakers, DEF] : speakers, avoid);
+    if (uid === DEF) { lastSpk = DEF; return false; }
     const buf = uid ? clipBuffer(uid, parts[i]) : null;
     if (!buf) return false;
     picked.push(buf); caps.push(lineInfo(parts[i])[1]);

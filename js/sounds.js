@@ -211,7 +211,7 @@ function playSoundRaw(kind, atk) {
   if (kind.startsWith('v:')) {
     const [spec, fb] = kind.slice(2).split('|'); const [s, v] = spec.split('@');
     const cat = atk ? null : s.startsWith('t_') ? 'tiere' : 'stimmen'; // eure Stimmen: aus → dann eben der normale Ersatz-Ton
-    if (cat ? withCat(cat, () => playLine(s, Number(v) || 1)) : playLine(s, Number(v) || 1)) return;
+    if (cat ? withCat(cat, () => playLine(s, Number(v) || 1, !!fb)) : playLine(s, Number(v) || 1, !!fb)) return;
     if (!fb) return; kind = fb;
   }
   if (!atk) { const k = kind; return void withCat(k[0] === '-' ? 'spiel' : catOf(k.replace(/^~/, '')), () => playOne(k)); }

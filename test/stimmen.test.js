@@ -36,3 +36,9 @@ test('Ansage-Text für playSound', () => {
   assert.equal(vline(['n100', 'n30'], 'g1:130', 'bid'), 'v:n100+n30#g1:130|bid');
   assert.equal(vline('passen', 'a#b|c+d', 'passen', 1.2), 'v:passen#abcd@1.20|passen');
 });
+
+test('Der normale Ton lost mit (Nico, Alp, normal → je etwa ein Drittel)', () => {
+  const have = ['alp', 'nico', '_normal'];
+  const n = {}; for (let i = 0; i < 300; i++) { const w = pickSpeaker(have, `s${i}`); n[w] = (n[w] || 0) + 1; }
+  for (const k of have) assert.ok(n[k] > 60, `${k}: ${n[k]}`);
+});

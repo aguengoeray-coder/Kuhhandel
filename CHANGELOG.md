@@ -5,6 +5,7 @@
 - [x] Neues Fenster „🔊 Ton & Sounds“ (im Spiel ☰ → Ton & Sounds, auf der Startseite in den Einstellungen): jede Gruppe einzeln **aus / leise / laut** – Eure Stimmen, Tierlaute, Spielgeräusche, Jingles, Reaktionen, Attacken, Ticken & Buzzer.
 - [x] Dazu Ton gesamt, Musik und Vibration an einer Stelle; Antippen spielt gleich eine Hörprobe. Gilt pro Gerät.
 - [x] Stimmen aus → statt eurer Aufnahme kommt der normale Ton (z. B. echter Tierlaut).
+- [x] Zufall mit dem normalen Ton (Alp): Wo es vorher schon einen Ton gab (Tierlaut, Verkauft, Passen, Gebot …), lost der normale Ton als eigener „Sprecher“ mit – z. B. Nico, Alp oder der echte Esel, je ein Drittel. Nimmt Bennett auch auf, dann aus vieren.
 
 ## v2.38.1 – Tierlaute, Menü, weniger Lärm (Alp 12.12.)
 
