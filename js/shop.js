@@ -192,7 +192,7 @@ export function renderShop(root, ctx) {
       else { if (res.plus) plusMap[id] = res.plus; else delete plusMap[id]; if (fxMap[id] != null && fxMap[id] > (res.plus || 0)) delete fxMap[id]; }
       if (!luck) useLuck = false; if (!luckBig) useBig = false;
       await new Promise((ok) => setTimeout(ok, Math.max(0, 1750 - (Date.now() - t0)))); enhFx = { st: 'done', id, res, from: p };
-      sfx(res.result === 'safe' ? 'fail' : res.result); buzz(res.result === 'ok' ? [40, 60, 120] : res.result === 'break' ? [200, 80, 300] : 80); }
+      sfx(res.result === 'safe' ? 'fail' : res.result); playFile(res.result === 'ok' ? 'schmiede_ok' : 'schmiede_fail'); /* v2.37 echte Sounds dazu */ buzz(res.result === 'ok' ? [40, 60, 120] : res.result === 'break' ? [200, 80, 300] : 80); }
     catch (e) { enhFx = null; notice = e?.message || 'Uppen hat nicht geklappt.'; noticeKind = 'error'; }
     finally { busy = false; render(); if (enhFx?.st === 'done') root.querySelector('.tv-smith')?.classList.add('shake'); }
   }
@@ -797,7 +797,7 @@ export function renderShop(root, ctx) {
       boxSkip = null;
       for (const p of r.parts || (r.item ? [r.item] : [])) inventory.add(p); balance = Number(r.balance); 
       if (kind !== 'waffe') boxState = { since_legend: r.rarity === 'legendaer' ? 0 : (boxState.since_legend || 0) + 1, since_epic: ['episch', 'legendaer'].includes(r.rarity) ? 0 : (boxState.since_epic || 0) + 1 };
-      recent.unshift(...(r.parts || (r.item ? [r.item] : []))); box = { st: 'open', res: r, skip: boxSkipReq };
+      recent.unshift(...(r.parts || (r.item ? [r.item] : []))); box = { st: 'open', res: r, skip: boxSkipReq }; if (['legendaer', 'mythisch'].includes(r.rarity)) setTimeout(() => playFile('selten'), 900); // v2.37 seltener Fund
       if (typeof ctx.onBox === 'function') ctx.onBox(r);
     } catch (e) { box = { st: 'idle', res: null }; notice = e?.message || 'Die Truhe klemmt – nochmal versuchen.'; noticeKind = 'error'; }
     finally { busy = false; render(); }

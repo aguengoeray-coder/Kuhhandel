@@ -49,6 +49,19 @@ export const VOICES = {
   w_beben: 'sounds/w_beben.mp3', // OpenGameArt „Earthquake“ (shake) – Beben +6, Nachbeben ab +8
   w_lade: 'sounds/w_lade.mp3', // OpenGameArt „Electricity game sound pack“ (recharge) – Spezial aufladen
   schritte_nah: 'sounds/schritte_nah.mp3', // OpenGameArt „Footsteps“ – Nahkampf hinlaufen
+  // v2.37 (Alps Auswahl „Spiel-Sounds“, alle CC0 von OpenGameArt)
+  passen: 'sounds/passen.mp3', // Swishes Sound Pack, höher
+  gewonnen: 'sounds/gewonnen.mp3', // „New thing get“ – Kuhhandel/Duell gewonnen
+  verloren: 'sounds/verloren.mp3', // 85 Short Music Jingles (Pizza) – Kuhhandel/Duell verloren
+  pfaend_alarm: 'sounds/pfaend_alarm.mp3', // Level-up/Power-up Pack (Alarm) – dein Tier wird gepfändet
+  einspruch: 'sounds/einspruch.mp3', // Bell dings/chimes
+  ratte_piep: 'sounds/ratte_piep.mp3', // Mouse imitation – du hast die Ratte
+  sieg: 'sounds/sieg.mp3', // Classic fanfare lick – du hast gewonnen
+  letzter: 'sounds/letzter.mp3', // Kenney Voiceover Fighter „Loser!“
+  schmiede_ok: 'sounds/schmiede_ok.mp3', // Hammer on anvil
+  schmiede_fail: 'sounds/schmiede_fail.mp3', // Game over bad chest
+  selten: 'sounds/selten.mp3', // Classic fanfare lick – seltener Fund
+  warte_ping: 'sounds/warte_ping.mp3', // Bell dings/chimes – „Warte, warte, warte!“
   w_schrei1: 'sounds/w_schrei1.mp3', // v2.36.1 Schrei Stufe 0–2: Wut-Schrei höher
   w_schrei: 'sounds/w_schrei.mp3', // OpenGameArt „Rage mode“ – Schrei bei der Fläche, Stufe 3–5
   w_schrei3: 'sounds/w_schrei3.mp3', // Stufe 6–8: Wut-Schrei tief

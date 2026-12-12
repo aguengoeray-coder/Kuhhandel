@@ -1315,7 +1315,7 @@ export function renderGame(root, ctx) {
     H.pass = () => ctx.act((s) => passAuction(s, meId, ctx.now()));
     H.aWait = () => { haptic('tap', ctx.vibe !== false); ctx.act((s) => waitAuction(s, meId, ctx.now())); };
     const lw = a.lastWait; const wsig = lw ? `${lw.player}|${lw.at}` : null;
-    if (wsig && local.aWaitSig !== wsig) { local.aWaitSig = wsig; if (ctx.now() - lw.at < 2500) { local.waitQ = waitPop(lw.player, Math.round(lw.ms / 1000)); later.push(['warte', 0]); } }
+    if (wsig && local.aWaitSig !== wsig) { local.aWaitSig = wsig; if (ctx.now() - lw.at < 2500) { local.waitQ = waitPop(lw.player, Math.round(lw.ms / 1000)); later.push(['warte', 0]); later.push(['warte_ping', 0]); } }
     H.sell = () => ctx.act((s) => closeAuction(s, meId, 'sell', ctx.now()));
     H.buy = () => ctx.act((s) => closeAuction(s, meId, 'buy', ctx.now()));
   }
@@ -1711,7 +1711,7 @@ export function renderGame(root, ctx) {
       const tkey = `${logNo(state)}|${t.challenger}|${t.animal}`;
       if (local.ttKey !== tkey) { local.ttKey = tkey; local.ttAt = Date.now() + (local.ttDelay || 0); local.ttDelay = 0; local.ttBuzzed = false; }
       const left = Math.max(0, Math.ceil((local.ttAt + (TT + (t.extraSec || 0)) * 1000 - Date.now()) / 1000));
-      if (t.waited && local.ttWaitSig !== tkey) { local.ttWaitSig = tkey; if (local.ttBuzzed && left > 0) local.ttBuzzed = false; if (!entered) { local.waitQ = waitPop(t.target, t.extraSec); later.push(['warte', 0]); } }
+      if (t.waited && local.ttWaitSig !== tkey) { local.ttWaitSig = tkey; if (local.ttBuzzed && left > 0) local.ttBuzzed = false; if (!entered) { local.waitQ = waitPop(t.target, t.extraSec); later.push(['warte', 0]); later.push(['warte_ping', 0]); } }
       ttHtml = `<span class="ttimer ${left <= 5 ? 'low' : ''} ${left === 0 ? 'out' : ''}">${left ? `⏱ ${left} s` : '⏰ Zeit um!'}</span>${t.target === meId && !t.waited ? waitBtn(true, `+${TT} s`, 'tWait', 'tt') : ''}`;
       H.tWait = () => { haptic('tap', ctx.vibe !== false); ctx.act((s) => tradeWait(s, meId)); };
       if (left > 0) wakeLocal(Date.now() + 1000 - ((Date.now() - local.ttAt) % 1000) + 20);
@@ -1800,7 +1800,7 @@ export function renderGame(root, ctx) {
     const nextTxt = nxt == null ? 'Danach: keine Karte mehr' : isMoneyCard(nxt) ? 'Danach: 💰 ein Geldschein' : 'Danach: 🐄 eine Tierkarte';
     const nextBack = nxt == null ? '' : `<span class="divnext ${isMoneyCard(nxt) ? 'money' : ''}" aria-hidden="true">${isMoneyCard(nxt) ? '💰' : `<span class="deckcow">${art('kuh')}</span>`}</span>`;
     const dsig = v.divide.waited ? `${by}|${v.divide.card ?? ''}|${logNo(state)}` : null;
-    if (dsig && local.dWaitSig !== dsig) { local.dWaitSig = dsig; if (!entered) { local.waitQ = waitPop(by, Math.round(DIVIDE_MS * tempoFactor(state) / 1000)); later.push(['warte', 0]); } }
+    if (dsig && local.dWaitSig !== dsig) { local.dWaitSig = dsig; if (!entered) { local.waitQ = waitPop(by, Math.round(DIVIDE_MS * tempoFactor(state) / 1000)); later.push(['warte', 0]); later.push(['warte_ping', 0]); } }
     const timer = `<span class="ttimer divtimer ${left <= 3 ? 'low' : ''}">⏱ ${left} s</span>`;
     aucBanner = mine ? 'Behalten oder abgeben?' : `${esc(nameOf(by))} teilt auf`;
     if (mine) {
@@ -2490,7 +2490,7 @@ export function renderGame(root, ctx) {
       if (evFresh && idxOf(lep.by) >= 0 && idxOf(lep.target) >= 0) {
         const r = sceneFx({ kind: lep.type === 'pfaendung' ? 'pfaend' : 'einspruch', from: lep.by, to: lep.target, at: Date.now(), seed: lep.n });
         if (r) keepFx(r.html, r.ms, 'scene');
-        (lep.type === 'pfaendung' ? [['pfaendung', 0], ['step', 100], ['gavel', 1120], ['step', 2150]] : [['step', 100], ['buzz', 1050], ['boo', 1700], ['step', 2400]]).forEach((x) => later.push(x));
+        (lep.type === 'pfaendung' ? [['pfaendung', 0], ...(lep.target === meId ? [['pfaend_alarm', 300]] : []), ['step', 100], ['gavel', 1120], ['step', 2150]] : [['step', 100], ['einspruch', 1050], ['boo', 1700], ['step', 2400]]).forEach((x) => later.push(x));
       }
     }
   }
@@ -2528,7 +2528,7 @@ export function renderGame(root, ctx) {
     const last = sc.length > 1 && sc[sc.length - 1].id === meId && sc[sc.length - 1].score < sc[0].score;
     sc.forEach((_, k) => later.push(['drum', TALLY_START + k * TALLY_STEP])); // Trommelwirbel je Zeile
     const winAt = TALLY_START + (sc.length - 1) * TALLY_STEP + 1100;
-    later.push(['glitz', winAt]); later.push([last ? 'boo' : 'fanfare', winAt + 300]);
+    later.push(['glitz', winAt]); later.push([last ? 'letzter' : sc[0].id === meId && sc[0].score > (sc[1]?.score ?? -1) ? 'sieg' : 'fanfare', winAt + 300]); // v2.37 eigener Sieg-/Verlierer-Sound
   }
   // v2.34.1 Gameshow-Buzzer, sobald jemand bei der Spezialkarte buzzert (einmal pro Countdown)
   if (state.phase === 'special' && state.special && Object.keys(state.special.buzzes || {}).length && local.buzzSnd !== state.special.startsAt) { local.buzzSnd = state.special.startsAt; sounds.push('buzzer'); }
@@ -2552,6 +2552,8 @@ export function renderGame(root, ctx) {
     if (auction.animal && VOICE[auction.animal]) later.push([VOICE[auction.animal], 1350]);
   }
   else if (fresh && state.phase === 'auction' && auction.high) sounds.push('bid');
+  { const np = state.phase === 'auction' && auction ? (auction.passed || []).length : 0; // v2.37 Passen hörbar
+    if (fresh && np > (local.prevPassN ?? np)) sounds.push('passen'); local.prevPassN = np; }
   // Überboten: du lagst vorne, jetzt jemand anderes
   if (state.phase === 'auction' && prev.phase === 'auction' && prev.highMe && auction.high && auction.high.player !== meId) {
     sounds.push('outbid'); feel('outbid');
@@ -2568,8 +2570,10 @@ export function renderGame(root, ctx) {
       if (le.amount > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
     if (le.type === 'special_won') { sounds.push(le.count > 0 ? 'sold' : 'gavel'); if (le.count > 0) sounds.push('coins'); if (le.buyer === meId) feel('won'); }
     if (le.type === 'rat_taken' && le.count > 0) sounds.push('coins');
+    if (le.type === 'rat_taken' && le.player === meId) sounds.push('ratte_piep'); // v2.37
+    if (le.type === 'duel_end' && [le.winner, le.loser].includes(meId)) later.push([le.winner === meId ? 'gewonnen' : 'verloren', 400]); // v2.37
     if (le.type === 'money_drawn') { sounds.push('money_draw'); if (le.value >= 100) later.push(['glitz', 300]); }
-    if (le.type === 'trade') sounds.push('trade');
+    if (le.type === 'trade') sounds.push([le.challenger, le.target].includes(meId) ? (le.winner === meId ? 'gewonnen' : 'verloren') : 'trade'); // v2.37 Gewinner/Verlierer hören es
   }
   if (local.qSound) sounds.push('quartet');
   if (local.qMine) feel('quartet');
