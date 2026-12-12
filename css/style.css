@@ -6272,3 +6272,24 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .st-takes { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 420px; }
 .st-take { display: flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid #ECE5D6; border-radius: 12px; padding: 5px 8px; }
 .st-take b { flex: 1; font-size: 13px; color: var(--ink); }
+
+/* v2.43 Namensschild: wer spricht gerade? */
+#voicetag { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 6px); translate: -50% -140%; z-index: 9999; pointer-events: none; background: rgba(20,16,12,.85); color: #ffe7a8; border: 1.5px solid #e9c46a; border-radius: 99px; padding: 4px 12px; font: 800 13px var(--font-head, system-ui); transition: translate .25s ease, opacity .25s; opacity: 0; white-space: nowrap; }
+#voicetag.on { translate: -50% 0; opacity: 1; }
+
+/* v2.43 am Stück durchsprechen */
+.st-flowgo { width: 100%; margin: 4px 0; }
+.st-fhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: #7A7468; margin-bottom: 6px; }
+.st-flow { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; background: #FFF8EC; border: 2px dashed #E9D9B8; border-radius: 16px; padding: 14px 12px; margin-top: 8px; }
+.st-flow small { color: #7A7468; font-weight: 700; }
+.st-ftxt { font: 800 26px var(--font-head, system-ui); color: var(--ink); line-height: 1.15; }
+.st-mini { border: 0; background: #fff; border-radius: 99px; padding: 2px 8px; font: 700 12px var(--font-body); color: var(--ink); cursor: pointer; margin-left: 4px; }
+
+/* v2.43 Aufnahmen bewerten */
+.st-ov { display: inline-flex; align-items: center; gap: 2px; background: #fff; border: 1.5px solid #ECE5D6; border-radius: 99px; padding: 1px 4px 1px 1px; }
+.st-oth .st-ov > button:first-child { border: 0; }
+.st-oth .st-vote { border: 0; background: transparent; padding: 2px 4px; font-size: 13px; opacity: .45; }
+.st-oth .st-vote.on { opacity: 1; background: #E6F4EA; }
+.st-oth .st-vote.on.bad { background: #FCEBEB; }
+.st-ov em { font-style: normal; font-size: 11px; font-weight: 800; color: #2E7D4F; padding-right: 3px; }
+.st-ov em.bad { color: #B4232F; }

@@ -1,10 +1,10 @@
 // v2.38 Sprach-Studio: jeder nimmt seine Sätze selbst auf (Einstellungen → 🎙️ Sprach-Studio).
 // Aufnahme im Browser (Mikrofon), danach automatisch: Stille vorn/hinten weg, gleiche Lautstärke, 22 kHz mono WAV (~40 KB je Satz).
 // Gespeichert in Supabase („stimmen/<uid>/<satz>.wav“ + Zeile in voice_clips). Im Spiel mischt js/stimmen.js die Sprecher.
-import { LINE_GROUPS, LINES, lineInfo, sayings, speakerName, clipList, refreshVoices, putClip, dropClip, clipBuffer, voicesOn, setVoicesOn, maxTakes, takesOf, clipPath } from './stimmen.js';
+import { LINE_GROUPS, LINES, lineInfo, sayings, peopleLines, speakerName, clipList, refreshVoices, putClip, dropClip, clipBuffer, voicesOn, setVoicesOn, maxTakes, takesOf, clipPath, voteOf, voteSum, setVote } from './stimmen.js';
 import { audio } from './sounds.js';
 
-const RATE = 22050;
+const RATE = 16000; // v2.43: 16 kHz reicht für Stimmen völlig – Dateien ~30 % kleiner
 const recMax = (line) => (lineInfo(line)[1] + 1.2) * 1000; // Aufnahme stoppt kurz nach der Höchstlänge (Stille vorn wird ja abgeschnitten)
 const sec = (x) => `${(Math.round(x * 10) / 10).toString().replace('.', ',')} s`;
 const st = { rec: null, take: null, busy: null, err: '', open: null, target: 1 }; // target = welche Aufnahme (1–3) gerade entsteht
@@ -16,6 +16,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 let stream = null, recorder = null, chunks = [], stopTimer = 0, recStart = 0;
 export const canRecord = () => !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 export function closeStudio() { // Mikrofon freigeben, sobald das Fenster zu ist
+  st.flow = null;
   try { recorder?.state === 'recording' && recorder.stop(); } catch { /* egal */ }
   stream?.getTracks().forEach((t) => t.stop()); stream = null; recorder = null;
   st.rec = null; st.take = null; st.busy = null;
@@ -49,7 +50,9 @@ async function finish(line, blob) {
     const buf = full && full.duration > max ? cut(full, max) : full;
     if (!buf) { st.err = 'Nichts zu hören – bitte etwas lauter nochmal.'; st.busy = null; return deps.render(); }
     st.take = { line, buf, wav: toWav(buf), cut: full.duration > max ? full.duration : 0, target: st.target };
-    st.busy = null; deps.render();
+    st.busy = null;
+    if (st.flow) { const cutAt = st.take.cut; await save(); if (!st.err && st.flow) { st.flow.last = { line, cut: cutAt }; st.flow.i++; } play(buf); return deps.render(); } // v2.43 am Stück: gleich speichern und weiter
+    deps.render();
     play(buf);
   } catch { st.err = 'Aufnahme konnte nicht verarbeitet werden. Bitte nochmal.'; st.busy = null; deps.render(); }
 }
@@ -108,7 +111,7 @@ async function save() {
   putClip(me.id, t.line, ver, t.buf, n);
   st.take = null; st.busy = null;
   // erste Aufnahme eines Satzes → gleich zum nächsten fehlenden Satz; eine weitere Variante → Satz bleibt offen
-  if (n === 1 && takesOf(me.id, t.line).length === 1) { const next = LINES.find((l) => !(clipList()[l] || []).some((c) => c.uid === me.id)); st.open = next || null; }
+  if (!st.flow && n === 1 && takesOf(me.id, t.line).length === 1) { const next = LINES.find((l) => !(clipList()[l] || []).some((c) => c.uid === me.id)); st.open = next || null; }
   deps.render();
 }
 async function remove(line, n = 1) {
@@ -120,6 +123,16 @@ async function remove(line, n = 1) {
   await sb.storage.from('stimmen').remove([clipPath(me.id, line, n)]);
   dropClip(me.id, line, n); st.busy = null; deps.render();
 }
+async function vote(spec) { // 'satz/owner/nr/±1' – nochmal tippen nimmt die Bewertung zurück
+  const [line, owner, tk, vv] = spec.split('/'); const take = Number(tk) || 1; const me = deps.me(); const sb = deps.sb(); if (!me) return;
+  const next = voteOf(owner, line, take, me.id) === Number(vv) ? 0 : Number(vv);
+  setVote(owner, line, take, me.id, next); deps.render();
+  if (!sb) return;
+  const q = next ? sb.from('voice_votes').upsert({ voter: me.id, owner, line, take, vote: next, updated_at: new Date().toISOString() })
+    : sb.from('voice_votes').delete().eq('voter', me.id).eq('owner', owner).eq('line', line).eq('take', take);
+  const { error } = await q.then((x) => x, (e) => ({ error: e }));
+  if (error) { st.err = 'Bewertung konnte nicht gespeichert werden.'; deps.render(); }
+}
 const freeTake = (uid, line) => { const used = takesOf(uid, line).map((c) => c.take); for (let k = 1; k <= maxTakes(line); k++) if (!used.includes(k)) return k; return 1; };
 
 // Klicks aus dem Fenster (data-m="studio" data-v="aktion:satz")
@@ -130,20 +143,48 @@ export function studioAction(v) {
   if (a === 'again') { st.target = st.take?.target || st.target; st.take = null; return startRec(line); }
   if (a === 'save') return save();
   if (a === 'hear') return play(st.take?.line === line && !n ? st.take.buf : clipBuffer(uid, line, n || null));
-  if (a === 'hearOf') { const [l, uid] = line.split('/'); return play(clipBuffer(uid, l)); }
+  if (a === 'hearOf') { const [l, who, tk] = line.split('/'); return play(clipBuffer(who, l, tk ? Number(tk) : null)); }
+  if (a === 'vote') return vote(line);
   if (a === 'del') return remove(line, n || 1);
+  if (a === 'flow') return flowStart();
+  if (a === 'flowEnd') { if (st.rec) stopRec(); st.flow = null; return deps.render(); }
+  if (a === 'flowSkip') { st.flow.i++; st.flow.last = null; return deps.render(); }
+  if (a === 'flowBack') { const k = st.flow.list.findIndex((x) => x.id === st.flow.last?.line); if (k >= 0) st.flow.i = k; st.flow.last = null; return deps.render(); }
   if (a === 'toggle') { setVoicesOn(!voicesOn()); return deps.render(); }
   if (a === 'reload') { refreshVoices(deps.sb()); setTimeout(deps.render, 800); }
 }
 
 export function myCount(uid) { const c = clipList(); return LINES.filter((l) => (c[l] || []).some((x) => x.uid === uid)).length; }
 
+// alle Gruppen in der Reihenfolge des Studios (Sprüche und Namen kommen dynamisch dazu)
+const allGroups = () => [...(sayings().length ? [['Sprüche', '💬', sayings()]] : []), ...(peopleLines().length ? [['Namen', '📛', peopleLines()]] : []), ...LINE_GROUPS];
+// v2.43 (Alp): am Stück durchsprechen – nur was dir noch fehlt, Satz für Satz
+function flowStart() {
+  const uid = deps.me()?.id;
+  const list = allGroups().flatMap(([title, icon, l]) => l.map(([id, txt]) => ({ id, txt, title, icon }))).filter((x) => !takesOf(uid, x.id).length);
+  st.flow = { list, i: 0, last: null }; st.open = null; st.take = null; st.err = ''; deps.render();
+}
+function flowBody() {
+  const f = st.flow; const x = f.list[f.i];
+  const top = `<div class="st-fhead"><span>🎙️ Am Stück · <b>${Math.min(f.i + 1, f.list.length)}/${f.list.length}</b></span><button type="button" class="pill pill-small" data-m="studio" data-v="flowEnd">✕ Beenden</button></div>
+    <div class="st-pbar"><i style="width:${Math.round((f.i / Math.max(1, f.list.length)) * 100)}%"></i></div>`;
+  const last = f.last ? `<p class="st-len ${f.last.cut ? 'warn' : ''}">${f.last.cut ? '⚠️ Letzte war zu lang und wurde gekürzt' : '✓ Gespeichert'}: „${esc(LINE_TXT(f.last.line))}“ <button type="button" class="st-mini" data-m="studio" data-v="flowBack">↺ nochmal</button></p>` : '';
+  if (!x) return `<h2>🎙️ Sprach-Studio</h2>${top}${last}<div class="st-flow"><b class="st-ftxt">Fertig! 🎉</b><p class="st-hint">Alles eingesprochen, was dir gefehlt hat.</p><button type="button" class="pill pill-red st-big" data-m="studio" data-v="flowEnd">Zurück zur Liste</button></div>`;
+  const [goal, max, where] = lineInfo(x.id);
+  const ctl = st.rec === x.id ? `<div class="st-recbar"><i></i></div><button type="button" class="pill pill-red st-big st-on" data-m="studio" data-v="rec:${x.id}:1">⏹ Stopp</button>`
+    : st.busy === x.id ? '<p class="st-hint">Speichert …</p>'
+      : `<button type="button" class="pill pill-red st-big" data-m="studio" data-v="rec:${x.id}:1">🎙️ Aufnehmen</button><button type="button" class="pill pill-small" data-m="studio" data-v="flowSkip">Überspringen ›</button>`;
+  return `<h2>🎙️ Sprach-Studio</h2>${top}${st.err ? `<div class="error" role="alert">${esc(st.err)}</div>` : ''}${last}
+    <div class="st-flow"><small>${x.icon} ${esc(x.title)}</small><b class="st-ftxt">${esc(x.txt)}</b><div class="st-info"><b>${esc(where)}</b><span>⏱️ ca. ${sec(goal)} · höchstens ${sec(max)}</span></div><div class="st-row">${ctl}</div></div>`;
+}
+const LINE_TXT = (id) => (allGroups().flatMap(([, , l]) => l).find(([x]) => x === id) || [, id])[1];
 export function studioBody() {
+  if (st.flow) return flowBody();
   const me = deps.me(); const uid = me?.id; const c = clipList();
   const mine = myCount(uid);
   const others = {}; for (const l of LINES) for (const x of c[l] || []) if (x.uid !== uid) others[x.uid] = (others[x.uid] || 0) + 1;
   const who = Object.entries(others).map(([id, n]) => `<span class="st-who">${esc(speakerName(id) || 'Jemand')} <b>${n}</b></span>`).join('');
-  const groups = [...(sayings().length ? [['Sprüche', '💬', sayings()]] : []), ...LINE_GROUPS]; // v2.41 Sprüche aus dem 💬-Fenster ganz oben
+  const groups = allGroups(); // v2.43 Namen der Mitspieler // v2.41 Sprüche aus dem 💬-Fenster ganz oben
   const rows = groups.map(([title, icon, list]) => {
     const done = list.filter(([l]) => (c[l] || []).some((x) => x.uid === uid)).length;
     return `<section class="st-grp ${title.startsWith('Gebote') ? 'st-nums' : ''}"><h3>${icon} ${esc(title)} <small>${done}/${list.length}</small></h3>${list.map(([l, txt]) => {
@@ -163,7 +204,10 @@ export function studioBody() {
       const [goal, max, where] = lineInfo(l);
       const tk = take && st.take.buf ? `<p class="st-len ${st.take.cut ? 'warn' : ''}">${st.take.cut ? `⚠️ ${sec(st.take.cut)} war zu lang – auf ${sec(max)} gekürzt. Lieber nochmal kürzer?` : `✓ ${sec(st.take.buf.duration)} – passt (Ziel ~${sec(goal)})`}</p>` : '';
       const info = `<div class="st-info"><b>${esc(where)}</b><span>⏱️ ca. ${sec(goal)} · höchstens ${sec(max)}</span></div>`;
-      const othBtns = oth.length ? `<div class="st-oth">Schon drauf: ${oth.map((x) => `<button type="button" data-m="studio" data-v="hearOf:${l}/${x.uid}">▶ ${esc(speakerName(x.uid) || 'Jemand')}</button>`).join('')}</div>` : '';
+      // v2.43 (Alp): Aufnahmen der anderen anhören und bewerten – 👎 kommt im Spiel seltener
+      const othAll = (c[l] || []).filter((x) => x.uid !== uid);
+      const othBtns = othAll.length ? `<div class="st-oth"><span>Schon drauf:</span>${othAll.map((x) => { const my = voteOf(x.uid, l, x.take, uid); const sum = voteSum(x.uid, l, x.take); const multi = othAll.filter((y) => y.uid === x.uid).length > 1;
+        return `<span class="st-ov"><button type="button" data-m="studio" data-v="hearOf:${l}/${x.uid}/${x.take}">▶ ${esc(speakerName(x.uid) || 'Jemand')}${multi ? ` ${x.take}` : ''}</button><button type="button" class="st-vote ${my > 0 ? 'on' : ''}" data-m="studio" data-v="vote:${l}/${x.uid}/${x.take}/1" aria-label="Gefällt mir">👍</button><button type="button" class="st-vote ${my < 0 ? 'on bad' : ''}" data-m="studio" data-v="vote:${l}/${x.uid}/${x.take}/-1" aria-label="Gefällt mir nicht">👎</button>${sum ? `<em class="${sum < 0 ? 'bad' : ''}">${sum > 0 ? '+' : ''}${sum}</em>` : ''}</span>`; }).join('')}</div>` : '';
       return `${head}<div class="st-panel">${info}${tk}${ctl}${othBtns}</div>`;
     }).join('')}</section>`;
   }).join('');
@@ -172,6 +216,7 @@ export function studioBody() {
     <div class="st-top"><div class="st-prog"><b>${mine}/${LINES.length}</b> von dir<div class="st-pbar"><i style="width:${Math.round((mine / LINES.length) * 100)}%"></i></div></div>
       <button type="button" class="srow st-tog" data-m="studio" data-v="toggle"><span>Stimmen im Spiel</span><span class="stog ${voicesOn() ? 'on' : ''}"></span></button></div>
     ${who ? `<div class="st-whos">Auch dabei: ${who}</div>` : ''}
+    ${canRecord() ? '<button type="button" class="pill pill-red st-big st-flowgo" data-m="studio" data-v="flow">▶ Alles am Stück durchsprechen</button>' : ''}
     ${!canRecord() ? '<div class="error">Dieser Browser kann nicht aufnehmen. Öffne das Spiel in Safari (iPhone/iPad).</div>' : ''}
     ${st.err ? `<div class="error" role="alert">${esc(st.err)}</div>` : ''}
     <p class="st-hint">Tipp: Satz antippen → Aufnehmen → sprechen → Stopp. Unter jedem Satz steht, wo er kommt und wie lang er sein soll – zu lange Aufnahmen werden gekürzt, damit alle gleich klingen. Ruhig übertreiben!</p>

@@ -12,8 +12,8 @@ export const LINE_GROUPS = [
     ['t_schaf', 'Schaf: Mäh'], ['t_ziege', 'Ziege: Meck'], ['t_gans', 'Gans: Schnattern'], ['t_hahn', 'Hahn: Kikeriki']]],
   ['Countdown', '🚀', [['c9', 'Neun'], ['c8', 'Acht'], ['c7', 'Sieben'], ['c6', 'Sechs'], ['c5', 'Fünf'], ['c4', 'Vier'], ['c3', 'Drei'], ['c2', 'Zwei'], ['c1', 'Eins']]],
   ['Versteigerung', '🔨', [['passen', 'Passt schon!'], ['passen2', 'Ich bin raus!'], ['ueberboten', 'Überboten!'], ['verkauft', 'Verkauft!'], ['weg', 'Und weg!'], ['warte', 'Warte, warte, warte!']]],
-  ['Ereignisse', '⚡', [['kuhhandel', 'Kuhhandel!'], ['ratte', 'Iiih, eine Ratte!'], ['einspruch', 'Einspruch!'], ['pfaendung', 'Pfändung!'], ['duell', 'Duell!'], ['quartett', 'Quartett!'], ['batzen', 'Zeig Batzen!']]],
-  ['Spielende', '🏆', [['jubel', 'Gewonnen!'], ['loser', 'Loser!'], ['lachen', 'Auslachen']]],
+  ['Ereignisse', '⚡', [['kuhhandel', 'Kuhhandel!'], ['gegen', '… gegen …'], ['gepfaendet', '… wird gepfändet!'], ['ratte', 'Iiih, eine Ratte!'], ['einspruch', 'Einspruch!'], ['pfaendung', 'Pfändung!'], ['duell', 'Duell!'], ['quartett', 'Quartett!'], ['batzen', 'Zeig Batzen!']]],
+  ['Spielende', '🏆', [['meinsieg', 'Dein Siegerspruch'], ['jubel', 'Gewonnen!'], ['loser', 'Loser!'], ['lachen', 'Auslachen']]],
   ['Kampfschreie', '⚔️', [['schrei1', 'Kurzer Ruf'], ['schrei2', 'Wut-Schrei'], ['schrei3', 'Kampfschrei'], ['schrei4', 'Urschrei']]],
 ];
 // v2.38 (Alp): je Satz ein Hinweis, wo er kommt und wie lang er sein soll – damit alle ungefähr gleich klingen.
@@ -31,7 +31,9 @@ const LINE_INFO = {
   warte: [1.5, 2.2, 'Wenn jemand „Warte, warte, warte!“ drückt'],
   kuhhandel: [1, 1.5, 'Wenn jemand einen Kuhhandel startet'], ratte: [1.3, 2, 'Wenn eine Ratte aufgedeckt wird – angeekelt!'],
   einspruch: [1, 1.5, 'Wenn jemand Einspruch gegen eine Pfändung einlegt'], pfaendung: [1, 1.5, 'Wenn jemand pfändet'],
-  duell: [0.8, 1.2, 'Wenn ein Duell startet'], quartett: [1, 1.5, 'Wenn jemand ein Quartett voll hat'], batzen: [1, 1.5, 'Wenn jemand „Zeig Batzen!“ drückt'],
+  duell: [0.8, 1.2, 'Wenn ein Duell startet'],
+  gegen: [0.5, 0.9, 'Zwischen zwei Namen: „Alp … gegen … Nico!“ (Kuhhandel, Duell)'], gepfaendet: [1, 1.4, 'Nach dem Namen: „Nico … wird gepfändet!“'],
+  meinsieg: [2, 3, 'Dein persönlicher Jubel – kommt NUR, wenn du gewinnst (wie ein Einlaufsong)'], quartett: [1, 1.5, 'Wenn jemand ein Quartett voll hat'], batzen: [1, 1.5, 'Wenn jemand „Zeig Batzen!“ drückt'],
   jubel: [1.3, 2, 'Spielende – hört der Sieger'], loser: [1, 1.5, 'Spielende – hört der Letzte'], lachen: [1.5, 2.2, 'Spielende – alle lachen den Letzten aus (Hahaha!)'],
   schrei1: [0.6, 1, 'Flächen-Angriff Stufe 0–2: kurzer Ruf („Ha!“)'], schrei2: [1.2, 1.6, 'Flächen-Angriff Stufe 3–5: Wut-Schrei'],
   schrei3: [1.8, 2.3, 'Flächen-Angriff Stufe 6–8: lauter Kampfschrei'], schrei4: [2.5, 3, 'Flächen-Angriff Stufe 9–10: riesiger Urschrei, alles raus'],
@@ -41,7 +43,13 @@ export const sayLine = (text) => `s_${hash(String(text)).toString(36)}`;
 let sayList = []; // [[satz, text]] – Standard-Sprüche + eigene/gekaufte (setzt app.js)
 export function setSayings(texts) { sayList = [...new Set(texts)].map((t) => [sayLine(t), t]); }
 export const sayings = () => sayList;
+// v2.43 (Alp): Namen einsprechen – „p_“ + Kurzschlüssel der Person
+export const nameLine = (uid) => `p_${hash(String(uid)).toString(36)}`;
+let people = []; // [[satz, Name]] – alle, die schon mitgespielt haben (setzt app.js)
+export function setPeople(list) { people = (list || []).map(([uid, n]) => [nameLine(uid), n]); }
+export const peopleLines = () => people;
 export function lineInfo(id) {
+  if (id.startsWith('p_')) { const n = people.find(([x]) => x === id)?.[1]; return [0.8, 1.2, `Der Name „${n || '?'}“ – für Ansagen wie „${n || 'Nico'} … gegen … Alp!“`]; }
   if (id.startsWith('s_')) { const t = sayList.find(([x]) => x === id)?.[1]; return [1.5, 2.5, t ? `„${t}“ – kommt, wenn jemand diesen Spruch im 💬-Fenster schickt` : 'Spruch aus dem 💬-Fenster']; }
   if (LINE_INFO[id]) return LINE_INFO[id];
   const g = LINE_GROUPS.find(([, , l]) => l.some(([x]) => x === id));
@@ -107,6 +115,16 @@ const bufs = {}; // 'uid/satz_tN.wav?v' → AudioBuffer | null
 const loads = {};
 let sbRef = null;
 let lastSpk = null; // wer zuletzt gesprochen hat
+let votes = {}; // v2.43 'owner|satz|nr' → { sum, by: { voter: ±1 } }
+export const voteOf = (owner, line, take, voter) => votes[`${owner}|${line}|${take}`]?.by?.[voter] || 0;
+export const voteSum = (owner, line, take) => votes[`${owner}|${line}|${take}`]?.sum || 0;
+export function setVote(owner, line, take, voter, vote) {
+  const k = `${owner}|${line}|${take}`; const e = votes[k] || (votes[k] = { sum: 0, by: {} });
+  e.sum += vote - (e.by[voter] || 0); if (vote) e.by[voter] = vote; else delete e.by[voter];
+}
+const disliked = (uid, line, c) => voteSum(uid, line, c.take) < 0; // mehr 👎 als 👍
+let table = []; // v2.43: wer gerade mitspielt – deren Stimmen zuerst
+export function setTable(ids) { table = (ids || []).filter(Boolean); }
 const DEF = '_normal'; // Platzhalter-Sprecher: der normale Ton
 const names = {}; // uid → Name (für das Studio)
 export const speakerName = (uid) => names[uid] || '';
@@ -131,6 +149,9 @@ export async function refreshVoices(sb) {
     speakers = [...new Set(data.map((r) => r.user_id))].sort();
     for (const r of data) if (r.name) names[r.user_id] = r.name;
     preloadClips();
+    const vq = await sbRef.from('voice_votes').select('voter, owner, line, take, vote').then((x) => x, () => ({ data: null })); // v2.43 Bewertungen (fehlt die Tabelle noch → egal)
+    const vv = {}; for (const r of vq?.data || []) { const k = `${r.owner}|${r.line}|${r.take}`; const e = vv[k] || (vv[k] = { sum: 0, by: {} }); e.sum += r.vote; e.by[r.voter] = r.vote; }
+    votes = vv;
   } catch { /* offline: dann eben ohne Stimmen */ }
 }
 
@@ -138,29 +159,74 @@ let ctxFn = () => null;
 let levelFn = () => 1;
 export function bindAudio(getCtx, getLevel) { ctxFn = getCtx; levelFn = getLevel; }
 const key = (uid, line, ver, take = 1) => `${clipPath(uid, line, take)}?v=${ver}`;
-async function loadClip(uid, line, ver, take = 1) {
-  const k = key(uid, line, ver, take);
-  if (k in bufs || loads[k] || !sbRef) return loads[k];
-  const ac = ctxFn();
-  if (!ac) return null;
-  loads[k] = (async () => {
-    let ab = null;
-    const cacheUrl = `https://stimmen.kuhhandel/${k}`;
-    let cache = null;
-    try { cache = await caches.open('kh-stimmen'); const hit = await cache.match(cacheUrl); if (hit) ab = await hit.arrayBuffer(); } catch { /* kein Cache */ }
-    if (!ab) {
-      const { data, error } = await sbRef.storage.from('stimmen').download(clipPath(uid, line, take));
-      if (error || !data) throw new Error('fehlt');
-      ab = await data.arrayBuffer();
-      try { cache?.put(cacheUrl, new Response(ab.slice(0), { headers: { 'content-type': 'audio/wav' } })); } catch { /* egal */ }
+
+// v2.43 (Alp: „das Spiel darf durch die Sounds nicht beeinträchtigt werden“):
+// - Aufnahmen bleiben als kleine 16-Bit-Daten im Speicher (eigener WAV-Leser) und werden erst beim Abspielen zu Ton –
+//   decodeAudioData hätte jede Aufnahme auf 48 kHz aufgeblasen (bis zu 3× mehr Speicher)
+// - Laden über eine Warteschlange: höchstens 2 gleichzeitig, wichtige Sätze zuerst, große Zahlen erst bei Bedarf
+// - einmal geladen, liegt jede Aufnahme im Handy-Speicher (Cache) – Supabase wird pro Gerät nur einmal gefragt
+export function parseWav(ab) {
+  try {
+    const v = new DataView(ab); if (v.getUint32(0) !== 0x52494646 || v.getUint32(8) !== 0x57415645) return null; // RIFF … WAVE
+    let p = 12, rate = 0, fmt = 0, ch = 0, bits = 0;
+    while (p + 8 <= v.byteLength) {
+      const id = v.getUint32(p), size = v.getUint32(p + 4, true); const b = p + 8;
+      if (id === 0x666d7420) { fmt = v.getUint16(b, true); ch = v.getUint16(b + 2, true); rate = v.getUint32(b + 4, true); bits = v.getUint16(b + 14, true); }
+      if (id === 0x64617461) { if (fmt !== 1 || ch !== 1 || bits !== 16 || !rate) return null; const n = Math.floor(Math.min(size, v.byteLength - b) / 2); return { rate, pcm: new Int16Array(ab.slice(b, b + n * 2)) }; }
+      p = b + size + (size & 1);
     }
-    bufs[k] = await new Promise((ok, no) => ac.decodeAudioData(ab, ok, no));
-  })().catch(() => { bufs[k] = null; });
-  return loads[k];
+  } catch { /* kaputt */ }
+  return null;
 }
+function asBuffer(e) {
+  if (!e) return null;
+  if (!e.pcm) return e; // schon ein AudioBuffer (frisch im Studio aufgenommen)
+  try {
+    const b = new AudioBuffer({ length: e.pcm.length, sampleRate: e.rate, numberOfChannels: 1 });
+    const d = b.getChannelData(0); for (let i = 0; i < e.pcm.length; i++) d[i] = e.pcm[i] / 32768;
+    return b;
+  } catch { return null; }
+}
+const queue = []; let running = 0; const MAX_LOADS = 2;
+function enqueue(uid, line, ver, take, front = false) {
+  const k = key(uid, line, ver, take);
+  if (k in bufs || loads[k] || !sbRef) return;
+  loads[k] = true;
+  const job = { k, uid, line, take };
+  if (front) queue.unshift(job); else queue.push(job);
+  pump();
+}
+function pump() {
+  while (running < MAX_LOADS && queue.length) {
+    const job = queue.shift(); running++;
+    loadJob(job).catch(() => { bufs[job.k] = null; }).finally(() => { running--; setTimeout(pump, 40); }); // kleine Pause: Spiel hat Vorrang
+  }
+}
+async function loadJob({ k, uid, line, take }) {
+  let ab = null;
+  const cacheUrl = `https://stimmen.kuhhandel/${k}`;
+  let cache = null;
+  try { cache = await caches.open('kh-stimmen'); const hit = await cache.match(cacheUrl); if (hit) ab = await hit.arrayBuffer(); } catch { /* kein Cache */ }
+  if (!ab) {
+    const { data, error } = await sbRef.storage.from('stimmen').download(clipPath(uid, line, take));
+    if (error || !data) throw new Error('fehlt');
+    ab = await data.arrayBuffer();
+    try { cache?.put(cacheUrl, new Response(ab.slice(0), { headers: { 'content-type': 'audio/wav' } })); } catch { /* egal */ }
+  }
+  const w = parseWav(ab);
+  if (w) { bufs[k] = w; return; }
+  const ac = ctxFn(); if (!ac) throw new Error('kein Ton');
+  bufs[k] = await new Promise((ok, no) => ac.decodeAudioData(ab, ok, no)); // Notfall: anderes Format
+}
+const loadClip = (uid, line, ver, take = 1, front = false) => enqueue(uid, line, ver, take, front);
+// wichtig zuerst: Sprüche, Ereignisse, Tiere, Countdown, Schreie; dann Gebote bis 300; größere Zahlen erst, wenn sie gebraucht werden
+const prio = (line) => (/^n\d/.test(line) ? (Number(line.slice(1)) <= 300 ? 1 : 9) : 0);
+let preloadAt = 0;
 export function preloadClips() {
-  if (!voicesOn() || !ctxFn()) return;
-  for (const line in clips) for (const { uid, ver, take } of clips[line]) loadClip(uid, line, ver, take);
+  if (!voicesOn() || !ctxFn() || Date.now() - preloadAt < 3000) return;
+  preloadAt = Date.now();
+  const all = []; for (const line in clips) { const pr = prio(line); if (pr < 9) for (const c of clips[line]) all.push([pr, line, c]); }
+  all.sort((a, b) => a[0] - b[0]).forEach(([, line, c]) => loadClip(c.uid, line, c.ver, c.take));
 }
 // neue eigene Aufnahme sofort benutzbar machen (ohne neu zu laden)
 export function putClip(uid, line, ver, buf, take = 1) {
@@ -173,14 +239,21 @@ export function putClip(uid, line, ver, buf, take = 1) {
 export function dropClip(uid, line, take = 1) {
   clips = { ...clips, [line]: (clips[line] || []).filter((c) => !(c.uid === uid && c.take === take)) };
 }
+export const hasClip = (line, uid) => takesOf(uid, line).some((c) => has(uid, line, c)); // schon geladen?
 export const takesOf = (uid, line) => (clips[line] || []).filter((c) => c.uid === uid);
-// Puffer einer Aufnahme; ohne Nummer die erste geladene dieser Person
+const has = (uid, line, c) => !!bufs[key(uid, line, c.ver, c.take)];
+// Ton einer Aufnahme; ohne Nummer die erste geladene dieser Person
 export function clipBuffer(uid, line, take = null) {
-  const l = takesOf(uid, line).filter((c) => take == null || c.take === take);
-  for (const c of l) { const b = bufs[key(uid, line, c.ver, c.take)]; if (b) return b; }
+  for (const c of takesOf(uid, line).filter((x) => take == null || x.take === take)) { const e = bufs[key(uid, line, c.ver, c.take)]; if (e) return asBuffer(e); }
   return null;
 }
-const loadedTakes = (uid, line) => takesOf(uid, line).map((c) => bufs[key(uid, line, c.ver, c.take)]).filter(Boolean);
+// geladene Aufnahmen; abgelehnte (mehr 👎 als 👍) nur, wenn es sonst keine gibt – und dann nur jedes 4. Mal (seltener, nicht weg)
+const loadedTakes = (uid, line, seed = '') => {
+  const all = takesOf(uid, line).filter((c) => has(uid, line, c));
+  const good = all.filter((c) => !disliked(uid, line, c));
+  if (good.length && good.length < all.length && hash(`${seed}|bad`) % 4) return good;
+  return all;
+};
 
 // Ansage-Text für sounds.js: 'v:n100+n30#Samen|Ersatz'
 export const vline = (lines, seed, fallback = '', vol = 1) => `v:${Array.isArray(lines) ? lines.join('+') : lines}#${String(seed).replace(/[#|@+]/g, '')}${vol !== 1 ? `@${vol.toFixed(2)}` : ''}|${fallback}`;
@@ -192,25 +265,31 @@ export function playLine(spec, vol = 1, withDefault = false) { // v2.39 withDefa
   const level = levelFn();
   const [body, seed = '*'] = spec.split('#');
   let parts = body.split('+');
+  const only = seed.startsWith('=') ? seed.slice(1) : null; // v2.43 Siegerspruch: nur diese Person
   if (parts.length === 1 && GROUPS[parts[0]]) { // Satz auslosen (nur unter denen, die jemand aufgenommen hat)
     const opts = GROUPS[parts[0]].filter((l) => clips[l]?.length);
     if (!opts.length) return false;
     parts = [opts[hash(`${seed}|satz`) % opts.length]];
   }
-  const picked = []; const caps = [];
+  const picked = []; const caps = []; const who = [];
   let avoid = lastSpk;
   for (let i = 0; i < parts.length; i++) {
     const all = clips[parts[i]] || [];
     // v2.38.1: nur unter den schon geladenen auslosen – sonst kam beim ersten Mal noch der alte Sound (Alp: „beim Esel kommt manchmal der alte“)
-    all.forEach((c) => { if (!(key(c.uid, parts[i], c.ver, c.take) in bufs)) loadClip(c.uid, parts[i], c.ver, c.take); });
-    const have = [...new Set(all.map((c) => c.uid))].filter((u) => clipBuffer(u, parts[i])); // erst die Person losen (jeder gleich oft), dann ihre Aufnahme
+    all.forEach((c) => loadClip(c.uid, parts[i], c.ver, c.take, true)); // fehlt noch → sofort vorne in die Warteschlange
+    if (/^n\d/.test(parts[i])) { const n = Number(parts[i].slice(1)); for (let k = n + 10; k <= Math.min(1000, n + 150); k += 10) for (const c of clips[`n${k}`] || []) loadClip(c.uid, `n${k}`, c.ver, c.take); } // die nächsten Gebote schon mal holen
+    let have = [...new Set(all.map((c) => c.uid))].filter((u) => takesOf(u, parts[i]).some((c) => has(u, parts[i], c))); // erst die Person losen (jeder gleich oft), dann ihre Aufnahme
+    if (only) have = have.filter((u) => u === only);
+    { const ok = have.filter((u) => takesOf(u, parts[i]).some((c) => has(u, parts[i], c) && !disliked(u, parts[i], c))); if (ok.length && ok.length < have.length && hash(`${seed}.${i}|badp`) % 4) have = ok; } // v2.43 nur Abgelehntes von jemandem → seltener
+    const atTable = have.filter((u) => table.includes(u)); if (atTable.length) have = atTable; // v2.43 (Alp): Stimmen der Mitspieler zuerst
     if (withDefault && have.length && parts.length === 1) have.push(DEF); // der bisherige Ton ist einer von vielen Sprechern
     const uid = pickSpeaker(have, seed.includes('~') || seed === '*' ? seed : `${seed}.${i}`, withDefault ? [...speakers, DEF] : speakers, avoid);
     if (uid === DEF) { lastSpk = DEF; return false; }
-    const tk = uid ? loadedTakes(uid, parts[i]) : [];
-    const buf = tk.length ? tk[seed === '*' || seed.includes('~') ? Math.floor(Math.random() * tk.length) : hash(`${seed}.${i}|take`) % tk.length] : null;
+    const tk = uid ? loadedTakes(uid, parts[i], `${seed}.${i}`) : [];
+    const pick = tk.length ? tk[seed === '*' || seed.includes('~') ? Math.floor(Math.random() * tk.length) : hash(`${seed}.${i}|take`) % tk.length] : null;
+    const buf = pick ? asBuffer(bufs[key(uid, parts[i], pick.ver, pick.take)]) : null;
     if (!buf) return false;
-    picked.push(buf); caps.push(lineInfo(parts[i])[1]);
+    picked.push(buf); caps.push(lineInfo(parts[i])[1]); who.push(uid);
     avoid = uid;
   }
   lastSpk = avoid;
@@ -219,6 +298,7 @@ export function playLine(spec, vol = 1, withDefault = false) { // v2.39 withDefa
     let t = ac.currentTime + 0.02;
     const total = picked.reduce((a, b) => a + b.duration, 0);
     window.dispatchEvent(new CustomEvent('kh-duck', { detail: total + 0.3 })); // Musik kurz leiser
+    window.dispatchEvent(new CustomEvent('kh-voice', { detail: { names: [...new Set(who.map((u) => names[u] || ''))].filter(Boolean), ms: Math.round(total * 1000) + 600 } })); // v2.43 Namensschild „🎙️ Nico“
     picked.forEach((b, i) => {
       const src = ac.createBufferSource(); src.buffer = b;
       const g = ac.createGain(); const gv = Math.min(1.6, level) * 1.25 * vol; g.gain.value = gv;

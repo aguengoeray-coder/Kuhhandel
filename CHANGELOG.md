@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## v2.43.0 – Sprach-Studio Plus: am Stück, Namen, Siegerspruch, Bewerten, sparsames Laden (Alp 12.12.)
+
+- [x] **Sparsam laden (Alp: „das Spiel darf nicht beeinträchtigt werden“):** Aufnahmen bleiben als kleine 16-Bit-Daten im Speicher (eigener WAV-Leser statt 48-kHz-Umrechnung, bis zu 3× weniger Speicher), höchstens 2 Downloads gleichzeitig mit kleiner Pause, wichtige Sätze zuerst, Gebote über 300 erst bei Bedarf (die nächsten werden beim Bieten vorgeladen). Einmal geladen, bleibt alles im Handy-Cache. Neue Aufnahmen in 16 kHz (~30 % kleiner).
+- [x] **Am Stück durchsprechen:** Knopf im Studio – Satz groß, aufnehmen, Stopp → gespeichert und weiter; „↺ nochmal“ für den letzten, „Überspringen“.
+- [x] **Namensschild:** solange eine eigene Stimme läuft, steht oben kurz „🎙️ Nico“.
+- [x] **Stimmen am Tisch zuerst:** es sprechen vor allem die, die gerade mitspielen.
+- [x] **Namen einsprechen:** neue Gruppe „📛 Namen“ (alle, die schon mitgespielt haben) + „… gegen …“ und „… wird gepfändet!“ – Ansagen wie „Alp … gegen … Nico!“ bei Kuhhandel und Duell.
+- [x] **Siegerspruch:** jeder nimmt seinen eigenen Jubel auf – kommt nur, wenn genau er gewinnt.
+- [x] **Bewerten:** 👍/👎 bei Aufnahmen der anderen; mehr 👎 als 👍 → kommt nur noch selten. SQL `supabase/v2.43-stimmen-bewerten.sql` (Tabelle `voice_votes`).
+
 ## v2.42.0 – Mehrere Aufnahmen pro Satz (Alp 12.12.)
 
 - [x] Sprach-Studio: bis zu 3 eigene Aufnahmen pro Satz („＋ Noch eine“), jede einzeln anhören, neu aufnehmen oder löschen. Nicht bei Zahlen und Countdown.

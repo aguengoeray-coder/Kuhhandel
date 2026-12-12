@@ -49,3 +49,16 @@ test('Mehrere Aufnahmen: bis zu 3, außer Zahlen und Countdown', async () => {
   assert.equal(maxTakes('n130'), 1); assert.equal(maxTakes('c3'), 1);
   assert.equal(clipPath('u', 't_kuh'), 'u/t_kuh.wav'); assert.equal(clipPath('u', 't_kuh', 2), 'u/t_kuh_t2.wav');
 });
+
+test('WAV-Leser: 16-Bit-mono wird gelesen, anderes abgelehnt', async () => {
+  const { parseWav } = await import('../js/stimmen.js');
+  const n = 4; const v = new DataView(new ArrayBuffer(44 + n * 2));
+  const w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  [100, -200, 300, -32768].forEach((x, i) => v.setInt16(44 + i * 2, x, true));
+  const r = parseWav(v.buffer);
+  assert.equal(r.rate, 16000); assert.deepEqual([...r.pcm], [100, -200, 300, -32768]);
+  v.setUint16(22, 2, true); assert.equal(parseWav(v.buffer), null); // Stereo → nicht unser Format
+  assert.equal(parseWav(new ArrayBuffer(10)), null);
+});
