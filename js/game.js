@@ -22,7 +22,7 @@ import { attackSfx, ELEMENT_NAME } from './attacksfx.js';
 const WFX_ICON = ['✋', '⚡', '❄️', '🔥', '☢️', '💠', '🌋', '☣️', '✴️', '😈', '🌟']; // v2.36.1 Stufen-Knöpfe im Waffen-Reiter
 const WFX_SHORT = ['', ...ELEMENT_NAME.slice(1)].map((n) => n.replace('Blaues Feuer', 'Blaufeuer').replace('Supernova', 'Nova'));
 import { hasVoice as hasVoiceFile } from './sounds.js';
-import { vline, numberParts, COUNT_LINE, hash } from './stimmen.js'; // v2.38 eigene Stimmen (Sprach-Studio)
+import { vline, numberParts, COUNT_LINE } from './stimmen.js'; // v2.38 eigene Stimmen (Sprach-Studio)
 
 export const SEAT_COLORS = ['#C2570C', '#1D5FC2', '#B8285F', '#6D3FC0'];
 export const ANIMAL_COLORS = {
@@ -2450,6 +2450,7 @@ export function renderGame(root, ctx) {
       } else {
         const an = isSpecialCard(x.card) ? specialAnimal(x.card) : x.card;
         fx += homeWalk(an, '@card', `@stall:${x.to}:${an}`, d, { star: isSpecialCard(x.card) });
+        if (ANIMAL_VOICE[an]) later.push([vline(`t_${an}`, `dv${le.n}.${k}`, ANIMAL_VOICE[an]), d + 150]); // v2.38.1 (Alp): Tierlaute auch zu zweit (eure eigenen, sonst die echten)
       }
     });
     for (const e of le.esel || []) { const t = 250 + parts.length * 450 + 500; for (const p of v.players) fx += moneyFly('@card', p.id, 2, t); later.push(['iah', t - 200]); later.push(['coins', t + 600]); } // v0.85 Esel-Bonus zu zweit
@@ -2552,7 +2553,7 @@ export function renderGame(root, ctx) {
     if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['papierball', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
     const VOICE = ANIMAL_VOICE; // v2.33: alle 10 Tiere mit echtem Geräusch
     if (auction.animal && aval(auction.animal) >= 650) { later.push(['glitz', 1050]); } // teure Karte: Glitzern nach dem Umdrehen (Trommelwirbel siehe v2.34.4 oben) ; bis sich die Karte umdreht (v2.34.1), dann Glitzern
-    if (auction.animal && VOICE[auction.animal]) later.push([hash(`${auction.opensAt}`) % 2 ? vline(`t_${auction.animal}`, `t${auction.opensAt}`, VOICE[auction.animal]) : VOICE[auction.animal], 1350]); // v2.38 jedes zweite Mal (zufällig) euer eigener Tierlaut
+    if (auction.animal && VOICE[auction.animal]) later.push([vline(`t_${auction.animal}`, `t${auction.opensAt}`, VOICE[auction.animal]), 1350]); // v2.38.1 (Alp): gibt es eigene Tierlaute, immer einer davon (zufällig wer), sonst der echte
   }
   else if (fresh && state.phase === 'auction' && auction.high) { // v2.38 (Alp): Gebot laut ansagen – jede Zahl von einem anderen aus der Runde, je höher, desto lauter
     const am = auction.high.amount; const bs = `${auction.opensAt}:${am}:${auction.high.player}`;
@@ -3128,7 +3129,8 @@ export function renderGame(root, ctx) {
   const pausedLeft = state.pausedUntil ? state.pausedUntil - ctx.now() : 0;
   if (pausedLeft > 0) { if (!wake || wake > state.pausedUntil + 30) wake = state.pausedUntil + 30; }
   // v2.31 (Alp: „lagt“): große, unveränderte Teile (Spielerleiste, Tisch, deine Figur) gar nicht erst neu einlesen – nur ein Platzhalter, der alte Teil bleibt stehen
-  const memoPart = (key, html) => { local.memo = local.memo || {}; const nh = html.replace(/(--[a-z]+|animation-delay)\s*:\s*-?\d+(?:\.\d+)?m?s/g, '$1'); const ok = local.memo[key] === nh && root.querySelector(`#stage > .${key}`); local.memo[key] = nh; return ok ? `<div class="${key}" data-same></div>` : html; };
+  const memoHit = new Set(); // v2.38.1: Teile, die unverändert stehen bleiben
+  const memoPart = (key, html) => { local.memo = local.memo || {}; const nh = html.replace(/(--[a-z]+|animation-delay)\s*:\s*-?\d+(?:\.\d+)?m?s/g, '$1'); const ok = local.memo[key] === nh && root.querySelector(`#stage > .${key}`); local.memo[key] = nh; if (ok) memoHit.add(key); return ok ? `<div class="${key}" data-same></div>` : html; };
   const calmFx = CALM_PHASES.includes(state.phase) && !(local.fx || []).some((f) => f.tag === 'scene' && f.until > Date.now()); // v2.32.1: während eines Angriffs (Szene) läuft alles voll // v2.31 (Alp: „bei Auktionen lagt es“): in den heißen Momenten stehen die Deko-Animationen der Figuren still
   const stageHtml = `<div class="stage-wrap"><div class="stage p${v.players.length}${calmFx ? ' calm-fx' : ''}" id="stage">
     ${pausedLeft > 0 ? '<div class="clockpause" role="status">⏸ Uhr steht kurz</div>' : ''}
@@ -3171,7 +3173,9 @@ export function renderGame(root, ctx) {
   if (!unchanged) {
     local.lastNorm = normHtml;
     // v2.1.9 (Alp): offene Fenster bleiben beim Neuzeichnen stehen (kein Flackern, Einblenden nur einmal) – nur Geändertes wird darin ausgetauscht
-    oldPops = KEEP_POPS.map((sel) => { const el = root.querySelector(`#stage :not(#stage) ${sel}`); if (el) el.remove(); return el; }); // tiefer liegende (Menü, Auftrag)
+    // v2.38.1 (Alp: „Menü im Spiel schließt sich von allein“): liegt das Fenster in einem Teil, der unverändert stehen bleibt (memoPart),
+    // darf es nicht herausgenommen werden – sonst fehlte es danach (das Menü verschwand beim nächsten Spielzug der anderen)
+    oldPops = KEEP_POPS.map((sel) => { const el = root.querySelector(`#stage :not(#stage) ${sel}`); if (!el || [...memoHit].some((k) => el.closest(`#stage > .${k}`))) return null; el.remove(); return el; }); // tiefer liegende (Menü, Auftrag)
     root.dataset.me = meId;
     renderStage(root, stageHtml);
   } else {
