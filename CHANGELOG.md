@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.44.0 – Tagesbonus (Alp 12.12., Variante B)
+
+- [x] Beim ersten Öffnen am Tag gibt es Dublonen – steigend mit der Serie: Tag 1: 30 · 2: 40 · 3: 50 · 4: 60 · 5: 70 · 6: 80 · 7: 100, danach wieder von vorn. Einen Tag ausgelassen → wieder Tag 1.
+- [x] Steht im Tages-Fenster über der Gratis-Truhe (mit den 7 Tagen); Auszahlung nur serverseitig (`shop_daily_bonus`, SQL `supabase/v2.44-tagesbonus.sql`).
+
 ## v2.43.0 – Sprach-Studio Plus: am Stück, Namen, Siegerspruch, Bewerten, sparsames Laden (Alp 12.12.)
 
 - [x] **Sparsam laden (Alp: „das Spiel darf nicht beeinträchtigt werden“):** Aufnahmen bleiben als kleine 16-Bit-Daten im Speicher (eigener WAV-Leser statt 48-kHz-Umrechnung, bis zu 3× weniger Speicher), höchstens 2 Downloads gleichzeitig mit kleiner Pause, wichtige Sätze zuerst, Gebote über 300 erst bei Bedarf (die nächsten werden beim Bieten vorgeladen). Einmal geladen, bleibt alles im Handy-Cache. Neue Aufnahmen in 16 kHz (~30 % kleiner).
