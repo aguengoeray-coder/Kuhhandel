@@ -23,7 +23,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.37.0';
+export const APP_VERSION = '2.37.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1016,7 +1016,11 @@ function checkSignal() {
     else if (st === 'wait' && s.special.revealer !== seat) need = 'buzz';
   }
   const key = need ? `${need}|${logNo(s)}` : '';
-  if (key && key !== lastNeed) beep();
+  if (key && key !== lastNeed) {
+    // v2.37.1 (Alp): „Du bist dran“ erst, wenn das Ergebnis vorher ausgespielt ist (Geld fliegt, Tier wandert) – nicht mittendrin
+    const wait = need === 'turn' && ['auction_won', 'special_won', 'trade', 'rat_taken', 'pfaendung', 'einspruch', 'duel_end', 'money_drawn'].includes(s.lastEvent?.type) ? 2600 : 0;
+    if (wait) setTimeout(() => { if (lastNeed === key) beep(); }, wait); else beep();
+  }
   lastNeed = key;
   document.title = need ? '● Du bist dran – Tier Börse' : baseTitle;
 }

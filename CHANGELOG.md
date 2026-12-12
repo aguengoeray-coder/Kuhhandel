@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.37.1 – Trommelwirbel und gekürzte Sounds hörbar, „Du bist dran“ später (Alp 12.12.)
+
+- [x] Ursache Trommelwirbel stumm: Das Ende des Tons wurde vor dem Start geplant – der Browser warf einen Fehler, der Ton blieb still. Das traf auch die gekürzten Attacken-Sounds aus v2.36 (Strahlen, Atombombe, Knalle). Jetzt wird erst gestartet, dann das Ende geplant.
+- [x] „Du bist dran“ kommt erst, wenn das Ergebnis davor ausgespielt ist (Geld und Tier angekommen), nicht mehr mittendrin.
+
 ## v2.37.0 – Neue Spiel-Sounds (Alps Auswahl 12.12.)
 
 - [x] „Du bist dran“: neues Glöckchen.
