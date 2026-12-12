@@ -137,16 +137,17 @@ function playVoice(kind, loop = false, maxMs = 0, vol = 1) { // v2.36: maxMs = s
     const g = ctx.createGain(); g.gain.value = Math.min(1.6, level) * 0.9 * (LOUD[kind] || 1) * vol;
     src.connect(g).connect(ctx.destination);
     if (kind === 'drum') stopVoice(kind); // v2.34.1 Trommelwirbel nie übereinander
+    let stopAt = 0; // v2.37.1: stop() erst NACH start() – vorher warf der Browser einen Fehler und der Ton blieb stumm (Trommelwirbel, gekürzte Attacken-Sounds)
     if (LOUD[kind]) window.dispatchEvent(new CustomEvent('kh-duck', { detail: buf.duration }));
-    if (loop && LOOPS[kind]) { src.loop = true; [src.loopStart, src.loopEnd] = LOOPS[kind]; const t = ctx.currentTime; g.gain.setValueAtTime(g.gain.value, t + LOOP_MAX - 0.4); g.gain.linearRampToValueAtTime(0.0001, t + LOOP_MAX); src.stop(t + LOOP_MAX + 0.05); }
+    if (loop && LOOPS[kind]) { src.loop = true; [src.loopStart, src.loopEnd] = LOOPS[kind]; const t = ctx.currentTime; g.gain.setValueAtTime(g.gain.value, t + LOOP_MAX - 0.4); g.gain.linearRampToValueAtTime(0.0001, t + LOOP_MAX); stopAt = t + LOOP_MAX + 0.05; }
     if (maxMs > 0) { // v2.36 Attacken: Strahl so lang wie die Animation, schwere Knalle nicht länger als nötig
       const d = maxMs / 1000; const t = ctx.currentTime;
       if (LOOP_OK.has(kind) && d > buf.duration - 0.05 && buf.duration > 0.8) { src.loop = true; src.loopStart = Math.min(0.3, buf.duration / 4); src.loopEnd = buf.duration - Math.min(0.3, buf.duration / 4); }
-      if (d < buf.duration || src.loop) { const f = Math.min(0.25, d / 3); g.gain.setValueAtTime(g.gain.value, t + d - f); g.gain.linearRampToValueAtTime(0.0001, t + d); src.stop(t + d + 0.03); }
+      if (d < buf.duration || src.loop) { const f = Math.min(0.25, d / 3); g.gain.setValueAtTime(g.gain.value, t + d - f); g.gain.linearRampToValueAtTime(0.0001, t + d); stopAt = t + d + 0.03; }
     }
     const list = running[kind] || (running[kind] = []); const item = { src, g }; list.push(item);
     src.onended = () => { const i = list.indexOf(item); if (i >= 0) list.splice(i, 1); };
-    src.start();
+    src.start(); if (stopAt) src.stop(stopAt);
     return true;
   } catch { return false; }
 }
