@@ -1,9 +1,14 @@
 // Kleine Geräusche, direkt im Browser erzeugt (keine Dateien nötig)
 let ctx = null;
 
+// v2.45.2 (Alp: „WhatsApp-Anruf wird pausiert, und beim Telefonieren kein Spielsound“): dem iPhone sagen, dass unsere Töne nur
+// „Umgebungs-Sound“ sind – sie sollen sich mit anderen Apps mischen statt sie zu unterbrechen (iOS 16.4+, sonst ohne Wirkung)
+const ambient = () => { try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; } catch { /* egal */ } };
+ambient();
 // Browser erlauben Ton erst nach einer Berührung – beim ersten Tippen freischalten
 document.addEventListener('pointerdown', () => {
   try {
+    ambient();
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state !== 'running') ctx.resume().catch(() => {}); // auch „interrupted“ (iPhone nach einem Anruf)
   } catch { /* kein Ton möglich */ }

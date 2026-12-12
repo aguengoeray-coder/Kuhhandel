@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.45.2 – Töne mischen statt unterbrechen (Alp 12.12.)
+
+- [x] iPhone/iPad: die App meldet ihre Töne als „Umgebungs-Sound“ (`navigator.audioSession.type = 'ambient'`, iOS 16.4+) – sie sollen WhatsApp-Anrufe, Musik usw. nicht mehr pausieren und sich damit mischen. Auch nach dem Mikrofon im Sprach-Studio wieder so.
+- [ ] Auf dem iPhone mit WhatsApp-Anruf testen (Alp).
+
 ## v2.45.1 – Anhören im Studio repariert (Alp 12.12.)
 
 - [x] ▶ bei eigenen (und fremden) Aufnahmen spielt wieder: war die Aufnahme noch nicht geladen (seit dem sparsamen Laden in v2.43 kommen sie nach und nach), passierte nichts. Jetzt wird sie beim Antippen sofort geholt („Aufnahme wird geladen …“) und dann abgespielt.

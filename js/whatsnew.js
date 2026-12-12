@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.45.2', date: '12.12.', items: ['📞 Spiel-Sounds sollen WhatsApp-Anrufe und Musik nicht mehr unterbrechen'] },
   { v: '2.45.1', date: '12.12.', items: ['▶ Sprach-Studio: Anhören der eigenen Aufnahmen klappt wieder'] },
   { v: '2.45.0', date: '12.12.', items: ['🐀 Ratten-Stimmen: selbst quieken, „Ich nehm die Ratte!“ und „Rattenkönig!“ einsprechen'] },
   { v: '2.44.0', date: '12.12.', items: ['☀️ Tagesbonus: jeden Tag Dublonen – bis zu 100 am 7. Tag in Folge'] },

@@ -19,6 +19,7 @@ export function closeStudio() { // Mikrofon freigeben, sobald das Fenster zu ist
   st.flow = null;
   try { recorder?.state === 'recording' && recorder.stop(); } catch { /* egal */ }
   stream?.getTracks().forEach((t) => t.stop()); stream = null; recorder = null;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* egal */ } // v2.45.2 nach dem Mikrofon wieder „mischen statt unterbrechen“
   st.rec = null; st.take = null; st.busy = null;
 }
 const ac = () => deps.ctx() || audio();
