@@ -6305,3 +6305,9 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .kpop-bdays i.now { background: #E04848; border-color: #B4232F; color: #fff; transform: scale(1.08); }
 .kpop-bdays i:last-child { border-style: dashed; }
 .kpop-bdays i.now small { color: #fff; }
+
+/* v2.45.3 Börsenbericht: ⓘ mit Erklärung */
+.ending.recap .atitle { display: inline-flex; align-items: center; gap: 4px; }
+.ending.recap .awi { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1.5px solid #B9B1A0; background: #fff; color: #7A7468; font: italic 800 11px/1 Georgia, serif; display: grid; place-items: center; cursor: pointer; padding: 0; margin-left: 2px; }
+.ending.recap .awi.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ending.recap .awipop { grid-column: 1 / -1; white-space: normal; overflow: visible; text-overflow: clip; margin: 2px 0 0; padding: 6px 10px; border-radius: 10px; background: #FFF8EC; border: 1.5px dashed #E9D9B8; font-size: 12px; line-height: 1.35; color: var(--ink); }

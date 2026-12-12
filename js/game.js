@@ -2165,6 +2165,24 @@ export function renderGame(root, ctx) {
     if (poor && (!rich || rich.who !== poor.id)) list.push({ key: 'poor', title: 'Pleitegeier', who: poor.id, name: state.players.find((p) => p.id === poor.id)?.name || '?', text: `nur noch ${poor.v} Taler` });
     return list;
   };
+  // v2.45.3 (Alp): ⓘ neben jeder Zeile – wie der Wert ermittelt wird
+  const AWARD_INFO = {
+    buy: 'Der höchste Betrag, den jemand in einer Versteigerung für ein einzelnes Tier bezahlt hat (Zuschlag oder selbst gekauft).',
+    trade: 'Wer die meisten Kuhhandel gewonnen hat – als Herausforderer oder als Verteidiger (wer das Tier am Ende bekommt).',
+    rat: 'Wer in der Rattenrunde am öftesten die Ratte genommen hat.',
+    ratcards: 'Wer beim Nehmen der Ratte insgesamt die meisten gelegten Geldkarten kassiert hat (nur, wenn es nicht schon der Rattenfänger ist).',
+    special: 'Wer die meisten Spezialkarten (⭐) bekommen hat – per Buzzer gekauft oder verkauft.',
+    money: 'Wer am meisten Geld aus dem Stapel gezogen hat (Geldkarten und Esel-Bonus), ab 10 Taler.',
+    rich: 'Wer am Ende das meiste Geld auf der Hand hat.',
+    poor: 'Wer am Ende das wenigste Geld auf der Hand hat (nicht, wenn es derselbe ist wie der Sparfuchs).',
+    deal: 'Der größte Rabatt bei einer Versteigerung: Tierwert minus bezahlter Betrag – nur Tiere ab 250 und mindestens 100 gespart.',
+    spend: 'Wer insgesamt am meisten für Versteigerungen ausgegeben hat – ab 200 Taler und mindestens 2 Käufen.',
+    bluff: 'Wer in gewonnenen Kuhhandel die meisten 0er-Scheine mitgeschickt hat – ab 2 Nullen.',
+    pech: 'Wer am öftesten einen Kuhhandel knapp verloren hat – höchstens 10 Taler Unterschied.',
+    tip: 'Wer insgesamt am meisten zu viel bezahlt hat, weil es kein Wechselgeld gibt – ab 30 Taler.',
+    geiz: 'Wer mindestens 3-mal mitgeboten hat, aber nie über 60 – der mit dem niedrigsten Höchstgebot.',
+  };
+  H.awInfo = (k) => { local.awInfo = local.awInfo === k ? null : k; ctx.rerender(); };
   const ICON = { deal: '🏷️', spend: '🛍️', buy: '💸', trade: '🐮', rat: '🐀', ratcards: '🧀', special: '⭐', money: '🍀', rich: '🏦', poor: '📉', bluff: '🃏', pech: '🌧️', tip: '💶', geiz: '🤏' };
   H.shareReport = async () => {
     const sc = scores(state).sort((a, b) => b.score - a.score);
@@ -2211,7 +2229,7 @@ export function renderGame(root, ctx) {
     if (copied) wakeLocal(local.shared + 3050);
     overlay = `<div class="overlay endtable"><div class="ending recap">
       <h2>📈 Börsenbericht</h2>
-      <ul>${list.map((a) => { const i = idxOf(a.who); return `<li><span class="atitle"><i>${ICON[a.key] || '•'}</i>${esc(a.title)}</span>${i >= 0 ? avatar(v.players[i], i) : ''}<span class="awho">${esc(a.who === meId ? 'Du' : a.name)}</span><span class="atext">${esc(a.text)}</span></li>`; }).join('') || '<li>Keine besonderen Momente – ein ruhiges Spiel.</li>'}</ul>
+      <ul>${list.map((a) => { const i = idxOf(a.who); return `<li><span class="atitle"><i>${ICON[a.key] || '•'}</i>${esc(a.title)}${AWARD_INFO[a.key] ? `<button type="button" class="awi ${local.awInfo === a.key ? 'on' : ''}" data-a="awInfo" data-v="${a.key}" aria-label="Wie wird das ermittelt?" aria-expanded="${local.awInfo === a.key}">i</button>` : ''}</span>${i >= 0 ? avatar(v.players[i], i) : ''}<span class="awho">${esc(a.who === meId ? 'Du' : a.name)}</span><span class="atext">${esc(a.text)}</span>${local.awInfo === a.key ? `<p class="awipop" role="note">${esc(AWARD_INFO[a.key])}</p>` : ''}</li>`; }).join('') || '<li>Keine besonderen Momente – ein ruhiges Spiel.</li>'}</ul>
       <div class="endbtns"><button type="button" class="pill pill-white" data-a="shareReport">${copied ? 'Kopiert ✓' : '📤 Teilen'}</button><button type="button" class="pill pill-red" data-a="recap">Zurück zur Wertung</button></div>
     </div></div>`;
   } else if (state.phase === 'ended' && awardsOn) {

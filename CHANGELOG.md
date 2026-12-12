@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.45.3 – Börsenbericht erklärt (Alp 13.12.)
+
+- [x] Börsenbericht: neben jeder Auszeichnung ein ⓘ – antippen zeigt, wie der Wert ermittelt wird (z. B. Schnäppchenjäger: Tierwert minus Preis, ab 250 und mind. 100 gespart).
+
 ## v2.45.2 – Töne mischen, kein Doppel-Gebot am iPad, viele Scheine, Quartette pfändbar (Alp 12.12.)
 
 - [x] Viele Scheine (z. B. 29): der Geld-Fächer wird jetzt auch beim Auswählen (Kuhhandel, Bieten mit Scheinen) so zusammengeschoben, dass alle links von deinen Knöpfen liegen und antippbar sind; der Bogen wird bei sehr vielen Scheinen flacher.
