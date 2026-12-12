@@ -1,7 +1,7 @@
 // v2.38 Sprach-Studio: jeder nimmt seine Sätze selbst auf (Einstellungen → 🎙️ Sprach-Studio).
 // Aufnahme im Browser (Mikrofon), danach automatisch: Stille vorn/hinten weg, gleiche Lautstärke, 22 kHz mono WAV (~40 KB je Satz).
 // Gespeichert in Supabase („stimmen/<uid>/<satz>.wav“ + Zeile in voice_clips). Im Spiel mischt js/stimmen.js die Sprecher.
-import { LINE_GROUPS, LINES, lineInfo, sayings, peopleLines, speakerName, clipList, refreshVoices, putClip, dropClip, clipBuffer, voicesOn, setVoicesOn, maxTakes, takesOf, clipPath, voteOf, voteSum, setVote } from './stimmen.js';
+import { LINE_GROUPS, LINES, lineInfo, sayings, peopleLines, speakerName, clipList, refreshVoices, putClip, dropClip, clipBuffer, voicesOn, setVoicesOn, maxTakes, takesOf, clipPath, voteOf, voteSum, setVote, fetchClip } from './stimmen.js';
 import { audio } from './sounds.js';
 
 const RATE = 16000; // v2.43: 16 kHz reicht für Stimmen völlig – Dateien ~30 % kleiner
@@ -97,7 +97,15 @@ function toWav(buf) {
   for (let i = 0; i < n; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 0x7fff, true);
   return new Blob([out], { type: 'audio/wav' });
 }
-function play(buf) { const c = ac(); if (!c || !buf) return; try { const s = c.createBufferSource(); s.buffer = buf; const g = c.createGain(); g.gain.value = 1.2; s.connect(g).connect(c.destination); s.start(); } catch { /* egal */ } }
+// anhören: geladen → sofort, sonst erst holen (kurz „lädt …“)
+async function hearClip(uid, line, take) {
+  const b = clipBuffer(uid, line, take); if (b) return play(b);
+  st.err = ''; st.loading = true; deps.render();
+  const got = await fetchClip(uid, line, take).catch(() => null);
+  st.loading = false; if (!got) st.err = 'Aufnahme konnte nicht geladen werden – Internet prüfen und nochmal tippen.';
+  deps.render(); if (got) play(got);
+}
+function play(buf) { const c = ac(); if (!c || !buf) return; try { if (c.state !== 'running') c.resume().catch(() => {}); const s = c.createBufferSource(); s.buffer = buf; const g = c.createGain(); g.gain.value = 1.2; s.connect(g).connect(c.destination); s.start(); } catch { /* egal */ } }
 
 async function save() {
   const t = st.take; const sb = deps.sb(); const me = deps.me();
@@ -145,8 +153,8 @@ export function studioAction(v) {
   if (a === 'rec') { if (st.rec) return stopRec(); st.target = n || freeTake(uid, line); return startRec(line); }
   if (a === 'again') { st.target = st.take?.target || st.target; st.take = null; return startRec(line); }
   if (a === 'save') return save();
-  if (a === 'hear') return play(st.take?.line === line && !n ? st.take.buf : clipBuffer(uid, line, n || null));
-  if (a === 'hearOf') { const [l, who, tk] = line.split('/'); return play(clipBuffer(who, l, tk ? Number(tk) : null)); }
+  if (a === 'hear') return st.take?.line === line && !n ? play(st.take.buf) : hearClip(uid, line, n || null);
+  if (a === 'hearOf') { const [l, who, tk] = line.split('/'); return hearClip(who, l, tk ? Number(tk) : null); }
   if (a === 'vote') return vote(line);
   if (a === 'del') return remove(line, n || 1);
   if (a === 'flow') return flowStart();
@@ -221,7 +229,7 @@ export function studioBody() {
     ${who ? `<div class="st-whos">Auch dabei: ${who}</div>` : ''}
     ${canRecord() ? '<button type="button" class="pill pill-red st-big st-flowgo" data-m="studio" data-v="flow">▶ Alles am Stück durchsprechen</button>' : ''}
     ${!canRecord() ? '<div class="error">Dieser Browser kann nicht aufnehmen. Öffne das Spiel in Safari (iPhone/iPad).</div>' : ''}
-    ${st.err ? `<div class="error" role="alert">${esc(st.err)}</div>` : ''}
+    ${st.err ? `<div class="error" role="alert">${esc(st.err)}</div>` : ''}${st.loading ? '<p class="st-hint">⏳ Aufnahme wird geladen …</p>' : ''}
     <p class="st-hint">Tipp: Satz antippen → Aufnehmen → sprechen → Stopp. Unter jedem Satz steht, wo er kommt und wie lang er sein soll – zu lange Aufnahmen werden gekürzt, damit alle gleich klingen. Ruhig übertreiben!</p>
     ${rows}`;
 }
