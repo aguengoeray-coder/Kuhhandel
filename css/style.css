@@ -6255,3 +6255,15 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .sseg button { border: 0; background: transparent; border-radius: 99px; padding: 6px 11px; font: 800 12px var(--font-body); color: #7A7468; cursor: pointer; white-space: nowrap; }
 .sseg button.on { background: #E04848; color: #fff; box-shadow: 0 2px 0 #B4232F; }
 @media (max-width: 520px) { .sndrow { grid-template-columns: 28px minmax(0, 1fr); } .sndrow .sseg { grid-column: 1 / -1; justify-self: end; } }
+
+/* v2.40 (Alp: Variante C) 💬-Fenster: Reiter senkrecht links, alles sichtbar */
+.reactpick.v3 { width: 760px; }
+.reactpick.v3 .rp-main { display: flex; gap: 8px; min-height: 0; flex: 1; }
+.reactpick.v3 .rp-main > .rp-tabs { flex-direction: column; flex: none; width: 112px; gap: 5px; }
+.reactpick.v3 .rp-main > .rp-tabs .rp-tab { flex: none; justify-content: flex-start; padding: 7px 10px; min-height: 40px; text-align: left; }
+.reactpick.v3 .rp-main > .rp-body { flex: 1; min-width: 0; }
+/* Sprüche verschieben */
+.reactpick .rp-say.rp-mv { display: flex; align-items: center; gap: 3px; padding: 2px; border-style: dashed; min-height: 30px; }
+.reactpick .rp-say.rp-mv span { flex: 1; min-width: 0; text-align: center; font-size: 12px; line-height: 1.15; }
+.reactpick .rp-say.rp-mv button { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: #F1EEE6; color: var(--ink); font-size: 11px; cursor: pointer; }
+.reactpick .rp-say.rp-mv button.rp-x { background: #C0392B; color: #fff; }

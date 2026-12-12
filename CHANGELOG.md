@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.40.0 – 💬-Fenster einhändig, Sprüche sortieren, Ruhmeshalle nach Spielart (Alp 12.12.)
+
+- [x] 💬-Fenster (Sprüche, Aktionen, Waffe, Emojis, Karten): Reiter jetzt senkrecht links, alles auf einen Blick ohne Scrollen (Alp: Variante C).
+- [x] Sprüche → Aufräumen: mit ◀ ▶ verschieben und selbst anordnen (pro Gerät), ✕ blendet weiter aus.
+- [x] Ruhmeshalle: Spielart wählen – Alle, Klassisch, Turbo, Börse, Zu zweit. Ältere Partien ohne gespeicherte Spielart zählen nur unter „Alle“ (zu zweit: unter „Zu zweit“).
+
 ## v2.39.0 – Ton & Sounds selbst einstellen (Alp 12.12., Variante B)
 
 - [x] Neues Fenster „🔊 Ton & Sounds“ (im Spiel ☰ → Ton & Sounds, auf der Startseite in den Einstellungen): jede Gruppe einzeln **aus / leise / laut** – Eure Stimmen, Tierlaute, Spielgeräusche, Jingles, Reaktionen, Attacken, Ticken & Buzzer.
