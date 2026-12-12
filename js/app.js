@@ -26,7 +26,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.45.1';
+export const APP_VERSION = '2.45.2';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -2695,7 +2695,7 @@ const NEWS_RULES = [
   ['🔀', 'Marktpanik', '1×', 'Jeder schiebt einen zufälligen Schein verdeckt nach links.'],
   ['⚡', 'Hektik', '1×', 'Die nächsten 3 Versteigerungen laufen nur halb so lang.'],
   ['🙈', 'Blindmarkt', '1×', 'Die nächsten 3 Versteigerungen laufen verdeckt – niemand sieht das Tier, auch der Auktionator nicht. Erst beim Zuschlag wird aufgedeckt (ein Esel bringt den Bonus erst dann).'],
-  ['⚖️', 'Zwangsversteigerung', '2×', 'Handkarte (verdeckt). Spielst du <i>statt</i> deines Zuges: Ein Tier eines Mitspielers wird versteigert, er muss verkaufen und bekommt das Geld; bietet niemand, behält er es. Geschützt: fertige Quartette, Ratten, Spieler ohne Geld.'],
+  ['⚖️', 'Zwangsversteigerung', '2×', 'Handkarte (verdeckt). Spielst du <i>statt</i> deines Zuges: Ein Tier eines Mitspielers wird versteigert, er muss verkaufen und bekommt das Geld; bietet niemand, behält er es. Geschützt: Ratten und Spieler ohne Geld (fertige Quartette sind pfändbar).'],
   ['🛡️', 'Einspruch', '1×', 'Handkarte. Wehrt eine Pfändung gegen dich automatisch ab.'],
 ];
 const RULE_TABS = [['classic', '🐄 Grundregeln'], ['turbo', '⚡ Turbo'], ['boerse', '📈 Börsen-Chaos'], ['duo', '👥 Zu zweit']];

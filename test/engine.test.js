@@ -852,7 +852,7 @@ test('v0.65 Zwangsversteigerung: auf die Hand + nochmal aufdecken; ausspielen st
   g = drawForAuction(g, 'a', 0); // Kuh-Versteigerung
   g.phase = 'turn'; g.auction = null; g.mustDraw = false; g.turn = 0;
   g.players[1].animals.kuh = 2; g.players[1].animals.pferd = 4; g.players[1].animals.ratte = 1;
-  assert.equal(canPfaend(g, 'a', 'b', 'pferd'), false); // fertiges Quartett geschützt
+  assert.equal(canPfaend(g, 'a', 'b', 'pferd'), true); // v2.45.2: fertiges Quartett darf gepfändet werden
   assert.equal(canPfaend(g, 'a', 'b', 'ratte'), false); // Ratten nicht
   assert.equal(canPfaend(g, 'a', 'a', 'kuh'), false); // nicht bei sich selbst
   const broke = JSON.parse(JSON.stringify(g)); broke.players[1].money = [0, 0];
