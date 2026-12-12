@@ -1,0 +1,217 @@
+// v2.38 Sprach-Studio: eure eigenen Stimmen im Spiel (Alp: „durchmixen“).
+// Jeder nimmt im Sprach-Studio (js/studio.js) dieselben Sätze auf. Im Spiel wird für jede Ansage ein Sprecher ausgelost –
+// gleich auf allen Handys (Zufall aus einem gemeinsamen „Samen“ wie Zeitpunkt der Versteigerung + Gebot).
+// Jede Gebots-Summe 10 … 1000 wird ganz eingesprochen (nicht zusammengesetzt), der Countdown wechselt nach 1–3 Zahlen den Sprecher.
+// Fehlt eine Aufnahme, kommt der normale Sound. Dateien: Supabase-Speicher „stimmen/<uid>/<satz>.wav“, Liste in public.voice_clips.
+
+export const LINE_GROUPS = [
+  // v2.38 (Alp): jede Summe ganz eingesprochen – nicht zusammengesetzt (klingt sonst nach Roboter)
+  ['Gebote 10–500', '💰', Array.from({ length: 50 }, (_, i) => [`n${(i + 1) * 10}`, String((i + 1) * 10)])],
+  ['Gebote 510–1000', '💰', Array.from({ length: 50 }, (_, i) => [`n${510 + i * 10}`, String(510 + i * 10)])],
+  ['Countdown', '🚀', [['c9', 'Neun'], ['c8', 'Acht'], ['c7', 'Sieben'], ['c6', 'Sechs'], ['c5', 'Fünf'], ['c4', 'Vier'], ['c3', 'Drei'], ['c2', 'Zwei'], ['c1', 'Eins']]],
+  ['Versteigerung', '🔨', [['passen', 'Passt schon!'], ['passen2', 'Ich bin raus!'], ['verkauft', 'Verkauft!'], ['weg', 'Und weg!'], ['warte', 'Warte, warte, warte!']]],
+  ['Ereignisse', '⚡', [['kuhhandel', 'Kuhhandel!'], ['ratte', 'Iiih, eine Ratte!'], ['einspruch', 'Einspruch!'], ['pfaendung', 'Pfändung!'], ['duell', 'Duell!'], ['quartett', 'Quartett!'], ['batzen', 'Zeig Batzen!']]],
+  ['Spielende', '🏆', [['jubel', 'Gewonnen!'], ['loser', 'Loser!'], ['lachen', 'Auslachen']]],
+  ['Kampfschreie', '⚔️', [['schrei1', 'Kurzer Ruf'], ['schrei2', 'Wut-Schrei'], ['schrei3', 'Kampfschrei'], ['schrei4', 'Urschrei']]],
+];
+// v2.38 (Alp): je Satz ein Hinweis, wo er kommt und wie lang er sein soll – damit alle ungefähr gleich klingen.
+// [Ziel in Sekunden, höchstens (länger wird ausgeblendet), wo im Spiel]
+const GROUP_INFO = {
+  'Gebote 10–500': [1, 1.5, 'Wenn jemand bietet – laut und deutlich, wie ein Auktionator'],
+  'Gebote 510–1000': [1.2, 1.8, 'Wenn jemand bietet – je höher, desto aufgeregter'],
+  Countdown: [0.6, 0.9, 'Raketen-Countdown bei der Spezialkarte (eine Zahl pro Sekunde!) – kurz und knackig'],
+};
+const LINE_INFO = {
+  passen: [1, 1.5, 'Wenn jemand bei der Versteigerung passt'], passen2: [1, 1.5, 'Wenn jemand passt (abwechselnd mit „Passt schon!“)'],
+  verkauft: [1, 1.5, 'Nach dem Hammer, wenn ein Tier verkauft ist'], weg: [1, 1.5, 'Nach dem Hammer (abwechselnd mit „Verkauft!“)'],
+  warte: [1.5, 2.2, 'Wenn jemand „Warte, warte, warte!“ drückt'],
+  kuhhandel: [1, 1.5, 'Wenn jemand einen Kuhhandel startet'], ratte: [1.3, 2, 'Wenn eine Ratte aufgedeckt wird – angeekelt!'],
+  einspruch: [1, 1.5, 'Wenn jemand Einspruch gegen eine Pfändung einlegt'], pfaendung: [1, 1.5, 'Wenn jemand pfändet'],
+  duell: [0.8, 1.2, 'Wenn ein Duell startet'], quartett: [1, 1.5, 'Wenn jemand ein Quartett voll hat'], batzen: [1, 1.5, 'Wenn jemand „Zeig Batzen!“ drückt'],
+  jubel: [1.3, 2, 'Spielende – hört der Sieger'], loser: [1, 1.5, 'Spielende – hört der Letzte'], lachen: [1.5, 2.2, 'Spielende – alle lachen den Letzten aus (Hahaha!)'],
+  schrei1: [0.6, 1, 'Flächen-Angriff Stufe 0–2: kurzer Ruf („Ha!“)'], schrei2: [1.2, 1.6, 'Flächen-Angriff Stufe 3–5: Wut-Schrei'],
+  schrei3: [1.8, 2.3, 'Flächen-Angriff Stufe 6–8: lauter Kampfschrei'], schrei4: [2.5, 3, 'Flächen-Angriff Stufe 9–10: riesiger Urschrei, alles raus'],
+};
+export function lineInfo(id) {
+  if (LINE_INFO[id]) return LINE_INFO[id];
+  const g = LINE_GROUPS.find(([, , l]) => l.some(([x]) => x === id));
+  return GROUP_INFO[g?.[0]] || [1, 1.5, ''];
+}
+export const LINES = LINE_GROUPS.flatMap(([, , l]) => l.map(([id]) => id));
+export const LINE_TEXT = Object.fromEntries(LINE_GROUPS.flatMap(([, , l]) => l));
+// Mehrere Sätze für dasselbe Ereignis: es wird zusätzlich der Satz ausgelost (Abwechslung, Alp: „nicht 20× dasselbe Sold“)
+export const GROUPS = { passen: ['passen', 'passen2'], verkauft: ['verkauft', 'weg'] };
+// Countdown „Zehn“ = Gebot „Zehn“
+export const COUNT_LINE = (n) => (n === 10 ? 'n10' : `c${n}`);
+
+// Gebot → Satz (eine Aufnahme pro Summe, 10 … 1000). Andere Summen → null (dann nur der normale Ton)
+export function numberParts(amount) {
+  const a = Math.round(Number(amount) || 0);
+  return a > 0 && a <= 1000 && a % 10 === 0 ? [`n${a}`] : null;
+}
+
+// kleiner, fester Zufall aus einem Text (gleich auf allen Geräten)
+export function hash(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+// Countdown: Sprecher wechselt nach 1–3 Zahlen, nie zweimal derselbe hintereinander
+export function runSpeaker(stream, k, pool) {
+  if (!pool.length) return null;
+  let run = 0, left = 0, cur = -1;
+  for (let i = 0; i <= k; i++) {
+    if (left <= 0) {
+      const h = hash(`${stream}|run${run}`);
+      left = 1 + (h % 3);
+      let next = (h >>> 3) % pool.length;
+      if (pool.length > 1 && next === cur) next = (next + 1 + ((h >>> 9) % (pool.length - 1))) % pool.length;
+      cur = next; run++;
+    }
+    left--;
+  }
+  return pool[cur];
+}
+// Sprecher für einen Satz auslosen. seed: 'S' = fester Zufall · 'S~k' = Countdown-Läufe · '*' = echter Zufall.
+// avoid = wer zuletzt gesprochen hat → möglichst jemand anderes (Alp: „durchmixen“). Alle Handys hören dieselbe Reihenfolge,
+// also kommt überall derselbe Sprecher heraus.
+export function pickSpeaker(have, seed, pool = have, avoid = null) {
+  if (!have.length) return null;
+  if (seed.includes('~')) {
+    const [s, k] = seed.split('~');
+    const who = runSpeaker(s, Number(k) || 0, pool);
+    return have.includes(who) ? who : have[hash(seed) % have.length];
+  }
+  let i = seed === '*' ? Math.floor(Math.random() * have.length) : hash(seed) % have.length;
+  if (avoid && have.length > 1 && have[i] === avoid) i = (i + 1 + (hash(`${seed}!`) % (have.length - 1))) % have.length;
+  return have[i];
+}
+
+// ---------- Laufzeit (nur im Browser) ----------
+let clips = {}; // Satz → [{ uid, ver }] (nach uid sortiert)
+let speakers = []; // alle, die irgendwas aufgenommen haben
+const bufs = {}; // 'uid/satz?v' → AudioBuffer | null
+const loads = {};
+let sbRef = null;
+let lastSpk = null; // wer zuletzt gesprochen hat
+const names = {}; // uid → Name (für das Studio)
+export const speakerName = (uid) => names[uid] || '';
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* egal */ } } };
+export const voicesOn = () => store.get('kh_stimmen') !== 'off';
+export function setVoicesOn(on) { store.set('kh_stimmen', on ? 'on' : 'off'); }
+export const clipList = () => clips;
+export const speakerList = () => speakers;
+
+// Liste der Aufnahmen holen (nach dem Anmelden, beim Spielstart und nach dem Speichern im Studio)
+export async function refreshVoices(sb) {
+  if (sb) sbRef = sb;
+  if (!sbRef) return;
+  try {
+    const { data, error } = await sbRef.from('voice_clips').select('user_id, line, ver, name');
+    if (error || !data) return;
+    const c = {};
+    for (const r of data) (c[r.line] || (c[r.line] = [])).push({ uid: r.user_id, ver: r.ver });
+    for (const k in c) c[k].sort((a, b) => (a.uid < b.uid ? -1 : 1));
+    clips = c;
+    speakers = [...new Set(data.map((r) => r.user_id))].sort();
+    for (const r of data) if (r.name) names[r.user_id] = r.name;
+    preloadClips();
+  } catch { /* offline: dann eben ohne Stimmen */ }
+}
+
+let ctxFn = () => null;
+let levelFn = () => 1;
+export function bindAudio(getCtx, getLevel) { ctxFn = getCtx; levelFn = getLevel; }
+const key = (uid, line, ver) => `${uid}/${line}.wav?v=${ver}`;
+async function loadClip(uid, line, ver) {
+  const k = key(uid, line, ver);
+  if (k in bufs || loads[k] || !sbRef) return loads[k];
+  const ac = ctxFn();
+  if (!ac) return null;
+  loads[k] = (async () => {
+    let ab = null;
+    const cacheUrl = `https://stimmen.kuhhandel/${k}`;
+    let cache = null;
+    try { cache = await caches.open('kh-stimmen'); const hit = await cache.match(cacheUrl); if (hit) ab = await hit.arrayBuffer(); } catch { /* kein Cache */ }
+    if (!ab) {
+      const { data, error } = await sbRef.storage.from('stimmen').download(`${uid}/${line}.wav`);
+      if (error || !data) throw new Error('fehlt');
+      ab = await data.arrayBuffer();
+      try { cache?.put(cacheUrl, new Response(ab.slice(0), { headers: { 'content-type': 'audio/wav' } })); } catch { /* egal */ }
+    }
+    bufs[k] = await new Promise((ok, no) => ac.decodeAudioData(ab, ok, no));
+  })().catch(() => { bufs[k] = null; });
+  return loads[k];
+}
+export function preloadClips() {
+  if (!voicesOn() || !ctxFn()) return;
+  for (const line in clips) for (const { uid, ver } of clips[line]) loadClip(uid, line, ver);
+}
+// neue eigene Aufnahme sofort benutzbar machen (ohne neu zu laden)
+export function putClip(uid, line, ver, buf) {
+  bufs[key(uid, line, ver)] = buf;
+  const l = (clips[line] || []).filter((c) => c.uid !== uid);
+  l.push({ uid, ver }); l.sort((a, b) => (a.uid < b.uid ? -1 : 1));
+  clips = { ...clips, [line]: l };
+  if (!speakers.includes(uid)) speakers = [...speakers, uid].sort();
+}
+export function dropClip(uid, line) {
+  clips = { ...clips, [line]: (clips[line] || []).filter((c) => c.uid !== uid) };
+}
+export function clipBuffer(uid, line) {
+  const c = (clips[line] || []).find((x) => x.uid === uid);
+  return c ? bufs[key(uid, line, c.ver)] || null : null;
+}
+
+// Ansage-Text für sounds.js: 'v:n100+n30#Samen|Ersatz'
+export const vline = (lines, seed, fallback = '', vol = 1) => `v:${Array.isArray(lines) ? lines.join('+') : lines}#${String(seed).replace(/[#|@+]/g, '')}${vol !== 1 ? `@${vol.toFixed(2)}` : ''}|${fallback}`;
+
+// Ansage abspielen: Teile nacheinander, jeder Teil eigener Sprecher (möglichst nicht derselbe wie davor). false = nichts da → Ersatz-Sound
+export function playLine(spec, vol = 1) {
+  const ac = ctxFn();
+  if (!ac || !voicesOn()) return false;
+  const level = levelFn();
+  const [body, seed = '*'] = spec.split('#');
+  let parts = body.split('+');
+  if (parts.length === 1 && GROUPS[parts[0]]) { // Satz auslosen (nur unter denen, die jemand aufgenommen hat)
+    const opts = GROUPS[parts[0]].filter((l) => clips[l]?.length);
+    if (!opts.length) return false;
+    parts = [opts[hash(`${seed}|satz`) % opts.length]];
+  }
+  const picked = []; const caps = [];
+  let avoid = lastSpk;
+  for (let i = 0; i < parts.length; i++) {
+    const have = (clips[parts[i]] || []).map((c) => c.uid);
+    const uid = pickSpeaker(have, seed.includes('~') || seed === '*' ? seed : `${seed}.${i}`, speakers, avoid);
+    const buf = uid ? clipBuffer(uid, parts[i]) : null;
+    if (!buf) { if (uid) { const c = clips[parts[i]].find((x) => x.uid === uid); loadClip(uid, parts[i], c.ver); } return false; }
+    picked.push(buf); caps.push(lineInfo(parts[i])[1]);
+    avoid = uid;
+  }
+  lastSpk = avoid;
+  if (!level) return true;
+  try {
+    let t = ac.currentTime + 0.02;
+    const total = picked.reduce((a, b) => a + b.duration, 0);
+    window.dispatchEvent(new CustomEvent('kh-duck', { detail: total + 0.3 })); // Musik kurz leiser
+    picked.forEach((b, i) => {
+      const src = ac.createBufferSource(); src.buffer = b;
+      const g = ac.createGain(); const gv = Math.min(1.6, level) * 1.25 * vol; g.gain.value = gv;
+      src.connect(g).connect(ac.destination);
+      const d = Math.min(b.duration, caps[i]); // nie länger als vorgesehen (alle klingen gleich lang)
+      src.start(t);
+      if (d < b.duration) { g.gain.setValueAtTime(gv, t + d - 0.15); g.gain.linearRampToValueAtTime(0.0001, t + d); src.stop(t + d + 0.02); }
+      t += Math.max(0.15, d - 0.04);
+    });
+    return true;
+  } catch { return false; }
+}
+
+// nur für Screenshots (?modal=studio): ein paar Aufnahmen vortäuschen
+export function demoVoices(meId) {
+  const fake = { [meId]: 'Alp', nico: 'Nico', ben: 'Bennetto' };
+  Object.assign(names, fake);
+  LINES.slice(0, 63).forEach((l) => putClip(meId, l, 1, null));
+  LINES.slice(0, 110).forEach((l) => putClip('nico', l, 1, null));
+  LINES.slice(5, 47).forEach((l) => putClip('ben', l, 1, null));
+}

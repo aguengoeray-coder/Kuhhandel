@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.38.0 – Sprach-Studio: eure eigenen Stimmen im Spiel (Alp 12.12.)
+
+- [x] Neu unter ⚙️ Einstellungen → 🎙️ Sprach-Studio: 128 Sätze (alle Gebote 10 … 1000 in Zehnern, Countdown, Passen, Verkauft, Kuhhandel, Ratte, Einspruch, Pfändung, Duell, Quartett, Zeig Batzen, Gewonnen, Loser, Auslachen, 4 Kampfschreie) selbst aufnehmen, anhören, neu aufnehmen oder löschen.
+- [x] Aufnahmen werden automatisch gekürzt (Stille weg) und gleich laut gemacht; ~40 KB je Satz, gespeichert in Supabase (privater Speicher „stimmen“, Tabelle `voice_clips`, jeder darf nur seine eigenen ändern).
+- [x] Im Spiel durchgemischt (Alp): jede Ansage von einem zufälligen Sprecher, möglichst nie zweimal derselbe hintereinander; jede Gebots-Summe ganz eingesprochen (Alp: nicht zusammensetzen), je höher das Gebot, desto lauter; über 1000 kommt der normale Ton.
+- [x] Raketen-Countdown bei der Spezialkarte: 10 → 1 gesprochen, nach 1–3 Zahlen übernimmt der Nächste.
+- [x] Fehlt eine Aufnahme, kommt der bisherige Sound. Schalter „Stimmen im Spiel“ im Studio.
+
 ## v2.37.1 – Trommelwirbel und gekürzte Sounds hörbar, „Du bist dran“ später (Alp 12.12.)
 
 - [x] Ursache Trommelwirbel stumm: Das Ende des Tons wurde vor dem Start geplant – der Browser warf einen Fehler, der Ton blieb still. Das traf auch die gekürzten Attacken-Sounds aus v2.36 (Strahlen, Atombombe, Knalle). Jetzt wird erst gestartet, dann das Ende geplant.
