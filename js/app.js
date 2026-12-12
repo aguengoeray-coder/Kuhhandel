@@ -8,7 +8,7 @@ import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
 import { debugChips, debugPanel } from './debug.js';
 import { audio, playSound, setVolume, hasVoice, SOUND_CATS, catLevel, setCatLevel } from './sounds.js';
-import { refreshVoices, demoVoices, setSayings, sayLine, vline } from './stimmen.js';
+import { refreshVoices, demoVoices, setSayings, sayLine, vline, setTable, setPeople } from './stimmen.js';
 import { initStudio, studioBody, studioAction, closeStudio, myCount, studioDemo } from './studio.js'; // v2.38 Sprach-Studio
 import { LINES as VOICE_LINES } from './stimmen.js';
 import { setMusicLevel, musicUpdate } from './music.js';
@@ -26,7 +26,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.42.0';
+export const APP_VERSION = '2.43.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -167,9 +167,18 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // ---------- Darstellung ----------
 
+// v2.43 (Alp): Namensschild „🎙️ Nico“, solange eine eigene Stimme läuft
+window.addEventListener('kh-voice', (e) => {
+  const { names = [], ms = 1500 } = e.detail || {}; if (!names.length) return;
+  let el = document.getElementById('voicetag');
+  if (!el) { el = document.createElement('div'); el.id = 'voicetag'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }
+  el.textContent = `🎙️ ${names.join(' & ')}`; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), Math.min(4000, Math.max(1200, ms)));
+});
 let voiceGame = null; // v2.38 bei jedem neuen Spiel die Stimmen-Liste auffrischen (neue Aufnahmen der anderen)
 function render() {
   if (ui.game?.id && ui.game.id !== voiceGame && sb && !DEMO) { voiceGame = ui.game.id; refreshVoices(sb); }
+  setTable(ui.screen === 'playing' ? (ui.game?.state?.players || []).map((p) => p.id) : []); // v2.43 Stimmen der Mitspieler zuerst
   // v0.68: Fenster und Listen behalten beim Neuzeichnen ihren Scroll-Stand (sprang vorher immer nach oben)
   const KEEP = ['.mbox', '.games-list', '.news'];
   const kept = KEEP.map((sel) => { const el = document.querySelector(sel); return el ? el.scrollTop : 0; });
@@ -2657,6 +2666,10 @@ function openModal(kind) {
   if (kind === 'profile') { modal.tab = 'figur'; loadMyStats(); loadShop(); } // v0.80 Mein Profil
   if (kind === 'admin') { modal.tab = 'home'; loadAdmin(); }
   if (kind === 'studio') myReactions(); // v2.41 Sprüche-Liste fürs Studio
+  if (kind === 'studio' && sb && !DEMO) sb.from('game_results').select('player_id, name, created_at').order('created_at', { ascending: false }).limit(800).then(({ data }) => { // v2.43 Namen zum Einsprechen: alle, die schon mitgespielt haben
+    const m = new Map(); for (const r of data || []) if (r.player_id && !m.has(r.player_id)) m.set(r.player_id, profiles.get(r.player_id)?.name || r.name);
+    setPeople([...m].sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'de'))); if (modal?.kind === 'studio') render();
+  }, () => {});
   if (kind === 'studio' && sb && !DEMO) refreshVoices(sb).then(render);
   render();
 }
@@ -3155,7 +3168,7 @@ function demo(kind) {
   if (params.get('modal') === 'stats') { modal.hall = DEMO_HALL; modal.hallTab = params.get('htab') || 'wins'; } // v2.18 Screenshots: ?modal=stats&htab=plus
   if (params.get('modal') === 'mystats') { modal.all = DEMO_ALLSTATS(); if (params.get('pid')) modal.pid = params.get('pid'); if (params.get('gid')) modal.gid = params.get('gid'); }
   if (params.get('modal') === 'kasse') modal.kasse = DEMO_KASSE;
-  if (params.get('modal') === 'studio') { myReactions(); demoVoices(me.id || 'me'); studioDemo(params.get('line') || 'n30', params.get('take') === '1'); } // v2.38 Screenshots
+  if (params.get('modal') === 'studio') { myReactions(); setPeople([['u1', 'Alp'], ['u2', 'Nico'], ['u3', 'Bennetto']]); demoVoices(me.id || 'me'); studioDemo(params.get('line') || 'n30', params.get('take') === '1'); } // v2.38 Screenshots
   if (params.get('modal') === 'admin') { modal.tab = params.get('tab') || 'users'; modal.adminData = { ...ADMIN_DEMO }; modal.pwFor = params.get('pwfor') || null; modal.confirm = params.get('confirm') || null; }
   render();
   if (demoState) return;

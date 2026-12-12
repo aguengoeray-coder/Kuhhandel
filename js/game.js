@@ -22,7 +22,7 @@ import { attackSfx, ELEMENT_NAME } from './attacksfx.js';
 const WFX_ICON = ['✋', '⚡', '❄️', '🔥', '☢️', '💠', '🌋', '☣️', '✴️', '😈', '🌟']; // v2.36.1 Stufen-Knöpfe im Waffen-Reiter
 const WFX_SHORT = ['', ...ELEMENT_NAME.slice(1)].map((n) => n.replace('Blaues Feuer', 'Blaufeuer').replace('Supernova', 'Nova'));
 import { hasVoice as hasVoiceFile } from './sounds.js';
-import { vline, numberParts, COUNT_LINE } from './stimmen.js'; // v2.38 eigene Stimmen (Sprach-Studio)
+import { vline, numberParts, COUNT_LINE, nameLine, hasClip } from './stimmen.js'; // v2.38 eigene Stimmen (Sprach-Studio)
 
 export const SEAT_COLORS = ['#C2570C', '#1D5FC2', '#B8285F', '#6D3FC0'];
 export const ANIMAL_COLORS = {
@@ -2494,7 +2494,7 @@ export function renderGame(root, ctx) {
       if (evFresh && idxOf(lep.by) >= 0 && idxOf(lep.target) >= 0) {
         const r = sceneFx({ kind: lep.type === 'pfaendung' ? 'pfaend' : 'einspruch', from: lep.by, to: lep.target, at: Date.now(), seed: lep.n });
         if (r) keepFx(r.html, r.ms, 'scene');
-        (lep.type === 'pfaendung' ? [['pfaendung', 0], [vline('pfaendung', `pf${lep.n}`), 250], ...(lep.target === meId ? [['pfaend_alarm', 300]] : []), ['step', 100], ['gavel', 1120], ['step', 2150]] : [['step', 100], [vline('einspruch', `ej${lep.n}`), 800], ['einspruch', 1050], ['boo', 1700], ['step', 2400]]).forEach((x) => later.push(x));
+        (lep.type === 'pfaendung' ? [['pfaendung', 0], [vline('pfaendung', `pf${lep.n}`), 250], [vline([nameLine(lep.target), 'gepfaendet'], `pg${lep.n}`), 1000], ...(lep.target === meId ? [['pfaend_alarm', 300]] : []), ['step', 100], ['gavel', 1120], ['step', 2150]] : [['step', 100], [vline('einspruch', `ej${lep.n}`), 800], ['einspruch', 1050], ['boo', 1700], ['step', 2400]]).forEach((x) => later.push(x));
       }
     }
   }
@@ -2534,7 +2534,8 @@ export function renderGame(root, ctx) {
     sc.forEach((_, k) => later.push(['drum', TALLY_START + k * TALLY_STEP])); // Trommelwirbel je Zeile
     const winAt = TALLY_START + (sc.length - 1) * TALLY_STEP + 1100;
     later.push(['glitz', winAt]); later.push([last ? vline('loser', 'end', 'letzter') : sc[0].id === meId && sc[0].score > (sc[1]?.score ?? -1) ? 'sieg' : 'fanfare', winAt + 300]);
-    if (!last && sc[0].id === meId) later.push([vline('jubel', 'end'), winAt + 1500]); else if (!last && sc.length > 1) later.push([vline('lachen', 'end'), winAt + 1500]); // v2.38 eigene Stimmen // v2.37 eigener Sieg-/Verlierer-Sound
+    if (hasClip('meinsieg', sc[0].id) && sc[0].score > (sc[1]?.score ?? -1)) later.push([vline('meinsieg', `=${sc[0].id}`), winAt + 1500]); // v2.43 persönlicher Siegerspruch – hören alle
+    else if (!last && sc[0].id === meId) later.push([vline('jubel', 'end'), winAt + 1500]); else if (!last && sc.length > 1) later.push([vline('lachen', 'end'), winAt + 1500]); // v2.38 eigene Stimmen // v2.37 eigener Sieg-/Verlierer-Sound
   }
   // v2.34.1 Gameshow-Buzzer, sobald jemand bei der Spezialkarte buzzert (einmal pro Countdown)
   if (state.phase === 'special' && state.special && Object.keys(state.special.buzzes || {}).length && local.buzzSnd !== state.special.startsAt) { local.buzzSnd = state.special.startsAt; sounds.push('buzzer'); }
@@ -2588,7 +2589,7 @@ export function renderGame(root, ctx) {
   local.qMine = false;
   // Kuhhandel-Herausforderung an dich / kann nicht zahlen: spürbar
   if (entered && state.phase === 'trade' && v.trade.target === meId) feel('challenge');
-  if (entered && state.phase === 'duel') later.push([vline('duell', `d${logNo(state)}`), 200]); // v2.38 eigene Stimme
+  if (entered && state.phase === 'duel') { later.push([vline('duell', `d${logNo(state)}`), 200]); if (v.duel) later.push([vline([nameLine(v.duel.by), 'gegen', nameLine(v.duel.target)], `dn${logNo(state)}`), 950]); } // v2.38/v2.43 eigene Stimmen
   // „KUHHANDEL!“: kurzer, großer Auftritt bei allen – wer fordert wen heraus, um was
   if (entered && state.phase === 'trade' && v.trade) {
     const t = v.trade; const ci = idxOf(t.challenger); const ti = idxOf(t.target); const isRat = t.animal === RAT;
@@ -2599,6 +2600,7 @@ export function renderGame(root, ctx) {
       <small>um ${t.count}× ${esc(isRat ? 'Ratte' : aname(t.animal))}</small></div>`, 1500);
     later.push(['drum', 0]); later.push(['-drum', 1500]); // v2.34.1 nur solange das KUHHANDEL-Bild steht
     later.push([vline('kuhhandel', `k${logNo(state)}`), 250]); // v2.38 eigene Stimme
+    later.push([vline([nameLine(t.challenger), 'gegen', nameLine(t.target)], `kn${logNo(state)}`), 1050]); // v2.43 „Alp … gegen … Nico!“ (nur wenn alle drei Teile eingesprochen sind)
     const oc = Math.min(Array.isArray(t.offer) ? t.offer.length : t.offer || 0, 8);
     if (oc) keepFx(Array.from({ length: oc }, (_, k) => `<div class="mfly topot" data-aim-from="@cash:${esc(t.challenger)}" data-aim-to="@offer" style="animation-delay:${OFFER_FLY + k * MSTEP}ms"></div>`).join(''), OFFER_FLY + MFLY_MS + oc * MSTEP + 100);
   }
