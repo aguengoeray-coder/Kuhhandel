@@ -88,8 +88,8 @@ export function canPfaend(state, pid, targetId, animal) {
   const t = state.players.find((p) => p.id === targetId);
   if (!t || animal === RAT || !ANIMAL_BY_ID[animal]) return false;
   const n = t.animals[animal] || 0;
-  if (n < 1 || n >= needOf(state, animal)) return false; // fertiges Quartett geschützt
-  if (isTeams(state) && (targetId === partnerOf(state, pid) || (teamPool(state, teamOf(state, targetId)).animals[animal] || 0) >= needOf(state, animal))) return false; // v0.83: nicht beim Partner, Team-Quartett geschützt
+  if (n < 1) return false; // v2.45.2 (Alp): auch Karten aus fertigen Quartetten dürfen gepfändet werden
+  if (isTeams(state) && targetId === partnerOf(state, pid)) return false; // v0.83: nicht beim Partner
   return Array.isArray(t.money) ? sum(t.money) > 0 : t.money > 0; // Insolvenz-Schutz
 }
 export function pfaendTargets(state, pid) {

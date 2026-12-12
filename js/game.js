@@ -462,7 +462,10 @@ function fitAbove(bz, root, lowSel) {
 }
 // v2.1.8: viele Scheine – Fächer so weit zusammenschieben, dass er nie unter die Knöpfe (rechts) oder die Geld-Summe (links) ragt
 function fitFan(root) {
-  const fw = root.querySelector('.stage .fan-wrap.slots'); if (!fw || fw.classList.contains('picking')) return; // beim Auswählen bleiben die Scheine einzeln antippbar
+  const fw = root.querySelector('.stage .fan-wrap.slots'); if (!fw) return;
+  // v2.45.2 (Alp: „zu viele Scheine – die rechten kann ich nicht auswählen“): auch beim Auswählen zusammenschieben – vorher lagen
+  // bei ~30 Scheinen die rechten unter den Knöpfen; jeder Schein bleibt mind. 11 px breit sichtbar und antippbar
+  const picking = fw.classList.contains('picking');
   const bills = [...fw.querySelectorAll(':scope > .money.fan')]; if (bills.length < 2) return;
   // rechte Knöpfe (Aufdecken/Kuhhandel/Bieten) ragen in den Fächer-Bereich? → rechts so viel Platz freihalten
   { const fr = fw.getBoundingClientRect(); const sc = fr.width / Math.max(1, fw.offsetWidth); const right = fw.closest('html')?.dataset.hand === 'l' ? null : [...root.querySelectorAll('.stage .dock, .stage .bidpad, .stage .waitbtn.mine, .stage .buzzer')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.bottom > fr.top + 20 && r.left < fr.right);
@@ -474,7 +477,8 @@ function fitFan(root) {
   const zf = first.width / Math.max(1, bills[0].offsetWidth); // Bildschirm-Pixel je CSS-Pixel (iPad-Zoom, Drehung)
   const avW = avail * (fw.getBoundingClientRect().width / Math.max(1, fw.offsetWidth));
   if (used <= avW) return;
-  fw.style.setProperty('--ov', Math.min(bills[0].offsetWidth - 10, ov + Math.ceil((used - avW) / zf / (bills.length - 1))) + 'px');
+  const gap = parseFloat(cs.columnGap) || 0; // Abstand zwischen den Scheinen zählt mit (sonst blieb der Fächer zu breit)
+  fw.style.setProperty('--ov', Math.min(bills[0].offsetWidth + gap - (picking ? 11 : 9), ov + Math.ceil((used - avW) / zf / (bills.length - 1))) + 'px');
 }
 function fitAuslage(root) {
   const a = root.querySelector('.auslage');
@@ -1936,7 +1940,8 @@ export function renderGame(root, ctx) {
   let glowLeft = [...glowVals];
   const fan = handCards.map((m, i) => {
     const off = i - mid;
-    const style = `--m:${MONEY_COLORS[m]};--rot:${(off * (nH > 9 ? 1.6 : 2.5)).toFixed(1)}deg;--dy:${Math.round(Math.abs(off) * (nH > 9 ? 1.4 : 2.5))}px`;
+    const arc = nH > 16 ? 26 / nH : nH > 9 ? 1.6 : 2.5; // v2.45.2: bei sehr vielen Scheinen flacher – sonst spreizte der Bogen den Fächer unter die Knöpfe
+    const style = `--m:${MONEY_COLORS[m]};--rot:${(off * arc).toFixed(1)}deg;--dy:${Math.round(Math.abs(off) * (nH > 16 ? arc * 0.9 : nH > 9 ? 1.4 : 2.5))}px`;
     const lift = (liftLeft[m] || 0) > 0; if (lift) liftLeft[m] -= 1;
     const inner = `${mIn(m)}${lift && pickMode === 'bid' ? '<span class="msel">✓</span>' : ''}`;
     const gi = glowLeft.indexOf(m); const glow = gi >= 0; if (glow) glowLeft.splice(gi, 1);
@@ -3173,7 +3178,7 @@ export function renderGame(root, ctx) {
     ${local.reactTo && ctx.reactionList && idxOf(local.reactTo) >= 0 ? reactPicker() : ''}
     ${local.pfOpen ? `<div class="rpback" data-a="pfClose" aria-hidden="true"></div><div class="pfpick" role="dialog" aria-label="Zwangsversteigerung">
       <div class="rphead"><span>⚖️ Zwangsversteigerung – welches Tier wird gepfändet?</span><button type="button" data-a="pfClose" aria-label="Schließen">✕</button></div>
-      <p class="pfhint">Der Besitzer muss verkaufen und bekommt das Geld. Geschützt: fertige Quartette, Ratten, Spieler ohne Geld.</p>
+      <p class="pfhint">Der Besitzer muss verkaufen und bekommt das Geld. Geschützt: Ratten und Spieler ohne Geld – auch fertige Quartette sind pfändbar.</p>
       ${v.players.filter((p) => pfTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${esc(p.name)}</b></span><div class="pfcards">${pfTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard" data-a="pfGo" data-v="${esc(p.id)}|${x.animal}" aria-label="${esc(p.name)}: ${esc(ANIMAL_BY_ID[x.animal].name)} pfänden">${playCard(x.animal)}<small>${p.animals[x.animal]}×</small></button>`).join('')}</div></div>`).join('')}
     </div>` : ''}
     ${local.duOpen ? `<div class="rpback" data-a="duClose" aria-hidden="true"></div><div class="pfpick duelpick" role="dialog" aria-label="Duell">
@@ -3238,6 +3243,7 @@ export function renderGame(root, ctx) {
     local.justAdded = null;
     fitStage();
     fitSeats(root); // v2.0.1: Figur kann sich ohne Neuzeichnen ändern (Jubel, Aura)
+    fitFan(root); // v2.45.2
     if (ctx.playSound) { [...new Set(sounds)].forEach((k, i) => setTimeout(() => ctx.playSound(k), i * 180)); later.forEach(([k, ms]) => setTimeout(() => ctx.playSound(k), ms)); }
     return;
   }
@@ -3248,6 +3254,7 @@ export function renderGame(root, ctx) {
   fitAuslage(root);
   fitFan(root);
   fitSeats(root);
+  fitFan(root);
   fitBatzen(root);
   aimFly(root);
   aimFx(root);

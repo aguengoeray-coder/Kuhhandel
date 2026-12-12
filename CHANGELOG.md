@@ -1,7 +1,9 @@
 # Änderungsprotokoll
 
-## v2.45.2 – Töne mischen statt unterbrechen, kein Doppel-Gebot am iPad (Alp 12.12.)
+## v2.45.2 – Töne mischen, kein Doppel-Gebot am iPad, viele Scheine, Quartette pfändbar (Alp 12.12.)
 
+- [x] Viele Scheine (z. B. 29): der Geld-Fächer wird jetzt auch beim Auswählen (Kuhhandel, Bieten mit Scheinen) so zusammengeschoben, dass alle links von deinen Knöpfen liegen und antippbar sind; der Bogen wird bei sehr vielen Scheinen flacher.
+- [x] **Regel (Alp):** Zwangsversteigerung/Pfändung darf jetzt auch Karten aus fertigen Quartetten nehmen (auch Team-Quartette). Geschützt bleiben Ratten und Spieler ohne Geld.
 - [x] Fehler behoben: Am iPad zählte ein Tipp auf „+10“ manchmal doppelt – nach dem Gebot stand auf dem Knopf schon der nächste Betrag, und der nachkommende Klick wurde als zweites Gebot gewertet.
 - [x] iPhone/iPad: die App meldet ihre Töne als „Umgebungs-Sound“ (`navigator.audioSession.type = 'ambient'`, iOS 16.4+) – sie sollen WhatsApp-Anrufe, Musik usw. nicht mehr pausieren und sich damit mischen. Auch nach dem Mikrofon im Sprach-Studio wieder so.
 - [ ] Auf dem iPhone mit WhatsApp-Anruf testen (Alp).
