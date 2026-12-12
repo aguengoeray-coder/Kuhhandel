@@ -470,7 +470,22 @@ function fitFan(root) {
   // rechte Knöpfe (Aufdecken/Kuhhandel/Bieten) ragen in den Fächer-Bereich? → rechts so viel Platz freihalten
   { const fr = fw.getBoundingClientRect(); const sc = fr.width / Math.max(1, fw.offsetWidth); const right = fw.closest('html')?.dataset.hand === 'l' ? null : [...root.querySelectorAll('.stage .dock, .stage .bidpad, .stage .waitbtn.mine, .stage .buzzer')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.bottom > fr.top + 20 && r.left < fr.right);
     if (right && right.length) { const need = (fr.right - Math.min(...right.map((r) => r.left)) + 8) / sc; if (need > 0) fw.style.paddingRight = Math.round(need) + 'px'; } }
-  const cs = getComputedStyle(fw); const avail = fw.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+  const cs = getComputedStyle(fw);
+  if (picking) { // beim Auswählen nur so weit zusammenschieben, wie der letzte Schein wirklich unter den Knöpfen läge (sonst bleiben sie einzeln antippbar)
+    const ctl = [...root.querySelectorAll('.stage .dock, .stage .bidpad, .stage .waitbtn.mine, .stage .buzzer')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    const gap = parseFloat(cs.columnGap) || 0; const zf = fw.getBoundingClientRect().width / Math.max(1, fw.offsetWidth);
+    for (let k = 0; k < 4; k++) {
+      const lr = bills[bills.length - 1].getBoundingClientRect(); const lb = bills[0].getBoundingClientRect();
+      const hitR = ctl.filter((r) => r.bottom > lr.top + 10 && r.top < lr.bottom && r.left < lr.right); const lim = hitR.length ? Math.min(...hitR.map((r) => r.left)) - 4 : Infinity;
+      const left = fw.querySelector('.fansum')?.getBoundingClientRect().right ?? -Infinity;
+      const over = Math.max((lr.left + lr.right) / 2 + 8 - lim, left + 8 - (lb.left + lb.right) / 2); if (over <= 0) return; // Mitte des ersten/letzten Scheins muss frei antippbar sein
+      const ov = parseFloat(fw.style.getPropertyValue('--ov')) || 0; const cap = bills[0].offsetWidth + gap - 11;
+      const next = Math.min(cap, ov + Math.ceil(((over / zf) * 2) / (bills.length - 1)));
+      if (next <= ov) return; fw.style.setProperty('--ov', next + 'px');
+    }
+    return;
+  }
+  const avail = fw.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
   const first = bills[0].getBoundingClientRect(), last = bills[bills.length - 1].getBoundingClientRect();
   const used = last.right - first.left;
   const ov = parseFloat(fw.style.getPropertyValue('--ov')) || 0;
