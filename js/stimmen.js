@@ -189,9 +189,15 @@ export function parseWav(ab) {
 function asBuffer(e) {
   if (!e) return null;
   if (!e.pcm) return e; // schon ein AudioBuffer (frisch im Studio aufgenommen)
+  // v2.47.2 (Alp: „alte Aufnahmen sind nicht zu hören“): Safari auf dem iPhone baut keine Ton-Puffer unter 22,05 kHz –
+  // unsere Aufnahmen haben 16 kHz. Dann vorher hochrechnen (×2 = 32 kHz, weich verbunden), sonst blieb es still.
+  const k = e.rate < 22050 ? Math.ceil(22050 / e.rate) : 1;
   try {
-    const b = new AudioBuffer({ length: e.pcm.length, sampleRate: e.rate, numberOfChannels: 1 });
-    const d = b.getChannelData(0); for (let i = 0; i < e.pcm.length; i++) d[i] = e.pcm[i] / 32768;
+    const n = e.pcm.length, len = n * k;
+    const b = new AudioBuffer({ length: len, sampleRate: e.rate * k, numberOfChannels: 1 });
+    const d = b.getChannelData(0);
+    if (k === 1) for (let i = 0; i < n; i++) d[i] = e.pcm[i] / 32768;
+    else for (let i = 0; i < len; i++) { const x = i / k, a = Math.floor(x), f = x - a; const p0 = e.pcm[a], p1 = a + 1 < n ? e.pcm[a + 1] : p0; d[i] = (p0 + (p1 - p0) * f) / 32768; }
     return b;
   } catch { return null; }
 }

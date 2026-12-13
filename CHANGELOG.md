@@ -6,6 +6,10 @@
 - [x] **Shop/Dublonen (Alp-Go):** Attacken kosten Dublonen – Nahkampf 1, Fernkampf 2, Spezial 3, Fläche 5 (Preis steht auf der Karte). Abbuchung serverseitig (`shop_pay_attack`, SQL `supabase/v2.48-attacken-kosten.sql`); zu wenig Dublonen → Hinweis, keine Attacke.
 - [x] Dock-Lupe im Geld-Fächer: Finger auf die Scheine legen (oder drüberwischen) → der Schein unter dem Finger wird groß und hebt sich, die Nachbarn etwas; wischen blättert (leichtes Vibrieren je Schein), Loslassen wählt. Normales Antippen bleibt wie bisher.
 
+## v2.47.2 – Gespeicherte Aufnahmen wieder hörbar (Alp 13.12.)
+
+- [x] Seit v2.43 werden Aufnahmen platzsparend mit 16 kHz gespeichert – Safari auf dem iPhone kann solche Ton-Puffer aber nicht abspielen, sie blieben still (im Studio und im Spiel). Jetzt werden sie beim Abspielen auf 32 kHz hochgerechnet.
+
 ## v2.47.1 – Sprach-Studio repariert (Alp 13.12.)
 
 - [x] Nach jeder Aufnahme gibt das Studio das Mikrofon sofort frei: vorher spielte das iPhone danach leise über die Hörmuschel – gespeicherte Aufnahmen waren kaum zu hören.
