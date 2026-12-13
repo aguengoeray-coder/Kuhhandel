@@ -23,17 +23,23 @@ export function closeStudio() { // Mikrofon freigeben, sobald das Fenster zu ist
   st.rec = null; st.take = null; st.busy = null;
 }
 const ac = () => deps.ctx() || audio();
+// v2.47.1 (Alp: „gespeicherte Aufnahmen kann man sich nicht anhören“): nach jeder Aufnahme das Mikrofon freigeben – solange es an ist,
+// spielt das iPhone leise über die Hörmuschel statt über den Lautsprecher; jede neue Aufnahme holt es frisch
+function releaseMic() { stream?.getTracks().forEach((t) => t.stop()); stream = null; setMicMode(false); }
+// Ton im Moment des Tippens aufwecken (nach einem Warten auf das Netz erlaubt iOS das nicht mehr)
+function wake() { const c = ac(); try { if (c && c.state !== 'running') c.resume().catch(() => {}); } catch { /* egal */ } }
 
 async function startRec(line) {
   st.err = ''; st.take = null;
   setMicMode(true); // v2.46: sonst nimmt das iPhone im „ambient“-Modus nichts auf
   try {
-    if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    // v2.47.1 (Alp: „bei den höheren Geboten kann ich nicht mehr aufnehmen“): ein vom iPhone beendetes Mikrofon nicht wiederverwenden
+    if (!stream || !stream.getAudioTracks().some((t) => t.readyState === 'live')) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   } catch { st.err = 'Kein Mikrofon-Zugriff. Erlaube das Mikrofon in den Handy-Einstellungen (Safari → Mikrofon).'; return deps.render(); }
   chunks = [];
   try { recorder = new MediaRecorder(stream); } catch { st.err = 'Aufnehmen geht in diesem Browser nicht.'; return deps.render(); }
   recorder.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
-  recorder.onstop = () => finish(line, new Blob(chunks, { type: recorder?.mimeType || 'audio/mp4' }));
+  recorder.onstop = () => { const blob = new Blob(chunks, { type: recorder?.mimeType || 'audio/mp4' }); releaseMic(); finish(line, blob); };
   recorder.start();
   st.rec = line; recStart = Date.now();
   clearTimeout(stopTimer); stopTimer = setTimeout(stopRec, recMax(line));
@@ -101,6 +107,7 @@ function toWav(buf) {
 }
 // anhören: geladen → sofort, sonst erst holen (kurz „lädt …“)
 async function hearClip(uid, line, take) {
+  wake();
   const b = clipBuffer(uid, line, take); if (b) return play(b);
   st.err = ''; st.loading = true; deps.render();
   const got = await fetchClip(uid, line, take).catch(() => null);
@@ -156,7 +163,7 @@ export function studioAction(v) {
   if (a === 'again') { st.target = st.take?.target || st.target; st.take = null; return startRec(line); }
   if (a === 'save') return save();
   if (a === 'hear') return st.take?.line === line && !n ? play(st.take.buf) : hearClip(uid, line, n || null);
-  if (a === 'orig') return playOriginal(line.slice(3)); // v2.47: Original-Geräusch zum Vergleich
+  if (a === 'orig') { wake(); return playOriginal(line.slice(3)); } // v2.47: Original-Geräusch zum Vergleich
   if (a === 'hearOf') { const [l, who, tk] = line.split('/'); return hearClip(who, l, tk ? Number(tk) : null); }
   if (a === 'vote') return vote(line);
   if (a === 'del') return remove(line, n || 1);

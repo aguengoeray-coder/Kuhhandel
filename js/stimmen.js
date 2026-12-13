@@ -115,7 +115,7 @@ export function pickSpeaker(have, seed, pool = have, avoid = null) {
 
 // ---------- Laufzeit (nur im Browser) ----------
 // v2.42 (Alp): bis zu 3 Aufnahmen pro Satz und Person („zweimal das Schwein einsprechen“) – nicht bei Zahlen und Countdown
-export const maxTakes = (line) => (/^(n|c)\d/.test(line) ? 1 : 3);
+export const maxTakes = () => 3; // v2.47.1 (Alp): bei allen Sätzen und Geräuschen bis zu 3 Aufnahmen – auch Zahlen und Countdown
 export const clipPath = (uid, line, take = 1) => `${uid}/${line}${take > 1 ? `_t${take}` : ''}.wav`;
 let clips = {}; // Satz → [{ uid, ver, take }] (nach uid, dann Nummer sortiert)
 let speakers = []; // alle, die irgendwas aufgenommen haben

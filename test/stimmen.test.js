@@ -43,10 +43,10 @@ test('Der normale Ton lost mit (Nico, Alp, normal → je etwa ein Drittel)', () 
   for (const k of have) assert.ok(n[k] > 60, `${k}: ${n[k]}`);
 });
 
-test('Mehrere Aufnahmen: bis zu 3, außer Zahlen und Countdown', async () => {
+test('Mehrere Aufnahmen: bis zu 3 bei allem (v2.47.1 auch Zahlen und Countdown)', async () => {
   const { maxTakes, clipPath } = await import('../js/stimmen.js');
   assert.equal(maxTakes('t_schwein'), 3); assert.equal(maxTakes('schrei4'), 3); assert.equal(maxTakes('s_abc'), 3);
-  assert.equal(maxTakes('n130'), 1); assert.equal(maxTakes('c3'), 1);
+  assert.equal(maxTakes('n130'), 3); assert.equal(maxTakes('c3'), 3); assert.equal(maxTakes('fx_coins'), 3);
   assert.equal(clipPath('u', 't_kuh'), 'u/t_kuh.wav'); assert.equal(clipPath('u', 't_kuh', 2), 'u/t_kuh_t2.wav');
 });
 
