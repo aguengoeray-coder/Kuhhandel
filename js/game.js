@@ -500,9 +500,10 @@ function fitKasse(root) {
   const k = root.querySelector('#stage .kasse.side'); if (!k) return;
   k.style.translate = '';
   const kr = k.getBoundingClientRect(); const st = root.querySelector('#stage'); const sc = st ? st.getBoundingClientRect().width / Math.max(1, st.offsetWidth) : 1;
-  const hit = [...root.querySelectorAll('#stage .dock > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.left < kr.right && r.right > kr.left && r.top < kr.bottom && r.bottom > kr.top);
+  const pad = 14 * sc; // Abstand – die Kasse „ploppt“ beim Erscheinen kurz größer auf
+  const hit = [...root.querySelectorAll('#stage .dock > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.left < kr.right + pad && r.right > kr.left && r.top < kr.bottom + pad && r.bottom > kr.top);
   if (!hit.length) return;
-  const dx = kr.right - Math.min(...hit.map((r) => r.left)) + 8;
+  const dx = kr.right - Math.min(...hit.map((r) => r.left)) + pad;
   k.style.translate = `${-Math.ceil(dx / sc)}px 0`;
 }
 function fitAuslage(root) {
