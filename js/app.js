@@ -26,7 +26,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.47.1';
+export const APP_VERSION = '2.48.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -97,6 +97,8 @@ const scenes = [];
 let lastSceneAt = 0;
 const SCENE_COOLDOWN = 9000;
 const SCENE_OK = ['laugh', 'schleim', 'baum', 'verschwoerung', 'torte', 'waffe', 'waffe2', 'spezial', 'flaeche'];
+// v2.48 (Alp): Attacken kosten Dublonen – gegen Spam (serverseitig in shop_pay_attack)
+export const ATTACK_COST = { waffe: 1, waffe2: 2, spezial: 3, flaeche: 5 };
 const WAFFE_COOLDOWN = 5000; let lastWaffeAt = 0; // v2.12.1 (Alp): Waffen-Angriffe alle 5 s
 const sceneFromSeen = new Map(); // Schutz gegen Dauerfeuer von einem Gerät
 let lastPunchAt = 0;
@@ -839,6 +841,7 @@ function renderPlaying() {
         if (!DEMO) { const { data, error } = await sb.rpc('shop_set_outfit', { p_outfit: clean }); if (error) throw error; v = data || clean; }
         shopMe.outfit = v; syncMyOutfit(); render();
       } catch { toast('Wechseln hat nicht geklappt.'); } },
+    sayWait, // v2.48 Sprüche-Pause im 💬-Fenster anzeigen
     cooldowns: () => ({ scene: [lastSceneAt, SCENE_COOLDOWN], waffe: [lastWaffeAt, WAFFE_COOLDOWN], punch: [lastPunchAt, PUNCH_COOLDOWN] }), // v2.19.4 Angriffs-Karten: Countdown
     weaponFx: async (id, lvl) => { // v2.19 (Alp): im Spiel die Stufe (= Effekt und Angriff) der Waffe wechseln
       const p = Number((shopMe.plus || {})[id]) || 0; lvl = Math.max(0, Math.min(p, lvl | 0));
@@ -1803,9 +1806,14 @@ function rpsGot(m, own = false) {
   } else return;
   render();
 }
+// v2.48 (Alp: „Emotes dürfen nicht gespammt werden“): Emojis höchstens alle 2 s; Sprüche bis zu 3 hintereinander, dann Pause bis 10 s nach dem ersten
+const EMOJI_GAP = 2000, SAY_MAX = 3, SAY_WINDOW = 10000; let sayTimes = [];
+const isEmojiText = (t) => /^\p{Extended_Pictographic}/u.test(String(t)) && [...String(t)].length <= 4;
+export function sayWait() { const n = Date.now(); sayTimes = sayTimes.filter((t) => n - t < SAY_WINDOW); return sayTimes.length >= SAY_MAX ? sayTimes[0] + SAY_WINDOW - n : 0; }
 function sendReaction(text, to = null) {
-  if (Date.now() - lastReactAt < 2500) return toast('Kurz warten – nicht so schnell hintereinander.');
-  lastReactAt = Date.now();
+  const n = Date.now();
+  if (isEmojiText(text)) { if (n - lastReactAt < EMOJI_GAP) return toast('Kurz warten – nicht so schnell hintereinander.'); lastReactAt = n; }
+  else { const w = sayWait(); if (w > 0) { render(); return toast(`3 Sprüche hintereinander – Pause noch ${Math.ceil(w / 1000)} s.`); } sayTimes.push(n); }
   const seat = ui.game.local ? dbg.viewAs : seatIn(ui.game);
   showReaction(seat, text, to);
   if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'react', payload: { seat, text, to } });
@@ -1854,9 +1862,16 @@ function sendScene(kind, to, partner = null) {
     if (!ui.game.local && roomChannel) roomChannel.send({ type: 'broadcast', event: 'scene', payload: s });
     pauseForScene(s, seat);
   };
-  // v2.19.3 (Alp): Spezialattacke kostet pro Einsatz nichts – der Aufruf zählt nur für die Demütiger-Liste
+  // v2.19.3 (Alp): Aufruf zählt für die Demütiger-Liste
   if (kind === 'spezial' && !DEMO && !ui.game.local) sb.rpc('shop_pay_spezial').then(() => {}, () => {});
-  go();
+  const cost = ATTACK_COST[kind];
+  if (!cost || DEMO || ui.game.local) return go();
+  if (shopMe.state === 'ok' && shopMe.balance < cost) { lastWaffeAt = 0; lastSceneAt = 0; return toast(`Zu wenig Dublonen – diese Attacke kostet ${cost} 🪙.`); }
+  sb.rpc('shop_pay_attack', { p_kind: kind }).then(({ data, error }) => {
+    if (error) { lastWaffeAt = 0; lastSceneAt = 0; return toast(/Dublonen/.test(error.message) ? `Zu wenig Dublonen – diese Attacke kostet ${cost} 🪙.` : 'Attacke ging gerade nicht – nochmal versuchen.'); }
+    if (data?.balance != null) shopMe.balance = Number(data.balance);
+    go();
+  }, () => { lastWaffeAt = 0; lastSceneAt = 0; toast('Attacke ging gerade nicht – nochmal versuchen.'); });
 }
 // v2.18.4 (Alp): während einer Angriffs-Animation stehen alle Spieluhren still – niemand hat einen Vor- oder Nachteil
 function pauseForScene(s, seat) {

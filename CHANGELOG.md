@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.48.0 – Kein Emote-Spam, Attacken kosten Dublonen, Dock-Lupe (Alp 13.12.)
+
+- [x] Sprüche: bis zu 3 hintereinander, danach Pause bis 10 s nach dem ersten – das 💬-Fenster zeigt den Countdown. Emojis: höchstens alle 2 s.
+- [x] **Shop/Dublonen (Alp-Go):** Attacken kosten Dublonen – Nahkampf 1, Fernkampf 2, Spezial 3, Fläche 5 (Preis steht auf der Karte). Abbuchung serverseitig (`shop_pay_attack`, SQL `supabase/v2.48-attacken-kosten.sql`); zu wenig Dublonen → Hinweis, keine Attacke.
+- [x] Dock-Lupe im Geld-Fächer: Finger auf die Scheine legen (oder drüberwischen) → der Schein unter dem Finger wird groß und hebt sich, die Nachbarn etwas; wischen blättert (leichtes Vibrieren je Schein), Loslassen wählt. Normales Antippen bleibt wie bisher.
+
 ## v2.47.1 – Sprach-Studio repariert (Alp 13.12.)
 
 - [x] Nach jeder Aufnahme gibt das Studio das Mikrofon sofort frei: vorher spielte das iPhone danach leise über die Hörmuschel – gespeicherte Aufnahmen waren kaum zu hören.
