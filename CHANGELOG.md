@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.46.0 – VS je Waffe, große Kuhhandel-Auswahl, kein Gong beim Tier, Studio-Aufnahme, Duell bis 3 (Alp 13.12.)
+
+- [x] Sprach-Studio: Aufnahme ging auf dem iPhone seit v2.45.2 nicht mehr (der „Mischen“-Tonmodus sperrt das Mikrofon) – beim Aufnehmen schaltet das Spiel jetzt kurz auf „Aufnehmen“ um, danach wieder zurück.
+- [x] **Regel (Alp):** Duell (Schnick-Schnack-Schnuck) geht jetzt, bis einer 3 Runden gewonnen hat (vorher Best-of-3); nach 11 Runden entscheidet die Führung.
+- [x] Knopf-Prüfung: alle Spiel-Ansichten durchgeklickt – jeder Knopf hat eine Aktion.
+- [x] VS-Auftritt: der Hintergrund jedes Spielers passt zu seiner Waffenstufe – 11 bewegte Welten (Staubwolke mit „BÄM!“, Gewitter, Schnee, Feuer, Giftblasen, blaues Feuer, Erdbeben, Seuchennebel, Plasma-Ringe, Hölle mit Lava, Supernova). Gleiche Stufe → der zweite in verwandter Farbe. Ohne Waffe bleibt es die Platzfarbe.
+- [x] Kuhhandel-Auswahl (Gegner und Tier) als großes Fenster in der Mitte, Tisch abgedunkelt; Gegner als Figuren, Tiere größer und mit Namen, bis 12 Tiere in zwei Reihen.
+- [x] Kein Gong mehr, wenn ein Tier zu dir (oder jemand anderem) läuft: jetzt hört man Schritte. Der alte „Kuhhandel“-Gong ist ganz raus.
+
 ## v2.45.3 – Börsenbericht erklärt, kein Gong mehr im Spiel (Alp 13.12.)
 
 - [x] „Du bist dran“-Push: ist das Spiel gerade offen, kommt die Meldung lautlos und verschwindet sofort (vorher machte das iPhone bei jedem Zug einen Gong).

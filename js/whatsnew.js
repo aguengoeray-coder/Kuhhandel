@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.46.0', date: '13.12.', items: ['⚔️ VS-Auftritt: Hintergrund passend zu deiner Waffe – 11 bewegte Welten', '🐮 Kuhhandel: Gegner und Tier groß in der Mitte auswählen', '🔕 Kein Gong mehr, wenn ein Tier zu dir läuft', '🎙️ Sprach-Studio: Aufnehmen klappt wieder', '✊ Duell: wer zuerst 3 Runden gewinnt'] },
   { v: '2.45.3', date: '13.12.', items: ['ⓘ Börsenbericht: antippen erklärt, wie jede Auszeichnung berechnet wird', '🔕 Kein Gong mehr, wenn du im Spiel dran bist'] },
   { v: '2.45.2', date: '12.12.', items: ['📞 Spiel-Sounds sollen WhatsApp-Anrufe und Musik nicht mehr unterbrechen', '🛠️ iPad: +10 zählt nicht mehr doppelt', '💵 Viele Scheine: alle bleiben antippbar', '⚖️ Pfändung geht jetzt auch bei fertigen Quartetten'] },
   { v: '2.45.1', date: '12.12.', items: ['▶ Sprach-Studio: Anhören der eigenen Aufnahmen klappt wieder'] },

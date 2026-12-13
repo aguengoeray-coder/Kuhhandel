@@ -808,6 +808,27 @@ export function wantText(who, whom, animal, count, meIsWho, meIsWhom) {
   return meIsWho ? `Du willst ${obj} von ${whom}` : meIsWhom ? `${who} will ${obj}` : `${who} will ${obj} von ${whom}`;
 }
 const INTRO_DIRS = { 2: ['lt', 'rb'], 3: ['l', 't', 'r'], 4: ['l', 't', 'b', 'r'] };
+// v2.46 (Alp): bewegte VS-Hintergründe je Waffenstufe – mal lustig, mal böse und mächtig (reines CSS, nur transform/opacity)
+// 0 Treffer · 1 Blitz · 2 Eis · 3 Feuer · 4 Gift · 5 Blaues Feuer · 6 Beben · 7 Seuche · 8 Plasma · 9 Hölle · 10 Supernova
+const WB_KIND = ['puff', 'bolt', 'flake', 'flame', 'bubble', 'flame', 'rock', 'fog', 'ring', 'flame', 'star'];
+const WB_POW = ['BÄM!', 'POW!', 'ZACK!', 'BONK!', 'WUMMS!'];
+function weaponBg(L, cx) {
+  const kind = WB_KIND[L] || 'puff'; let h = '';
+  const r = ((L * 7919 + Math.round(cx) * 131) % 997) / 997; // feste Verteilung je Stufe + Platz
+  const rnd = (k) => ((Math.sin((k + 1) * 12.9898 + r * 78.233) * 43758.5453) % 1 + 1) % 1;
+  const pos = (k, spread = 34) => `--x:${(cx - spread / 2 + rnd(k) * spread).toFixed(1)}%;--y:${(rnd(k + 50) * 100).toFixed(1)}%;--s:${(0.6 + rnd(k + 90) * 0.9).toFixed(2)};--d:${(rnd(k + 130) * 1.6).toFixed(2)}s`;
+  const n = { puff: 6, bolt: 3, flake: 14, flame: 9, bubble: 12, rock: 7, fog: 5, ring: 4, star: 22 }[kind];
+  for (let k = 0; k < n; k++) h += `<b class="p-${kind}" style="${pos(k, kind === 'star' ? 46 : 34)};--n:${k}">${kind === 'flake' ? '❄' : kind === 'fog' && k % 2 ? '☠' : ''}</b>`;
+  if (kind === 'flame' || L === 9) for (let k = 0; k < 10; k++) h += `<b class="p-ember" style="${pos(k + 300)}"></b>`;
+  if (L === 0) h += `<em class="wb-pow" style="--x:${cx}%">${WB_POW[Math.floor(r * WB_POW.length)]}</em>`;
+  if (L === 1 || L === 8) h += `<svg class="wb-bolts" viewBox="0 0 100 100" preserveAspectRatio="none" style="--x:${cx}%"><path d="M48 0 38 38h12L36 70h12L30 100"/><path d="M70 0 62 30h9L58 58"/></svg>`;
+  if (L === 6) h += `<svg class="wb-crack" viewBox="0 0 100 100" preserveAspectRatio="none" style="--x:${cx}%"><path d="M50 100 46 80 54 68 44 52 52 40 47 22"/><path d="M46 80 30 72 24 60"/><path d="M54 68 70 62 78 48"/></svg>`;
+  if (L === 9) h += '<i class="wb-lava"></i>';
+  if (L === 10) h += `<i class="wb-nova" style="--x:${cx}%"></i>`;
+  if (L >= 7) h += `<i class="wb-rays" style="--x:${cx}%"></i>`;
+  return h;
+}
+
 function encounterHtml({ parts, title, badge = '', center = '', vs = 'VS', sub = '', short = false, rival = false, dark = false, ms = 0 }) {
   const n = parts.length; const slant = n === 2 ? 11 : 6;
   const b = (k, top) => (k <= 0 ? 0 : k >= n ? 100 : (k / n) * 100 + (top ? slant : -slant));
@@ -815,7 +836,10 @@ function encounterHtml({ parts, title, badge = '', center = '', vs = 'VS', sub =
   const bands = parts.map((p, i) => {
     const poly = `polygon(${b(i, true)}% 0, ${b(i + 1, true)}% 0, ${b(i + 1, false)}% 100%, ${b(i, false)}% 100%)`;
     const cx = (b(i, true) + b(i + 1, true) + b(i, false) + b(i + 1, false)) / 4;
-    return `<div class="eiband d-${dirs[i]}" style="--c:${p.color};clip-path:${poly};--k:${i}"><i class="eilines"></i></div>
+    // v2.46 (Alp): Hintergrund passend zur Waffe (Stufe 0–10); gleiche Stufe wie ein Vorgänger → verwandte Farbe
+    const L = p.lvl; const alt = L != null && parts.slice(0, i).some((q) => q.lvl === L);
+    const wfx = L != null ? `<i class="eiwfx">${weaponBg(L, cx)}</i>` : '';
+    return `<div class="eiband d-${dirs[i]}${L != null ? ` wb wb${L}${alt ? ' alt' : ''}` : ''}" style="--c:${p.color};clip-path:${poly};--k:${i};--cx:${cx}%"><i class="eilines"></i>${wfx}</div>
       <div class="eiwho d-${dirs[i]}" style="left:${cx}%;--k:${i};--c:${p.color}"><div class="eifig">${p.fig}</div><b class="einame">${esc(p.name)}</b>${p.tag ? `<small class="eitag">„${esc(p.tag)}“</small>` : ''}</div>`;
   }).join('');
   return `<div class="eintro n${n} ${vs.length > 5 ? 'longvs' : ''} ${short ? 'short' : ''} ${dark ? 'dark' : ''} ${rival ? 'rival' : ''}" role="img" aria-label="${esc(title)}" style="--dur:${introDur({ short, ms })}ms">
@@ -1408,7 +1432,7 @@ export function renderGame(root, ctx) {
     const isDu = vt.kind === 'duell'; // v2.33 Duell: gleiche Frage, anderer Text
     aucBanner = isDu ? `✊ ${esc(vt.by === meId ? 'Du forderst' : `${nameOf(vt.by)} fordert`)} ${mine ? 'dich' : esc(nameOf(vt.target))} zum Duell` : `⚖️ ${esc(vt.by === meId ? 'Du pfändest' : `${nameOf(vt.by)} pfändet`)} ${mine ? 'dein' : `${esc(nameOf(vt.target))}s`} Tier`;
     aucCenter = `<div class="auc vetoask ${mine ? 'mine' : ''}"><div class="revealcard forced">${playCard(vt.animal)}</div><div class="aucinfo">${mine
-      ? (isDu ? `<b>🛡️ Einspruch?</b><small>Duell um ${an} · Schnick-Schnack-Schnuck<br>Ja: Duell abgeblockt.<br>Nein: Best-of-3 – wer gewinnt, bekommt die Tiere.</small>` : `<b>🛡️ Einspruch?</b><small>${an} · Kurs ${kurs}<br>Ja: Pfändung abgewehrt.<br>Nein: ${an} wird versteigert.</small>`)
+      ? (isDu ? `<b>🛡️ Einspruch?</b><small>Duell um ${an} · Schnick-Schnack-Schnuck<br>Ja: Duell abgeblockt.<br>Nein: Wer zuerst 3 Runden gewinnt, bekommt die Tiere.</small>` : `<b>🛡️ Einspruch?</b><small>${an} · Kurs ${kurs}<br>Ja: Pfändung abgewehrt.<br>Nein: ${an} wird versteigert.</small>`)
       : `<b>🛡️ ${esc(nameOf(vt.target))}</b><small>überlegt: Einspruch oder nicht?</small>`}${left != null ? `<span class="vetoleft">${left} s</span>` : ''}</div></div>`;
     aucLeft = mine ? `<div class="vetobtns"><button type="button" class="pill pill-red" data-a="vetoUse" data-v="1">🛡️ EINSPRUCH</button><button type="button" class="pill pill-white" data-a="vetoUse" data-v="0">${isDu ? 'Duell annehmen' : 'Versteigern lassen'}</button></div>`
       : `<div class="ldecide">Einspruch? …</div>`;
@@ -1424,7 +1448,7 @@ export function renderGame(root, ctx) {
     const dots = (id) => Array.from({ length: DUEL_WINS }, (_, k) => `<i class="${k < (d.wins[id] || 0) ? 'on' : ''}"></i>`).join('');
     const last = d.last ? `<div class="rpslast">Runde ${d.last.round}: ${nm(d.by)} ${RPS_ICON[d.last.picks[d.by]]} · ${nm(d.target)} ${RPS_ICON[d.last.picks[d.target]]} → ${d.last.winner ? `${nm(d.last.winner)} punktet` : 'Gleichstand, zählt nicht'}</div>` : '';
     aucBanner = `✊ Duell um ${d.count}× ${esc(aname(d.animal))}`;
-    aucCenter = `<div class="auc startrps duelrps"><div class="srps-h">✊✌️✋ Duell · Best-of-3</div><div class="srps-sub">Wer zuerst ${DUEL_WINS} Runden gewinnt, bekommt die Tiere des anderen${left != null ? ` · noch <b>${left}</b> s` : ''}</div>
+    aucCenter = `<div class="auc startrps duelrps"><div class="srps-h">✊✌️✋ Duell · bis 3 Siege</div><div class="srps-sub">Wer zuerst ${DUEL_WINS} Runden gewinnt, bekommt die Tiere des anderen${left != null ? ` · noch <b>${left}</b> s` : ''}</div>
       <div class="duelrow"><span class="dside ${d.picks[d.by] ? 'done' : ''}">${nm(d.by)} ${d.picks[d.by] ? '✓' : '…'}<span class="ddots">${dots(d.by)}</span></span><span class="dmid">${miniCard(d.animal, 'dmc')}<b>${d.count}×</b></span><span class="dside ${d.picks[d.target] ? 'done' : ''}">${nm(d.target)} ${d.picks[d.target] ? '✓' : '…'}<span class="ddots">${dots(d.target)}</span></span></div>${last}</div>`;
     if (inIt && !picked) aucLeft = `<div class="lhead">Wähle!</div><div class="rpsgrid">${RPS.map((c) => `<button type="button" class="rpsbtn" data-a="duelRps" data-v="${c}"><b>${RPS_ICON[c]}</b><small>${RPS_NAME[c]}</small></button>`).join('')}</div>`;
     else if (inIt) aucLeft = `<div class="ldecide">Du hast ${RPS_ICON[picked]} gewählt.<br> Warte auf ${nm(d.by === meId ? d.target : d.by)} …</div>`;
@@ -1673,7 +1697,7 @@ export function renderGame(root, ctx) {
         <small class="tp-kind">Kuhhandel · Schritt 1 von 2${preA ? ` · um ${esc(aname(preA))}` : ''}</small>
         <div class="tp-head"><b>Mit wem willst du handeln?</b><button type="button" class="tp-x" data-a="tradeClose" aria-label="Abbrechen">✕</button></div>
         <div class="tp-whom">${targets.map((id) => { const i = idxOf(id); const p = v.players[i]; const its = trades0.filter((t) => t.target === id && (!preA || t.animal === preA));
-          return `<button type="button" class="tp-who" data-a="tTarget" data-v="${esc(id)}" style="--c:${SEAT_COLORS[i]}">${avatar(p, i)}<b>${tName(id)}</b><span class="tp-whoan">${its.map((t) => miniCard(t.animal)).join('')}</span><small>${its.length} Tier${its.length === 1 ? '' : 'e'} möglich</small></button>`; }).join('')}</div>
+          return `<button type="button" class="tp-who" data-a="tTarget" data-v="${esc(id)}" style="--c:${SEAT_COLORS[i]}"><span class="tp-whofig">${figure(p, i, 'tpfig')}</span><b>${tName(id)}</b><span class="tp-whoan">${its.map((t) => miniCard(t.animal)).join('')}</span><small>${its.length} Tier${its.length === 1 ? '' : 'e'} möglich</small></button>`; }).join('')}</div>
         <small class="tp-hint">👆 Antippen – oder direkt auf den Platz des Gegners</small>
       </div>`;
       aucLeft = '';
@@ -1681,7 +1705,7 @@ export function renderGame(root, ctx) {
       pickMode = null;
     } else if (!local.tradePicked) {
       // Schritt 1: ein Fenster – Gegner oben, darunter große Kärtchen nur mit Tieren, die ihr beide habt
-      const many = forTarget.length > 8 ? 'many' : '';
+      const many = forTarget.length > 12 ? 'many' : ''; // v2.46: bis 12 Tiere in 2 Reihen in voller Größe
       aucCenter = `<div class="tpick ${entered ? 'pop' : ''}">
         <small class="tp-kind">Kuhhandel · Schritt 1 von 2${targets.length > 1 ? ' · Gegner auch direkt am Platz antippen' : ''}</small>
         <div class="tp-head"><b>Mit wem, um welches Tier?</b>
@@ -1692,7 +1716,7 @@ export function renderGame(root, ctx) {
           const tot = own.reduce((x, [, n]) => x + n, 0);
           return own.length ? `<div class="tp-opset" style="--c:${SEAT_COLORS[idxOf(target.id)]}"><b>${tName(target.id)} hat ${tot} Tier${tot === 1 ? '' : 'e'}:</b>${own.map(([id, n]) => `<span class="tpo ${n === 4 ? 'q' : ''}" title="${n}× ${esc(aname(id))}">${miniCard(id)}<em>${n}×</em></span>`).join('')}</div>` : '';
         })()}
-        <div class="tp-grid ${many}">${forTarget.map((t) => `<button type="button" class="tp-t" data-a="tAnimal" data-v="${t.animal}" style="--a:${ANIMAL_COLORS[t.animal]}" aria-label="${aname(t.animal)}: es geht um ${t.count}">
+        <div class="tp-grid ${many}" style="--cols:${forTarget.length > 7 ? Math.ceil(forTarget.length / 2) : forTarget.length}">${forTarget.map((t) => `<button type="button" class="tp-t" data-a="tAnimal" data-v="${t.animal}" style="--a:${ANIMAL_COLORS[t.animal]}" aria-label="${aname(t.animal)}: es geht um ${t.count}">
           <span class="tp-um">um ${t.count}</span>${miniCard(t.animal, 'fill')}${aval(t.animal) != null ? `<em class="tp-val">${valHtml(t.animal)}</em>` : ''}<span class="tp-nm">${esc(aname(t.animal))}</span>
           <span class="tp-cnt"><span class="me">Du ${me.animals[t.animal] || 0}</span><span class="op" style="--c:${SEAT_COLORS[idxOf(target.id)]}">${tName(target.id)} ${target.animals[t.animal] || 0}</span></span></button>`).join('')}</div>
       </div>`;
@@ -2396,7 +2420,7 @@ export function renderGame(root, ctx) {
     if (idxOf(to) >= 0) {
       const walkers = le.type === 'trade' ? [0, 1].map((k) => homeWalk(an, '@card', `@stall:${to}:${an}`, wd + k * 220, { count: le.count || 1, koffer: true })) : [homeWalk(an, '@card', `@stall:${to}:${an}`, wd, { star: le.type === 'special_won' })];
       keepFx(walkers.join(''), wd + FLY_MS + 400, evDelay ? 'ev' : null);
-      later.push(['trade', wd + 100]);
+      later.push(['step', wd + 100]); // v2.46 (Alp): statt Gong (kuhhandel.mp3) laufen die Tiere hörbar zum Stall
       later.push(['flipcard', wd + WALK_MS]);
     }
   }
@@ -2725,7 +2749,8 @@ export function renderGame(root, ctx) {
   // ---------- v0.63 Encounter-Intros ----------
   local.duels = local.duels || {}; local.duelWins = local.duelWins || {};
   const pairKey = (a, b2) => [a, b2].sort().join('|');
-  const partOf = (pid) => { const i = idxOf(pid); return { fig: figOf(pid), name: pid === meId ? 'Du' : (v.players[i]?.name || '?'), color: SEAT_COLORS[i] || '#1D5FC2', tag: ctx.taglineOf ? ctx.taglineOf(pid) : '' }; };
+  const wLvl = (pid) => { const wo = avatarLookup(pid)?.outfit; return wo?.ding ? Math.max(0, Math.min(10, Number(wo.fx?.[wo.ding] ?? wo.plus?.[wo.ding]) || 0)) : null; }; // v2.46: Waffenstufe für den VS-Hintergrund
+  const partOf = (pid) => { const i = idxOf(pid); return { lvl: wLvl(pid), fig: figOf(pid), name: pid === meId ? 'Du' : (v.players[i]?.name || '?'), color: SEAT_COLORS[i] || '#1D5FC2', tag: ctx.taglineOf ? ctx.taglineOf(pid) : '' }; };
   const playIntro = (key, opts, sfx = true) => {
     if (local.introKey === key) return 0;
     local.introKey = key;
@@ -3227,7 +3252,7 @@ export function renderGame(root, ctx) {
     </div>` : ''}
     ${local.duOpen ? `<div class="rpback" data-a="duClose" aria-hidden="true"></div><div class="pfpick duelpick" role="dialog" aria-label="Duell">
       <div class="rphead"><span>✊ Duell – gegen wen, um welches Tier?</span><button type="button" data-a="duClose" aria-label="Schließen">✕</button></div>
-      <p class="pfhint">Best-of-3 Schnick-Schnack-Schnuck. Wer gewinnt, bekommt die eingesetzten Tiere des anderen – ohne Geld (2 gegen 2 → um 2). Einspruch blockt das Duell.</p>
+      <p class="pfhint">Schnick-Schnack-Schnuck – wer zuerst 3 Runden gewinnt. Wer gewinnt, bekommt die eingesetzten Tiere des anderen – ohne Geld (2 gegen 2 → um 2). Einspruch blockt das Duell.</p>
       ${v.players.filter((p) => duTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${esc(p.name)}</b></span><div class="pfcards">${duTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard" data-a="duGo" data-v="${esc(p.id)}|${x.animal}" aria-label="Duell mit ${esc(p.name)} um ${esc(ANIMAL_BY_ID[x.animal].name)}">${playCard(x.animal)}<small>${me.animals[x.animal] || 0}:${p.animals[x.animal]}</small></button>`).join('')}</div></div>`).join('')}
     </div>` : ''}
     ${ctx.toastMsg ? `<div class="toast" role="alert">${esc(ctx.toastMsg)}</div>` : ''}
@@ -3269,6 +3294,7 @@ export function renderGame(root, ctx) {
     if (fn) fn(d.v);
   };
   tapState.H = H;
+  root.__khH = H; // v2.46: Knopf-Prüfung (e2e) – hat jeder Knopf eine Aktion?
   root.onclick = (e) => {
     // v1.9.1 (Alp): offenes Menü / 💬-Fenster / Sets / Auftrag schließt, wenn man daneben aufs Spielfeld tippt
     if ((local.menu || local.reactTo || local.setsOf || local.missOpen || local.vetoOpen) && !e.target.closest('.menu, .reactpick, .setspop, .misspop, .vetopop, [data-a="vetoOpen"], [data-a="menu"], [data-a="reactTo"], [data-a="setsOf"], [data-a="missOpen"], [data-dbg]')) {

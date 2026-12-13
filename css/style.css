@@ -6311,3 +6311,136 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .ending.recap .awi { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1.5px solid #B9B1A0; background: #fff; color: #7A7468; font: italic 800 11px/1 Georgia, serif; display: grid; place-items: center; cursor: pointer; padding: 0; margin-left: 2px; }
 .ending.recap .awi.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .ending.recap .awipop { grid-column: 1 / -1; white-space: normal; overflow: visible; text-overflow: clip; margin: 2px 0 0; padding: 6px 10px; border-radius: 10px; background: #FFF8EC; border: 1.5px dashed #E9D9B8; font-size: 12px; line-height: 1.35; color: var(--ink); }
+
+/* v2.46 (Alp, Variante A): Kuhhandel-Auswahl groß in der Mitte – Tisch abgedunkelt, Gegner als Figuren, Tiere größer.
+   Maße in Bühnen-Einheiten (die Bühne wird aufs Gerät skaliert, iPad ≈ ×1,4) */
+@keyframes tpbig { from { opacity: .3; scale: .94; } to { opacity: 1; scale: 1; } }
+.stage.h-tpick .gtable { z-index: 13; } /* Fenster über den Plätzen (die Tischfläche schneidet per clip-path ab) */
+.stage.h-tpick .tcenter > .tpick { position: absolute; left: 50% !important; top: 50%; bottom: auto; transform: none; translate: -50% -50%; scale: 1; zoom: 1 !important;
+  width: max-content; min-width: min(62%, 520px); max-width: calc(100% - 24px); padding: 10px 16px 12px; border-radius: 20px; z-index: 40;
+  background: linear-gradient(180deg, #1B2A52, #101B38); border: 2px solid rgba(255,255,255,.45);
+  box-shadow: 0 0 0 100vmax rgba(4,8,22,.55), 0 14px 40px rgba(0,0,0,.6); }
+.stage.h-tpick .tcenter > .tpick.pop { animation: tpbig .28s ease-out both; }
+.stage.h-tpick .tp-hint { display: none; }
+.tpick .tp-kind { font-size: 10.5px; }
+.tpick .tp-head b { font-size: 19px; }
+.tpick .tp-x { width: 36px; height: 36px; font-size: 16px; }
+.tpick .tp-opp { font-size: 15px; min-height: 38px; }
+.tpick .tp-opp .avatar { width: 30px; height: 30px; }
+.tpick .tp-opset { font-size: 12px; margin-top: 6px; }
+.tpick .tp-opset > b { font-size: 12px; }
+.tpick .tp-opset .tpo .mcard, .tpick .tp-opset .tpo svg { width: 17px; height: 22px; }
+.tpick .tp-grid, .tpick .tp-grid.many { display: grid; grid-template-columns: repeat(var(--cols, 6), auto); justify-content: center; gap: 15px 9px; padding-top: 14px; }
+.tpick .tp-t, .tpick .tp-grid.many .tp-t { width: 84px; padding: 7px 5px 6px; gap: 3px; border-radius: 14px; }
+.tpick .tp-t .mcard, .tpick .tp-grid.many .tp-t .mcard { width: 62px; height: 62px; border-radius: 11px; }
+.tpick .tp-val { font-size: 11px; line-height: 15px; }
+.tpick .tp-um { font-size: 13px; line-height: 20px; top: -11px; }
+.tpick .tp-nm, .tpick .tp-grid.many .tp-nm { display: block !important; font-size: 12px; }
+.tpick .tp-cnt { font-size: 11px; line-height: 15px; }
+.tpick .tp-grid.many .tp-t { width: 70px; }
+.tpick .tp-grid.many .tp-t .mcard { width: 48px; height: 48px; }
+.tpick .tp-whom { flex-wrap: nowrap; gap: 12px; margin-top: 10px; }
+.tpick .tp-who { flex: 1 1 0; min-width: 150px; max-width: 230px; padding: 8px 12px 8px; border-radius: 18px; gap: 3px; }
+.tpick .tp-whofig { display: grid; place-items: end center; height: 104px; }
+.tpick .tp-whofig .pfig { display: block; height: 104px; }
+.tpick .tp-whofig .pfig svg { height: 100%; width: auto; }
+.tpick .tp-whofig > .avatar { width: 76px !important; height: 76px !important; }
+.tpick .tp-who b { font-size: 18px; }
+.tpick .tp-who small { font-size: 12px; }
+.tpick .tp-whoan { flex-wrap: wrap; justify-content: center; }
+.tpick .tp-whoan .mcard { width: 22px; height: 28px; }
+@media (max-height: 500px) {
+  .stage.h-tpick .tcenter > .tpick { padding: 7px 14px 10px; }
+  .tpick .tp-head b { font-size: 17px; }
+  .tpick .tp-grid, .tpick .tp-grid.many { gap: 13px 8px; padding-top: 12px; }
+  .tpick .tp-t { width: 80px; }
+  .tpick .tp-t .mcard { width: 54px; height: 54px; }
+  .tpick .tp-grid.many .tp-nm { display: none !important; }
+  .tpick .tp-whofig, .tpick .tp-whofig .pfig { height: 92px; }
+}
+
+/* ===== v2.46 (Alp): VS-Hintergrund je Waffenstufe – 11 bewegte Welten. Teilchen sitzen um die Bandmitte (--x/--y), --s Größe, --d Versatz ===== */
+.eintro .eiband.wb { background: var(--wbg); }
+.eintro .eiband.wb .eilines { opacity: .1; }
+.eintro .eiband.wb::after { background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(0,0,0,.35)); box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--c) 85%, #fff); }
+.eintro .eiband.wb.alt { filter: hue-rotate(38deg) saturate(1.15); }
+.eiwfx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.eiwfx > b, .eiwfx > em, .eiwfx > i, .eiwfx > svg { position: absolute; display: block; font-style: normal; }
+.eiwfx > b { left: var(--x); top: var(--y); animation-delay: calc(var(--d) * -1); }
+
+/* 0 Treffer – Cartoon-Staubwolken + „BÄM!“ (lustig) */
+.wb0 { --wbg: linear-gradient(165deg, #B08A5E, #5B4330 70%, #3A2B1F); }
+.p-puff { width: calc(120px * var(--s)); height: calc(90px * var(--s)); margin: -45px 0 0 -60px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, rgba(255,240,215,.75), rgba(230,200,160,.35) 55%, transparent 70%); animation: wbpuff 1.6s ease-out infinite; }
+@keyframes wbpuff { 0% { transform: scale(.3); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.5) translateY(-30px); opacity: 0; } }
+.wb-pow { left: var(--x); top: 22%; translate: -50% 0; font: 900 46px/1 var(--font-head); color: #FFD34E; -webkit-text-stroke: 3px #2B2B2B; paint-order: stroke; rotate: -12deg; text-shadow: 4px 4px 0 #E5533D; animation: wbpow 1.1s cubic-bezier(.2,1.6,.4,1) .5s both infinite; }
+@keyframes wbpow { 0% { scale: 0; opacity: 0; } 20% { scale: 1.25; opacity: 1; } 35%, 80% { scale: 1; opacity: 1; } 100% { scale: 1.1; opacity: 0; } }
+
+/* 1 Blitz – Gewitter, zuckende Blitze */
+.wb1 { --wbg: radial-gradient(120% 80% at var(--cx) 0%, #5B3BD6, #22125E 55%, #0A0626); }
+.p-bolt { width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #E9F1FF; box-shadow: 0 0 12px 4px #9FC3FF; animation: wbspark .45s steps(2) infinite; }
+@keyframes wbspark { 50% { opacity: .1; transform: scale(.4); } }
+.wb-bolts { left: var(--x); top: 0; width: 46%; height: 100%; translate: -50% 0; fill: none; stroke: #F4F8FF; stroke-width: 2.2; stroke-linejoin: round; filter: drop-shadow(0 0 6px #8FB8FF) drop-shadow(0 0 14px #5B7BFF); animation: wbflash .9s steps(1) infinite; vector-effect: non-scaling-stroke; }
+.wb-bolts path { vector-effect: non-scaling-stroke; stroke-width: 4px; }
+.wb-bolts path + path { animation: wbflash .7s steps(1) .3s infinite; }
+@keyframes wbflash { 0%, 18% { opacity: 1; } 19%, 34% { opacity: 0; } 35%, 46% { opacity: .9; } 47%, 100% { opacity: 0; } }
+.wb1::before, .wb8::before { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; animation: wbsky .9s steps(1) infinite; z-index: 1; }
+@keyframes wbsky { 0% { opacity: .22; } 8% { opacity: 0; } 36% { opacity: .14; } 42% { opacity: 0; } }
+
+/* 2 Eis – Schneeflocken + Frost am Rand */
+.wb2 { --wbg: linear-gradient(170deg, #D6F4FF, #6FC3F0 45%, #1F6FB8); }
+.wb2 .eiwfx { box-shadow: inset 0 0 60px 18px rgba(255,255,255,.75); }
+.p-flake { margin-top: -10%; color: #fff; font-size: calc(26px * var(--s)); text-shadow: 0 0 8px #BFE9FF; animation: wbsnow 2.6s linear infinite; }
+@keyframes wbsnow { from { transform: translateY(-40%) rotate(0); } to { transform: translateY(420%) rotate(200deg); } }
+
+/* 3 Feuer · 5 Blaues Feuer · 9 Hölle – Flammenzungen + Glut */
+.wb3 { --wbg: linear-gradient(0deg, #FFD34E, #FF7A1A 30%, #C2260E 70%, #5E0E06); --fl: #FFB02E; --fl2: #FF4A12; --em: #FFE08A; }
+.wb5 { --wbg: linear-gradient(0deg, #B8FBFF, #2EC8FF 30%, #1A3FD0 70%, #0A0F4E); --fl: #8FF3FF; --fl2: #2E7BFF; --em: #E0FFFF; }
+.wb9 { --wbg: radial-gradient(120% 70% at var(--cx) 115%, #FF3B12, #8E0A0A 45%, #2A0000 75%, #000); --fl: #FF5A1F; --fl2: #9E0000; --em: #FFB23E; }
+.p-flame { top: auto !important; bottom: -12%; width: calc(70px * var(--s)); height: calc(150px * var(--s)); margin-left: calc(-35px * var(--s)); border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%; background: radial-gradient(ellipse at 50% 80%, #fff8 0 12%, var(--fl) 30%, var(--fl2) 60%, transparent 72%); filter: blur(1px); transform-origin: 50% 100%; animation: wbflame .7s ease-in-out infinite alternate; mix-blend-mode: screen; }
+@keyframes wbflame { from { transform: scaleY(.75) scaleX(1.05) skewX(-4deg); opacity: .75; } to { transform: scaleY(1.25) scaleX(.9) skewX(5deg); opacity: 1; } }
+.p-ember { top: auto !important; bottom: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--em, #FFB23E); box-shadow: 0 0 8px 2px var(--fl, #FF5A1F); animation: wbember 1.8s linear infinite; }
+@keyframes wbember { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(24px, -380px); opacity: 0; } }
+
+/* 4 Gift – Blubberblasen im Giftschleim (lustig-eklig) */
+.wb4 { --wbg: radial-gradient(100% 60% at var(--cx) 100%, #C6FF3A, #5BC21C 40%, #1F5B12 80%, #10300A); }
+.p-bubble { top: auto !important; bottom: -40px; width: calc(34px * var(--s)); height: calc(34px * var(--s)); border-radius: 50%; border: 3px solid rgba(230,255,170,.85); background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.8) 0 12%, rgba(160,255,80,.25) 30%, transparent 70%); animation: wbbubble 2.2s ease-in infinite; }
+@keyframes wbbubble { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(12px, -200px) scale(1); } 88% { opacity: 1; transform: translate(-8px, -360px) scale(1.1); } 100% { transform: translate(-8px, -380px) scale(1.8); opacity: 0; } }
+
+/* 6 Beben – Risse im Boden, fallende Brocken, das Band wackelt */
+.wb6 { --wbg: linear-gradient(180deg, #6B4A2A, #3E2814 60%, #1E1208); }
+.wb6 .eiwfx { animation: wbshake .18s linear infinite; }
+@keyframes wbshake { 25% { transform: translate(3px, -2px); } 50% { transform: translate(-2px, 2px); } 75% { transform: translate(2px, 3px); } }
+.wb-crack { left: var(--x); top: 0; width: 60%; height: 100%; translate: -50% 0; fill: none; stroke: #FF9A2E; stroke-linecap: round; filter: drop-shadow(0 0 6px #FF6A00); }
+.wb-crack path { vector-effect: non-scaling-stroke; stroke-width: 5px; stroke-dasharray: 200; stroke-dashoffset: 200; animation: wbcrack 1.1s ease-out forwards; }
+.wb-crack path + path { animation-delay: .4s; }
+@keyframes wbcrack { to { stroke-dashoffset: 0; } }
+.p-rock { top: -60px !important; width: calc(30px * var(--s)); height: calc(24px * var(--s)); background: #8A6A48; border: 3px solid #2B1C0E; border-radius: 40% 55% 45% 60%; animation: wbrock 1.3s cubic-bezier(.5,0,1,.6) infinite; }
+@keyframes wbrock { from { transform: translateY(0) rotate(0); } to { transform: translateY(520px) rotate(320deg); } }
+
+/* 7 Seuche – giftiger Nebel und Totenköpfe (böse) */
+.wb7 { --wbg: linear-gradient(170deg, #5E6B1E, #3A3A28 50%, #2A1838); }
+.p-fog { width: calc(220px * var(--s)); height: calc(120px * var(--s)); margin: -60px 0 0 -110px; border-radius: 50%; background: radial-gradient(closest-side, rgba(190,230,90,.45), transparent); filter: blur(6px); animation: wbfog 3s ease-in-out infinite alternate; color: rgba(230,255,170,.85); font-size: calc(34px * var(--s)); display: grid !important; place-items: center; }
+@keyframes wbfog { from { transform: translateX(-30px) scale(.9); } to { transform: translateX(30px) scale(1.15); } }
+
+/* 8 Plasma – Energieringe + Blitze in Neon */
+.wb8 { --wbg: radial-gradient(90% 70% at var(--cx) 50%, #FF6BEA, #8A1FD6 45%, #1E0A5E 85%); }
+.p-ring { width: 120px; height: 120px; margin: -60px; left: var(--cx) !important; top: 45% !important; border-radius: 50%; border: 4px solid #8FF3FF; box-shadow: 0 0 18px #4FE3FF, inset 0 0 18px #FF6BEA; animation: wbring 1.6s ease-out infinite; animation-delay: calc(var(--n) * -.4s); }
+@keyframes wbring { from { transform: scale(.2); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+.wb8 .wb-bolts { stroke: #B8FFFF; filter: drop-shadow(0 0 6px #FF6BEA) drop-shadow(0 0 14px #8A1FD6); }
+
+/* 9 Hölle – Lavastrom unten */
+.wb-lava { left: -10%; right: -10%; bottom: -6px; height: 24%; background: radial-gradient(ellipse 34px 14px at 50% 50%, #FFE08A 0 25%, transparent 75%) 0 14px / 110px 46px repeat-x, radial-gradient(ellipse 40px 16px at 50% 50%, #FFB23E 0 30%, transparent 75%) 55px 34px / 130px 50px repeat-x, linear-gradient(#FF5A1A, #B00000 60%, #5E0000); border-radius: 50% 50% 0 0 / 22px 22px 0 0; box-shadow: 0 -10px 30px rgba(255,90,20,.6); animation: wblava 3s linear infinite; }
+@keyframes wblava { from { background-position: 0 14px, 55px 34px, 0 0; } to { background-position: 110px 14px, -75px 34px, 0 0; } }
+
+/* 7–10: drehende Strahlen hinter der Figur (mächtig) */
+.wb-rays { left: var(--x); top: 52%; width: 900px; height: 900px; margin: -450px 0 0 -450px; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.13) 0 8deg, transparent 8deg 22deg); border-radius: 50%; mask: radial-gradient(closest-side, #000, transparent); animation: wbrays 8s linear infinite; }
+@keyframes wbrays { to { rotate: 360deg; } }
+.wb9 .wb-rays { background: repeating-conic-gradient(rgba(255,80,20,.22) 0 7deg, transparent 7deg 20deg); }
+
+/* 10 Supernova – Sternenhimmel, Explosion, Lichtstrahlen */
+.wb10 { --wbg: radial-gradient(80% 60% at var(--cx) 48%, #FFF6C8, #FFB23E 12%, #D63BD6 30%, #2A0A6E 55%, #05031A); }
+.p-star { width: calc(5px * var(--s)); height: calc(5px * var(--s)); border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px #fff; animation: wbtwinkle 1.2s ease-in-out infinite alternate; }
+@keyframes wbtwinkle { from { opacity: .2; transform: scale(.6); } to { opacity: 1; transform: scale(1.4); } }
+.wb-nova { left: var(--x); top: 48%; width: 140px; height: 140px; margin: -70px; border-radius: 50%; border: 6px solid #FFF6C8; box-shadow: 0 0 30px 10px #FFD34E, inset 0 0 30px #FF6BEA; animation: wbnova 1.4s cubic-bezier(.1,.7,.3,1) infinite; }
+@keyframes wbnova { from { transform: scale(.1); opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
+.wb10 .wb-rays { background: repeating-conic-gradient(rgba(255,246,200,.28) 0 5deg, transparent 5deg 15deg); animation-duration: 5s; }

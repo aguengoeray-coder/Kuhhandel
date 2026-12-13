@@ -921,9 +921,9 @@ export const VETO_ASK_MS = 10000;
 
 // ---------- v2.33 (Alp 11.12.) Duell: Handkarte im Börsen-Chaos ----------
 // Statt deines Zuges forderst du einen Mitspieler um ein Tier heraus, das ihr BEIDE habt (wie beim Kuhhandel, 2 gegen 2 → um 2).
-// Best-of-3 Schnick-Schnack-Schnuck (Gleichstand zählt nicht), der Sieger bekommt die eingesetzten Tiere des anderen – ohne Geld.
+// Schnick-Schnack-Schnuck bis 3 gewonnene Runden (v2.46, vorher Best-of-3; Gleichstand zählt nicht), der Sieger bekommt die eingesetzten Tiere des anderen – ohne Geld.
 // Wer Einspruch auf der Hand hat, wird gefragt und kann das Duell abblocken (beide Karten weg).
-export const DUEL_PICK_MS = 10000, DUEL_WINS = 2, DUEL_MAX_ROUNDS = 7;
+export const DUEL_PICK_MS = 10000, DUEL_WINS = 3, DUEL_MAX_ROUNDS = 11; // v2.46 (Alp): wer zuerst 3 Runden gewinnt (vorher Best-of-3)
 export function canDuel(state, pid, targetId, animal) {
   if (state.phase !== 'turn' || state.mustDraw || currentPlayer(state).id !== pid) return false;
   if (!((state.hands && state.hands[pid]) || []).includes('duell')) return false;

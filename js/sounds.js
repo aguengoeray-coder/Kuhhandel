@@ -3,7 +3,11 @@ let ctx = null;
 
 // v2.45.2 (Alp: „WhatsApp-Anruf wird pausiert, und beim Telefonieren kein Spielsound“): dem iPhone sagen, dass unsere Töne nur
 // „Umgebungs-Sound“ sind – sie sollen sich mit anderen Apps mischen statt sie zu unterbrechen (iOS 16.4+, sonst ohne Wirkung)
-const ambient = () => { try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; } catch { /* egal */ } };
+// v2.46 (Alp: „Aufnahme im Sprach-Studio geht nicht mehr“): „ambient“ erlaubt auf dem iPhone kein Mikrofon – solange das Studio
+// aufnimmt, gilt „play-and-record“ (micMode), danach wieder „ambient“
+let micMode = false;
+const ambient = () => { try { if (!micMode && navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; } catch { /* egal */ } };
+export function setMicMode(on) { micMode = !!on; try { if (navigator.audioSession) navigator.audioSession.type = on ? 'play-and-record' : 'ambient'; } catch { /* egal */ } }
 ambient();
 // Browser erlauben Ton erst nach einer Berührung – beim ersten Tippen freischalten
 document.addEventListener('pointerdown', () => {
