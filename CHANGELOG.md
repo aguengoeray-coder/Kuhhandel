@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.47.2 – Gespeicherte Aufnahmen wieder hörbar (Alp 13.12.)
+
+- [x] Seit v2.43 werden Aufnahmen platzsparend mit 16 kHz gespeichert – Safari auf dem iPhone kann solche Ton-Puffer aber nicht abspielen, sie blieben still (im Studio und im Spiel). Jetzt werden sie beim Abspielen auf 32 kHz hochgerechnet.
+
 ## v2.47.1 – Sprach-Studio repariert (Alp 13.12.)
 
 - [x] Nach jeder Aufnahme gibt das Studio das Mikrofon sofort frei: vorher spielte das iPhone danach leise über die Hörmuschel – gespeicherte Aufnahmen waren kaum zu hören.
