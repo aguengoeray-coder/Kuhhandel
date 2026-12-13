@@ -13,7 +13,8 @@ import {
 import { art, STAR } from './animals.js';
 import { quartetShow, qshowMs, quartetSound, ratKingShow, kingMs, ratHat } from './quartets.js';
 import { theaterFx, sceneScript, sceneHtml } from './theater.js';
-import { SHOP_EMOTES } from './shop.js';
+import { SHOP_EMOTES, DUB } from './shop.js';
+const ATK_COST = { waffe: 1, waffe2: 2, spezial: 3, flaeche: 5 }; // v2.48 = ATTACK_COST in app.js / shop_pay_attack
 import { animalBody } from './beasts.js';
 import { itemGag, topRarity, dingArt } from './outfits.js';
 import { haptic } from './haptics.js';
@@ -462,6 +463,26 @@ function fitAbove(bz, root, lowSel) {
   }
 }
 // v2.1.8: viele Scheine – Fächer so weit zusammenschieben, dass er nie unter die Knöpfe (rechts) oder die Geld-Summe (links) ragt
+// v2.48 Dock-Lupe (Geld-Fächer): Schein am Finger wird größer und hebt sich, Nachbarn etwas – wie die App-Leiste beim Mac
+const DOCK_HOLD = 260;
+function dockMove(root, x, vibe) {
+  const d = tapState.dock; if (!d) return;
+  const btns = [...root.querySelectorAll('.fan-wrap.picking button.money')]; if (!btns.length) return;
+  root.querySelector('.fan-wrap.picking')?.classList.add('dock-on'); // nach Neuzeichnen wieder an
+  const cs = btns.map((b) => { const r = b.getBoundingClientRect(); return r.left + r.width / 2; });
+  const w = btns[0].getBoundingClientRect().width || 40; const sig = Math.max(18, Math.min(w * 0.9, (cs[cs.length - 1] - cs[0]) / Math.max(1, btns.length - 1) * 1.6));
+  let best = 0; cs.forEach((c, i) => { if (Math.abs(c - x) < Math.abs(cs[best] - x)) best = i; });
+  btns.forEach((b, i) => { const g = Math.exp(-((cs[i] - x) ** 2) / (2 * sig * sig)); b.style.setProperty('--mg', g.toFixed(3)); b.classList.toggle('dock-cur', i === best); });
+  const b = btns[best]; const id = `${b.dataset.a}|${b.dataset.v}|${best}`; // Element kann beim Neuzeichnen ersetzt werden → Aktion merken
+  if (d.id !== id) { d.id = id; d.cur = { a: b.dataset.a, v: b.dataset.v }; haptic('tap', vibe); }
+}
+function dockEnd(root, keep) {
+  clearTimeout(tapState.dockT); tapState.dockT = 0;
+  if (!tapState.dock && keep !== true) { const w = root.querySelector('.fan-wrap.dock-on'); if (!w) return; }
+  tapState.dock = null;
+  root.querySelectorAll('.fan-wrap.dock-on').forEach((w) => w.classList.remove('dock-on'));
+  root.querySelectorAll('.fan-wrap button.money').forEach((b) => { b.style.removeProperty('--mg'); b.classList.remove('dock-cur'); });
+}
 function fitFan(root) {
   const fw = root.querySelector('.stage .fan-wrap.slots'); if (!fw) return;
   // v2.45.2 (Alp: „zu viele Scheine – die rechten kann ich nicht auswählen“): auch beim Auswählen zusammenschieben – vorher lagen
@@ -3159,7 +3180,7 @@ export function renderGame(root, ctx) {
       if (!owned) return `<button type="button" class="rp-acard locked" disabled title="Im Shop unter „Emotes“"><i>${ic}</i><b>${nm}</b><small>🔒 ${it.price}</small></button>`;
       const cd = cdOf(k); if (cd) soonest = soonest ? Math.min(soonest, cd.left) : cd.left;
       const noW = needW && !cw;
-      return `<button type="button" class="rp-acard ${k === 'spezial' || k === 'flaeche' ? 'big' : ''} ${cd ? 'cd' : ''} ${noW ? 'now' : ''}" data-a="${k === 'punch' ? 'punch' : 'scene'}" data-v="${esc(k === 'punch' ? to : k === 'flaeche' ? 'flaeche|' : `${k}|${to}`)}" style="--lc:${k === 'punch' ? '#C8343A' : LC}${cd ? `;--cdT:${cd.total}ms;--cdD:-${cd.total - cd.left}ms` : ''}"><i>${ic}</i><b>${nm}</b><small>${noW ? 'erst Waffe anziehen' : needW && lv ? `+${lv > 6 ? '?' : lv} · ${sub}` : sub}</small>${cd ? `<em>${Math.ceil(cd.left / 1000)} s</em>` : ''}<span class="cdbar"><u></u></span></button>`; };
+      return `<button type="button" class="rp-acard ${k === 'spezial' || k === 'flaeche' ? 'big' : ''} ${cd ? 'cd' : ''} ${noW ? 'now' : ''}" data-a="${k === 'punch' ? 'punch' : 'scene'}" data-v="${esc(k === 'punch' ? to : k === 'flaeche' ? 'flaeche|' : `${k}|${to}`)}" style="--lc:${k === 'punch' ? '#C8343A' : LC}${cd ? `;--cdT:${cd.total}ms;--cdD:-${cd.total - cd.left}ms` : ''}"><i>${ic}</i><b>${nm}</b><small>${noW ? 'erst Waffe anziehen' : needW && lv ? `+${lv > 6 ? '?' : lv} · ${sub}` : sub}</small>${cd ? `<em>${Math.ceil(cd.left / 1000)} s</em>` : ''}${ATK_COST[k] ? `<s class="acost">${ATK_COST[k]} ${DUB}</s>` : ''}<span class="cdbar"><u></u></span></button>`; };
     const atk = ['punch', 'waffe', 'waffe2', 'spezial', 'flaeche'].map(card).join('');
     if (soonest > 0) { clearTimeout(local.rpCdT); local.rpCdT = setTimeout(() => { if (local.reactTo) ctx.rerender(); }, Math.min(soonest + 30, 10000)); }
     const fun = kinds.filter((k) => !ATK[k]);
@@ -3189,7 +3210,7 @@ export function renderGame(root, ctx) {
     const hiddenHtml = edit && hid.length ? `<div class="rp-hidden"><small>Ausgeblendet – antippen zum Zurückholen</small><div class="rp-says">${list.map((r, i) => (hid.includes(r) ? `<button type="button" class="rp-say rp-back${r.length > 18 ? ' long' : ''}" data-a="sayShow" data-v="${i}">↺ ${esc(r)}</button>` : '')).join('')}</div></div>` : '';
     const sayBar = `<div class="rp-saybar"><button type="button" class="rp-edit ${edit ? 'on' : ''}" data-a="sayEdit">${edit ? '✓ Fertig' : '✏️ Aufräumen'}</button>${edit ? '<small>◀ ▶ = verschieben · ✕ = ausblenden (nur bei dir)</small>' : hid.length ? `<small>${hid.length} ausgeblendet</small>` : ''}</div>`;
     const body = tab === 'emo' ? `<div class="rp-emogrid">${EMO.map((e, i) => `<button type="button" class="rp-e" data-a="emoji" data-v="${i}" aria-label="${e} senden">${e}</button>`).join('')}</div>`
-      : tab === 'say' ? `${sayBar}${own ? `<div class="rp-says own">${own}</div>` : ''}<div class="rp-says">${std || (own ? '' : '<small class="rp-empty">Alle Sprüche ausgeblendet – „Aufräumen“ zum Zurückholen.</small>')}</div>${hiddenHtml}`
+      : tab === 'say' ? `${(() => { const w = typeof ctx.sayWait === 'function' ? ctx.sayWait() : 0; if (!w) return ''; clearTimeout(local.sayT); local.sayT = setTimeout(() => { if (local.reactTo) ctx.rerender(); }, Math.min(w, 1000) + 30); return `<p class="rp-saywait">⏳ 3 Sprüche hintereinander – nächster in <b>${Math.ceil(w / 1000)} s</b></p>`; })()}${sayBar}${own ? `<div class="rp-says own">${own}</div>` : ''}<div class="rp-says">${std || (own ? '' : '<small class="rp-empty">Alle Sprüche ausgeblendet – „Aufräumen“ zum Zurückholen.</small>')}</div>${hiddenHtml}`
       : tab === 'act' ? emoteTiles(to, self)
       : tab === 'wpn' ? `${(() => { /* v2.36.1 (Alp: Variante A): Stufen oben, farbig je Element; Waffen klein darunter */ const cw = wpns.find((w) => w.on); return cw && cw.plus > 0 && typeof ctx.weaponFx === 'function' ? `<div class="rp-wfx"><span>⚡ Stufe <small>– Farbe = Element der Attacke</small></span><div>${Array.from({ length: cw.plus + 1 }, (_, k) => `<button type="button" class="pl-${k} wb${k} ${k === cw.fx ? 'on' : ''}" data-a="wpnFx" data-v="${k}" aria-pressed="${k === cw.fx}"><i aria-hidden="true">${WFX_ICON[k]}</i>${k ? '+' + k : 'Aus'}<small>${WFX_SHORT[k]}</small></button>`).join('')}</div></div>` : ''; })()}<div class="rp-wpns">${[{ id: '', name: 'Keine', plus: 0, on: !wpns.some((w) => w.on) }, ...wpns].map((w) => `<button type="button" class="rp-wpn r-${w.rarity || 'none'} ${w.on ? 'on' : ''}" data-a="wearW" data-v="${esc(w.id)}" aria-pressed="${!!w.on}">${w.id ? `<svg viewBox="62 16 68 146" aria-hidden="true">${dingArt(w.id)}</svg>` : '<i>✋</i>'}${w.plus ? `<em>${w.plus > 6 ? '+?' : '+' + w.plus}</em>` : ''}<small>${esc(w.name)}</small></button>`).join('')}</div>`
       : playerDetail(v.players[idxOf(to)], self);
@@ -3284,8 +3305,29 @@ export function renderGame(root, ctx) {
   root.onpointerdown = (e) => {
     const b = e.target.closest('[data-a]');
     tapState.down = b && !b.disabled && e.isPrimary ? { a: b.dataset.a, v: b.dataset.v, x: e.clientX, y: e.clientY, t: Date.now(), el: b } : null;
+    // v2.48 (Alp): Dock-Lupe – Finger auf dem Geld-Fächer liegen lassen → Schein unter dem Finger groß, wischen blättert, Loslassen wählt
+    dockEnd(root, false);
+    if (b && e.isPrimary && b.matches('.fan-wrap.picking button.money')) {
+      const x0 = e.clientX, y0 = e.clientY;
+      tapState.dockT = setTimeout(() => { tapState.dock = { x: x0, y: y0, cur: null }; root.querySelector('.fan-wrap.picking')?.classList.add('dock-on'); dockMove(root, x0, ctx.vibe !== false); }, DOCK_HOLD);
+    }
   };
+  root.onpointermove = (e) => {
+    if (!e.isPrimary) return;
+    if (tapState.dock) { e.preventDefault(); dockMove(root, e.clientX, ctx.vibe !== false); return; }
+    if (tapState.dockT && tapState.down && Math.hypot(e.clientX - tapState.down.x, e.clientY - tapState.down.y) > 10) {
+      // schon vor dem Halten gewischt → Lupe sofort an (wie beim Mac-Dock einfach drüberfahren)
+      clearTimeout(tapState.dockT); tapState.dockT = 0; tapState.dock = { cur: null }; root.querySelector('.fan-wrap.picking')?.classList.add('dock-on'); dockMove(root, e.clientX, ctx.vibe !== false);
+    }
+  };
+  root.onpointercancel = () => dockEnd(root, false);
   root.onpointerup = (e) => {
+    if (tapState.dock) { // Lupe: der vergrößerte Schein wird gewählt, der normale Tipp entfällt
+      const cur = tapState.dock.cur; tapState.down = null; dockEnd(root, false);
+      if (cur) { tapState.fired = { a: cur.a, v: cur.v, t: Date.now() }; const fn = tapState.H[cur.a]; if (fn) fn(cur.v); }
+      return;
+    }
+    dockEnd(root, false);
     const d = tapState.down; tapState.down = null;
     if (!d || !e.isPrimary || Date.now() - d.t > 900 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 14) return;
     const b = e.target.closest('[data-a]');

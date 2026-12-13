@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.48.0', date: '13.12.', items: ['🔍 Geld-Fächer: Finger drauflassen und wischen – der Schein am Finger wird groß, Loslassen wählt', '💬 Sprüche: max. 3 hintereinander, dann kurz Pause · Emojis alle 2 s', '⚔️ Attacken kosten Dublonen: Nahkampf 1, Fernkampf 2, Spezial 3, Fläche 5'] },
   { v: '2.47.2', date: '13.12.', items: ['🔊 Gespeicherte Aufnahmen sind auf dem iPhone wieder zu hören – im Studio und im Spiel'] },
   { v: '2.47.1', date: '13.12.', items: ['🎙️ Sprach-Studio: Anhören und Aufnehmen klappen wieder zuverlässig', '🔢 Auch bei Zahlen und Countdown bis zu 3 Aufnahmen'] },
   { v: '2.47.0', date: '13.12.', items: ['🔊 Sprach-Studio: jedes Spiel-Geräusch selbst einsprechen (bis zu 3 Varianten)', '✋ Nach deinem Gebot kurz Pause – keine Doppel-Gebote mehr', '👍 Start-Hand-Knöpfe größer'] },
