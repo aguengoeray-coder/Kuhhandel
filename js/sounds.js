@@ -141,6 +141,20 @@ const LOUD = { drum: 1.5, muh: 1.3, iah: 1.3, kikeriki: 1.3, grunz: 1.3, wuff: 1
 const LOOPS = { drum: [0.5, 2.9] };
 const LOOP_OK = new Set(['laser_summen', 'feuer_fauchen', 'blitz_laden', 'w_blau', 'w_beben', 'gift_schleim']); // v2.36 gleichmäßige Geräusche, die für einen langen Strahl wiederholt werden dürfen
 const LOOP_MAX = 600; // v2.35.5 (Alp: Variante A): läuft, bis aufgedeckt wird – egal wie lange (10 min nur als Notbremse)
+// v2.48.1 (Alp: „das Timing einiger Sounds muss besser werden“): Stille am Anfang einer Datei überspringen (Muh 0,85 s, Kikeriki 0,43 s,
+// Iah 0,32 s, Sieg/Selten 0,2 s …) – sonst kam der Ton spürbar nach der Animation. Gemessen einmal je Datei.
+const leadCache = new WeakMap();
+function leadOf(buf) {
+  if (leadCache.has(buf)) return leadCache.get(buf);
+  let lead = 0;
+  try { const d = buf.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i += 4) { const v = Math.abs(d[i]); if (v > pk) pk = v; }
+    const th = pk * 0.06; let i = 0; while (i < d.length && Math.abs(d[i]) < th) i++;
+    lead = Math.max(0, i / buf.sampleRate - 0.015); if (lead < 0.04) lead = 0; } catch { lead = 0; }
+  leadCache.set(buf, lead); return lead;
+}
+// Sounds, deren eigentlicher Höhepunkt später in der Datei liegt: so viel früher starten, dass er mit dem Bild zusammenfällt (Sekunden)
+const HIT_AT = { kaching: 0.22 };
+export const hitOffset = (kind) => Math.round((HIT_AT[kind] || 0) * 1000);
 function playVoice(kind, loop = false, maxMs = 0, vol = 1) { // v2.36: maxMs = so lange spielen (kürzen mit Ausblenden, länger = Schleife), vol = Stufen-Lautstärke
   const url = VOICES[kind];
   if (!url || !ctx) return false;
@@ -162,7 +176,8 @@ function playVoice(kind, loop = false, maxMs = 0, vol = 1) { // v2.36: maxMs = s
     }
     const list = running[kind] || (running[kind] = []); const item = { src, g }; list.push(item);
     src.onended = () => { const i = list.indexOf(item); if (i >= 0) list.splice(i, 1); };
-    src.start(); if (stopAt) src.stop(stopAt);
+    const lead = loop ? 0 : leadOf(buf);
+    src.start(0, lead); if (stopAt) src.stop(stopAt);
     return true;
   } catch { return false; }
 }

@@ -22,7 +22,7 @@ import { ANIMAL_VOICE } from './voices.js';
 import { attackSfx, ELEMENT_NAME } from './attacksfx.js';
 const WFX_ICON = ['✋', '⚡', '❄️', '🔥', '☢️', '💠', '🌋', '☣️', '✴️', '😈', '🌟']; // v2.36.1 Stufen-Knöpfe im Waffen-Reiter
 const WFX_SHORT = ['', ...ELEMENT_NAME.slice(1)].map((n) => n.replace('Blaues Feuer', 'Blaufeuer').replace('Supernova', 'Nova'));
-import { hasVoice as hasVoiceFile } from './sounds.js';
+import { hasVoice as hasVoiceFile, hitOffset } from './sounds.js';
 import { vline, numberParts, COUNT_LINE, nameLine, hasClip } from './stimmen.js'; // v2.38 eigene Stimmen (Sprach-Studio)
 
 export const SEAT_COLORS = ['#C2570C', '#1D5FC2', '#B8285F', '#6D3FC0'];
@@ -2847,7 +2847,7 @@ export function renderGame(root, ctx) {
       else if ((le.challenger === meId || le.target === meId) && cheapWin(le)) { keepFx(aliveGag(win, 'cheer', 0, 2300, evDelay + 900, true), evDelay + 3300); moodMark(win, 'happy', Date.now() + evDelay + 900, 4200); moodMark(lose, 'sad', Date.now() + evDelay + 900, 4200); }
       else moodMark(lose, 'angry', Date.now() + evDelay + 2200, 2400);
     }
-    const kach = (pid, amount, extra = 0) => { if (idxOf(pid) >= 0) { keepFx(aliveGag(pid, 'kaching', 0, 2600, evDelay + 700 + extra, true, amount), evDelay + 3400 + extra); later.push(['kaching', evDelay + 1300 + extra]); } };
+    const kach = (pid, amount, extra = 0) => { if (idxOf(pid) >= 0) { keepFx(aliveGag(pid, 'kaching', 0, 2600, evDelay + 700 + extra, true, amount), evDelay + 3400 + extra); later.push(['kaching', evDelay + 1320 - hitOffset('kaching') + extra]); /* v2.48.1: „Ching“ genau auf den KA-CHING-Schriftzug (Szene ab +700, Schriftzug +620) */ } };
     if (le.type === 'auction_won' && le.payee && le.amount > 0 && le.payee !== le.buyer) kach(le.payee, `+${le.amount}`);
     if (le.type === 'special_won' && le.payee && le.count > 0 && le.payee !== le.buyer) kach(le.payee, `+${le.count} Karte${le.count === 1 ? '' : 'n'}`);
     if (le.type === 'money_drawn' && le.value > 0) kach(le.player, `+${le.value}`, -500);
