@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.47.1 – Sprach-Studio repariert (Alp 13.12.)
+
+- [x] Nach jeder Aufnahme gibt das Studio das Mikrofon sofort frei: vorher spielte das iPhone danach leise über die Hörmuschel – gespeicherte Aufnahmen waren kaum zu hören.
+- [x] Ein vom iPhone beendetes Mikrofon wird nicht mehr wiederverwendet – jede Aufnahme holt es frisch (vorher ging nach vielen Aufnahmen, z. B. bei den hohen Geboten, nichts mehr).
+- [x] Anhören weckt den Ton im Moment des Tippens (auch wenn die Aufnahme erst geladen werden muss).
+- [x] Bis zu 3 Aufnahmen bei allem – jetzt auch bei Zahlen/Geboten und dem Countdown.
+
 ## v2.47.0 – Alle Geräusche selbst einsprechen, keine Doppel-Gebote (Alp 13.12.)
 
 - [x] Sprach-Studio: neue Bereiche „Spiel-Sounds“ (39), „Spaß-Sounds“ (11) und „Attacken-Sounds“ (23) – jedes Geräusch des Spiels mit bis zu 3 eigenen Aufnahmen; im Spiel wird zwischen euren Aufnahmen und dem Original gelost. „▶ Original“ spielt das bisherige Geräusch zum Vergleich. Zählt nicht zum Fortschritt und kommt nicht im „Am Stück“-Durchlauf.
