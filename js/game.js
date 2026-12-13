@@ -3372,6 +3372,8 @@ export function renderGame(root, ctx) {
   fitSeats(root);
   fitFan(root);
   fitKasse(root); // v2.45.2
+  // v2.48.1: Knöpfe/Geldanzeige wachsen manchmal erst nach dem Zeichnen (Schrift, Einblenden) – Kasse kurz danach nochmal ausrichten
+  clearTimeout(tapState.kasseT); if (root.querySelector('#stage .kasse.side')) tapState.kasseT = setTimeout(() => { fitKasse(root); setTimeout(() => fitKasse(root), 500); }, 250);
   fitBatzen(root);
   aimFly(root);
   aimFx(root);
