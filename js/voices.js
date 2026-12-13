@@ -78,7 +78,7 @@ export const VOICES = {
   gavel: 'sounds/hammer.mp3', // 386226
   glitz: 'sounds/glitzer.mp3', // 511485
   buzz: 'sounds/abgelehnt.mp3', // 648462
-  trade: 'sounds/kuhhandel.mp3', // 82523
+  // trade: 'sounds/kuhhandel.mp3' – v2.46 (Alp): klang wie ein Gong, jetzt der erzeugte Wisch-Ton
   ehrlich: 'sounds/ehrlich.mp3', // 508862
   boo: 'sounds/buh.mp3', // 752707
   bell: 'sounds/glocke.mp3', // 879808

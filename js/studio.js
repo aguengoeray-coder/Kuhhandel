@@ -2,7 +2,7 @@
 // Aufnahme im Browser (Mikrofon), danach automatisch: Stille vorn/hinten weg, gleiche Lautstärke, 22 kHz mono WAV (~40 KB je Satz).
 // Gespeichert in Supabase („stimmen/<uid>/<satz>.wav“ + Zeile in voice_clips). Im Spiel mischt js/stimmen.js die Sprecher.
 import { LINE_GROUPS, LINES, lineInfo, sayings, peopleLines, speakerName, clipList, refreshVoices, putClip, dropClip, clipBuffer, voicesOn, setVoicesOn, maxTakes, takesOf, clipPath, voteOf, voteSum, setVote, fetchClip } from './stimmen.js';
-import { audio } from './sounds.js';
+import { audio, setMicMode } from './sounds.js';
 
 const RATE = 16000; // v2.43: 16 kHz reicht für Stimmen völlig – Dateien ~30 % kleiner
 const recMax = (line) => (lineInfo(line)[1] + 1.2) * 1000; // Aufnahme stoppt kurz nach der Höchstlänge (Stille vorn wird ja abgeschnitten)
@@ -19,13 +19,14 @@ export function closeStudio() { // Mikrofon freigeben, sobald das Fenster zu ist
   st.flow = null;
   try { recorder?.state === 'recording' && recorder.stop(); } catch { /* egal */ }
   stream?.getTracks().forEach((t) => t.stop()); stream = null; recorder = null;
-  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* egal */ } // v2.45.2 nach dem Mikrofon wieder „mischen statt unterbrechen“
+  setMicMode(false); // v2.45.2 nach dem Mikrofon wieder „mischen statt unterbrechen“
   st.rec = null; st.take = null; st.busy = null;
 }
 const ac = () => deps.ctx() || audio();
 
 async function startRec(line) {
   st.err = ''; st.take = null;
+  setMicMode(true); // v2.46: sonst nimmt das iPhone im „ambient“-Modus nichts auf
   try {
     if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   } catch { st.err = 'Kein Mikrofon-Zugriff. Erlaube das Mikrofon in den Handy-Einstellungen (Safari → Mikrofon).'; return deps.render(); }

@@ -1407,7 +1407,7 @@ test('v2.29 Revanche-Sperre: 5 Ratten 4 : 1 ohne Geld enden auch', async () => {
   assert.equal(s.phase, 'ended', 'Spiel endet (Schritte: ' + steps + ')');
 });
 
-test('v2.33 Duell: Handkarte, Best-of-3, Sieger bekommt die Tiere gratis, Einspruch blockt', async () => {
+test('v2.33 Duell: Handkarte, bis 3 Siege (v2.46), Sieger bekommt die Tiere gratis, Einspruch blockt', async () => {
   const E = await import('../src/engine.js');
   const base = () => { const g = structuredClone(E.createGame({ players: P.slice(0, 3), seed: 4, settings: { boerse: true } }));
     g.phase = 'turn'; g.turn = 0; g.mustDraw = false; g.hands = { [g.players[0].id]: ['duell'], [g.players[1].id]: [], [g.players[2].id]: [] };
@@ -1427,6 +1427,8 @@ test('v2.33 Duell: Handkarte, Best-of-3, Sieger bekommt die Tiere gratis, Einspr
   assert.equal(s.duel.round, 2); assert.equal(s.duel.wins[A(g)], 0);
   s = E.duelPick(E.duelPick(s, A(g), 'stein', 0), B(g), 'schere', 0);
   s = E.duelPick(E.duelPick(s, A(g), 'papier', 0), B(g), 'stein', 0);
+  assert.equal(s.phase, 'duel'); // v2.46: erst nach 3 gewonnenen Runden vorbei
+  s = E.duelPick(E.duelPick(s, A(g), 'schere', 0), B(g), 'papier', 0);
   assert.equal(s.phase === 'turn' || s.phase === 'ended', true);
   assert.equal(s.players[0].animals.kuh, 4); assert.equal(s.players[1].animals.kuh, 0);
   assert.equal(s.lastEvent.type, 'duel_end');
