@@ -1,11 +1,14 @@
 # PROJECT_STATUS.md – gemeinsamer Projektstand
 
-Stand: 11.12.2026, 01:50 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live: https://kuhhandel.a-guengoeray.workers.dev
+Stand: 13.12.2026, 09:55 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live: https://kuhhandel.a-guengoeray.workers.dev
 
 > Maßgeblich sind GitHub (`main`, PRs, Workflow-Ergebnisse). Diese Datei wird nach jeder Arbeitseinheit aktualisiert.
 > Freigaben laufen nach der **Ampel** in `AGENTS.md` (🟢 KI mergt bei grünen Tests · 🟡 Alps Go · 🔴 nur Alp).
 
 ## 1. Was ist live?
+
+> 13.12.: `main` = **v2.47.0** (#207: Spiel-Geräusche im Sprach-Studio `fx_*`, 0,7 s Pause nach eigenem Gebot, größere Start-Hand-Knöpfe). Davor v2.46.0 (#206: VS-Hintergrund je Waffenstufe, große Kuhhandel-Auswahl, Gong raus, Studio-Mikrofon, Duell bis 3 Siege), v2.45.3 (#205: ⓘ im Börsenbericht, Push lautlos bei offenem Spiel), v2.45.2 (#204: fertige Quartette pfändbar, iPad-Doppelklick), v2.44 Tagesbonus (SQL ausgeführt), v2.38–v2.43 Sprach-Studio (SQL ausgeführt).
+> Offen (ohne Go): Emote-Spam-Sperre (Sprüche max. 3, Attacken 1–5 Dublonen = 🟡), Dock-Lupe für Geldscheine.
 
 > 11.12.: Branch `claude/v2.33-sounds-musik` (v2.34.0) – echte Geräusche (`sounds/`, `js/voices.js`) + Hintergrundmusik (`music/`, `js/music.js`), nach Alps Go gemergt (PR #177).
 
