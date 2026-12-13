@@ -2,7 +2,7 @@
 // Aufnahme im Browser (Mikrofon), danach automatisch: Stille vorn/hinten weg, gleiche Lautstärke, 22 kHz mono WAV (~40 KB je Satz).
 // Gespeichert in Supabase („stimmen/<uid>/<satz>.wav“ + Zeile in voice_clips). Im Spiel mischt js/stimmen.js die Sprecher.
 import { LINE_GROUPS, LINES, lineInfo, sayings, peopleLines, speakerName, clipList, refreshVoices, putClip, dropClip, clipBuffer, voicesOn, setVoicesOn, maxTakes, takesOf, clipPath, voteOf, voteSum, setVote, fetchClip } from './stimmen.js';
-import { audio, setMicMode } from './sounds.js';
+import { audio, setMicMode, playOriginal } from './sounds.js';
 
 const RATE = 16000; // v2.43: 16 kHz reicht für Stimmen völlig – Dateien ~30 % kleiner
 const recMax = (line) => (lineInfo(line)[1] + 1.2) * 1000; // Aufnahme stoppt kurz nach der Höchstlänge (Stille vorn wird ja abgeschnitten)
@@ -124,7 +124,7 @@ async function save() {
   putClip(me.id, t.line, ver, t.buf, n);
   st.take = null; st.busy = null;
   // erste Aufnahme eines Satzes → gleich zum nächsten fehlenden Satz; eine weitere Variante → Satz bleibt offen
-  if (!st.flow && n === 1 && takesOf(me.id, t.line).length === 1) { const next = LINES.find((l) => !(clipList()[l] || []).some((c) => c.uid === me.id)); st.open = next || null; }
+  if (!st.flow && n === 1 && takesOf(me.id, t.line).length === 1) { const next = VLINES.find((l) => !(clipList()[l] || []).some((c) => c.uid === me.id)); st.open = next || null; }
   deps.render();
 }
 async function remove(line, n = 1) {
@@ -156,6 +156,7 @@ export function studioAction(v) {
   if (a === 'again') { st.target = st.take?.target || st.target; st.take = null; return startRec(line); }
   if (a === 'save') return save();
   if (a === 'hear') return st.take?.line === line && !n ? play(st.take.buf) : hearClip(uid, line, n || null);
+  if (a === 'orig') return playOriginal(line.slice(3)); // v2.47: Original-Geräusch zum Vergleich
   if (a === 'hearOf') { const [l, who, tk] = line.split('/'); return hearClip(who, l, tk ? Number(tk) : null); }
   if (a === 'vote') return vote(line);
   if (a === 'del') return remove(line, n || 1);
@@ -167,14 +168,15 @@ export function studioAction(v) {
   if (a === 'reload') { refreshVoices(deps.sb()); setTimeout(deps.render, 800); }
 }
 
-export function myCount(uid) { const c = clipList(); return LINES.filter((l) => (c[l] || []).some((x) => x.uid === uid)).length; }
+const VLINES = LINES.filter((l) => !l.startsWith('fx_')); // v2.47: Fortschritt zählt nur Sätze, Geräusche sind Zugabe
+export function myCount(uid) { const c = clipList(); return VLINES.filter((l) => (c[l] || []).some((x) => x.uid === uid)).length; }
 
 // alle Gruppen in der Reihenfolge des Studios (Sprüche und Namen kommen dynamisch dazu)
 const allGroups = () => [...(sayings().length ? [['Sprüche', '💬', sayings()]] : []), ...(peopleLines().length ? [['Namen', '📛', peopleLines()]] : []), ...LINE_GROUPS];
 // v2.43 (Alp): am Stück durchsprechen – nur was dir noch fehlt, Satz für Satz
 function flowStart() {
   const uid = deps.me()?.id;
-  const list = allGroups().flatMap(([title, icon, l]) => l.map(([id, txt]) => ({ id, txt, title, icon }))).filter((x) => !takesOf(uid, x.id).length);
+  const list = allGroups().flatMap(([title, icon, l]) => l.map(([id, txt]) => ({ id, txt, title, icon }))).filter((x) => !x.id.startsWith('fx_') && !takesOf(uid, x.id).length); // v2.47: Geräusche nur gezielt, nicht im Durchlauf
   st.flow = { list, i: 0, last: null }; st.open = null; st.take = null; st.err = ''; deps.render();
 }
 function flowBody() {
@@ -211,8 +213,9 @@ export function studioBody() {
             : (() => { // v2.42: deine Aufnahmen (bis zu 3) – jede anhören, neu aufnehmen, löschen; „＋ Noch eine“
               const mine = takesOf(uid, l); const mx = maxTakes(l);
               const list = mine.map((c, k) => `<div class="st-take"><b>${mx > 1 ? `Aufnahme ${k + 1}` : 'Deine Aufnahme'}</b><button type="button" class="pill pill-small" data-m="studio" data-v="hear:${l}:${c.take}">▶</button><button type="button" class="pill pill-small" data-m="studio" data-v="rec:${l}:${c.take}">↺ Neu</button><button type="button" class="pill pill-small st-del" data-m="studio" data-v="del:${l}:${c.take}" aria-label="Aufnahme ${k + 1} löschen">🗑</button></div>`).join('');
+              const orig = l.startsWith('fx_') ? `<button type="button" class="pill pill-small" data-m="studio" data-v="orig:${l}">▶ Original</button>` : '';
               const add = mine.length < mx ? `<button type="button" class="pill pill-red st-big" data-m="studio" data-v="rec:${l}">🎙️ ${mine.length ? `＋ Noch eine (${mine.length + 1}/${mx})` : 'Aufnehmen'}</button>` : '';
-              return `${list ? `<div class="st-takes">${list}</div>` : ''}<div class="st-row">${add}</div>`;
+              return `${list ? `<div class="st-takes">${list}</div>` : ''}<div class="st-row">${orig}${add}</div>`;
             })();
       const [goal, max, where] = lineInfo(l);
       const tk = take && st.take.buf ? `<p class="st-len ${st.take.cut ? 'warn' : ''}">${st.take.cut ? `⚠️ ${sec(st.take.cut)} war zu lang – auf ${sec(max)} gekürzt. Lieber nochmal kürzer?` : `✓ ${sec(st.take.buf.duration)} – passt (Ziel ~${sec(goal)})`}</p>` : '';
@@ -226,7 +229,7 @@ export function studioBody() {
   }).join('');
   return `<h2>🎙️ Sprach-Studio</h2>
     <p class="mtext">Sprich die Sätze ein – im Spiel werden eure Stimmen <b>durchgemischt</b>: die 10 sagt vielleicht Nico, die 20 du, die 50 Bennetto – beim Countdown wechselt ihr euch ab. Fehlt eine Aufnahme, kommt der normale Sound.</p>
-    <div class="st-top"><div class="st-prog"><b>${mine}/${LINES.length}</b> von dir<div class="st-pbar"><i style="width:${Math.round((mine / LINES.length) * 100)}%"></i></div></div>
+    <div class="st-top"><div class="st-prog"><b>${mine}/${VLINES.length}</b> von dir<div class="st-pbar"><i style="width:${Math.round((mine / VLINES.length) * 100)}%"></i></div></div>
       <button type="button" class="srow st-tog" data-m="studio" data-v="toggle"><span>Stimmen im Spiel</span><span class="stog ${voicesOn() ? 'on' : ''}"></span></button></div>
     ${who ? `<div class="st-whos">Auch dabei: ${who}</div>` : ''}
     ${canRecord() ? '<button type="button" class="pill pill-red st-big st-flowgo" data-m="studio" data-v="flow">▶ Alles am Stück durchsprechen</button>' : ''}

@@ -15,6 +15,10 @@ export const LINE_GROUPS = [
   ['Ereignisse', '⚡', [['kuhhandel', 'Kuhhandel!'], ['gegen', '… gegen …'], ['gepfaendet', '… wird gepfändet!'], ['ratte', 'Iiih, eine Ratte!'], ['rattenimm', 'Ich nehm die Ratte!'], ['rattenkoenig', 'Rattenkönig!'], ['einspruch', 'Einspruch!'], ['pfaendung', 'Pfändung!'], ['duell', 'Duell!'], ['quartett', 'Quartett!'], ['batzen', 'Zeig Batzen!']]],
   ['Spielende', '🏆', [['meinsieg', 'Dein Siegerspruch'], ['jubel', 'Gewonnen!'], ['loser', 'Loser!'], ['lachen', 'Auslachen']]],
   ['Kampfschreie', '⚔️', [['schrei1', 'Kurzer Ruf'], ['schrei2', 'Wut-Schrei'], ['schrei3', 'Kampfschrei'], ['schrei4', 'Urschrei']]],
+  // v2.47 (Alp): jedes Geräusch des Spiels selbst einsprechen/nachmachen – bis 3 Aufnahmen, im Spiel gemischt mit dem Original
+  ['Spiel-Sounds', '🔊', [['fx_aufdecken', 'Karte aufdecken'], ['fx_flipcard', 'Karte schnippen'], ['fx_bid', 'Gebot (Klick)'], ['fx_outbid', 'Überboten'], ['fx_gavel', 'Hammer (ohne Verkauf)'], ['fx_sold', 'Verkauft-Hammer'], ['fx_coins', 'Münzen'], ['fx_kaching', 'Kaching (Geld bekommen)'], ['fx_money_draw', 'Geld ziehen'], ['fx_step', 'Schritte (Tier läuft)'], ['fx_trade', 'Kuhhandel-Wisch'], ['fx_passen', 'Passen'], ['fx_gewonnen', 'Kuhhandel/Duell gewonnen'], ['fx_verloren', 'Kuhhandel/Duell verloren'], ['fx_quartet', 'Quartett-Jingle'], ['fx_fanfare', 'Fanfare'], ['fx_sieg', 'Du hast gewonnen'], ['fx_letzter', 'Loser!'], ['fx_bell', 'Glocke (Hinweis)'], ['fx_last', 'Letzte Karten'], ['fx_news', 'Börsen-News'], ['fx_intro', 'VS-Auftritt'], ['fx_wow', 'Wow'], ['fx_tick', 'Ticken (Uhr)'], ['fx_warte', 'Warte-Ansage'], ['fx_warte_ping', 'Warte-Ping'], ['fx_buzz', 'Abgelehnt / Buzzer'], ['fx_pfaendung', 'Pfändung'], ['fx_pfaend_alarm', 'Dein Tier wird gepfändet'], ['fx_einspruch', 'Einspruch'], ['fx_ratte_piep', 'Du hast die Ratte'], ['fx_quiek', 'Ratten-Quieken'], ['fx_rps', 'Schnick-Schnack-Schnuck'], ['fx_nudge', 'Anstupsen'], ['fx_kiste', 'Kuh-Kiste'], ['fx_selten', 'Seltener Fund'], ['fx_schmiede_ok', 'Schmiede klappt'], ['fx_schmiede_fail', 'Schmiede schiefgegangen'], ['fx_amboss', 'Amboss']]],
+  ['Spaß-Sounds', '🎉', [['fx_react', 'Reaktion'], ['fx_haha', 'Lachen'], ['fx_heart', 'Kuss / Herz'], ['fx_ehrlich', 'Ehrlich'], ['fx_boo', 'Buh'], ['fx_puff', 'Puff'], ['fx_lighter', 'Feuerzeug'], ['fx_crumple', 'Knüllen'], ['fx_papierball', 'Papierball'], ['fx_torte', 'Torte'], ['fx_glitz', 'Glitzer']]],
+  ['Attacken-Sounds', '💥', [['fx_thud', 'Treffer'], ['fx_zap', 'Blitz'], ['fx_blitz_laden', 'Blitz laden'], ['fx_blitz_treffer', 'Blitz-Treffer'], ['fx_freeze', 'Eis'], ['fx_eis_zauber', 'Eis-Zauber'], ['fx_eis_knacken', 'Eis knackt'], ['fx_fire', 'Feuer'], ['fx_feuer_fauchen', 'Feuer fauchen'], ['fx_w_blau', 'Blaues Feuer'], ['fx_puke', 'Seuche / Würgen'], ['fx_gift_schleim', 'Gift-Schleim'], ['fx_gift_knall', 'Gift-Knall'], ['fx_laser', 'Laser'], ['fx_laser_summen', 'Laser summt'], ['fx_thunder', 'Explosion'], ['fx_atombombe', 'Atombombe'], ['fx_w_beben', 'Beben'], ['fx_w_nova', 'Supernova lädt'], ['fx_w_lade', 'Spezial laden'], ['fx_w_wusch', 'Ausholen (Wusch)'], ['fx_schritte_nah', 'Hinlaufen'], ['fx_sob', 'K.o.']]],
 ];
 // v2.38 (Alp): je Satz ein Hinweis, wo er kommt und wie lang er sein soll – damit alle ungefähr gleich klingen.
 // [Ziel in Sekunden, höchstens (länger wird ausgeblendet), wo im Spiel]
@@ -23,6 +27,9 @@ const GROUP_INFO = {
   'Gebote 510–1000': [1.2, 1.8, 'Wenn jemand bietet – je höher, desto aufgeregter'],
   Tierlaute: [1.2, 1.8, 'Wenn das Tier aufgedeckt wird (statt des echten Tierlauts). Ruhig albern!'],
   Countdown: [0.6, 0.9, 'Raketen-Countdown bei der Spezialkarte (eine Zahl pro Sekunde!) – kurz und knackig'],
+  'Spiel-Sounds': [1, 2.5, 'Ersetzt dieses Geräusch im Spiel – kommt zufällig abwechselnd mit dem Original. Kurz halten!'],
+  'Spaß-Sounds': [1, 2.5, 'Geräusch bei Reaktionen und Spaß-Szenen – kommt abwechselnd mit dem Original'],
+  'Attacken-Sounds': [1, 2.5, 'Geräusch bei Angriffen – kommt abwechselnd mit dem Original. Ruhig übertreiben!'],
 };
 const LINE_INFO = {
   passen: [1, 1.5, 'Wenn jemand bei der Versteigerung passt'], passen2: [1, 1.5, 'Wenn jemand passt (abwechselnd mit „Passt schon!“)'],
@@ -275,6 +282,8 @@ const loadedTakes = (uid, line, seed = '') => {
 export const vline = (lines, seed, fallback = '', vol = 1) => `v:${Array.isArray(lines) ? lines.join('+') : lines}#${String(seed).replace(/[#|@+]/g, '')}${vol !== 1 ? `@${vol.toFixed(2)}` : ''}|${fallback}`;
 
 // Ansage abspielen: Teile nacheinander, jeder Teil eigener Sprecher (möglichst nicht derselbe wie davor). false = nichts da → Ersatz-Sound
+// v2.47: Geräusch „kind“ – hat jemand es eingesprochen (fx_kind), wird zwischen Aufnahmen und Original gelost
+export function playFx(kind, vol = 1) { const l = `fx_${kind}`; return clips[l]?.length ? playLine(`${l}#*`, vol, true) : false; }
 export function playLine(spec, vol = 1, withDefault = false) { // v2.39 withDefault: der normale Ton losen mit (Alp: „Nico, ich und der Sound von vorher“)
   const ac = ctxFn();
   if (!ac || !voicesOn()) return false;

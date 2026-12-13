@@ -6444,3 +6444,7 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .wb-nova { left: var(--x); top: 48%; width: 140px; height: 140px; margin: -70px; border-radius: 50%; border: 6px solid #FFF6C8; box-shadow: 0 0 30px 10px #FFD34E, inset 0 0 30px #FF6BEA; animation: wbnova 1.4s cubic-bezier(.1,.7,.3,1) infinite; }
 @keyframes wbnova { from { transform: scale(.1); opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
 .wb10 .wb-rays { background: repeating-conic-gradient(rgba(255,246,200,.28) 0 5deg, transparent 5deg 15deg); animation-duration: 5s; }
+/* v2.46.1 (Alp: „Pfändung + funktioniert nicht“): Start-Hand-Knöpfe groß genug für den Daumen – unsichtbare Trefferfläche 44 px */
+.mp-hand button { position: relative; width: 30px; height: 30px; font-size: 16px; touch-action: manipulation; }
+.mp-hand button::after { content: ''; position: absolute; inset: -8px; }
+.mp-hand span { gap: 8px; }

@@ -296,6 +296,7 @@ const POT_WALK_MS = 1300; // Kuhhandel-Start: Tiere laufen in die Mitte
 const FLY_MS = WALK_MS + CARD_MS; // Tier ist angekommen (danach fliegt Geld)
 const MFLY_MS = 1000; // ein Geldschein (.mfly)
 const MSTEP = 70; // Abstand zwischen zwei Scheinen
+const SELF_BID_LOCK = 700; // v2.46.1: Pause nach dem eigenen Gebot (ms)
 const HALO_PAUSE = 500; // Ruhe nach dem letzten Schein (v0.72: 700 → 500)
 export const WALK_OVERLAP = 350; // v0.72: das Tier läuft schon los, während das Ergebnis-Fenster ausblendet
 const OFFER_FLY = 1350; // Kuhhandel: Angebot fliegt los, wenn der „KUHHANDEL!“-Auftritt ausblendet
@@ -1245,7 +1246,9 @@ export function renderGame(root, ctx) {
       local.bidFlashKey = hk; }
     const bidFlash = local.bidFlashAt && Date.now() - local.bidFlashAt < 600;
     // v2.27 (Alp: „aus Versehen 110 statt +10“): nach einem fremden Gebot sind die Gebotsknöpfe 0,6 s gesperrt
-    const bidLock = !!bidFlash; if (bidLock) wakeLocal(local.bidFlashAt + 620);
+    // v2.46.1 (Alp/Jungs: „aus Versehen zweimal hintereinander geboten“): nach dem eigenen Gebot 0,7 s Pause – so hat der andere die Chance, zuerst zu bieten
+    const selfLock = !!local.selfBidAt && Date.now() - local.selfBidAt < SELF_BID_LOCK; if (selfLock) wakeLocal(local.selfBidAt + SELF_BID_LOCK + 20);
+    const bidLock = !!bidFlash || selfLock; if (bidFlash) wakeLocal(local.bidFlashAt + 620);
     const canBid = (amt) => !held && (cap == null || amt <= cap);
     const revealing = a.opensAt != null && nowR < a.opensAt;
     if (revealing) wake = a.opensAt; // nach der Animation neu zeichnen
@@ -1365,7 +1368,7 @@ export function renderGame(root, ctx) {
     if (hi && hi.player === meId && amt <= hi.amount && step > 0) amt = hi.amount + step;
     return bid(s, meId, amt, ctx.now()); };
   const bidStep0 = state.phase === 'auction' && state.auction?.high ? state.auction.high.amount : 0;
-  H.bid = (amt) => { tick(); const a0 = Number(amt); ctx.act((s) => bidSafe(s, a0, a0 - bidStep0)); };
+  H.bid = (amt) => { if (local.selfBidAt && Date.now() - local.selfBidAt < SELF_BID_LOCK) return; local.selfBidAt = Date.now(); tick(); const a0 = Number(amt); ctx.act((s) => bidSafe(s, a0, a0 - bidStep0)); };
   // v0.87 Balatro-Bieten: Schein antippen = einer mehr hoch; sind alle dieses Werts oben, gehen sie wieder runter
   // v0.88: angehobenen Schein antippen = wieder runter, sonst einen dieses Werts hoch
   H.bidTog = (val) => { const [mv, off] = String(val).split(':'); const m = Number(mv); const bs = local.bidSel || (local.bidSel = []); const have = me.money.filter((x) => x === m).length; const n = bs.filter((x) => x === m).length;
