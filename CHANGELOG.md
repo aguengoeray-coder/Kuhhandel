@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.47.0 – Alle Geräusche selbst einsprechen, keine Doppel-Gebote (Alp 13.12.)
+
+- [x] Sprach-Studio: neue Bereiche „Spiel-Sounds“ (39), „Spaß-Sounds“ (11) und „Attacken-Sounds“ (23) – jedes Geräusch des Spiels mit bis zu 3 eigenen Aufnahmen; im Spiel wird zwischen euren Aufnahmen und dem Original gelost. „▶ Original“ spielt das bisherige Geräusch zum Vergleich. Zählt nicht zum Fortschritt und kommt nicht im „Am Stück“-Durchlauf.
+- [x] Bieten: nach deinem eigenen Gebot sind die Gebotsknöpfe 0,7 s gesperrt – kein versehentliches Doppel-Gebot mehr, der andere hat die Chance zuerst.
+- [x] Start-Hand (Pfändung/Einspruch −/+) mit größeren Knöpfen und größerer Trefferfläche.
+
 ## v2.46.0 – VS je Waffe, große Kuhhandel-Auswahl, kein Gong beim Tier, Studio-Aufnahme, Duell bis 3 (Alp 13.12.)
 
 - [x] Sprach-Studio: Aufnahme ging auf dem iPhone seit v2.45.2 nicht mehr (der „Mischen“-Tonmodus sperrt das Mikrofon) – beim Aufnehmen schaltet das Spiel jetzt kurz auf „Aufnehmen“ um, danach wieder zurück.

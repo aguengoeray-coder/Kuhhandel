@@ -177,7 +177,7 @@ function stopVoice(kind) {
 export const hasVoice = (kind) => !!(VOICES[kind] && voiceBuf[VOICES[kind]]);
 
 // v2.38 eigene Stimmen (Sprach-Studio): 'v:n100+n30#Samen|Ersatz' – fehlt die Aufnahme, kommt der Ersatz-Sound
-import { playLine, bindAudio, preloadClips } from './stimmen.js';
+import { playLine, playFx, bindAudio, preloadClips } from './stimmen.js';
 bindAudio(() => ctx, () => level);
 
 // v2.39 (Alp, Variante B): jede Sound-Gruppe einzeln aus / leise / laut – pro Gerät, im Spiel unter ☰ → 🔊 Ton & Sounds
@@ -211,6 +211,9 @@ function withCat(cat, fn) {
   try { return fn(); } finally { level = saved; }
 }
 
+// v2.47 Sprach-Studio: das Original-Geräusch zum Vergleich (ohne eingesprochene Varianten, ohne Kategorie-Lautstärke)
+let noFx = false;
+export function playOriginal(kind) { noFx = true; try { playOne(kind); } finally { noFx = false; } }
 export function playSound(kind) {
   if (kind.startsWith('atk:')) { const k = kind.slice(4); withCat('attacken', () => playSoundRaw(k, true)); return; }
   playSoundRaw(kind, false);
@@ -229,6 +232,7 @@ function playSoundRaw(kind, atk) {
 function playOne(kind) {
   if (kind[0] === '-') { if (ctx) stopVoice(kind.slice(1)); return; } // '-drum' = Trommelwirbel beenden
   if (kind[0] === '~') { playVoice(kind.slice(1), true); return; } // '~drum' = Trommelwirbel in Schleife (nur mit Datei)
+  if (!noFx && playFx(kind.split('@')[0], Number(kind.split('@')[2]) || 1)) return; // v2.47 eingesprochene Geräusche (Sprach-Studio → Spiel-Sounds)
   if (kind.includes('@')) { const [k, d, v] = kind.split('@'); if (playVoice(k, false, Number(d) || 0, Number(v) || 1)) return; kind = k; } // v2.36 'name@ms@lautstärke'
   if (playVoice(kind)) return;
   if (!ctx || !SOUNDS[kind]) return;
