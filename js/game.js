@@ -519,14 +519,21 @@ function fitFan(root) {
 }
 // v2.45.2: Bezahl-Kasse darf nie unter deine Knöpfe rutschen (spät im Spiel: viele Scheine, zwei Knöpfe übereinander) → nach links schieben
 function fitKasse(root) {
+  // v2.48.2: die Bezahl-Kasse weicht allem Eigenen aus (Knöpfe, Tiere, Geldanzeige) – je Hindernis der kürzere Weg: nach links oder nach oben
   const k = root.querySelector('#stage .kasse.side'); if (!k) return;
   k.style.translate = '';
-  const kr = k.getBoundingClientRect(); const st = root.querySelector('#stage'); const sc = st ? st.getBoundingClientRect().width / Math.max(1, st.offsetWidth) : 1;
-  const pad = 14 * sc; // Abstand – die Kasse „ploppt“ beim Erscheinen kurz größer auf
-  const hit = [...root.querySelectorAll('#stage .dock > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.left < kr.right + pad && r.right > kr.left && r.top < kr.bottom + pad && r.bottom > kr.top);
-  if (!hit.length) return;
-  const dx = kr.right - Math.min(...hit.map((r) => r.left)) + pad;
-  k.style.translate = `${-Math.ceil(dx / sc)}px 0`;
+  const st = root.querySelector('#stage'); const sc = st ? st.getBoundingClientRect().width / Math.max(1, st.offsetWidth) : 1;
+  const pad = 10 * sc;
+  const obs = [...root.querySelectorAll('#stage .dock > *, #stage .auslage > *, #stage .hand-row, #stage .fansum')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+  const k0 = k.getBoundingClientRect(); let dx = 0, dy = 0;
+  for (let n = 0; n < 6; n++) {
+    const kr = { left: k0.left - dx, right: k0.right - dx, top: k0.top - dy, bottom: k0.bottom - dy };
+    const o = obs.find((r) => r.left < kr.right + pad && r.right > kr.left - 2 && r.top < kr.bottom + pad && r.bottom > kr.top - 2);
+    if (!o) break;
+    const pushL = kr.right - o.left + pad, pushU = kr.bottom - o.top + pad;
+    if (pushU < pushL && kr.top - pushU > (st?.getBoundingClientRect().top ?? 0) + 40 * sc) dy += pushU; else dx += pushL;
+  }
+  if (dx || dy) k.style.translate = `${-Math.ceil(dx / sc)}px ${-Math.ceil(dy / sc)}px`;
 }
 function fitAuslage(root) {
   const a = root.querySelector('.auslage');
