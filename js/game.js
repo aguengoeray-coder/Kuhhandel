@@ -525,7 +525,10 @@ function fitKasse(root) {
   const st = root.querySelector('#stage'); const sc = st ? st.getBoundingClientRect().width / Math.max(1, st.offsetWidth) : 1;
   const pad = 10 * sc;
   const obs = [...root.querySelectorAll('#stage .dock > *, #stage .auslage > *, #stage .hand-row, #stage .fansum')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
-  const k0 = k.getBoundingClientRect(); let dx = 0, dy = 0;
+  // Größe ohne die „Plopp“-Animation messen (beim Erscheinen ist sie erst klein, dann kurz 15 % größer)
+  const kb = k.getBoundingClientRect(); const cx = (kb.left + kb.right) / 2, cy = (kb.top + kb.bottom) / 2;
+  const hw = (k.offsetWidth * sc * 1.15) / 2, hh = (k.offsetHeight * sc * 1.15) / 2;
+  const k0 = { left: cx - hw, right: cx + hw, top: cy - hh, bottom: cy + hh }; let dx = 0, dy = 0;
   for (let n = 0; n < 6; n++) {
     const kr = { left: k0.left - dx, right: k0.right - dx, top: k0.top - dy, bottom: k0.bottom - dy };
     const o = obs.find((r) => r.left < kr.right + pad && r.right > kr.left - 2 && r.top < kr.bottom + pad && r.bottom > kr.top - 2);
