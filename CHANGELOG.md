@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.52.0 – Notverkauf (Alp 18.12., Grill-Runde)
+
+- [x] **Regel (Alp-Go):** Mit einer Pfändungskarte darfst du statt deines Zuges auch ein **eigenes** Tier versteigern lassen („💸 Notverkauf“ unten im Pfänden-Fenster) – auch aus fertigen Quartetten, keine Ratten.
+- [x] Der Höchstbietende zahlt dir und bekommt das Tier; zurückkaufen geht nicht. Bietet niemand, behältst du das Tier (die Karte ist trotzdem weg).
+- [x] Kein Einspruch möglich (niemand wird angegriffen); in Teams bietet dein Partner nicht mit.
+
 ## v2.51.0 – Duell flüssiger, Kurs-News verteilt, Ratte-Knöpfe (Alp 17.12.)
 
 - [x] Duell: nach jeder Runde 2,5 s die Hände zeigen, erst dann ist die nächste Runde offen (vorher konnte man schon während der Anzeige wählen, die Uhr lief schon) – die Uhr startet erst danach, auch die Test-Spieler warten.

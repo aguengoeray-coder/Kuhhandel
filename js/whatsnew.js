@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.52.0', date: '18.12.', items: ['💸 Notverkauf: mit einer Pfändung dein eigenes Tier versteigern – der Höchstbietende zahlt dir'] },
   { v: '2.51.0', date: '17.12.', items: ['✊ Duell läuft flüssiger: erst Hände zeigen, dann nächste Runde', '📈 Kurs-News treffen verschiedene Tiere', '🐀 Rattenrunde: „Ratte nehmen“ jetzt unten rechts', '🛡️ Einspruch abgewehrt? Der Angreifer ist nochmal dran', '🔨 Pleite schützt nicht mehr vor Pfändung'] },
   { v: '2.50.1', date: '17.12.', items: ['🔉 Spricht jemand, werden die anderen Sounds kurz leiser – Attacken bleiben laut'] },
   { v: '2.50.0', date: '17.12.', items: ['🎙️ Stimmen haben Vorrang: nur eine Stimme gleichzeitig, Ansagen zuerst', '👆 Weniger Klick-Gewitter beim schnellen Bieten'] },

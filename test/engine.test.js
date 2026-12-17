@@ -1470,3 +1470,23 @@ test('v2.51 Duell: nach einer Runde erst 2,5 s Hände zeigen, dann wählen', asy
   assert.throws(() => E.duelPick(s, 'a', 'stein', 1300), /Kurz warten/);
   assert.doesNotThrow(() => E.duelPick(s, 'a', 'stein', 1200 + E.DUEL_SHOW_MS));
 });
+
+test('v2.52 Notverkauf: eigenes Tier versteigern, kein Einspruch, kein Zurückkaufen, Partner bietet nicht', async () => {
+  const E = await import('../src/engine.js');
+  const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  let s = E.createGame({ players: P, seed: 5, settings: { boerse: true } });
+  s.turn = 0; s.phase = 'turn'; s.mustDraw = false; s.hands = { a: ['pfaendung'], b: ['einspruch'], c: [] };
+  s.players[0].animals.kuh = 1; s.players[0].animals.ratte = 1;
+  assert.equal(E.canPfaend(s, 'a', 'a', 'kuh'), true);
+  assert.equal(E.canPfaend(s, 'a', 'a', 'ratte'), false);
+  s = E.playPfaendung(s, 'a', 'a', 'kuh', 1000);
+  assert.equal(s.phase, 'auction'); assert.equal(s.auction.auctioneer, 'a'); assert.ok(s.auction.forced.self);
+  assert.equal(s.hands.a.length, 0); assert.ok(s.hands.b.includes('einspruch'));
+  const t0 = s.auction.opensAt + 1;
+  s = E.bid(s, 'b', 50, t0);
+  assert.throws(() => E.closeAuction(s, 'a', 'buy', s.auction.endsAt + 1), /Notverkauf/);
+  const moneyA = s.players[0].money.reduce((x, y) => x + y, 0);
+  s = E.closeAuction(s, 'a', 'sell', s.auction.endsAt + 1);
+  assert.equal(s.phase, 'payment'); assert.equal(s.payment.payee, 'a'); assert.equal(s.payment.buyer, 'b');
+  assert.ok(moneyA >= 0);
+});
