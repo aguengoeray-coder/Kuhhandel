@@ -13,6 +13,13 @@ Offen: …
 Nächster Schritt / wer: …
 ```
 
+## 18.12.2026 00:40 – Claude → Alp: v2.52 Zug zurück
+Branch: claude/v2.52-zug-zurueck  ·  Stufe: 🟡 SQL (Alp: Go für Umsetzung, Screenshot vor Livegang)
+Dateien: js/app.js, js/game.js, supabase/v2.52-zug-zurueck.sql, Versionen/Doku
+Tests: npm test ✓ · check.mjs ✓ · SQL lokal (Postgres 16) ✓
+Offen: Merge-Go von Alp, danach SQL über Connector ausführen + Advisors. Nico ist bereits kein Admin mehr (nur Alp in `admins`).
+
+
 ---
 
 ## 11.12.2026 01:50 – Claude → Alp/Codex: v2.34.0 Geräusche + Musik

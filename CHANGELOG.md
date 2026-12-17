@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.52.0 – Zug zurück für den Admin (Alp 18.12.)
+
+- [x] Vor jeder Aktion in einer laufenden Online-Partie sichert Supabase den alten Spielstand (letzte 20 je Partie, `game_undo`, Trigger `kh_undo_save`).
+- [x] Admin: im Spiel ☰ → „⏪ Zug zurück (Admin)“ (zweimal tippen) oder Admin-Bereich → Spiele → „⏪ Zug zurück“. Jeder Tipp nimmt genau eine Aktion zurück (auch einzelne Gebote), `admin_undo`.
+- [x] Uhren stehen danach wieder dort, wo sie vor dem Fehlklick standen; bei Pause gilt die Zeit bis zum Pausenbeginn.
+- [x] Alle Mitspieler sehen kurz „⏪ Admin hat einen Zug zurückgenommen“; Eintrag im Admin-Protokoll.
+- [x] Nur während die Partie läuft – nach dem Ende (Kasse/Dublonen abgerechnet) werden die Sicherungen gelöscht.
+- [x] SQL: `supabase/v2.52-zug-zurueck.sql`.
+
 ## v2.51.0 – Duell flüssiger, Kurs-News verteilt, Ratte-Knöpfe (Alp 17.12.)
 
 - [x] Duell: nach jeder Runde 2,5 s die Hände zeigen, erst dann ist die nächste Runde offen (vorher konnte man schon während der Anzeige wählen, die Uhr lief schon) – die Uhr startet erst danach, auch die Test-Spieler warten.
