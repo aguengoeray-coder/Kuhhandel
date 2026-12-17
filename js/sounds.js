@@ -192,7 +192,7 @@ function stopVoice(kind) {
 export const hasVoice = (kind) => !!(VOICES[kind] && voiceBuf[VOICES[kind]]);
 
 // v2.38 eigene Stimmen (Sprach-Studio): 'v:n100+n30#Samen|Ersatz' – fehlt die Aufnahme, kommt der Ersatz-Sound
-import { playLine, playFx, bindAudio, preloadClips } from './stimmen.js';
+import { playLine, playFx, bindAudio, preloadClips, voiceSpeaking } from './stimmen.js';
 bindAudio(() => ctx, () => level);
 
 // v2.39 (Alp, Variante B): jede Sound-Gruppe einzeln aus / leise / laut – pro Gerät, im Spiel unter ☰ → 🔊 Ton & Sounds
@@ -245,7 +245,7 @@ function withCat(cat, fn) {
 let noFx = false;
 export function playOriginal(kind) { noFx = true; try { playOne(kind); } finally { noFx = false; } }
 export function playSound(kind) {
-  if (kind.startsWith('atk:')) { const k = kind.slice(4); withCat('attacken', () => playSoundRaw(k, true)); return; }
+  if (kind.startsWith('atk:')) { const k = kind.slice(4); duckFree = true; try { withCat('attacken', () => playSoundRaw(k, true)); } finally { duckFree = false; } return; }
   playSoundRaw(kind, false);
 }
 function playSoundRaw(kind, atk) {
@@ -264,10 +264,14 @@ function playOne(kind) {
   if (!noFx) { // v2.49: Lautstärke dieses einen Sounds (Ton & Sounds → Alle Sounds)
     const f = ONE_LEVELS[oneLevel(kind.replace(/^~/, '').split('@')[0])];
     if (!f) return;
-    if (f !== 1) { const saved = level; level = saved * f; try { noFx1(kind); } finally { level = saved; } return; }
+    // v2.50.1 Ducken (Alp): spricht gerade eine Ansage/ein Spruch, starten Ereignisse mit 40 %, Klicks mit 60 % – Attacken bleiben laut
+    const base = kind.replace(/^~/, '').split('@')[0];
+    const d = !duckFree && voiceSpeaking() ? (CLICKS.has(base) ? 0.6 : 0.4) : 1;
+    if (f * d !== 1) { const saved = level; level = saved * f * d; try { noFx1(kind); } finally { level = saved; } return; }
   }
   noFx1(kind);
 }
+let duckFree = false; // Attacken: nie ducken
 // v2.50: derselbe Klick höchstens alle 0,1 s (gegen Klick-Gewitter beim schnellen Bieten/Bezahlen)
 const CLICKS = new Set(['bid', 'outbid', 'coins', 'flip', 'flipcard', 'aufdecken', 'money_draw', 'tick', 'warte_ping', 'buzz', 'nudge']);
 const lastClick = {};

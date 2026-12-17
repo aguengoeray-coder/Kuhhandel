@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.50.1 – Ducken: Stimmen gut verständlich (Alp 17.12.)
+
+- [x] Spricht gerade eine Ansage oder ein Spruch, starten andere Sounds leiser: Ereignisse (Hammer, Kaching, Jingles, Tierlaute) mit 40 %, Klicks mit 60 %. Attacken bleiben voll laut, die Musik wie bisher.
+- [x] Gilt nur mit „Stimmen haben Vorrang“ (Ton & Sounds) – aus = alles wie vorher.
+
 ## v2.50.0 – Stimmen haben Vorrang, Schritt 1 (Alp 17.12.)
 
 - [x] Nur noch eine Stimme gleichzeitig: Spiel-Ansagen (Zahlen, „Verkauft!“, Countdown, Einspruch …) kommen immer sofort und blenden eine laufende Stimme in 0,15 s aus – kommen mehrere Gebots-Zahlen schnell hintereinander, hört man so nur die neueste.
