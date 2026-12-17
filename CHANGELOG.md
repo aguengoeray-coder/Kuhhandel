@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.48.2 – Tier-Schritte synchron (Alp 13.12., umgesetzt 17.12.)
+
+- [x] Wenn ein Tier zu einem Spieler läuft, tippeln die Schritte jetzt ab dem ersten Schritt und über den ganzen Weg (vorher ein einzelnes kurzes Tipp-Tipp, das erst nach dem Loslaufen kam und vor dem Ankommen aufhörte).
+- [x] Bezahl-Kasse hält sicher Abstand zu deinen Knöpfen (gemessen ohne ihre Plopp-Animation).
+
 ## v2.48.1 – Sound-Timing, weniger Stimmen bei Klick-Geräuschen (Alp 13.12.)
 
 - [x] Sprach-Studio: Karte aufdecken, Karte schnippen, Gebot, Überboten, Münzen und Glocke sind raus – bei so häufigen Geräuschen war eine Stimme zu viel; dort spielt immer das Original (auch schon Aufgenommenes wird nicht mehr abgespielt).

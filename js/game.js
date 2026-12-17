@@ -519,14 +519,24 @@ function fitFan(root) {
 }
 // v2.45.2: Bezahl-Kasse darf nie unter deine Knöpfe rutschen (spät im Spiel: viele Scheine, zwei Knöpfe übereinander) → nach links schieben
 function fitKasse(root) {
+  // v2.48.2: die Bezahl-Kasse weicht deinen Knöpfen nach links aus (Tiere/Fächer liegen tiefer; sie mitzuzählen schob sie bis über die Plätze)
   const k = root.querySelector('#stage .kasse.side'); if (!k) return;
   k.style.translate = '';
-  const kr = k.getBoundingClientRect(); const st = root.querySelector('#stage'); const sc = st ? st.getBoundingClientRect().width / Math.max(1, st.offsetWidth) : 1;
-  const pad = 14 * sc; // Abstand – die Kasse „ploppt“ beim Erscheinen kurz größer auf
-  const hit = [...root.querySelectorAll('#stage .dock > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.left < kr.right + pad && r.right > kr.left && r.top < kr.bottom + pad && r.bottom > kr.top);
-  if (!hit.length) return;
-  const dx = kr.right - Math.min(...hit.map((r) => r.left)) + pad;
-  k.style.translate = `${-Math.ceil(dx / sc)}px 0`;
+  const st = root.querySelector('#stage'); const sc = st ? st.getBoundingClientRect().width / Math.max(1, st.offsetWidth) : 1;
+  const pad = 10 * sc;
+  const obs = [...root.querySelectorAll('#stage .dock > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+  // Größe ohne die „Plopp“-Animation messen (beim Erscheinen ist sie erst klein, dann kurz 15 % größer)
+  const kb = k.getBoundingClientRect(); const cx = (kb.left + kb.right) / 2, cy = (kb.top + kb.bottom) / 2;
+  const hw = (k.offsetWidth * sc * 1.15) / 2, hh = (k.offsetHeight * sc * 1.15) / 2;
+  const k0 = { left: cx - hw, right: cx + hw, top: cy - hh, bottom: cy + hh }; let dx = 0, dy = 0;
+  for (let n = 0; n < 6; n++) {
+    const kr = { left: k0.left - dx, right: k0.right - dx, top: k0.top - dy, bottom: k0.bottom - dy };
+    const o = obs.find((r) => r.left < kr.right + pad && r.right > kr.left - 2 && r.top < kr.bottom + pad && r.bottom > kr.top - 2);
+    if (!o) break;
+    const pushL = kr.right - o.left + pad, pushU = kr.bottom - o.top + pad;
+    void pushU; dx += pushL; // nur nach links – nach oben stieß sie an das Zug-Banner
+  }
+  if (dx || dy) k.style.translate = `${-Math.ceil(dx / sc)}px ${-Math.ceil(dy / sc)}px`;
 }
 function fitAuslage(root) {
   const a = root.querySelector('.auslage');
@@ -2444,7 +2454,8 @@ export function renderGame(root, ctx) {
     if (idxOf(to) >= 0) {
       const walkers = le.type === 'trade' ? [0, 1].map((k) => homeWalk(an, '@card', `@stall:${to}:${an}`, wd + k * 220, { count: le.count || 1, koffer: true })) : [homeWalk(an, '@card', `@stall:${to}:${an}`, wd, { star: le.type === 'special_won' })];
       keepFx(walkers.join(''), wd + FLY_MS + 400, evDelay ? 'ev' : null);
-      later.push(['step', wd + 100]); // v2.46 (Alp): statt Gong (kuhhandel.mp3) laufen die Tiere hörbar zum Stall
+      // v2.48.2 (Alp: „sie laufen schon, danach kommt erst das Tipp-Tipp“): Schritte ab dem ersten Schritt und über den ganzen Weg (Datei 0,55 s, Weg 1,5 s)
+      for (let k = 0; k * 480 < WALK_MS - 300; k++) later.push(['step', wd + k * 480]);
       later.push(['flipcard', wd + WALK_MS]);
     }
   }
