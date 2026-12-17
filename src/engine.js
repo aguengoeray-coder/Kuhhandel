@@ -122,13 +122,16 @@ export const NEWS_MAX = 3;
 export function newsCountsOf(settings) { const n = settings && settings.news; const out = {}; for (const k of NEWS_KINDS) { const v = n && n[k] != null ? Number(n[k]) : NEWS_DEFAULT[k]; out[k] = Math.max(0, Math.min(NEWS_MAX, Number.isFinite(v) ? Math.floor(v) : NEWS_DEFAULT[k])); } return out; }
 function newsCards(seed, settings) {
   const r = rng(seed ^ 0x5eed);
-  const pick = () => ANIMALS[Math.floor(r() * ANIMALS.length)].id;
+  // v2.51 (Alp: „Kursrallye trifft immer ähnliche Tiere“): Rallye, Sturz, Hype und Blase treffen möglichst verschiedene Tiere
+  const used = new Set();
+  const pick = (spread) => { const free = spread ? ANIMALS.filter((a) => !used.has(a.id)) : []; const pool = free.length ? free : ANIMALS; const id = pool[Math.floor(r() * pool.length)].id; if (spread) used.add(id); return id; };
   const pct = (w) => { let x = r() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) return KURS_PCTS[i]; } return KURS_PCTS.at(-1); };
   const cnt = newsCountsOf(settings); const out = [];
   for (const k of NEWS_KINDS) for (let i = 0; i < cnt[k]; i++) {
-    if (k === 'rallye') out.push(`rallye-${pick()}-${pct(RALLYE_WEIGHTS)}`);
-    else if (k === 'crash') out.push(`crash-${pick()}-${pct(CRASH_WEIGHTS)}`);
-    else if (k === 'hype' || k === 'blase' || k === 'kapital') out.push(`${k}-${pick()}`);
+    if (k === 'rallye') out.push(`rallye-${pick(true)}-${pct(RALLYE_WEIGHTS)}`);
+    else if (k === 'crash') out.push(`crash-${pick(true)}-${pct(CRASH_WEIGHTS)}`);
+    else if (k === 'hype' || k === 'blase') out.push(`${k}-${pick(true)}`);
+    else if (k === 'kapital') out.push(`${k}-${pick(false)}`);
     else out.push(k);
   }
   return out.map((x) => NEWS_PREFIX + x);
@@ -923,7 +926,7 @@ export const VETO_ASK_MS = 10000;
 // Statt deines Zuges forderst du einen Mitspieler um ein Tier heraus, das ihr BEIDE habt (wie beim Kuhhandel, 2 gegen 2 → um 2).
 // Schnick-Schnack-Schnuck bis 3 gewonnene Runden (v2.46, vorher Best-of-3; Gleichstand zählt nicht), der Sieger bekommt die eingesetzten Tiere des anderen – ohne Geld.
 // Wer Einspruch auf der Hand hat, wird gefragt und kann das Duell abblocken (beide Karten weg).
-export const DUEL_PICK_MS = 10000, DUEL_WINS = 3, DUEL_MAX_ROUNDS = 11; // v2.46 (Alp): wer zuerst 3 Runden gewinnt (vorher Best-of-3)
+export const DUEL_PICK_MS = 10000, DUEL_WINS = 3, DUEL_MAX_ROUNDS = 11, DUEL_SHOW_MS = 2500; // v2.51: nach jeder Runde 2,5 s Hände zeigen, erst dann wählen // v2.46 (Alp): wer zuerst 3 Runden gewinnt (vorher Best-of-3)
 export function canDuel(state, pid, targetId, animal) {
   if (state.phase !== 'turn' || state.mustDraw || currentPlayer(state).id !== pid) return false;
   if (!((state.hands && state.hands[pid]) || []).includes('duell')) return false;
@@ -970,6 +973,7 @@ export function duelPick(prev, playerId, choice, now) {
   const d0 = prev.duel;
   if (playerId !== d0.by && playerId !== d0.target) fail('Du bist bei diesem Duell nicht dabei.');
   if (d0.picks[playerId]) fail('Du hast schon gewählt.');
+  if (d0.openAt != null && now != null && now < d0.openAt) fail('Kurz warten – die nächste Runde startet gleich.');
   const state = clone(prev); state.duel.picks[playerId] = choice;
   duelResolve(state, now);
   return state;
@@ -1006,7 +1010,7 @@ function duelResolve(state, now) {
     nextTurn(state);
     return;
   }
-  d.round += 1; d.picks = {}; d.until = now != null ? now + DUEL_PICK_MS : null;
+  d.round += 1; d.picks = {}; d.openAt = now != null ? now + DUEL_SHOW_MS : null; d.until = now != null ? now + DUEL_SHOW_MS + DUEL_PICK_MS : null; // v2.51 (Alp: „man kann schon vorher für die nächste Runde wählen“)
   state.lastEvent = { n: logNo(state), type: 'duel_round', by: A, target: B, last: d.last, wins: { ...d.wins } };
   log(state, w ? `Duell, Runde ${d.last.round}: ${player(state, w).name} punktet (${d.wins[A]}:${d.wins[B]}).` : `Duell, Runde ${d.last.round}: Gleichstand – zählt nicht.`);
 }

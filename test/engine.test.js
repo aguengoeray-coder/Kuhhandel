@@ -304,7 +304,7 @@ function botStep(g, rand) {
     return pay(g, p.id, idx);
   }
   if (g.phase === 'veto') return E33.vetoDecide(g, g.veto.target, rand() < 0.5, clock); // v2.33
-  if (g.phase === 'duel') { const d = g.duel; const id = [d.by, d.target].find((x) => !d.picks[x]); return E33.duelPick(g, id, pick(['stein', 'schere', 'papier']), clock); }
+  if (g.phase === 'duel') { const d = g.duel; const id = [d.by, d.target].find((x) => !d.picks[x]); return E33.duelPick(g, id, pick(['stein', 'schere', 'papier']), Math.max(clock, d.openAt || 0)); }
   if (g.phase === 'trade') {
     const tg = g.players.find((x) => x.id === g.trade.target);
     if (rand() < 0.4 || tg.money.length === 0) return acceptTrade(g, tg.id);
@@ -1408,6 +1408,7 @@ test('v2.29 Revanche-Sperre: 5 Ratten 4 : 1 ohne Geld enden auch', async () => {
 });
 
 test('v2.33 Duell: Handkarte, bis 3 Siege (v2.46), Sieger bekommt die Tiere gratis, Einspruch blockt', async () => {
+  let T = 0;
   const E = await import('../src/engine.js');
   const base = () => { const g = structuredClone(E.createGame({ players: P.slice(0, 3), seed: 4, settings: { boerse: true } }));
     g.phase = 'turn'; g.turn = 0; g.mustDraw = false; g.hands = { [g.players[0].id]: ['duell'], [g.players[1].id]: [], [g.players[2].id]: [] };
@@ -1420,15 +1421,15 @@ test('v2.33 Duell: Handkarte, bis 3 Siege (v2.46), Sieger bekommt die Tiere grat
   let s = E.playDuell(g, A(g), B(g), 'kuh', 0);
   assert.equal(s.phase, 'duel'); assert.equal(s.duel.count, 2); assert.equal(s.hands[A(g)].length, 0);
   // fremde Wahl verdeckt
-  s = E.duelPick(s, A(g), 'stein', 0);
+  s = E.duelPick(s, A(g), 'stein', (T += 3000));
   assert.equal(E.viewFor(s, B(g)).duel.picks[A(g)], true);
-  assert.throws(() => E.duelPick(s, A(g), 'papier', 0), /schon gewählt/);
-  s = E.duelPick(s, B(g), 'stein', 0); // Gleichstand zählt nicht
+  assert.throws(() => E.duelPick(s, A(g), 'papier', (T += 3000)), /schon gewählt/);
+  s = E.duelPick(s, B(g), 'stein', (T += 3000)); // Gleichstand zählt nicht
   assert.equal(s.duel.round, 2); assert.equal(s.duel.wins[A(g)], 0);
-  s = E.duelPick(E.duelPick(s, A(g), 'stein', 0), B(g), 'schere', 0);
-  s = E.duelPick(E.duelPick(s, A(g), 'papier', 0), B(g), 'stein', 0);
+  s = E.duelPick(E.duelPick(s, A(g), 'stein', (T += 3000)), B(g), 'schere', (T += 3000));
+  s = E.duelPick(E.duelPick(s, A(g), 'papier', (T += 3000)), B(g), 'stein', (T += 3000));
   assert.equal(s.phase, 'duel'); // v2.46: erst nach 3 gewonnenen Runden vorbei
-  s = E.duelPick(E.duelPick(s, A(g), 'schere', 0), B(g), 'papier', 0);
+  s = E.duelPick(E.duelPick(s, A(g), 'schere', (T += 3000)), B(g), 'papier', (T += 3000));
   assert.equal(s.phase === 'turn' || s.phase === 'ended', true);
   assert.equal(s.players[0].animals.kuh, 4); assert.equal(s.players[1].animals.kuh, 0);
   assert.equal(s.lastEvent.type, 'duel_end');
@@ -1444,4 +1445,27 @@ test('v2.33 Duell: Handkarte, bis 3 Siege (v2.46), Sieger bekommt die Tiere grat
   assert.equal(blocked.players[0].animals.kuh, 2); assert.equal(blocked.hands[B(g)].length, 0); assert.equal(blocked.lastEvent.kind, 'duell');
   const acc = E.vetoDecide(s, B(g), false, 0);
   assert.equal(acc.phase, 'duel');
+});
+
+test('v2.51: Rallye/Sturz/Hype/Blase treffen verschiedene Tiere', async () => {
+  const E = await import('../src/engine.js');
+  const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  for (let seed = 1; seed < 300; seed++) {
+    const s = E.createGame({ players: P, seed, settings: { boerse: true } });
+    const ts = s.deck.filter((x) => /^news-(rallye|crash|hype|blase)-/.test(x)).map((x) => x.split('-')[2]);
+    assert.equal(new Set(ts).size, ts.length, `Seed ${seed}: ${ts.join(',')}`);
+  }
+});
+
+test('v2.51 Duell: nach einer Runde erst 2,5 s Hände zeigen, dann wählen', async () => {
+  const E = await import('../src/engine.js');
+  const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  let s = E.createGame({ players: P, seed: 5, settings: { boerse: true } });
+  s.turn = 0; s.phase = 'turn'; s.mustDraw = false; s.hands = { a: ['duell'], b: [], c: [] };
+  s.players[0].animals.kuh = 1; s.players[1].animals.kuh = 1;
+  s = E.playDuell(s, 'a', 'b', 'kuh', 1000);
+  s = E.duelPick(E.duelPick(s, 'a', 'stein', 1100), 'b', 'schere', 1200);
+  assert.equal(s.duel.round, 2); assert.equal(s.duel.openAt, 1200 + E.DUEL_SHOW_MS); assert.equal(s.duel.until, 1200 + E.DUEL_SHOW_MS + E.DUEL_PICK_MS);
+  assert.throws(() => E.duelPick(s, 'a', 'stein', 1300), /Kurz warten/);
+  assert.doesNotThrow(() => E.duelPick(s, 'a', 'stein', 1200 + E.DUEL_SHOW_MS));
 });

@@ -6,7 +6,7 @@ import {
   drawForAuction, bid, passAuction, closeAuction, pay,
   startTrade, acceptTrade, counterTrade, bestPay,
   RAT, RAT_COUNT, SPECIAL_VALUE, awards, SPECIAL_TICK_MS, SPECIAL_FROM, BATZEN_SHOW_MS, scoreFor,
-  isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets, playDuell, duelTargets, duelPick, duelTimeout, DUEL_WINS,
+  isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets, playDuell, duelTargets, duelPick, duelTimeout, DUEL_WINS, DUEL_SHOW_MS,
   ratCurrent, ratLay, ratTake, buzz, rpsPick, specialDecide, specialStage, specialNumber, specialResult, specialDecideAt, chooseBlock, waitAuction, waitExtraMs, tradeWait, divideWait, batzenStage, showBatzen,
   isDuo, setVetoMin, vetoMinOf, VETO_STEPS, vetoDecide, vetoTimeout, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
 } from '../src/engine.js';
@@ -1415,6 +1415,8 @@ export function renderGame(root, ctx) {
   }
 
   // ----- Rattenrunde: reihum Karte legen oder Ratte nehmen -----
+    // v2.51 (Alp): „Ratte nehmen“ = Tier nehmen → standardmäßig auf deiner Knopfseite wie „Tier behalten“ (der Tausch-Schalter dreht es wieder um)
+    const ratSwap = !ctx.decideSwap;
   if (state.phase === 'rat') {
     const r = v.rat;
     const turnId = ratCurrent(v);
@@ -1424,7 +1426,7 @@ export function renderGame(root, ctx) {
     aucCenter = `<div class="auc aucmain"><div class="aucrow">
       <div class="aside l"><div class="ratnow ${turnId === meId ? 'me' : ''}">${turnId === meId ? 'Du bist dran' : `${esc(nameOf(turnId))} ist dran`}</div></div>
       <div class="bigcard compact ${entered ? 'deal' : ''}${local.ratWinkAt && Date.now() < local.ratWinkAt + 1400 ? ' wink' : ''}" style="--wk:${local.ratWinkAt ? local.ratWinkAt - Date.now() : 0}ms">${playCard(RAT, 'rat')}</div>
-      <div class="aside r"><div class="potbox">${pot}<small>Gelegt: <b>${karten(potCount)}</b></small></div>${turnId === meId && !ctx.decideSwap ? `<button type="button" class="tbtn counter sidebtn" data-a="ratTake"><small>RATTE NEHMEN</small><span class="amt in">+${karten(potCount)}</span></button>` : ''}${turnId === meId && ctx.decideSwap ? '<span data-ratgo-mid></span>' : ''}</div>
+      <div class="aside r"><div class="potbox">${pot}<small>Gelegt: <b>${karten(potCount)}</b></small></div>${turnId === meId && !ratSwap ? `<button type="button" class="tbtn counter sidebtn" data-a="ratTake"><small>RATTE NEHMEN</small><span class="amt in">+${karten(potCount)}</span></button>` : ''}${turnId === meId && ratSwap ? '<span data-ratgo-mid></span>' : ''}</div>
     </div></div>`;
     if (turnId === meId) {
       const values = [...new Set(me.money)].sort((a, b) => a - b);
@@ -1433,7 +1435,7 @@ export function renderGame(root, ctx) {
       if (local.ratSel == null && values.length) local.ratSel = Math.min(...values);
       const goBtn = values.length ? `<button type="button" class="pill pill-white nocaps" data-a="ratGo" ${local.ratSel != null ? '' : 'disabled'}><small>VERDECKT LEGEN</small>${local.ratSel != null ? `${local.ratSel}er legen` : 'Schein antippen · 2× tippen legt'}</button>` : '';
       // v2.25.1 (Alp): mit dem Schalter „Geld nehmen tauschen“ liegt „Ratte nehmen“ auf deiner Knopfseite, „Verdeckt legen“ wandert in die Mitte
-      if (ctx.decideSwap) { aucLeft = `<button type="button" class="pill dpill moneyb" data-a="ratTake"><small>RATTE NEHMEN</small>+${karten(potCount)}</button>`; aucCenter = aucCenter.replace('<span data-ratgo-mid></span>', goBtn.replace('pill pill-white nocaps', 'tbtn counter sidebtn nocaps')); }
+      if (ratSwap) { aucLeft = `<button type="button" class="pill dpill moneyb" data-a="ratTake"><small>RATTE NEHMEN</small>+${karten(potCount)}</button>`; aucCenter = aucCenter.replace('<span data-ratgo-mid></span>', goBtn.replace('pill pill-white nocaps', 'tbtn counter sidebtn nocaps')); }
       else aucLeft = goBtn;
       if (values.length) pickMode = 'rat';
     } else {
@@ -1484,7 +1486,9 @@ export function renderGame(root, ctx) {
     aucBanner = `✊ Duell um ${d.count}× ${esc(aname(d.animal))}`;
     aucCenter = `<div class="auc startrps duelrps"><div class="srps-h">✊✌️✋ Duell · bis 3 Siege</div><div class="srps-sub">Wer zuerst ${DUEL_WINS} Runden gewinnt, bekommt die Tiere des anderen${left != null ? ` · noch <b>${left}</b> s` : ''}</div>
       <div class="duelrow"><span class="dside ${d.picks[d.by] ? 'done' : ''}">${nm(d.by)} ${d.picks[d.by] ? '✓' : '…'}<span class="ddots">${dots(d.by)}</span></span><span class="dmid">${miniCard(d.animal, 'dmc')}<b>${d.count}×</b></span><span class="dside ${d.picks[d.target] ? 'done' : ''}">${nm(d.target)} ${d.picks[d.target] ? '✓' : '…'}<span class="ddots">${dots(d.target)}</span></span></div>${last}</div>`;
-    if (inIt && !picked) aucLeft = `<div class="lhead">Wähle!</div><div class="rpsgrid">${RPS.map((c) => `<button type="button" class="rpsbtn" data-a="duelRps" data-v="${c}"><b>${RPS_ICON[c]}</b><small>${RPS_NAME[c]}</small></button>`).join('')}</div>`;
+    const waitOpen = d.openAt != null && tnow < d.openAt; if (waitOpen) wakeLocal(Date.now() + (d.openAt - tnow) + 30);
+    if (inIt && !picked && waitOpen) aucLeft = `<div class="ldecide">Runde ${d.round} startet gleich …</div>`; // v2.51: erst die Hände der letzten Runde zeigen
+    else if (inIt && !picked) aucLeft = `<div class="lhead">Wähle!</div><div class="rpsgrid">${RPS.map((c) => `<button type="button" class="rpsbtn" data-a="duelRps" data-v="${c}"><b>${RPS_ICON[c]}</b><small>${RPS_NAME[c]}</small></button>`).join('')}</div>`;
     else if (inIt) aucLeft = `<div class="ldecide">Du hast ${RPS_ICON[picked]} gewählt.<br> Warte auf ${nm(d.by === meId ? d.target : d.by)} …</div>`;
     else aucLeft = `<div class="ldecide">${nm(d.by)} und ${nm(d.target)} duellieren sich …</div>`;
     H.duelRps = (c) => { haptic('tap', ctx.vibe !== false); const rd = state.duel?.round; ctx.act((s) => (s.duel?.round === rd && !s.duel?.picks?.[meId] ? duelPick(s, meId, c, ctx.now()) : null)); }; // nur für die Runde, in der getippt wurde
@@ -2753,10 +2757,10 @@ export function renderGame(root, ctx) {
       local.rpsSig = `d${le4.n}`;
       if (fresh) { const L = le4.last; const nmx = (id) => (id === meId ? 'Du' : nameOf(id)); const sc = le4.type === 'duel_end' ? le4.score : le4.wins;
         const txt = le4.type === 'duel_end' ? `${nmx(le4.winner)} ${le4.winner === meId ? 'gewinnst' : 'gewinnt'} das Duell ${sc[le4.winner]}:${sc[le4.loser]}!` : L.winner ? `${nmx(L.winner)} ${L.winner === meId ? 'punktest' : 'punktet'} (${sc[le4.by]}:${sc[le4.target]})` : 'Gleichstand – zählt nicht';
-        local.rpsShow = { ev: { type: 'duel', picks: L.picks, txt }, at: Date.now() }; sounds.push('rps'); } } }
+        local.rpsShow = { ev: { type: 'duel', end: le4.type === 'duel_end', picks: L.picks, txt }, at: Date.now() }; sounds.push('rps'); } } }
   if (local.rpsShow) {
     const el = Date.now() - local.rpsShow.at;
-    if (el < RPS_MS) {
+    if (el < (local.rpsShow.ev.type === 'duel' && !local.rpsShow.ev.end ? DUEL_SHOW_MS : RPS_MS)) { // v2.51: Duell-Runden 2,5 s (danach geht es sofort weiter)
       const le2 = local.rpsShow.ev;
       const names = Object.keys(le2.picks);
       const nm = (id) => esc(id === meId ? 'Du' : nameOf(id));
