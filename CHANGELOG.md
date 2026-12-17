@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.48.1 – Sound-Timing, weniger Stimmen bei Klick-Geräuschen (Alp 13.12.)
+
+- [x] Sprach-Studio: Karte aufdecken, Karte schnippen, Gebot, Überboten, Münzen und Glocke sind raus – bei so häufigen Geräuschen war eine Stimme zu viel; dort spielt immer das Original (auch schon Aufgenommenes wird nicht mehr abgespielt).
+- [x] Timing: Stille am Anfang einer Sound-Datei wird übersprungen – z. B. Muh kam 0,85 s, Kikeriki 0,43 s, Iah 0,32 s, Sieg/Seltener Fund 0,2 s zu spät.
+- [x] Kaching: das „Ching“ fällt jetzt genau auf den KA-CHING-Schriftzug (vorher fast eine halbe Sekunde zu spät).
+- [x] Bezahl-Kasse rückt auch dann von deinen Knöpfen weg, wenn diese erst kurz nach dem Zeichnen wachsen.
+
 ## v2.48.0 – Kein Emote-Spam, Attacken kosten Dublonen, Dock-Lupe (Alp 13.12.)
 
 - [x] Sprüche: bis zu 3 hintereinander, danach Pause bis 10 s nach dem ersten – das 💬-Fenster zeigt den Countdown. Emojis: höchstens alle 2 s.
