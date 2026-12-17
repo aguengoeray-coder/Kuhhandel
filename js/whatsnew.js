@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.49.1', date: '17.12.', items: ['🎙️ Versteigerung & Geld: nur noch Kaching, Letzte Karten und Zeig Batzen zum Einsprechen'] },
   { v: '2.49.0', date: '17.12.', items: ['🎚️ Ton & Sounds: jeden Sound anhören, einzeln leiser/lauter/aus – und mit 🎙️ direkt einsprechen'] },
   { v: '2.48.2', date: '17.12.', items: ['🐾 Tier-Schritte passen jetzt zum Laufen – vom ersten Schritt bis zum Stall'] },
   { v: '2.48.1', date: '13.12.', items: ['⏱️ Sounds kommen pünktlich – Kaching, Tierlaute & Co. genau zur Animation', '🔇 Klick-Geräusche (Gebot, Münzen …) ohne eingesprochene Stimmen'] },

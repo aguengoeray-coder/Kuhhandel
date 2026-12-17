@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.49.1 – Weniger 🎙️ bei Versteigerung & Geld (Alp 17.12.)
+
+- [x] Nicht mehr einsprechbar: Hammer, Verkauft-Hammer, Passen (dafür gibt es schon die Ansagen „Verkauft!“ und „Passen“), Geld ziehen und Schritte (kommen zu oft). Im Spiel spielt dort immer das Original; anhören, leiser stellen und ausschalten geht weiter.
+- [x] Einsprechbar bleiben in dieser Gruppe: Kaching, Letzte Karten, Zeig Batzen.
+
 ## v2.49.0 – Alle Sounds einzeln (Alp 17.12.)
 
 - [x] Ton & Sounds → „🎚️ Alle Sounds einzeln“: alle 93 Geräusche in 8 Gruppen (Tiere, Versteigerung & Geld, Kuhhandel & Aktionen, Jingles, Uhr & Hinweise, Reaktionen, Attacken, Kampfschreie) – Gruppe antippen klappt sie auf.
