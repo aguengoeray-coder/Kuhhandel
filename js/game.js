@@ -519,12 +519,12 @@ function fitFan(root) {
 }
 // v2.45.2: Bezahl-Kasse darf nie unter deine Knöpfe rutschen (spät im Spiel: viele Scheine, zwei Knöpfe übereinander) → nach links schieben
 function fitKasse(root) {
-  // v2.48.2: die Bezahl-Kasse weicht allem Eigenen aus (Knöpfe, Tiere, Geldanzeige) – nach links
+  // v2.48.2: die Bezahl-Kasse weicht deinen Knöpfen nach links aus (Tiere/Fächer liegen tiefer; sie mitzuzählen schob sie bis über die Plätze)
   const k = root.querySelector('#stage .kasse.side'); if (!k) return;
   k.style.translate = '';
   const st = root.querySelector('#stage'); const sc = st ? st.getBoundingClientRect().width / Math.max(1, st.offsetWidth) : 1;
   const pad = 10 * sc;
-  const obs = [...root.querySelectorAll('#stage .dock > *, #stage .auslage > *, #stage .hand-row, #stage .fansum')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+  const obs = [...root.querySelectorAll('#stage .dock > *')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
   // Größe ohne die „Plopp“-Animation messen (beim Erscheinen ist sie erst klein, dann kurz 15 % größer)
   const kb = k.getBoundingClientRect(); const cx = (kb.left + kb.right) / 2, cy = (kb.top + kb.bottom) / 2;
   const hw = (k.offsetWidth * sc * 1.15) / 2, hh = (k.offsetHeight * sc * 1.15) / 2;
