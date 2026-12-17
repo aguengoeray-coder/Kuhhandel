@@ -3286,7 +3286,7 @@ export function renderGame(root, ctx) {
     ${local.reactTo && ctx.reactionList && idxOf(local.reactTo) >= 0 ? reactPicker() : ''}
     ${local.pfOpen ? `<div class="rpback" data-a="pfClose" aria-hidden="true"></div><div class="pfpick" role="dialog" aria-label="Zwangsversteigerung">
       <div class="rphead"><span>⚖️ Zwangsversteigerung – welches Tier wird gepfändet?</span><button type="button" data-a="pfClose" aria-label="Schließen">✕</button></div>
-      <p class="pfhint">Der Besitzer muss verkaufen und bekommt das Geld. Geschützt: Ratten und Spieler ohne Geld – auch fertige Quartette sind pfändbar.</p>
+      <p class="pfhint">Der Besitzer muss verkaufen und bekommt das Geld. Geschützt sind nur Ratten – auch fertige Quartette und Spieler ohne Geld sind pfändbar.</p>
       ${v.players.filter((p) => pfTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${esc(p.name)}</b></span><div class="pfcards">${pfTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard" data-a="pfGo" data-v="${esc(p.id)}|${x.animal}" aria-label="${esc(p.name)}: ${esc(ANIMAL_BY_ID[x.animal].name)} pfänden">${playCard(x.animal)}<small>${p.animals[x.animal]}×</small></button>`).join('')}</div></div>`).join('')}
     </div>` : ''}
     ${local.duOpen ? `<div class="rpback" data-a="duClose" aria-hidden="true"></div><div class="pfpick duelpick" role="dialog" aria-label="Duell">

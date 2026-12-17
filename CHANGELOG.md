@@ -5,6 +5,7 @@
 - [x] Duell: nach jeder Runde 2,5 s die Hände zeigen, erst dann ist die nächste Runde offen (vorher konnte man schon während der Anzeige wählen, die Uhr lief schon) – die Uhr startet erst danach, auch die Test-Spieler warten.
 - [x] Börsen-Chaos: Kursrallye, Kurssturz, Hype und Blase treffen beim Mischen möglichst verschiedene Tiere (vorher Zufall – oft zweimal dasselbe Tier).
 - [x] **Regel (Alp):** Wird eine Pfändung oder ein Duell per Einspruch abgewehrt, ist der Angreifer **nochmal dran** (normaler Zug – auch erneut pfänden/duellieren, falls er noch so eine Karte hat). Vorher war sein Zug verloren.
+- [x] **Regel (Alp):** Auch Spieler ohne Geld können gepfändet werden (vorher geschützt) – sie können ihr Tier dann eben nicht zurückkaufen.
 - [x] Rattenrunde: „Ratte nehmen“ liegt jetzt wie „Tier behalten“ auf deiner Knopfseite unten rechts, „Verdeckt legen“ in der Mitte (der Tausch-Schalter dreht es wieder um).
 
 ## v2.50.1 – Ducken: Stimmen gut verständlich (Alp 17.12.)

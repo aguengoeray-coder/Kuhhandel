@@ -856,7 +856,7 @@ test('v0.65 Zwangsversteigerung: auf die Hand + nochmal aufdecken; ausspielen st
   assert.equal(canPfaend(g, 'a', 'b', 'ratte'), false); // Ratten nicht
   assert.equal(canPfaend(g, 'a', 'a', 'kuh'), false); // nicht bei sich selbst
   const broke = JSON.parse(JSON.stringify(g)); broke.players[1].money = [0, 0];
-  assert.equal(canPfaend(broke, 'a', 'b', 'kuh'), false); // ohne Geld geschützt
+  assert.equal(canPfaend(broke, 'a', 'b', 'kuh'), true); // v2.51 (Alp): ohne Geld nicht mehr geschützt
   g = playPfaendung(g, 'a', 'b', 'kuh', 1000);
   assert.equal(g.phase, 'auction'); assert.equal(g.auction.auctioneer, 'b'); assert.equal(g.auction.forced.by, 'a');
   assert.equal(g.players[1].animals.kuh, 1); assert.deepEqual(g.hands.a, []);

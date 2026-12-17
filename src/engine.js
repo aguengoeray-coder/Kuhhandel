@@ -67,7 +67,7 @@ export function applyKurs(kurse, animal, factor) {
 // v0.65 Handkarten (Börsen-Chaos): kommen beim Aufdecken auf die Hand (verdeckt), Aufdecker deckt nochmal auf
 //  • Zwangsversteigerung (Pfändung): statt eines Zuges ausspielen – ein Tier eines Mitspielers wird versteigert,
 //    der Besitzer MUSS verkaufen (kein Vorkaufsrecht), das Geld bekommt er. Bietet niemand, behält er das Tier.
-//    Geschützt: fertige Quartette, Ratten, Spieler ohne Geld. Wer schon gepfändet wurde, kann nochmal gepfändet werden (Alp, 19.11.).
+//    Geschützt: nur Ratten (v2.45.2 Quartette, v2.51 auch Spieler ohne Geld pfändbar). Wer schon gepfändet wurde, kann nochmal gepfändet werden (Alp, 19.11.).
 //  • Einspruch: wehrt eine Pfändung gegen dich automatisch ab (beide Karten sind dann weg).
 export const HAND_KINDS = ['pfaendung', 'einspruch', 'duell']; // v2.33 Duell: Schnick-Schnack-Schnuck um ein Tier
 export const START_HAND_MAX = 3;
@@ -90,7 +90,7 @@ export function canPfaend(state, pid, targetId, animal) {
   const n = t.animals[animal] || 0;
   if (n < 1) return false; // v2.45.2 (Alp): auch Karten aus fertigen Quartetten dürfen gepfändet werden
   if (isTeams(state) && targetId === partnerOf(state, pid)) return false; // v0.83: nicht beim Partner
-  return Array.isArray(t.money) ? sum(t.money) > 0 : t.money > 0; // Insolvenz-Schutz
+  return true; // v2.51 (Alp): kein Schutz mehr für Spieler ohne Geld – sie können dann eben nicht zurückkaufen
 }
 export function pfaendTargets(state, pid) {
   const out = [];
