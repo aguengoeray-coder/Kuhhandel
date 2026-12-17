@@ -206,6 +206,21 @@ export const SOUND_CATS = [
   ['ticken', '⏱️', 'Ticken & Buzzer', 'Letzte Sekunden, Buzzer, „Warte“-Ping', 'tick'],
 ];
 export const CAT_LEVELS = { off: 0, low: 0.4, high: 1 };
+// v2.49 (Alp): alle Sounds einzeln – anhören, aus/leise/normal/laut (pro Gerät), Sprung ins Sprach-Studio, wo Einsprechen Sinn macht
+export const SOUND_LIST = [
+  ['🐮', 'Tiere', [['muh', 'Kuh – Muh'], ['iah', 'Esel – I-Ah'], ['kikeriki', 'Hahn – Kikeriki'], ['grunz', 'Schwein – Grunzen'], ['wuff', 'Hund – Wuff'], ['miau', 'Katze – Miau'], ['maeh', 'Schaf – Mäh'], ['meck', 'Ziege – Meck'], ['schnatter', 'Gans – Schnattern'], ['wieher', 'Pferd – Wiehern'], ['quiek', 'Ratte – Quieken'], ['ratte_piep', 'Du hast die Ratte']]],
+  ['🔨', 'Versteigerung & Geld', [['aufdecken', 'Karte aufdecken'], ['flipcard', 'Karte schnippen'], ['flip', 'Karte umdrehen'], ['bid', 'Gebot (Klick)'], ['outbid', 'Überboten'], ['passen', 'Passen'], ['gavel', 'Hammer'], ['sold', 'Verkauft-Hammer'], ['coins', 'Münzen'], ['kaching', 'Kaching (Geld bekommen)'], ['money_draw', 'Geld ziehen'], ['batzen', 'Zeig Batzen'], ['step', 'Schritte (Tier läuft)'], ['last', 'Letzte Karten']]],
+  ['🤝', 'Kuhhandel & Aktionen', [['trade', 'Kuhhandel-Wisch'], ['intro', 'VS-Auftritt'], ['gewonnen', 'Kuhhandel/Duell gewonnen'], ['verloren', 'Kuhhandel/Duell verloren'], ['pfaendung', 'Pfändung'], ['pfaend_alarm', 'Dein Tier wird gepfändet'], ['einspruch', 'Einspruch'], ['rps', 'Schnick-Schnack-Schnuck'], ['news', 'Börsen-News']]],
+  ['🏆', 'Jingles', [['fanfare', 'Fanfare'], ['quartet', 'Quartett'], ['sieg', 'Du hast gewonnen'], ['letzter', 'Loser!'], ['wow', 'Wow'], ['glitz', 'Glitzer'], ['selten', 'Seltener Fund'], ['kiste', 'Kuh-Kiste'], ['amboss', 'Amboss'], ['schmiede_ok', 'Schmiede klappt'], ['schmiede_fail', 'Schmiede schiefgegangen'], ['bell', 'Glocke (Hinweis)'], ['join', 'Spieler kommt dazu'], ['start', 'Spielstart']]],
+  ['⏱️', 'Uhr & Hinweise', [['tick', 'Ticken (Uhr)'], ['warte', 'Warte-Ansage'], ['warte_ping', 'Warte-Ping'], ['buzz', 'Abgelehnt'], ['buzzer', 'Buzzer (Spezialkarte)'], ['nudge', 'Anstupsen']]],
+  ['💬', 'Reaktionen', [['react', 'Reaktion'], ['haha', 'Lachen'], ['heart', 'Kuss / Herz'], ['ehrlich', 'Ehrlich'], ['boo', 'Buh'], ['puff', 'Puff'], ['lighter', 'Feuerzeug'], ['crumple', 'Knüllen'], ['papierball', 'Papierball'], ['torte', 'Torte'], ['rain', 'Regen']]],
+  ['⚔️', 'Attacken', [['thud', 'Treffer'], ['zap', 'Blitz'], ['blitz_laden', 'Blitz laden'], ['blitz_treffer', 'Blitz-Treffer'], ['freeze', 'Eis'], ['eis_zauber', 'Eis-Zauber'], ['eis_knacken', 'Eis knackt'], ['fire', 'Feuer'], ['feuer_fauchen', 'Feuer fauchen'], ['w_blau', 'Blaues Feuer'], ['puke', 'Seuche / Würgen'], ['gift_schleim', 'Gift-Schleim'], ['gift_knall', 'Gift-Knall'], ['laser', 'Laser'], ['laser_summen', 'Laser summt'], ['thunder', 'Explosion'], ['atombombe', 'Atombombe'], ['w_beben', 'Beben'], ['w_nova', 'Supernova lädt'], ['w_lade', 'Spezial laden'], ['w_wusch', 'Ausholen (Wusch)'], ['schritte_nah', 'Hinlaufen'], ['sob', 'K.o.']]],
+  ['📣', 'Kampfschreie', [['w_schrei1', 'Kurzer Schrei'], ['w_schrei', 'Wut-Schrei'], ['w_schrei3', 'Kampfschrei'], ['w_schrei4', 'Urschrei']]],
+];
+export const ONE_LEVELS = { off: 0, low: 0.45, norm: 1, loud: 1.5 };
+const oneStore = (k) => { try { return localStorage.getItem(`kh_snd1_${k}`); } catch { return null; } };
+export const oneLevel = (k) => (ONE_LEVELS[oneStore(k)] != null ? oneStore(k) : 'norm');
+export function setOneLevel(k, v) { try { if (v === 'norm') localStorage.removeItem(`kh_snd1_${k}`); else localStorage.setItem(`kh_snd1_${k}`, v); } catch { /* egal */ } }
 const CAT_OF = {};
 const tag = (cat, names) => names.split(' ').forEach((n) => { CAT_OF[n] = cat; });
 tag('tiere', 'muh iah kikeriki grunz wuff miau maeh meck schnatter wieher quiek ratte_piep');
@@ -246,6 +261,14 @@ function playSoundRaw(kind, atk) {
 }
 function playOne(kind) {
   if (kind[0] === '-') { if (ctx) stopVoice(kind.slice(1)); return; } // '-drum' = Trommelwirbel beenden
+  if (!noFx) { // v2.49: Lautstärke dieses einen Sounds (Ton & Sounds → Alle Sounds)
+    const f = ONE_LEVELS[oneLevel(kind.replace(/^~/, '').split('@')[0])];
+    if (!f) return;
+    if (f !== 1) { const saved = level; level = saved * f; try { noFx1(kind); } finally { level = saved; } return; }
+  }
+  noFx1(kind);
+}
+function noFx1(kind) {
   if (kind[0] === '~') { playVoice(kind.slice(1), true); return; } // '~drum' = Trommelwirbel in Schleife (nur mit Datei)
   if (!noFx && playFx(kind.split('@')[0], Number(kind.split('@')[2]) || 1)) return; // v2.47 eingesprochene Geräusche (Sprach-Studio → Spiel-Sounds)
   if (kind.includes('@')) { const [k, d, v] = kind.split('@'); if (playVoice(k, false, Number(d) || 0, Number(v) || 1)) return; kind = k; } // v2.36 'name@ms@lautstärke'
