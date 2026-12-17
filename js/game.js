@@ -519,7 +519,7 @@ function fitFan(root) {
 }
 // v2.45.2: Bezahl-Kasse darf nie unter deine Knöpfe rutschen (spät im Spiel: viele Scheine, zwei Knöpfe übereinander) → nach links schieben
 function fitKasse(root) {
-  // v2.48.2: die Bezahl-Kasse weicht allem Eigenen aus (Knöpfe, Tiere, Geldanzeige) – je Hindernis der kürzere Weg: nach links oder nach oben
+  // v2.48.2: die Bezahl-Kasse weicht allem Eigenen aus (Knöpfe, Tiere, Geldanzeige) – nach links
   const k = root.querySelector('#stage .kasse.side'); if (!k) return;
   k.style.translate = '';
   const st = root.querySelector('#stage'); const sc = st ? st.getBoundingClientRect().width / Math.max(1, st.offsetWidth) : 1;
@@ -534,7 +534,7 @@ function fitKasse(root) {
     const o = obs.find((r) => r.left < kr.right + pad && r.right > kr.left - 2 && r.top < kr.bottom + pad && r.bottom > kr.top - 2);
     if (!o) break;
     const pushL = kr.right - o.left + pad, pushU = kr.bottom - o.top + pad;
-    if (pushU < pushL && kr.top - pushU > (st?.getBoundingClientRect().top ?? 0) + 40 * sc) dy += pushU; else dx += pushL;
+    void pushU; dx += pushL; // nur nach links – nach oben stieß sie an das Zug-Banner
   }
   if (dx || dy) k.style.translate = `${-Math.ceil(dx / sc)}px ${-Math.ceil(dy / sc)}px`;
 }
