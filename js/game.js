@@ -2444,7 +2444,8 @@ export function renderGame(root, ctx) {
     if (idxOf(to) >= 0) {
       const walkers = le.type === 'trade' ? [0, 1].map((k) => homeWalk(an, '@card', `@stall:${to}:${an}`, wd + k * 220, { count: le.count || 1, koffer: true })) : [homeWalk(an, '@card', `@stall:${to}:${an}`, wd, { star: le.type === 'special_won' })];
       keepFx(walkers.join(''), wd + FLY_MS + 400, evDelay ? 'ev' : null);
-      later.push(['step', wd + 100]); // v2.46 (Alp): statt Gong (kuhhandel.mp3) laufen die Tiere hörbar zum Stall
+      // v2.48.2 (Alp: „sie laufen schon, danach kommt erst das Tipp-Tipp“): Schritte ab dem ersten Schritt und über den ganzen Weg (Datei 0,55 s, Weg 1,5 s)
+      for (let k = 0; k * 480 < WALK_MS - 300; k++) later.push(['step', wd + k * 480]);
       later.push(['flipcard', wd + WALK_MS]);
     }
   }
