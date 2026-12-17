@@ -268,7 +268,12 @@ function playOne(kind) {
   }
   noFx1(kind);
 }
+// v2.50: derselbe Klick höchstens alle 0,1 s (gegen Klick-Gewitter beim schnellen Bieten/Bezahlen)
+const CLICKS = new Set(['bid', 'outbid', 'coins', 'flip', 'flipcard', 'aufdecken', 'money_draw', 'tick', 'warte_ping', 'buzz', 'nudge']);
+const lastClick = {};
 function noFx1(kind) {
+  const base = kind.replace(/^~/, '').split('@')[0];
+  if (CLICKS.has(base)) { const n = performance.now(); if (n - (lastClick[base] || -1e9) < 100) return; lastClick[base] = n; }
   if (kind[0] === '~') { playVoice(kind.slice(1), true); return; } // '~drum' = Trommelwirbel in Schleife (nur mit Datei)
   if (!noFx && playFx(kind.split('@')[0], Number(kind.split('@')[2]) || 1)) return; // v2.47 eingesprochene Geräusche (Sprach-Studio → Spiel-Sounds)
   if (kind.includes('@')) { const [k, d, v] = kind.split('@'); if (playVoice(k, false, Number(d) || 0, Number(v) || 1)) return; kind = k; } // v2.36 'name@ms@lautstärke'

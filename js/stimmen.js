@@ -327,9 +327,39 @@ export function playLine(spec, vol = 1, withDefault = false) { // v2.39 withDefa
   }
   lastSpk = avoid;
   if (!level) return true;
+  // v2.50 (Alp): Stimmen haben Vorrang – nur eine Stimme gleichzeitig. Spiel-Ansagen kommen sofort (blenden andere aus),
+  // Sprüche warten höchstens 0,8 s, sonst entfallen sie. Tierlaute und eingesprochene Geräusche laufen wie bisher.
+  const prio = voicePrio(parts);
+  if (prio && prioOn()) {
+    const now = ac.currentTime; const busy = cur && cur.endAt > now + 0.05;
+    if (busy && prio === 'spruch') {
+      const wait = cur.endAt - now;
+      if (wait > VOICE_WAIT) return true; // entfällt
+      setTimeout(() => { const n2 = ac.currentTime; if (cur && cur.endAt > n2 + 0.05) return; startVoice(ac, picked, caps, who, vol, levelFn(), prio); }, Math.ceil(wait * 1000) + 20);
+      return true;
+    }
+    if (busy) fadeCur(ac); // Ansage hat Vorfahrt
+  }
+  return startVoice(ac, picked, caps, who, vol, level, prio);
+}
+// v2.50 Vorfahrt der Stimmen
+const VOICE_WAIT = 0.8;
+let cur = null; // { nodes: [{ src, g }], endAt, prio }
+export const voicePrio = (parts) => (parts.some((p) => /^(t_|fx_)/.test(p)) ? null : parts.every((p) => p.startsWith('s_')) ? 'spruch' : 'ansage');
+const prioOn = () => { try { return localStorage.getItem('kh_snd_prio') !== 'off'; } catch { return true; } };
+export const voicePrioOn = prioOn;
+export function setVoicePrio(on) { try { if (on) localStorage.removeItem('kh_snd_prio'); else localStorage.setItem('kh_snd_prio', 'off'); } catch { /* egal */ } }
+function fadeCur(ac) {
+  if (!cur) return; const t = ac.currentTime;
+  for (const { src, g } of cur.nodes) { try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + 0.15); src.stop(t + 0.17); } catch { /* schon vorbei */ } }
+  cur = null;
+}
+function startVoice(ac, picked, caps, who, vol, level, prio) {
+  if (!level) return true;
   try {
     let t = ac.currentTime + 0.02;
     const total = picked.reduce((a, b) => a + b.duration, 0);
+    const nodes = [];
     window.dispatchEvent(new CustomEvent('kh-duck', { detail: total + 0.3 })); // Musik kurz leiser
     window.dispatchEvent(new CustomEvent('kh-voice', { detail: { names: [...new Set(who.map((u) => names[u] || ''))].filter(Boolean), ms: Math.round(total * 1000) + 600 } })); // v2.43 Namensschild „🎙️ Nico“
     picked.forEach((b, i) => {
@@ -340,7 +370,9 @@ export function playLine(spec, vol = 1, withDefault = false) { // v2.39 withDefa
       src.start(t);
       if (d < b.duration) { g.gain.setValueAtTime(gv, t + d - 0.15); g.gain.linearRampToValueAtTime(0.0001, t + d); src.stop(t + d + 0.02); }
       t += Math.max(0.15, d - 0.04);
+      nodes.push({ src, g });
     });
+    if (prio) cur = { nodes, endAt: t, prio };
     return true;
   } catch { return false; }
 }

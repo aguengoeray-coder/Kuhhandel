@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.50.0 – Stimmen haben Vorrang, Schritt 1 (Alp 17.12.)
+
+- [x] Nur noch eine Stimme gleichzeitig: Spiel-Ansagen (Zahlen, „Verkauft!“, Countdown, Einspruch …) kommen immer sofort und blenden eine laufende Stimme in 0,15 s aus – kommen mehrere Gebots-Zahlen schnell hintereinander, hört man so nur die neueste.
+- [x] Sprüche warten höchstens 0,8 s auf eine laufende Stimme, sonst entfallen sie. Tierlaute und eingesprochene Geräusche laufen wie bisher.
+- [x] Klick-Bremse: derselbe Klick (Gebot, Münzen, Aufdecken, Ticken …) höchstens alle 0,1 s.
+- [x] Ton & Sounds: Schalter „Stimmen haben Vorrang“ (an) – aus = alles wie vorher.
+
 ## v2.49.1 – Weniger 🎙️ bei Versteigerung & Geld (Alp 17.12.)
 
 - [x] Nicht mehr einsprechbar: Hammer, Verkauft-Hammer, Passen (dafür gibt es schon die Ansagen „Verkauft!“ und „Passen“), Geld ziehen und Schritte (kommen zu oft). Im Spiel spielt dort immer das Original; anhören, leiser stellen und ausschalten geht weiter.

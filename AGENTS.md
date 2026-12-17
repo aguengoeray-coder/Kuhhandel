@@ -41,7 +41,7 @@ Besitzer: Alp. Mitentwickler: Nico. Sprache im Spiel und in Absprachen: **Deutsc
 | `js/animals.js` | Eigene Tierbilder (SVG) |
 | `js/bots.js` | Test-Spieler für den Debug-Modus |
 | `js/sounds.js`, `js/voices.js` | v2.49 `SOUND_LIST` = alle Sounds für „Ton & Sounds → Alle Sounds einzeln“ (Lautstärke je Sound `kh_snd1_<sound>`) · Geräusche: erzeugte Töne + echte Aufnahmen aus `sounds/` (v2.33, Freesound CC0; `voices.js` hat Vorrang) |
-| `js/stimmen.js`, `js/studio.js` | v2.47: auch jedes Spiel-Geräusch (`fx_<sound>`, `playFx`) einsprechbar · v2.38 Sprach-Studio: eigene Stimmen aufnehmen (`studio.js`, Mikrofon → WAV) und im Spiel gemischt abspielen (`stimmen.js`, Ansage `'v:n100+n30#Samen|Ersatz'` in `playSound`) |
+| `js/stimmen.js`, `js/studio.js` | v2.50 Vorfahrt: eine Stimme gleichzeitig (`voicePrio`: Ansage sofort, Spruch wartet ≤ 0,8 s, Tier/fx frei; Schalter `kh_snd_prio`) · v2.47: auch jedes Spiel-Geräusch (`fx_<sound>`, `playFx`) einsprechbar · v2.38 Sprach-Studio: eigene Stimmen aufnehmen (`studio.js`, Mikrofon → WAV) und im Spiel gemischt abspielen (`stimmen.js`, Ansage `'v:n100+n30#Samen|Ersatz'` in `playSound`) |
 | `js/attacksfx.js` | v2.35.1 Angriffs-Geräusche: Element je Waffenstufe, gleiche Sounds für Nahkampf/Fernkampf/Spezial/Fläche |
 | `js/music.js` | v2.33 Hintergrundmusik aus `music/` (ruhig ↔ Beat bei spannenden Momenten, wie Balatro) |
 | `js/theme.js` | Aussehen: Farben/Muster für Spielfeld, Hintergrund, Kartenrücken (CSS-Variablen, pro Gerät gespeichert) |
