@@ -62,3 +62,13 @@ test('WAV-Leser: 16-Bit-mono wird gelesen, anderes abgelehnt', async () => {
   v.setUint16(22, 2, true); assert.equal(parseWav(v.buffer), null); // Stereo → nicht unser Format
   assert.equal(parseWav(new ArrayBuffer(10)), null);
 });
+
+test('v2.50 Vorfahrt: Ansage, Spruch oder frei (Tierlaut/Geräusch)', async () => {
+  const { voicePrio } = await import('../js/stimmen.js');
+  assert.equal(voicePrio(['n100', 'n30']), 'ansage');
+  assert.equal(voicePrio(['verkauft']), 'ansage');
+  assert.equal(voicePrio(['p_abc', 'gegen', 'p_def']), 'ansage');
+  assert.equal(voicePrio(['s_123']), 'spruch');
+  assert.equal(voicePrio(['t_kuh']), null);
+  assert.equal(voicePrio(['fx_kaching']), null);
+});

@@ -8,7 +8,7 @@ import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
 import { debugChips, debugPanel } from './debug.js';
 import { audio, playSound, setVolume, hasVoice, SOUND_CATS, catLevel, setCatLevel, SOUND_LIST, oneLevel, setOneLevel, playOriginal } from './sounds.js';
-import { refreshVoices, demoVoices, setSayings, sayLine, vline, setTable, setPeople } from './stimmen.js';
+import { refreshVoices, demoVoices, setSayings, sayLine, vline, setTable, setPeople, voicePrioOn, setVoicePrio } from './stimmen.js';
 import { initStudio, studioBody, studioAction, closeStudio, myCount, studioDemo } from './studio.js'; // v2.38 Sprach-Studio
 import { LINES as VOICE_LINES } from './stimmen.js';
 // v2.49: welcher Satz im Sprach-Studio gehört zu diesem Sound? (nur wo Einsprechen Sinn macht – die Studio-Liste entscheidet)
@@ -29,7 +29,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.49.1';
+export const APP_VERSION = '2.50.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -2839,6 +2839,7 @@ function renderModal() {
       ${line('🎵', 'Musik', '', seg('music', musicLevel(), [['off', 'aus'], ['low', 'leise'], ['on', 'mittel']]))}
       ${SOUND_CATS.map(([k, icon, label, desc]) => line(icon, label, desc, seg(`cat.${k}`, catLevel(k), lvl3), off ? 'dim' : '')).join('')}
       ${line('📳', 'Vibration', 'Wenn du dran bist und bei Treffern', seg('vibe', vibeOn() ? 'on' : 'off', [['off', 'aus'], ['on', 'an']]))}
+      ${line('🎙️', 'Stimmen haben Vorrang', 'Nur eine Stimme gleichzeitig – Ansagen zuerst, Sprüche warten kurz', seg('prio', voicePrioOn() ? 'on' : 'off', [['off', 'aus'], ['on', 'an']]))}
     </div>
     <h3 class="snd-h">🎚️ Alle Sounds einzeln</h3><p class="mtext">▶ anhören · Lautstärke nur für diesen Sound · 🎙️ selbst einsprechen im Sprach-Studio</p>
     <div class="sndall">${SOUND_LIST.map(([icon, label, list]) => {
@@ -2910,6 +2911,7 @@ function renderModal() {
       if (key === 'all') { store.set('kh_sound', val); setVolume(SOUND_LEVELS[val]); if (val !== 'off') playSound('bid'); }
       else if (key === 'music') { store.set('kh_music', val); setMusicLevel(DEMO ? 0 : MUSIC_LEVELS[val]); }
       else if (key === 'vibe') { store.set('kh_vibe', val); if (val === 'on') haptic('turn', true); }
+      else if (key === 'prio') setVoicePrio(val === 'on');
       else if (key.startsWith('one.')) { const k = key.slice(4); setOneLevel(k, val); if (val !== 'off' && soundOn()) { audio(); playSound(k); } }
       else if (key.startsWith('cat.')) { const c = key.slice(4); setCatLevel(c, val); const smp = SOUND_CATS.find((x) => x[0] === c)?.[4]; if (smp && soundOn()) playSound(smp); }
       return render();
