@@ -885,7 +885,7 @@ test('v0.65 Einspruch wehrt Pfändung ab; ohne Gebot behält der Besitzer sein T
   assert.equal(g.phase, 'veto'); assert.equal(g.lastEvent.type, 'veto_ask'); // v2.25: der Gepfändete wird gefragt
   g = (await import('../src/engine.js')).vetoDecide(g, 'b', true, 1);
   assert.equal(g.lastEvent.type, 'einspruch'); assert.equal(g.players[1].animals.schaf, 2);
-  assert.deepEqual(g.hands, { a: [], b: [] }); assert.equal(currentPlayer(g).id, 'b');
+  assert.deepEqual(g.hands, { a: [], b: [] }); assert.equal(currentPlayer(g).id, 'a'); // v2.51: Pfänder nochmal dran
   const g1 = createGame({ players: P, seed: 3, settings: { boerse: true } });
   g1.hands = { a: ['pfaendung'] }; g1.players[2].animals.gans = 1;
   g = playPfaendung(g1, 'a', 'c', 'gans', 0);
@@ -1303,6 +1303,7 @@ test('v2.25 Einspruch: der Gepfändete entscheidet pro Pfändung (ja / nein / Ze
   assert.throws(() => E.vetoDecide(q, 'c', true, 1100), /Gepfändete/);
   const no = E.vetoDecide(q, 'b', false, 1100); assert.equal(no.phase, 'auction'); assert.ok(no.hands.b.includes('einspruch')); assert.equal(no.players[1].animals.hahn, 0);
   const yes = E.vetoDecide(q, 'b', true, 1100); assert.equal(yes.phase, 'turn'); assert.ok(!yes.hands.b.includes('einspruch')); assert.equal(yes.players[1].animals.hahn, 1);
+  assert.equal(E.currentPlayer(yes).id, 'a', 'v2.51: der Pfänder ist nochmal dran');
   assert.equal(E.vetoTimeout(q, 1500), q); // noch Zeit
   const to = E.vetoTimeout(q, 1000 + E.VETO_ASK_MS); assert.equal(to.phase, 'auction'); assert.ok(to.hands.b.includes('einspruch'));
 });

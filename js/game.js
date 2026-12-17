@@ -1966,7 +1966,7 @@ export function renderGame(root, ctx) {
 
     else if (le0.type === 'hand') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} eine Börsen-Karte auf die Hand genommen${le0.kind ? `: <b>${({ pfaendung: '⚖️ Zwangsversteigerung', einspruch: '🛡️ Einspruch', duell: '✊ Duell' }[le0.kind] || '')}</b>` : ''}`)}`;
     else if (le0.type === 'pfaendung') evStrip = `${who2(le0.by)}${ea(`${hat(le0.by)}`)}${who2(le0.target, 'dir')}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea('gepfändet ⚖️')}`;
-    else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt 🛡️ – ${le0.kind === 'duell' ? 'kein Duell um' : 'keine Pfändung von'}`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}`;
+    else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt 🛡️ – ${le0.kind === 'duell' ? 'kein Duell um' : 'keine Pfändung von'}`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea(`· ${le0.by === meId ? 'du bist' : `${esc(nameOf(le0.by))} ist`} nochmal dran`)}`; // v2.51
     else if (le0.type === 'duel_end') evStrip = `${who2(le0.winner)}${ea(`${hat(le0.winner)} das Duell ${le0.score[le0.winner]}:${le0.score[le0.loser]} gewonnen ✊ –`)}${ea(`<b>${le0.count}×</b> ${aname(le0.animal)}`)}${miniCard(le0.animal)}${ea('von')}${who2(le0.loser, 'dir')}${ea('gratis')}`;
     else if (le0.type === 'news') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} Börsen-News aufgedeckt:`)}${ea(`<b>${esc(newsTitle(le0))}</b>`)}`;
     else if (le0.type === 'rat_taken') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} die Ratte genommen`)}${miniCard(RAT)}${ea(`und ${karten(le0.count)} bekommen`)}`;

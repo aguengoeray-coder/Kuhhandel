@@ -1037,9 +1037,9 @@ export function vetoDecide(prev, playerId, use, now) {
     th.splice(th.indexOf('einspruch'), 1);
     stat(state, playerId).einsprueche = (stat(state, playerId).einsprueche || 0) + 1;
     state.lastEvent = { n: logNo(state), type: 'einspruch', kind: v.kind || 'pfaendung', by: v.by, target: v.target, animal: v.animal };
-    log(state, `${player(state, v.target).name} legt Einspruch ein – ${v.kind === 'duell' ? 'das Duell' : 'die Pfändung'} ist abgewehrt!`);
-    state.phase = 'turn';
-    nextTurn(state);
+    log(state, `${player(state, v.target).name} legt Einspruch ein – ${v.kind === 'duell' ? 'das Duell' : 'die Pfändung'} ist abgewehrt! ${player(state, v.by).name} ist nochmal dran.`);
+    // v2.51 (Alp): abgewehrt → die Karte ist weg, aber der Zug nicht – der Angreifer ist nochmal dran (normaler Zug, auch erneut pfänden/duellieren)
+    state.phase = 'turn'; state.mustDraw = false;
     return state;
   }
   if (v.kind === 'duell') { log(state, `${player(state, v.target).name} nimmt das Duell an.`); startDuel(state, v.by, v.target, v.animal, now); return state; }
