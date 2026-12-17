@@ -6460,3 +6460,19 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .fan-wrap.picking { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .fan-wrap.dock-on button.money { transform-origin: 50% 100%; scale: calc(1 + var(--mg, 0) * .75); translate: 0 calc(var(--mg, 0) * -30px); z-index: calc(20 + var(--mg, 0) * 40); transition: scale .07s linear, translate .07s linear; }
 .fan-wrap.dock-on button.money.dock-cur { filter: drop-shadow(0 0 8px rgba(255,224,138,.95)); z-index: 70; }
+
+/* v2.49 (Alp): Ton & Sounds → Alle Sounds einzeln */
+.snd-h { margin: 14px 0 2px; font-size: 16px; }
+.sndall { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.sndgrp { border-radius: 14px; background: rgba(0,0,0,.06); overflow: hidden; }
+.sndgrp-h { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.sndgrp-h i { font-style: normal; font-size: 18px; }
+.sndgrp-h b { font-size: 15px; }
+.sndgrp-h small { opacity: .65; font-size: 12px; }
+.sndgrp-h em { margin-left: auto; font-style: normal; opacity: .6; }
+.snd1rows { display: flex; flex-direction: column; padding: 0 8px 8px; }
+.snd1 { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 34px; align-items: center; gap: 8px; padding: 5px 4px; border-top: 1px solid rgba(0,0,0,.07); }
+.snd1 > span { font-size: 13.5px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.snd1-play, .snd1-rec { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); font-size: 14px; cursor: pointer; }
+.snd1-play { color: #1a73e8; }
+.snd1 .sseg button { padding: 5px 8px; font-size: 12px; }

@@ -7,10 +7,13 @@ import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showB
 import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
 import { debugChips, debugPanel } from './debug.js';
-import { audio, playSound, setVolume, hasVoice, SOUND_CATS, catLevel, setCatLevel } from './sounds.js';
+import { audio, playSound, setVolume, hasVoice, SOUND_CATS, catLevel, setCatLevel, SOUND_LIST, oneLevel, setOneLevel, playOriginal } from './sounds.js';
 import { refreshVoices, demoVoices, setSayings, sayLine, vline, setTable, setPeople } from './stimmen.js';
 import { initStudio, studioBody, studioAction, closeStudio, myCount, studioDemo } from './studio.js'; // v2.38 Sprach-Studio
 import { LINES as VOICE_LINES } from './stimmen.js';
+// v2.49: welcher Satz im Sprach-Studio gehört zu diesem Sound? (nur wo Einsprechen Sinn macht – die Studio-Liste entscheidet)
+const STUDIO_ALIAS = { muh: 't_kuh', iah: 't_esel', kikeriki: 't_hahn', grunz: 't_schwein', wuff: 't_hund', miau: 't_katze', maeh: 't_schaf', meck: 't_ziege', schnatter: 't_gans', wieher: 't_pferd', w_schrei1: 'schrei1', w_schrei: 'schrei2', w_schrei3: 'schrei3', w_schrei4: 'schrei4', batzen: 'batzen' };
+const studioLineFor = (k) => [`fx_${k}`, STUDIO_ALIAS[k]].find((l) => l && VOICE_LINES.includes(l)) || null;
 import { setMusicLevel, musicUpdate } from './music.js';
 import { art } from './animals.js';
 import { MODES, modeArt } from './modes.js';
@@ -26,7 +29,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.48.2';
+export const APP_VERSION = '2.49.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -2836,7 +2839,14 @@ function renderModal() {
       ${line('🎵', 'Musik', '', seg('music', musicLevel(), [['off', 'aus'], ['low', 'leise'], ['on', 'mittel']]))}
       ${SOUND_CATS.map(([k, icon, label, desc]) => line(icon, label, desc, seg(`cat.${k}`, catLevel(k), lvl3), off ? 'dim' : '')).join('')}
       ${line('📳', 'Vibration', 'Wenn du dran bist und bei Treffern', seg('vibe', vibeOn() ? 'on' : 'off', [['off', 'aus'], ['on', 'an']]))}
-    </div>`;
+    </div>
+    <h3 class="snd-h">🎚️ Alle Sounds einzeln</h3><p class="mtext">▶ anhören · Lautstärke nur für diesen Sound · 🎙️ selbst einsprechen im Sprach-Studio</p>
+    <div class="sndall">${SOUND_LIST.map(([icon, label, list]) => {
+      const open = modal.sndOpen === label; const changed = list.filter(([k]) => oneLevel(k) !== 'norm').length;
+      return `<div class="sndgrp ${open ? 'open' : ''}"><button type="button" class="sndgrp-h" data-m="snd1grp" data-v="${esc(label)}"><i>${icon}</i><b>${label}</b><small>${list.length} Sounds${changed ? ` · ${changed} geändert` : ''}</small><em>${open ? '▴' : '▾'}</em></button>
+        ${open ? `<div class="snd1rows">${list.map(([k, l]) => { const rec = studioLineFor(k);
+          return `<div class="snd1"><button type="button" class="snd1-play" data-m="snd1play" data-v="${k}" aria-label="Anhören">▶</button><span>${esc(l)}</span>${seg(`one.${k}`, oneLevel(k), [['off', 'aus'], ['low', 'leise'], ['norm', 'normal'], ['loud', 'laut']])}${rec ? `<button type="button" class="snd1-rec" data-m="snd1rec" data-v="${rec}" aria-label="Einsprechen">🎙️</button>` : '<i class="snd1-norec"></i>'}</div>`; }).join('')}</div>` : ''}</div>`;
+    }).join('')}</div>`;
   }
   if (modal.kind === 'rejoin') {
     body = `<h2>🔑 Mit Code zurück ins Spiel</h2>
@@ -2892,11 +2902,15 @@ function renderModal() {
     if (b.dataset.m === 'close' || b.dataset.m === 'giftOk') { if (modal?.kind === 'gift' && !DEMO) sb.rpc('shop_gifts_seen').then(() => {}, () => {}); modal = null; return render(); }
     if (b.dataset.m === 'go') return openModal(b.dataset.v);
     if (b.dataset.m === 'studio') return studioAction(b.dataset.v);
+    if (b.dataset.m === 'snd1grp') { modal.sndOpen = modal.sndOpen === b.dataset.v ? null : b.dataset.v; return render(); } // v2.49 Alle Sounds
+    if (b.dataset.m === 'snd1play') { audio(); playOriginal(b.dataset.v); return; }
+    if (b.dataset.m === 'snd1rec') { const l = b.dataset.v; openModal('studio'); studioDemo(l); render(); setTimeout(() => document.querySelector('.st-line.open, [data-v="open:' + l + '"]')?.scrollIntoView({ block: 'center' }), 60); return; }
     if (b.dataset.m === 'snd') { // v2.39 Ton & Sounds
       const [key, val] = String(b.dataset.v).split(':');
       if (key === 'all') { store.set('kh_sound', val); setVolume(SOUND_LEVELS[val]); if (val !== 'off') playSound('bid'); }
       else if (key === 'music') { store.set('kh_music', val); setMusicLevel(DEMO ? 0 : MUSIC_LEVELS[val]); }
       else if (key === 'vibe') { store.set('kh_vibe', val); if (val === 'on') haptic('turn', true); }
+      else if (key.startsWith('one.')) { const k = key.slice(4); setOneLevel(k, val); if (val !== 'off' && soundOn()) { audio(); playSound(k); } }
       else if (key.startsWith('cat.')) { const c = key.slice(4); setCatLevel(c, val); const smp = SOUND_CATS.find((x) => x[0] === c)?.[4]; if (smp && soundOn()) playSound(smp); }
       return render();
     }
@@ -3190,6 +3204,7 @@ function demo(kind) {
   if (params.get('modal') === 'stats') { modal.hall = DEMO_HALL; modal.hallTab = params.get('htab') || 'wins'; } // v2.18 Screenshots: ?modal=stats&htab=plus
   if (params.get('modal') === 'mystats') { modal.all = DEMO_ALLSTATS(); if (params.get('pid')) modal.pid = params.get('pid'); if (params.get('gid')) modal.gid = params.get('gid'); }
   if (params.get('modal') === 'kasse') modal.kasse = DEMO_KASSE;
+  if (params.get('modal') === 'sound' && params.get('grp')) modal.sndOpen = params.get('grp'); // v2.49 Screenshots: ?modal=sound&grp=Tiere
   if (params.get('modal') === 'studio') { myReactions(); setPeople([['u1', 'Alp'], ['u2', 'Nico'], ['u3', 'Bennetto']]); demoVoices(me.id || 'me'); studioDemo(params.get('line') || 'n30', params.get('take') === '1'); } // v2.38 Screenshots
   if (params.get('modal') === 'admin') { modal.tab = params.get('tab') || 'users'; modal.adminData = { ...ADMIN_DEMO }; modal.pwFor = params.get('pwfor') || null; modal.confirm = params.get('confirm') || null; }
   render();

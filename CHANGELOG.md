@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.49.0 – Alle Sounds einzeln (Alp 17.12.)
+
+- [x] Ton & Sounds → „🎚️ Alle Sounds einzeln“: alle 93 Geräusche in 8 Gruppen (Tiere, Versteigerung & Geld, Kuhhandel & Aktionen, Jingles, Uhr & Hinweise, Reaktionen, Attacken, Kampfschreie) – Gruppe antippen klappt sie auf.
+- [x] Jeder Sound: ▶ anhören (immer das Original), Lautstärke nur für diesen Sound (aus · leise · normal · laut, pro Gerät), 🎙️ springt direkt zum passenden Satz im Sprach-Studio – nur wo Einsprechen Sinn macht (nicht bei Aufdecken, Schnippen, Gebot, Überboten, Münzen, Glocke u. ä.).
+
 ## v2.48.2 – Tier-Schritte synchron (Alp 13.12., umgesetzt 17.12.)
 
 - [x] Wenn ein Tier zu einem Spieler läuft, tippeln die Schritte jetzt ab dem ersten Schritt und über den ganzen Weg (vorher ein einzelnes kurzes Tipp-Tipp, das erst nach dem Loslaufen kam und vor dem Ankommen aufhörte).
