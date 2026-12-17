@@ -120,7 +120,7 @@ export function botStep(s, bots, now, rand = Math.random) {
     const d = s.duel;
     if (d.until != null && now >= d.until) return duelTimeout(s, now);
     const b = [d.by, d.target].find((id) => isBot(id) && !d.picks[id]);
-    return b && (d.until == null || now >= d.until - 8000) ? duelPick(s, b, pick(RPS, rand), now) : null;
+    return b && (d.until == null || now >= d.until - 8000) && (d.openAt == null || now >= d.openAt) ? duelPick(s, b, pick(RPS, rand), now) : null;
   }
   if (s.phase === 'veto') { // v2.25: Test-Spieler legen ab Kurs 250 Einspruch ein
     if (s.veto.until != null && now >= s.veto.until) return vetoTimeout(s, now);
