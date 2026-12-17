@@ -348,6 +348,8 @@ let cur = null; // { nodes: [{ src, g }], endAt, prio }
 export const voicePrio = (parts) => (parts.some((p) => /^(t_|fx_)/.test(p)) ? null : parts.every((p) => p.startsWith('s_')) ? 'spruch' : 'ansage');
 const prioOn = () => { try { return localStorage.getItem('kh_snd_prio') !== 'off'; } catch { return true; } };
 export const voicePrioOn = prioOn;
+// v2.50.1: spricht gerade eine Ansage oder ein Spruch? (fürs Ducken der anderen Sounds; Schalter „Stimmen haben Vorrang“ gilt mit)
+export function voiceSpeaking() { const ac = ctxFn?.(); return !!(cur && ac && prioOn() && cur.endAt > ac.currentTime + 0.05); }
 export function setVoicePrio(on) { try { if (on) localStorage.removeItem('kh_snd_prio'); else localStorage.setItem('kh_snd_prio', 'off'); } catch { /* egal */ } }
 function fadeCur(ac) {
   if (!cur) return; const t = ac.currentTime;
