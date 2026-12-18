@@ -29,7 +29,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.52.0';
+export const APP_VERSION = '2.53.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -853,6 +853,8 @@ function renderPlaying() {
       } catch { toast('Stufe wechseln hat nicht geklappt.'); } },
     isAdmin: !!ui.isAdmin, perfHud: hudOn(), // v2.32 Leistungsanzeige (Menü, nur Admins)
     togglePerfHud: () => { const on = !hudOn(); store.set('kh_perfhud', on ? '1' : ''); setPerfHud(on); render(); },
+    canUndo: !!ui.isAdmin && !ui.game?.local, // v2.52 Zug zurück (nur Admin, nur Online-Partien)
+    undo: () => adminUndo(ui.game?.id),
     reactionEmoji: 0,
     emojiList: REACT_EMOJI, // v0.88: Emojis im 💬-Fenster (Schnell-Emojis am Rand sind wieder weg)
     reactionBase: REACTIONS.length, // ab hier: gekaufte Shop-Sprüche
@@ -2484,6 +2486,27 @@ window.addEventListener('online', resync);
 // Sicherheitsnetz: im Warteraum und im Spiel alle 3 Sekunden abgleichen, auch wenn die Live-Verbindung hakt
 setInterval(() => { if ((ui.screen === 'playing' || ui.screen === 'room') && document.visibilityState === 'visible') resync(); }, 3000);
 
+// v2.52 Zug zurück: Admin nimmt eine Aktion zurück (Server stellt den Stand davor wieder her)
+async function adminUndo(id) {
+  if (!id) return;
+  if (DEMO) return toast('⏪ Zug zurückgenommen – noch 3 Schritte möglich.');
+  const { data, error } = await sb.rpc('admin_undo', { p_game: id });
+  if (error) return toast(`Zurück hat nicht geklappt: ${error.message}`);
+  if (data < 0) return toast('Kein Zug mehr zum Zurücknehmen.');
+  toast(`⏪ Zug zurückgenommen – noch ${data} ${data === 1 ? 'Schritt' : 'Schritte'} möglich.`);
+  if (modal && modal.kind === 'admin') loadAdmin();
+  resync();
+}
+// alle Spieler: kurzer Hinweis, wenn der Admin zurückgespult hat
+let undoSeen = null;
+function noteUndo(g) {
+  const at = g?.state?.undone?.at;
+  if (!at || at === undoSeen) return;
+  const neu = undoSeen !== null || Date.now() - at < 15000;
+  undoSeen = at;
+  if (neu && g.status === 'playing') toast('⏪ Admin hat einen Zug zurückgenommen');
+}
+
 // v2.4: Admin hat das Spiel pausiert → Abdeckung, bis es weitergeht
 function syncPause(g) {
   let el = document.getElementById('pauseov');
@@ -2501,6 +2524,7 @@ function showGame(g) {
   }
   loadProfiles(g.players.map((p) => p.id));
   if (!ui.game || ui.game.id !== g.id || ui.game.status !== g.status) refreshOutfits(g.players.map((p) => p.id), g.status === 'ended'); // v2.34.1: zur Siegerehrung immer frisch (Waffe + Stufe des Siegers); v2.31: neuer Tisch / Partie startet → Ausrüstung frisch
+  noteUndo(g); // v2.52
   ui.game = g; syncPause(g);
   ui.screen = g.status === 'lobby' ? 'room' : 'playing';
   render();
@@ -2962,6 +2986,7 @@ function renderModal() {
       if (b.dataset.m === 'mkadmin') return adminAction('admin_set_admin', { p_user: v, p_on: true }, `${nameOf(v)} ist jetzt Admin.`);
       if (b.dataset.m === 'unadmin') return adminAction('admin_set_admin', { p_user: v, p_on: false }, `${nameOf(v)} ist kein Admin mehr.`);
       if (b.dataset.m === 'delUser') return adminAction('admin_delete_user', { p_user: v }, `${nameOf(v)} wurde gelöscht.`);
+      if (b.dataset.m === 'undoGame') return adminUndo(v);
       if (b.dataset.m === 'pauseGame') return adminAction('admin_pause_game', { p_game: v }, '⏸ Spiel pausiert – alle sehen eine Pause-Anzeige.');
       if (b.dataset.m === 'resumeGame') return adminAction('admin_resume_game', { p_game: v }, '▶ Spiel läuft weiter, die Zeiten sind angepasst.');
       if (b.dataset.m === 'delGame') return adminAction('admin_delete_game', { p_game: v }, 'Spiel gelöscht.');
@@ -3126,14 +3151,14 @@ function adminBody() {
     list = `<div class="astats">${card('👥', o.players, 'Spieler')}${card('🎲', o.playing, 'spielen gerade')}${card('⏸', o.paused, 'pausiert')}${card('📅', o.games_today, 'Partien in 24 Std.')}${card('🐞', o.errors, 'Fehler in 24 Std.')}${card('💰', o.dublonen, 'Dublonen im Umlauf')}</div><p class="mtext">Tipp: unter „Spiele“ laufende Partien pausieren, unter „Spieler“ Dublonen, Tränke und Kisten verschenken oder abziehen.</p>`;
   }
   if (d && tab === 'log') {
-    const AN = { give: '🎁 Verschenkt', pause: '⏸ Pausiert', resume: '▶ Fortgesetzt', item: '🎒 Teil vergeben', plus: '⚔️ Plus gesetzt' };
+    const AN = { give: '🎁 Verschenkt', pause: '⏸ Pausiert', resume: '▶ Fortgesetzt', item: '🎒 Teil vergeben', plus: '⚔️ Plus gesetzt', undo: '⏪ Zug zurück' };
     list = d.length ? `<ul class="alist">${d.map((l) => `<li><div class="arow"><b>${AN[l.action] || esc(l.action)}</b><small>${fmtTime(l.at)} · ${esc(l.admin_name || '?')}${l.target_name ? ` → ${esc(l.target_name)}` : ''}${l.detail ? ` · ${esc(Object.values(l.detail).join(' '))}` : ''}</small></div></li>`).join('')}</ul>` : '<p class="mtext">Noch keine Aktionen.</p>';
   }
   if (d && tab === 'games') {
     list = d.length ? `<ul class="alist">${d.map((g) => `<li>
       <div class="arow"><b>${esc(g.code)}</b><span class="abadge ${g.status}">${g.status === 'lobby' ? 'Warteraum' : g.paused_at ? '⏸ pausiert' : g.status === 'playing' ? 'läuft' : 'beendet'}</span>
         <small>${(g.players || []).map((p) => esc(p.name)).join(' · ')}${g.phase ? ` · ${PHASE_NAMES[g.phase] || esc(g.phase)}` : ''} · ${fmtTime(g.updated_at)}</small></div>
-      <div class="aacts">${g.status === 'playing' ? (g.paused_at ? `<button type="button" class="abtn primary" data-m="resumeGame" data-v="${esc(g.id)}">▶ Fortsetzen</button>` : `<button type="button" class="abtn" data-m="pauseGame" data-v="${esc(g.id)}">⏸ Pausieren</button>`) : ''}${confirmBtn(`game:${g.id}`, 'Löschen', 'delGame', g.id)}</div>
+      <div class="aacts">${g.status === 'playing' ? (g.paused_at ? `<button type="button" class="abtn primary" data-m="resumeGame" data-v="${esc(g.id)}">▶ Fortsetzen</button>` : `<button type="button" class="abtn" data-m="pauseGame" data-v="${esc(g.id)}">⏸ Pausieren</button>`) : ''}${g.status === 'playing' ? `<button type="button" class="abtn" data-m="undoGame" data-v="${esc(g.id)}">⏪ Zug zurück</button>` : ''}${confirmBtn(`game:${g.id}`, 'Löschen', 'delGame', g.id)}</div>
     </li>`).join('')}</ul>` : '<p class="mtext">Gerade gibt es keine Spiele.</p>';
   }
   if (d && tab === 'results') {

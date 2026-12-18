@@ -2106,6 +2106,7 @@ export function renderGame(root, ctx) {
       <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="modal" data-v="bugs">🐞 Fehler melden</button></div>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="rules">Spielregeln</button>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="design">🎨 Aussehen</button>
+      ${ctx.canUndo && state.phase !== 'ended' ? `<button type="button" class="pill pill-small ${local.undoAsk ? 'pill-red' : 'pill-white'}" data-a="undo">${local.undoAsk ? '⏪ Wirklich zurück? Nochmal tippen' : '⏪ Zug zurück (Admin)'}</button>` : ''}
       ${ctx.isAdmin ? `<button type="button" class="pill pill-white pill-small" data-a="perfhud">📊 Leistung: ${ctx.perfHud ? 'an' : 'aus'}</button>` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="fxtoggle">✨ Set-Effekte: ${document.documentElement.dataset.fx === 'aus' ? 'aus' : 'an'}</button>
       ${ctx.push != null ? `<button type="button" class="pill pill-white pill-small" data-a="push">🔔 Benachrichtigung: ${ctx.push ? 'an' : 'aus'}</button>` : ''}
@@ -2201,6 +2202,10 @@ export function renderGame(root, ctx) {
   H.vibe = () => ctx.toggleVibe && ctx.toggleVibe();
   H.intros = () => ctx.toggleIntros && ctx.toggleIntros();
   H.push = () => ctx.togglePush && ctx.togglePush();
+  H.undo = () => { // v2.52: zweimal tippen = Sicherheitsabfrage gegen Fehlklick
+    if (!local.undoAsk) { local.undoAsk = true; ctx.rerender(); setTimeout(() => { if (local.undoAsk) { local.undoAsk = false; ctx.rerender(); } }, 4000); return; }
+    local.undoAsk = false; ctx.undo && ctx.undo(); ctx.rerender();
+  };
   H.perfhud = () => ctx.togglePerfHud && ctx.togglePerfHud(); // v2.32 Leistungsanzeige (nur Admins)
   H.fxtoggle = () => ctx.toggleFx && ctx.toggleFx(); // v2.3.4: Set-Effekte schnell an/aus
   H.modal = (kind) => ctx.openModal(kind);
