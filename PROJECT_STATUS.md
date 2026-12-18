@@ -57,6 +57,7 @@ Stand: 13.12.2026, 09:55 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live
 
 | PR / Branch | Owner | Stufe | Status |
 |---|---|---|---|
+| `claude/v2.54-knoepfe-ping` | Claude | 🟢 | v2.54 +10/0er unten am Daumen (einstellbar) + Ping-Pille für alle. |
 | `claude/v2.52-zug-zurueck` | Claude | 🟡 SQL | v2.52 Zug zurück (Admin). Wartet auf Alps Merge-Go; danach SQL `v2.52-zug-zurueck.sql` per Connector. |
 | `claude/v2.9.2-stufen` | Claude | 🟢 (Alp-Feedback) | v2.9.2 Stufen-Charakter. Live bis v2.9.1: Wirtschaft v2.7 (+SQL, Reset), Tutorial v2.8, Leuchten/Effekte-Schalter/Profilbild v2.9, 5 Outfits v2.9.1 (+SQL). |
 | `claude/doku-v063` | Claude | 🟢 | Diese Doku-Aktualisierung. |

@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.54.0 – Knöpfe am Daumen + Ping für alle (Nico/Alp 18.12.)
+
+- [x] Versteigerung (auch Pfändung/Notverkauf): „+10“ ganz unten in der Ecke, +20/+50/+100 als Reihe darüber (`data-bid10`).
+- [x] Rattenrunde: „0er legen“ (bzw. gewählter Schein) unten in der Ecke, „Ratte nehmen“ neben der Ratte in der Mitte, „Auto-0“ darüber (`ctx.rat0Low`).
+- [x] Aussehen: zwei neue Schalter „Versteigerung: +10 unten/oben“ und „Rattenrunde: 0er legen unten/oben“ (pro Gerät, `theme.bid10`/`theme.rat0`).
+- [x] Ping & FPS als kleine Pille oben rechts im Spiel für alle (`js/pingpill.js`, Health-Check an Supabase alle 4 s), Menü → „📶 Ping & FPS“ schaltet sie ab (`kh_ping`).
+
 ## v2.53.0 – Notverkauf (Alp 18.12., Grill-Runde)
 
 - [x] **Regel (Alp-Go):** Mit einer Pfändungskarte darfst du statt deines Zuges auch ein **eigenes** Tier versteigern lassen („💸 Notverkauf“ unten im Pfänden-Fenster) – auch aus fertigen Quartetten, keine Ratten.

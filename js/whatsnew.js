@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.54.0', date: '18.12.', items: ['👍 „+10“ und „0er legen“ jetzt unten in der Ecke am Daumen (unter Aussehen umstellbar)', '📶 Ping & FPS oben rechts – im Menü abschaltbar'] },
   { v: '2.53.0', date: '18.12.', items: ['💸 Notverkauf: mit einer Pfändung dein eigenes Tier versteigern – der Höchstbietende zahlt dir'] },
   { v: '2.52.0', date: '18.12.', items: ['⏪ Fehlklick? Der Admin kann jetzt einen Zug zurücknehmen – alle sehen einen kurzen Hinweis'] },
   { v: '2.51.0', date: '17.12.', items: ['✊ Duell läuft flüssiger: erst Hände zeigen, dann nächste Runde', '📈 Kurs-News treffen verschiedene Tiere', '🐀 Rattenrunde: „Ratte nehmen“ jetzt unten rechts', '🛡️ Einspruch abgewehrt? Der Angreifer ist nochmal dran', '🔨 Pleite schützt nicht mehr vor Pfändung'] },

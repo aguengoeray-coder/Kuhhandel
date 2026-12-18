@@ -1422,14 +1422,16 @@ export function renderGame(root, ctx) {
   if (state.phase === 'rat') {
     const r = v.rat;
     const turnId = ratCurrent(v);
+    const ratLow = ctx.rat0Low !== false && turnId === meId; // v2.54: „0er legen“ unten in der Ecke
     const potCount = r.pot;
     const pot = `<div class="pot">${Array.from({ length: Math.min(potCount, 14) }, (_, k) => `<div class="money xs back" style="--r:${(k * 37) % 21 - 10}deg"></div>`).join('') || '<span>noch leer</span>'}</div>`;
     aucBanner = 'Rattenrunde';
     aucCenter = `<div class="auc aucmain"><div class="aucrow">
       <div class="aside l"><div class="ratnow ${turnId === meId ? 'me' : ''}">${turnId === meId ? 'Du bist dran' : `${esc(nameOf(turnId))} ist dran`}</div></div>
       <div class="bigcard compact ${entered ? 'deal' : ''}${local.ratWinkAt && Date.now() < local.ratWinkAt + 1400 ? ' wink' : ''}" style="--wk:${local.ratWinkAt ? local.ratWinkAt - Date.now() : 0}ms">${playCard(RAT, 'rat')}</div>
-      <div class="aside r"><div class="potbox">${pot}<small>Gelegt: <b>${karten(potCount)}</b></small></div>${turnId === meId && !ratSwap ? `<button type="button" class="tbtn counter sidebtn" data-a="ratTake"><small>RATTE NEHMEN</small><span class="amt in">+${karten(potCount)}</span></button>` : ''}${turnId === meId && ratSwap ? '<span data-ratgo-mid></span>' : ''}</div>
+      <div class="aside r"><div class="potbox">${pot}<small>Gelegt: <b>${karten(potCount)}</b></small></div>${turnId === meId && (!ratSwap || ratLow) ? `<button type="button" class="tbtn counter sidebtn" data-a="ratTake"><small>RATTE NEHMEN</small><span class="amt in">+${karten(potCount)}</span></button>` : ''}${turnId === meId && ratSwap && !ratLow ? '<span data-ratgo-mid></span>' : ''}</div>
     </div></div>`;
+    let ratGoLast = '';
     if (turnId === meId) {
       const values = [...new Set(me.money)].sort((a, b) => a - b);
       if (local.ratSel != null && !values.includes(local.ratSel)) local.ratSel = null;
@@ -1437,7 +1439,8 @@ export function renderGame(root, ctx) {
       if (local.ratSel == null && values.length) local.ratSel = Math.min(...values);
       const goBtn = values.length ? `<button type="button" class="pill pill-white nocaps" data-a="ratGo" ${local.ratSel != null ? '' : 'disabled'}><small>VERDECKT LEGEN</small>${local.ratSel != null ? `${local.ratSel}er legen` : 'Schein antippen · 2× tippen legt'}</button>` : '';
       // v2.25.1 (Alp): mit dem Schalter „Geld nehmen tauschen“ liegt „Ratte nehmen“ auf deiner Knopfseite, „Verdeckt legen“ wandert in die Mitte
-      if (ratSwap) { aucLeft = `<button type="button" class="pill dpill moneyb" data-a="ratTake"><small>RATTE NEHMEN</small>+${karten(potCount)}</button>`; aucCenter = aucCenter.replace('<span data-ratgo-mid></span>', goBtn.replace('pill pill-white nocaps', 'tbtn counter sidebtn nocaps')); }
+      if (ratLow) { aucLeft = ''; ratGoLast = goBtn.replace('pill pill-white nocaps', 'pill pill-red nocaps ratgo'); }
+      else if (ratSwap) { aucLeft = `<button type="button" class="pill dpill moneyb" data-a="ratTake"><small>RATTE NEHMEN</small>+${karten(potCount)}</button>`; aucCenter = aucCenter.replace('<span data-ratgo-mid></span>', goBtn.replace('pill pill-white nocaps', 'tbtn counter sidebtn nocaps')); }
       else aucLeft = goBtn;
       if (values.length) pickMode = 'rat';
     } else {
@@ -1445,6 +1448,7 @@ export function renderGame(root, ctx) {
     }
     // v0.87 (Nico): Knopf „Automatisch 0 legen“ – solange an, legt die App für dich reihum eine 0 (falls du eine hast)
     if (me.money.includes(0)) aucLeft += `<button type="button" class="pill pill-small ${local.autoZero ? 'pill-red' : 'pill-white'} autozero" data-a="autoZero" aria-pressed="${local.autoZero ? 'true' : 'false'}">${local.autoZero ? '🤖 Auto-0: an' : '🤖 Auto-0 legen'}</button>`;
+    aucLeft += ratGoLast;
     if (local.autoZero && turnId === meId && me.money.includes(0)) {
       const azKey = `${logNo(state)}`;
       if (local.azKey !== azKey) { local.azKey = azKey; setTimeout(() => { if (local.autoZero && local.azKey === azKey) H.ratLay(0); }, 700); }
@@ -2107,6 +2111,7 @@ export function renderGame(root, ctx) {
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="rules">Spielregeln</button>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="design">🎨 Aussehen</button>
       ${ctx.canUndo && state.phase !== 'ended' ? `<button type="button" class="pill pill-small ${local.undoAsk ? 'pill-red' : 'pill-white'}" data-a="undo">${local.undoAsk ? '⏪ Wirklich zurück? Nochmal tippen' : '⏪ Zug zurück (Admin)'}</button>` : ''}
+      <button type="button" class="pill pill-white pill-small" data-a="pingpill">📶 Ping & FPS: ${ctx.pingPill ? 'an' : 'aus'}</button>
       ${ctx.isAdmin ? `<button type="button" class="pill pill-white pill-small" data-a="perfhud">📊 Leistung: ${ctx.perfHud ? 'an' : 'aus'}</button>` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="fxtoggle">✨ Set-Effekte: ${document.documentElement.dataset.fx === 'aus' ? 'aus' : 'an'}</button>
       ${ctx.push != null ? `<button type="button" class="pill pill-white pill-small" data-a="push">🔔 Benachrichtigung: ${ctx.push ? 'an' : 'aus'}</button>` : ''}
@@ -2206,6 +2211,7 @@ export function renderGame(root, ctx) {
     if (!local.undoAsk) { local.undoAsk = true; ctx.rerender(); setTimeout(() => { if (local.undoAsk) { local.undoAsk = false; ctx.rerender(); } }, 4000); return; }
     local.undoAsk = false; ctx.undo && ctx.undo(); ctx.rerender();
   };
+  H.pingpill = () => ctx.togglePing && ctx.togglePing(); // v2.54
   H.perfhud = () => ctx.togglePerfHud && ctx.togglePerfHud(); // v2.32 Leistungsanzeige (nur Admins)
   H.fxtoggle = () => ctx.toggleFx && ctx.toggleFx(); // v2.3.4: Set-Effekte schnell an/aus
   H.modal = (kind) => ctx.openModal(kind);
