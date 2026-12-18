@@ -65,8 +65,10 @@ export function crashFactor(state, p) { return isNewRules(state) ? 100 / (100 + 
 export function crashPct(state, p) { return isNewRules(state) ? Math.round(100 - 10000 / (100 + p)) : p; }
 const KURS_FACTOR = { rallye: (p) => 1 + p / 100, crash: (p) => 1 - p / 100, hype: () => 2, blase: () => 0.5 };
 export const KURS_KINDS = Object.keys(KURS_FACTOR);
-export function applyKurs(kurse, animal, factor, cap = KURS_MAX_FACTOR) {
-  const f = Math.min(cap, Math.max(0, (100 + (kurse[animal] || 0)) / 100 * factor));
+export function applyKurs(kurse, animal, factor, cap = KURS_MAX_FACTOR, revive = false) {
+  // v2.57 (Alp): liegt ein Tier auf 0, rechnet eine Steigerung vom Grundwert (+100 % → wieder Grundwert), sonst vom aktuellen Kurs
+  const cur = (100 + (kurse[animal] || 0)) / 100;
+  const f = Math.min(cap, Math.max(0, revive && cur <= 0 && factor > 1 ? factor - 1 : cur * factor));
   kurse[animal] = Math.round(f * 1000) / 10 - 100; // eine Nachkommastelle, damit sich Rundungen nicht aufschaukeln
   return kurse;
 }
@@ -665,7 +667,7 @@ function applyNews(state, me, card) {
   if (KURS_KINDS.includes(n.kind)) {
     const before = kursValue(n.animal, state.kurse);
     const fac = n.kind === 'crash' ? crashFactor(state, n.pct || KURS_STEP) : KURS_FACTOR[n.kind](n.pct);
-    applyKurs(state.kurse, n.animal, fac, isNewRules(state) ? Infinity : KURS_MAX_FACTOR);
+    applyKurs(state.kurse, n.animal, fac, isNewRules(state) ? Infinity : KURS_MAX_FACTOR, isNewRules(state));
     const shownPct = n.kind === 'crash' && n.pct ? crashPct(state, n.pct) : n.pct;
     Object.assign(ev, { animal: n.animal, from: before, to: kursValue(n.animal, state.kurse) }, shownPct ? { pct: shownPct } : {});
   } else if (n.kind === 'dividende') {
@@ -1023,6 +1025,25 @@ export function playGeruecht(prev, playerId, animal, now) {
     return state;
   }
   const dir = geruechtDir(state, playerId, animal);
+  state.handUsed = playerId;
+  // v2.57 (Alp): Einspruch gegen das Gerücht – jeder Mitspieler mit Einspruch (nicht der eigene Partner) wird vorher gefragt
+  const askers = state.players.map((p) => p.id).filter((id) => id !== playerId && id !== partnerOf(state, playerId) && ((state.hands && state.hands[id]) || []).includes('einspruch'));
+  if (askers.length) {
+    state.veto = { kind: 'geruecht', by: playerId, animal, dir, askers, declined: [], until: now != null ? now + VETO_ASK_MS : null };
+    state.phase = 'veto';
+    state.lastEvent = { n: logNo(state), type: 'veto_ask', kind: 'geruecht', by: playerId, animal, dir, askers };
+    log(state, `${player(state, playerId).name} streut ein Gerücht über ${animalName(animal)} (${dir === 'up' ? '↑' : '↓'}) – wer Einspruch hat, darf es blocken …`);
+    return state;
+  }
+  spinGeruecht(state, playerId, animal, dir, r);
+  return state; // kein Zugende – danach normal aufdecken oder handeln
+}
+function geruechtRng(state, now) {
+  let h = 0x6e77; for (const c of state.deck.join('|')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const r = rng((h ^ (logNo(state) * 104729 + state.deck.length * 7919 + (now || 0) % 9973)) >>> 0); r(); return r;
+}
+function spinGeruecht(state, playerId, animal, dir, r) {
+  const before = kursValue(animal, state.kurse);
   let x = r() * 100; let outcome = 'back';
   for (const [k, w] of GERUECHT_WHEEL) { if (x < w) { outcome = k; break; } x -= w; }
   const step = [20, 30, 40][Math.floor(r() * 3)];
@@ -1030,14 +1051,13 @@ export function playGeruecht(prev, playerId, animal, now) {
   const up = good ? dir === 'up' : dir !== 'up';
   const big = outcome === 'jackpot' || outcome === 'back';
   const factor = big ? (up ? 2 : 0) : up ? 1 + step / 100 : 100 / (100 + step);
-  applyKurs(state.kurse, animal, factor, Infinity);
+  applyKurs(state.kurse, animal, factor, Infinity, true);
   const after = kursValue(animal, state.kurse);
   const pct = big ? 100 : up ? step : Math.round(100 - 10000 / (100 + step));
-  state.handUsed = playerId;
+  state.phase = 'turn'; state.mustDraw = false;
   state.lastEvent = { n: logNo(state), type: 'news', kind: up ? 'rallye' : 'crash', geruecht: true, wheel: outcome, dir, player: playerId, animal, pct, from: before, to: after };
   const word = { jackpot: '🎰 Jackpot', ok: 'klappt', miss: 'daneben', back: '💥 Rückschlag' }[outcome];
   log(state, `${player(state, playerId).name} streut ein Gerücht über ${animalName(animal)} (${dir === 'up' ? '↑' : '↓'}) – ${word}: ${animalName(animal)} ${up ? '+' : '−'}${pct} %!`);
-  return state; // kein Zugende – danach normal aufdecken oder handeln
 }
 export function duelTargets(state, pid) {
   const out = [];
@@ -1135,6 +1155,7 @@ function startForced(state, playerId, targetId, animal, now) {
 // v2.25: Gepfändeter entscheidet – Einspruch einlegen (Pfändung abgewehrt, beide Karten weg) oder versteigern lassen
 export function vetoDecide(prev, playerId, use, now) {
   if (prev.phase !== 'veto' || !prev.veto) fail('Gerade wird nicht gepfändet.');
+  if (prev.veto.kind === 'geruecht') return vetoGeruecht(prev, playerId, use, now);
   if (prev.veto.target !== playerId) fail('Das entscheidet der Gepfändete.');
   const state = clone(prev); const v = state.veto; state.veto = null;
   const th = (state.hands && state.hands[playerId]) || [];
@@ -1154,7 +1175,26 @@ export function vetoDecide(prev, playerId, use, now) {
 }
 export function vetoTimeout(prev, now) {
   if (prev.phase !== 'veto' || !prev.veto || prev.veto.until == null || now < prev.veto.until) return prev;
+  if (prev.veto.kind === 'geruecht') { const state = clone(prev); const v = state.veto; state.veto = null; spinGeruecht(state, v.by, v.animal, v.dir, geruechtRng(state, now)); return state; }
   return vetoDecide(prev, prev.veto.target, false, now);
+}
+// v2.57: Einspruch gegen ein Gerücht – wer zuerst „Ja“ sagt, blockt; sagen alle Nein (oder die Zeit ist um), dreht sich das Rad
+function vetoGeruecht(prev, playerId, use, now) {
+  const v0 = prev.veto;
+  if (!v0.askers.includes(playerId) || v0.declined.includes(playerId)) fail('Das entscheiden die Mitspieler mit Einspruch.');
+  const state = clone(prev); const v = state.veto;
+  const th = (state.hands && state.hands[playerId]) || [];
+  if (use && th.includes('einspruch')) {
+    th.splice(th.indexOf('einspruch'), 1); state.veto = null;
+    stat(state, playerId).einsprueche = (stat(state, playerId).einsprueche || 0) + 1;
+    state.lastEvent = { n: logNo(state), type: 'einspruch', kind: 'geruecht', by: v.by, target: playerId, animal: v.animal };
+    log(state, `${player(state, playerId).name} legt Einspruch ein – das Gerücht über ${animalName(v.animal)} ist abgewehrt! ${player(state, v.by).name} spielt normal weiter.`);
+    state.phase = 'turn'; state.mustDraw = false;
+    return state;
+  }
+  v.declined.push(playerId);
+  if (v.askers.every((id) => v.declined.includes(id))) { state.veto = null; spinGeruecht(state, v.by, v.animal, v.dir, geruechtRng(state, now)); }
+  return state;
 }
 
 export function bid(prev, playerId, amount, now) {

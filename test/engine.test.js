@@ -1556,3 +1556,26 @@ test('v2.56 Börsen-Balance: Sturz spiegelbildlich ohne Obergrenze, Dividende je
   assert.equal(E.currentPlayer(t4).id, 'b');
   assert.equal(E.canPfaend(t4, 'b', 'c', 'kuh'), false); assert.equal(E.canPfaend(t4, 'b', 'a', 'kuh'), false);
 });
+
+test('v2.57 Kurs 0 startet vom Grundwert; Einspruch gegen Gerücht (alle Mitspieler, ohne Partner)', async () => {
+  const E = await import('../src/engine.js');
+  const P3 = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  const k = { kuh: -100 };
+  E.applyKurs(k, 'kuh', 2, Infinity, true); assert.equal(E.kursValue('kuh', k), 800);
+  const k2 = { kuh: -100 }; E.applyKurs(k2, 'kuh', 1.5, Infinity, true); assert.equal(E.kursValue('kuh', k2), 400);
+  const k3 = { pferd: -50 }; E.applyKurs(k3, 'pferd', 1.5, Infinity, true); assert.equal(E.kursValue('pferd', k3), 750);
+  const k4 = { kuh: -100 }; E.applyKurs(k4, 'kuh', 0.5, Infinity, true); assert.equal(E.kursValue('kuh', k4), 0);
+  const base = () => { const s = E.createGame({ players: P3, seed: 5, settings: { boerse: true } });
+    s.turn = 0; s.phase = 'turn'; s.mustDraw = false; s.hands = { a: ['geruecht', 'pfaendung'], b: ['einspruch'], c: ['einspruch'] };
+    for (const p of s.players) for (const a of E.ANIMALS) p.animals[a.id] = 0; s.players[1].animals.kuh = 2; return s; };
+  let s = E.playGeruecht(base(), 'a', 'kuh', 1000);
+  assert.equal(s.phase, 'veto'); assert.deepEqual(s.veto.askers, ['b', 'c']); assert.equal(s.veto.dir, 'down');
+  assert.throws(() => E.vetoDecide(s, 'a', true, 1100));
+  const blocked = E.vetoDecide(s, 'c', true, 1100); // c hat die Kuh gar nicht – darf trotzdem blocken
+  assert.equal(blocked.phase, 'turn'); assert.equal(E.currentPlayer(blocked).id, 'a'); assert.equal(blocked.kurse.kuh || 0, 0);
+  assert.ok(!blocked.hands.c.includes('einspruch')); assert.ok(!blocked.hands.a.includes('geruecht'));
+  assert.equal(E.canPfaend(blocked, 'a', 'b', 'kuh'), false); // eine Handkarte pro Zug
+  let t = E.vetoDecide(s, 'b', false, 1100); assert.equal(t.phase, 'veto');
+  t = E.vetoDecide(t, 'c', false, 1200); assert.equal(t.phase, 'turn'); assert.equal(t.lastEvent.geruecht, true); assert.notEqual(t.kurse.kuh || 0, 0);
+  const to = E.vetoTimeout(s, 1000 + 60000); assert.equal(to.phase, 'turn'); assert.ok(to.lastEvent.wheel);
+});
