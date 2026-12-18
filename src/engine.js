@@ -57,10 +57,16 @@ export const DIVIDENDE = 50;
 // v0.69 (Alp): Kurse wirken multiplikativ wie an der echten Börse (×1,5 dann ×0,5 = ×0,75), höchstens ×4 (KURS_MAX_FACTOR).
 // Gespeichert bleibt der Kurs in Prozentpunkten zum Grundwert (+100 = ×2), damit laufende Partien weiter stimmen.
 export const KURS_MAX_FACTOR = 4;
+// v2.56 (Grill mit Alp 18.12.): neue Börsen-Regeln nur für neue Partien (state.rules >= 256)
+export const RULES_NOW = 256;
+export const isNewRules = (state) => ((state && state.rules) || 0) >= 256;
+// v2.56: Kurssturz spiegelbildlich zur Rallye (+p % ↔ ÷(1+p %)), keine Obergrenze mehr
+export function crashFactor(state, p) { return isNewRules(state) ? 100 / (100 + p) : 1 - p / 100; }
+export function crashPct(state, p) { return isNewRules(state) ? Math.round(100 - 10000 / (100 + p)) : p; }
 const KURS_FACTOR = { rallye: (p) => 1 + p / 100, crash: (p) => 1 - p / 100, hype: () => 2, blase: () => 0.5 };
 export const KURS_KINDS = Object.keys(KURS_FACTOR);
-export function applyKurs(kurse, animal, factor) {
-  const f = Math.min(KURS_MAX_FACTOR, Math.max(0, (100 + (kurse[animal] || 0)) / 100 * factor));
+export function applyKurs(kurse, animal, factor, cap = KURS_MAX_FACTOR) {
+  const f = Math.min(cap, Math.max(0, (100 + (kurse[animal] || 0)) / 100 * factor));
   kurse[animal] = Math.round(f * 1000) / 10 - 100; // eine Nachkommastelle, damit sich Rundungen nicht aufschaukeln
   return kurse;
 }
@@ -83,7 +89,7 @@ export function buyPrice(auction) { return auction && auction.high && !auction.f
 // Darf pid gerade dieses Tier von target pfänden?
 export function canPfaend(state, pid, targetId, animal) {
   if (state.phase !== 'turn' || state.mustDraw || currentPlayer(state).id !== pid) return false;
-  if (!((state.hands && state.hands[pid]) || []).includes('pfaendung')) return false;
+  if (!((state.hands && state.hands[pid]) || []).includes('pfaendung') || handUsed(state, pid)) return false;
   const t = state.players.find((p) => p.id === targetId);
   // v2.52 (Alp): Notverkauf – eigenes Tier (keine Ratte) versteigern lassen, um an Geld zu kommen
   if (targetId === pid) return !!t && animal !== RAT && !!ANIMAL_BY_ID[animal] && (t.animals[animal] || 0) >= 1;
@@ -118,8 +124,9 @@ export function kursValue(animal, kurse) {
 export const QUARTET = 4;
 export function needOf(stateOrNeed, animal) { const nd = stateOrNeed && (stateOrNeed.need !== undefined || stateOrNeed.players ? stateOrNeed.need : stateOrNeed); return (nd && nd[animal]) || QUARTET; }
 // v2.28 (Alp): Anzahl jeder Börsen-News im Warteraum einstellbar (wie „Geld im Stapel“) – settings.news { art: Anzahl }
-export const NEWS_KINDS = ['rallye', 'crash', 'hype', 'blase', 'kapital', 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'einspruch', 'duell', 'versicherung', 'geruecht'];
-export const NEWS_DEFAULT = { rallye: 2, crash: 2, hype: 1, blase: 1, kapital: 1, dividende: 1, steuer: 1, panik: 1, hektik: 1, blind: 1, pfaendung: 2, einspruch: 1, duell: 1, versicherung: 1, geruecht: 2 };
+// v2.56: Hype und Blase gestrichen (= Rallye/Sturz), alte Karten laufender Partien wirken weiter (KURS_FACTOR)
+export const NEWS_KINDS = ['rallye', 'crash', 'kapital', 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'einspruch', 'duell', 'versicherung', 'geruecht'];
+export const NEWS_DEFAULT = { rallye: 3, crash: 3, kapital: 1, dividende: 1, steuer: 1, panik: 0, hektik: 1, blind: 1, pfaendung: 2, einspruch: 1, duell: 1, versicherung: 1, geruecht: 2 };
 export const NEWS_MAX = 3;
 export function newsCountsOf(settings) { const n = settings && settings.news; const out = {}; for (const k of NEWS_KINDS) { const v = n && n[k] != null ? Number(n[k]) : NEWS_DEFAULT[k]; out[k] = Math.max(0, Math.min(NEWS_MAX, Number.isFinite(v) ? Math.floor(v) : NEWS_DEFAULT[k])); } return out; }
 function newsCards(seed, settings) {
@@ -131,7 +138,7 @@ function newsCards(seed, settings) {
   const cnt = newsCountsOf(settings); const out = [];
   for (const k of NEWS_KINDS) for (let i = 0; i < cnt[k]; i++) {
     if (k === 'rallye') out.push(`rallye-${pick(true)}-${pct(RALLYE_WEIGHTS)}`);
-    else if (k === 'crash') out.push(`crash-${pick(true)}-${pct(CRASH_WEIGHTS)}`);
+    else if (k === 'crash') out.push(`crash-${pick(true)}-${pct(RALLYE_WEIGHTS)}`); // v2.56: spiegelbildlich zur Rallye, meist klein
     else if (k === 'hype' || k === 'blase') out.push(`${k}-${pick(true)}`);
     else if (k === 'kapital') out.push(`${k}-${pick(false)}`);
     else out.push(k);
@@ -381,6 +388,7 @@ export function createGame({ players, seed = Date.now(), settings = null, startR
     settings: settings || null,
     stats: {},
     ...(isBoerse(settings) ? { kurse: {}, hektik: 0 } : {}),
+    rules: RULES_NOW, // v2.56: laufende Partien mit älterem Stand spielen nach den alten Börsen-Regeln zu Ende
   };
   for (const p of players) stat(state, p.id);
   if (settings && settings.missions) state.missions = dealMissions(state, seed); // v0.82 Geheimaufträge
@@ -591,6 +599,7 @@ function nextTurn(state) {
   state.special = null;
   state.mustDraw = false;
   if (state.revenge && state.revenge.used) state.revenge = null; // Sperre galt für genau einen Zug
+  state.handUsed = null; // v2.56 eine Handkarte pro eigenem Zug
   if (state.deck.length === 0 && allQuartetsComplete(state)) {
     endGame(state);
     return;
@@ -655,11 +664,22 @@ function applyNews(state, me, card) {
   const ev = { n: logNo(state), type: 'news', kind: n.kind, player: me.id };
   if (KURS_KINDS.includes(n.kind)) {
     const before = kursValue(n.animal, state.kurse);
-    applyKurs(state.kurse, n.animal, KURS_FACTOR[n.kind](n.pct));
-    Object.assign(ev, { animal: n.animal, from: before, to: kursValue(n.animal, state.kurse) }, n.pct ? { pct: n.pct } : {});
+    const fac = n.kind === 'crash' ? crashFactor(state, n.pct || KURS_STEP) : KURS_FACTOR[n.kind](n.pct);
+    applyKurs(state.kurse, n.animal, fac, isNewRules(state) ? Infinity : KURS_MAX_FACTOR);
+    const shownPct = n.kind === 'crash' && n.pct ? crashPct(state, n.pct) : n.pct;
+    Object.assign(ev, { animal: n.animal, from: before, to: kursValue(n.animal, state.kurse) }, shownPct ? { pct: shownPct } : {});
   } else if (n.kind === 'dividende') {
-    for (const p of state.players) giveCards(p, bankCards(DIVIDENDE));
-    ev.amount = DIVIDENDE;
+    if (isNewRules(state)) { // v2.56 (Alp): +50 je eigenem Quartett statt „alle +50“ (Team: je Team-Quartett, an den Partner mit den meisten Karten)
+      ev.amounts = {};
+      const done = (pool, a) => a.id !== RAT && (pool.animals[a.id] || 0) >= needOf(state, a.id) && (pool.animals[a.id] || 0) > 0;
+      if (isTeams(state)) for (const t of [0, 1]) { const pool = teamPool(state, t); for (const a of ANIMALS) if (done(pool, a)) { const ms = teamMembers(state, t); const best = ms.reduce((x, y) => ((y.animals[a.id] || 0) > (x.animals[a.id] || 0) ? y : x)); ev.amounts[best.id] = (ev.amounts[best.id] || 0) + DIVIDENDE; } }
+      else for (const p of state.players) { const q = ANIMALS.filter((a) => done(p, a)).length; if (q) ev.amounts[p.id] = q * DIVIDENDE; }
+      for (const [pid, amt] of Object.entries(ev.amounts)) giveCards(player(state, pid), bankCards(amt));
+      ev.amount = DIVIDENDE;
+    } else {
+      for (const p of state.players) giveCards(p, bankCards(DIVIDENDE));
+      ev.amount = DIVIDENDE;
+    }
   } else if (n.kind === 'steuer') {
     // jeder gibt seinen höchsten Schein an die Bank – verdeckt: jeder sieht nur seinen eigenen (viewFor)
     ev.lost = {};
@@ -718,7 +738,7 @@ function applyNews(state, me, card) {
       log(state, `Rattenplage: eine weitere Ratte kommt in den Stapel – Rattenkönig wird nur, wer alle ${rats} hat.`);
     }
   } else fail('Unbekannte Börsen-News.');
-  log(state, `${me.name} deckt Börsen-News auf – ${NEWS_TEXT[n.kind](n.animal, n.pct)}.`);
+  log(state, `${me.name} deckt Börsen-News auf – ${NEWS_TEXT[n.kind](n.animal, n.kind === 'crash' && n.pct ? crashPct(state, n.pct) : n.pct)}.`);
   state.lastEvent = ev;
 }
 
@@ -907,7 +927,7 @@ export function playPfaendung(prev, playerId, targetId, animal, now) {
   if (state.mustDraw) fail('Du musst erst noch eine Karte aufdecken.');
   if (!canPfaend(state, playerId, targetId, animal)) fail('Dieses Tier kann gerade nicht gepfändet werden.');
   const me = player(state, playerId); const t = player(state, targetId);
-  const hand = state.hands[playerId]; hand.splice(hand.indexOf('pfaendung'), 1);
+  const hand = state.hands[playerId]; hand.splice(hand.indexOf('pfaendung'), 1); state.handUsed = playerId;
   const th = targetId === playerId ? [] : (state.hands && state.hands[targetId]) || []; // Notverkauf: kein Einspruch
   stat(state, playerId).pfaendungen = (stat(state, playerId).pfaendungen || 0) + 1;
   // v2.25 (Alp: „wenn mich jemand pfändet, muss ich entscheiden können, ob ich meinen Einspruch für dieses Tier einsetze“):
@@ -931,7 +951,7 @@ export const VETO_ASK_MS = 10000;
 export const DUEL_PICK_MS = 10000, DUEL_WINS = 3, DUEL_MAX_ROUNDS = 11, DUEL_SHOW_MS = 2500; // v2.51: nach jeder Runde 2,5 s Hände zeigen, erst dann wählen // v2.46 (Alp): wer zuerst 3 Runden gewinnt (vorher Best-of-3)
 export function canDuel(state, pid, targetId, animal) {
   if (state.phase !== 'turn' || state.mustDraw || currentPlayer(state).id !== pid) return false;
-  if (!((state.hands && state.hands[pid]) || []).includes('duell')) return false;
+  if (!((state.hands && state.hands[pid]) || []).includes('duell') || handUsed(state, pid)) return false;
   if (targetId === pid || animal === RAT || !ANIMAL_BY_ID[animal]) return false;
   if (isTeams(state) && targetId === partnerOf(state, pid)) return false;
   if (isInsured(state, targetId, animal)) return false; // v2.54 Versicherung
@@ -941,12 +961,18 @@ export function canDuel(state, pid, targetId, animal) {
 
 // v2.54 (Alp, Grill 18.12.): 🛡️ Versicherung – Handkarte, statt des Zuges auf ein VOLLES Quartett (so viele Karten, wie es gerade braucht);
 // danach ist dieses Tier des Spielers bis Spielende vor Pfändung und Duell geschützt (Notverkauf bleibt erlaubt).
-export function isInsured(state, pid, animal) { return !!(state.insured && (state.insured[pid] || []).includes(animal)); }
+export function isInsured(state, pid, animal) {
+  const has = (id) => !!(state.insured && (state.insured[id] || []).includes(animal));
+  return has(pid) || (isTeams(state) && !!partnerOf(state, pid) && has(partnerOf(state, pid))); // v2.56: Team-Quartett schützt beide Partner
+}
+// v2.56 (Alp): höchstens eine Handkarte pro eigenem Zug (auch nach abgewehrtem Einspruch nur noch normal weiter)
+export function handUsed(state, pid) { return isNewRules(state) && state.handUsed === pid; }
 export function canInsure(state, pid, animal) {
   if (state.phase !== 'turn' || state.mustDraw || currentPlayer(state).id !== pid) return false;
   if (!((state.hands && state.hands[pid]) || []).includes('versicherung')) return false;
-  if (animal === RAT || !ANIMAL_BY_ID[animal] || isInsured(state, pid, animal)) return false;
+  if (animal === RAT || !ANIMAL_BY_ID[animal] || isInsured(state, pid, animal) || handUsed(state, pid)) return false;
   const me = state.players.find((p) => p.id === pid);
+  if (me && isTeams(state)) return (teamPool(state, teamOf(state, pid)).animals[animal] || 0) >= needOf(state, animal) && (me.animals[animal] || 0) + (player(state, partnerOf(state, pid))?.animals[animal] || 0) > 0;
   return !!me && (me.animals[animal] || 0) >= needOf(state, animal);
 }
 export function insureTargets(state, pid) { return ANIMALS.filter((a) => canInsure(state, pid, a.id)).map((a) => a.id); }
@@ -962,26 +988,56 @@ export function playVersicherung(prev, playerId, animal, now) {
   nextTurn(state);
   return state;
 }
-// v2.54: 📢 Gerücht – Handkarte, statt des Zuges ein Tier wählen; Glücksspiel: Kurs zufällig −30 … +30 % (10er-Schritte, nie 0)
-export const GERUECHT_STEPS = [-30, -20, -10, 10, 20, 30];
+// v2.54: 📢 Gerücht – Handkarte, ein Tier wählen. v2.56 (Grill mit Alp 18.12.): kostet keinen Zug (zählt aber als die eine Handkarte),
+// das Spiel wettet automatisch zu deinen Gunsten: hast du das Tier → ↑, sonst ↓. Glücksrad für alle:
+// 5 % Jackpot (×2 bzw. auf 0) · 55 % klappt (20/30/40 %) · 35 % daneben (20/30/40 % umgekehrt) · 5 % Rückschlag (voll umgekehrt)
+export const GERUECHT_STEPS = [-30, -20, -10, 10, 20, 30]; // alte Regel (Partien vor v2.56)
+export const GERUECHT_WHEEL = [['jackpot', 5], ['ok', 55], ['miss', 35], ['back', 5]];
+export function canGeruecht(state, pid) {
+  if (state.phase !== 'turn' || state.mustDraw || currentPlayer(state).id !== pid) return false;
+  return ((state.hands && state.hands[pid]) || []).includes('geruecht') && !handUsed(state, pid);
+}
+export function geruechtDir(state, pid, animal) {
+  const me = player(state, pid);
+  const own = isTeams(state) ? (teamPool(state, teamOf(state, pid)).animals[animal] || 0) : (me.animals[animal] || 0);
+  return own > 0 ? 'up' : 'down';
+}
 export function playGeruecht(prev, playerId, animal, now) {
   const state = clone(prev);
   requireTurn(state, playerId);
   if (state.mustDraw) fail('Du musst erst noch eine Karte aufdecken.');
   if (!((state.hands && state.hands[playerId]) || []).includes('geruecht')) fail('Du hast kein Gerücht auf der Hand.');
+  if (handUsed(state, playerId)) fail('Pro Zug nur eine Handkarte.');
   if (animal === RAT || !ANIMAL_BY_ID[animal]) fail('Ein Gerücht geht nur über ein Tier.');
   const hand = state.hands[playerId]; hand.splice(hand.indexOf('geruecht'), 1);
   let h = 0x6e77; for (const c of state.deck.join('|')) h = (h * 31 + c.charCodeAt(0)) >>> 0; // vom (verdeckten) Stapel abhängig – vorher nicht absehbar
-  const r = rng((h ^ (logNo(state) * 104729 + state.deck.length * 7919)) >>> 0); r();
-  const pct = GERUECHT_STEPS[Math.floor(r() * GERUECHT_STEPS.length)];
+  const r = rng((h ^ (logNo(state) * 104729 + state.deck.length * 7919 + (now || 0) % 9973)) >>> 0); r();
   if (!state.kurse) state.kurse = {};
   const before = kursValue(animal, state.kurse);
-  applyKurs(state.kurse, animal, 1 + pct / 100);
-  // wird wie eine Börsen-News gezeigt (große Karte, Kurs blinkt), nur mit „📢 Gerücht“ davor
-  state.lastEvent = { n: logNo(state), type: 'news', kind: pct > 0 ? 'rallye' : 'crash', geruecht: true, player: playerId, animal, pct: Math.abs(pct), from: before, to: kursValue(animal, state.kurse) };
-  log(state, `${player(state, playerId).name} streut ein Gerücht über ${animalName(animal)}: ${pct > 0 ? '+' : ''}${pct} %!`);
-  nextTurn(state);
-  return state;
+  if (!isNewRules(state)) { // alte Partien: ±10 … 30 %, kostet den Zug
+    const pct = GERUECHT_STEPS[Math.floor(r() * GERUECHT_STEPS.length)];
+    applyKurs(state.kurse, animal, 1 + pct / 100);
+    state.lastEvent = { n: logNo(state), type: 'news', kind: pct > 0 ? 'rallye' : 'crash', geruecht: true, player: playerId, animal, pct: Math.abs(pct), from: before, to: kursValue(animal, state.kurse) };
+    log(state, `${player(state, playerId).name} streut ein Gerücht über ${animalName(animal)}: ${pct > 0 ? '+' : ''}${pct} %!`);
+    nextTurn(state);
+    return state;
+  }
+  const dir = geruechtDir(state, playerId, animal);
+  let x = r() * 100; let outcome = 'back';
+  for (const [k, w] of GERUECHT_WHEEL) { if (x < w) { outcome = k; break; } x -= w; }
+  const step = [20, 30, 40][Math.floor(r() * 3)];
+  const good = outcome === 'jackpot' || outcome === 'ok';
+  const up = good ? dir === 'up' : dir !== 'up';
+  const big = outcome === 'jackpot' || outcome === 'back';
+  const factor = big ? (up ? 2 : 0) : up ? 1 + step / 100 : 100 / (100 + step);
+  applyKurs(state.kurse, animal, factor, Infinity);
+  const after = kursValue(animal, state.kurse);
+  const pct = big ? 100 : up ? step : Math.round(100 - 10000 / (100 + step));
+  state.handUsed = playerId;
+  state.lastEvent = { n: logNo(state), type: 'news', kind: up ? 'rallye' : 'crash', geruecht: true, wheel: outcome, dir, player: playerId, animal, pct, from: before, to: after };
+  const word = { jackpot: '🎰 Jackpot', ok: 'klappt', miss: 'daneben', back: '💥 Rückschlag' }[outcome];
+  log(state, `${player(state, playerId).name} streut ein Gerücht über ${animalName(animal)} (${dir === 'up' ? '↑' : '↓'}) – ${word}: ${animalName(animal)} ${up ? '+' : '−'}${pct} %!`);
+  return state; // kein Zugende – danach normal aufdecken oder handeln
 }
 export function duelTargets(state, pid) {
   const out = [];
@@ -994,7 +1050,7 @@ export function playDuell(prev, playerId, targetId, animal, now) {
   if (state.mustDraw) fail('Du musst erst noch eine Karte aufdecken.');
   if (!canDuel(state, playerId, targetId, animal)) fail('Um dieses Tier kannst du gerade kein Duell starten.');
   const me = player(state, playerId); const t = player(state, targetId);
-  const hand = state.hands[playerId]; hand.splice(hand.indexOf('duell'), 1);
+  const hand = state.hands[playerId]; hand.splice(hand.indexOf('duell'), 1); state.handUsed = playerId;
   stat(state, playerId).duelle = (stat(state, playerId).duelle || 0) + 1;
   const th = (state.hands && state.hands[targetId]) || [];
   if (th.includes('einspruch')) {
@@ -1009,7 +1065,7 @@ export function playDuell(prev, playerId, targetId, animal, now) {
 }
 function startDuel(state, by, target, animal, now) {
   const a = player(state, by), b = player(state, target);
-  const count = tradeCount(animal, a.animals[animal] || 0, b.animals[animal] || 0);
+  const count = isNewRules(state) ? 1 : tradeCount(animal, a.animals[animal] || 0, b.animals[animal] || 0); // v2.56 (Alp): Duell immer nur um 1 Tier
   state.duel = { by, target, animal, count, round: 1, wins: { [by]: 0, [target]: 0 }, picks: {}, until: now != null ? now + DUEL_PICK_MS : null, last: null };
   state.phase = 'duel';
   state.lastEvent = { n: logNo(state), type: 'duel_start', by, target, animal, count };

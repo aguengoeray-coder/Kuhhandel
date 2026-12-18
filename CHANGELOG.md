@@ -1,5 +1,16 @@
 # Änderungsprotokoll
 
+## v2.56.0 – Börsen-Balance (Grill mit Alp 18.12.)
+
+Gilt für neue Partien (`state.rules >= 256`); laufende Partien spielen nach den alten Regeln zu Ende.
+- [x] 📢 Gerücht: kostet keinen Zug (zählt aber als die eine Handkarte), Richtung automatisch (eigenes/Team-Tier ↑, sonst ↓), Glücksrad für alle: 5 % Jackpot (×2 bzw. auf 0) · 55 % klappt 20/30/40 % · 35 % daneben · 5 % Rückschlag.
+- [x] 📉 Kurssturz spiegelbildlich zur Rallye (÷(1+p), also −23 … −50 %, meist klein); 3× Rallye + 3× Sturz; keine Obergrenze mehr (früher ×4).
+- [x] 🗑️ Hype und Blase gestrichen (alte Karten wirken in laufenden Partien weiter); Marktpanik Standard 0.
+- [x] 💰 Dividende: +50 je eigenem Quartett (Team: je Team-Quartett an den Partner mit den meisten Karten).
+- [x] ✊ Duell immer nur um 1 Tier. ☝️ Höchstens eine Handkarte pro eigenem Zug (`state.handUsed`, auch nach abgewehrtem Einspruch).
+- [x] 🛡️ Versicherung auch für Team-Quartette, schützt beide Partner.
+- [x] Börsen-Chaos-Stapel: 18 News (72 Karten).
+
 ## v2.55.0 – Versicherung, Gerücht & Börsen-Karten erklärt (Grill mit Alp 18.12.)
 
 - [x] 🛡️ **Versicherung** (Handkarte, 1× im Stapel, 0–3 einstellbar): statt des Zuges auf ein **volles** Quartett (so viele Karten, wie es gerade braucht) – bis Spielende vor Pfändung und Duell geschützt, Kuhhandel bleibt; 🛡️ am Tisch. Notverkauf des eigenen Tiers bleibt erlaubt (`state.insured`, `playVersicherung`).
