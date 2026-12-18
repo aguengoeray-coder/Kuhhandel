@@ -95,6 +95,7 @@ Bekannte Einschränkung: Einige Demos (`auction`, `cantpay`, `rat`, `rps` …) s
 | v0.61–v0.63 | Emote Verprügeln, lebendige Figuren + Gags, Duell-Intros, Finale, eigener Spruch | ✅ live |
 | v0.64–v0.71 | Theater-Emotes, Pfändung, Emote-Shop, ganze Tiere, Börsen-Hype, Choreografie | ✅ live / im Merge |
 | v2.53–v2.55 | Grill-Entscheidungen 18.12. (Alp): 💸 Notverkauf über die Pfändung; 🛡️ Versicherung (1×, nur volles Quartett, schützt bis Spielende vor Pfändung + Duell, Kuhhandel bleibt; Annahme: eigener Notverkauf bleibt erlaubt); 📢 Gerücht (2×, statt Zug, Kurs −30 … +30 % in 10er-Schritten, nie 0); ⓘ je Börsen-Karte im Warteraum + Regel-Reiter „Börsen-Karten“; Start-Hand bleibt 1 Pfändung + 1 Einspruch. Nicht gewählt: Leerverkauf, Kredit, Gegenpfändung, Kaution | ✅ |
+| v2.56 | Grill 18.12. (Alp): Gerücht = Glücksrad ohne Zugkosten (60 % zu deinen Gunsten, Richtung automatisch, 5 % Jackpot/Rückschlag bis auf 0); Sturz spiegelbildlich, keine Kurs-Obergrenze; Hype/Blase raus, Marktpanik Standard 0; Dividende je Quartett; Duell um 1; eine Handkarte pro Zug; Versicherung im Team. Nur neue Partien (`state.rules`) | ✅ |
 | nächste | 2-Spieler-Modus (Originalregeln prüfen, Vorschlag an Alp) | 🟡 |
 | später | Erfolge + Saison-Rangliste (SQL), Zuschauen, Zug-Zeitlimit mit Bot-Vertretung, Shop: Tischdesigns/Kartenrücken, Avatar-Accessoires/Haustiere/Abzeichen (Preise = Alp), Einstellung „Animationen kurz“ | – |
 

@@ -30,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.55.0';
+export const APP_VERSION = '2.56.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -2734,21 +2734,21 @@ async function loadPin() {
 // v0.80 (Alp) Spielregeln mit Reitern je Spielart – im Spiel öffnet „ⓘ“ direkt die laufende Spielart
 // v2.54 (Alp): eine Erklärung je Börsen-Karte – für die Regeln, den neuen Reiter „Börsen-Karten“ und das ⓘ im Warteraum
 const NEWS_HELP = {
-  rallye: 'Ein Tier steigt um +30 bis +100 % (zufällig, meist wenig) – bis Spielende.',
-  crash: 'Ein Tier fällt um −30 bis −100 % (zufällig, meist kräftig).',
+  rallye: 'Zufall beim Aufdecken: Ein Tier steigt um +30 bis +100 % (meist wenig) – bis Spielende, ohne Obergrenze.',
+  crash: 'Zufall beim Aufdecken: Ein Tier fällt um −23 bis −50 % (meist wenig) – genau das Gegenstück zur Rallye (+100 % und danach −50 % = wieder wie vorher).',
   hype: 'Ein Tier ist doppelt so viel wert (×2).',
   blase: 'Ein Tier ist nur noch halb so viel wert (÷2).',
   kapital: 'Wird beim Aufdecken ausgelost: Kapitalerhöhung (eine Karte mehr fürs Quartett), Aktienrückkauf (eine weniger), Rattenplage (+1 Ratte) oder Kammerjäger (−1 Ratte).',
-  dividende: 'Alle bekommen 50 aus der Bank.',
+  dividende: 'Jeder bekommt 50 aus der Bank – je eigenem fertigen Quartett (im Team je Team-Quartett). Ohne Quartett gibt es nichts.',
   steuer: 'Jeder gibt seinen höchsten Schein ab (du siehst nur deinen).',
-  panik: 'Jeder schiebt einen zufälligen Schein verdeckt nach links.',
+  panik: 'Jeder schiebt einen zufälligen Schein verdeckt nach links. Standardmäßig aus – hier wieder einschaltbar.',
   hektik: 'Die nächsten 3 Versteigerungen laufen nur halb so lang.',
   blind: 'Die nächsten 3 Versteigerungen laufen verdeckt – auch der Auktionator sieht das Tier nicht. Aufgedeckt wird beim Zuschlag.',
   pfaendung: 'Handkarte. <i>Statt</i> deines Zuges: Ein Tier eines Mitspielers wird versteigert, er bekommt das Geld oder kauft es zum Höchstgebot zurück. Geschützt: nur Ratten und versicherte Quartette. <b>💸 Notverkauf:</b> Damit kannst du auch ein eigenes Tier versteigern – der Höchstbietende zahlt dir.',
   einspruch: 'Handkarte. Wirst du gepfändet oder zum Duell gefordert, fragt das Spiel, ob du sie einsetzt – dann ist der Angriff abgewehrt.',
-  duell: 'Handkarte. <i>Statt</i> deines Zuges: Fordere jemanden um ein Tier, das ihr beide habt. Schnick-Schnack-Schnuck – wer zuerst 3 Runden gewinnt, bekommt das Tier des anderen ohne Geld.',
-  versicherung: 'Handkarte. <i>Statt</i> deines Zuges: Ein volles Quartett von dir ist bis Spielende vor Pfändung und Duell geschützt (🛡️ am Tisch). Kuhhandel bleibt möglich.',
-  geruecht: 'Handkarte. <i>Statt</i> deines Zuges: Wähle ein Tier – Glücksspiel: Sein Kurs ändert sich zufällig um −30 bis +30 % (10er-Schritte, nie 0).',
+  duell: 'Handkarte. <i>Statt</i> deines Zuges: Fordere jemanden um ein Tier, das ihr beide habt. Schnick-Schnack-Schnuck – wer zuerst 3 Runden gewinnt, bekommt 1 Tier des anderen ohne Geld.',
+  versicherung: 'Handkarte. <i>Statt</i> deines Zuges: Ein volles Quartett von dir (im Team: eures) ist bis Spielende vor Pfändung und Duell geschützt (🛡️ am Tisch). Kuhhandel bleibt möglich.',
+  geruecht: 'Handkarte, <b>kostet keinen Zug</b>: Wähle ein Tier, ein Glücksrad dreht sich für alle. Hast du das Tier, wettest du auf teurer, sonst auf billiger. 60 % in deine Richtung (20–40 %; 5 % Jackpot: ×2 bzw. auf 0), 40 % umgekehrt (5 % Rückschlag).',
 };
 const NEWS_RULES = NEWS_KINDS.map((k) => [NEWS_LABEL[k][0], NEWS_LABEL[k][1], `${NEWS_DEFAULT[k]}×`, NEWS_HELP[k]]);
 const RULE_TABS = [['classic', '🐄 Grundregeln'], ['turbo', '⚡ Turbo'], ['boerse', '📈 Börsen-Chaos'], ['karten', '🃏 Börsen-Karten'], ['duo', '👥 Zu zweit']];
@@ -2759,11 +2759,11 @@ function rulesBody(tab = 'classic') {
   <h3>⚡ Turbo – schnelle Runde</h3><p>Alles wie in den Grundregeln, nur kürzer:</p>
   <ul class="rlist"><li><b>7 Tierarten</b> – ohne Hahn, Gans und Katze (28 Tierkarten).</li><li><b>Versteigerung 6 s</b> statt 10 s (nach jedem Gebot wieder 6 s).</li><li><b>Kuhhandel-Zeit 12 s</b>, wenn sie eingeschaltet ist.</li><li>Nicht zusammen mit Börsen-Chaos oder Zu zweit.</li></ul>`;
   else if (tab === 'boerse') body = `
-  <h3>📈 Börsen-Chaos</h3><p>Wie die Grundregeln, dazu liegen <b>19 Börsen-News</b> im Stapel (jede Karte erklärt im Reiter „🃏 Börsen-Karten“). Ihre Rückseite ist schwarz-gold mit Kurve – du siehst also, wenn als Nächstes eine News kommt. Wird eine aufgedeckt, passiert sie sofort für alle, danach deckt der Aufdecker nochmal auf.</p>
+  <h3>📈 Börsen-Chaos</h3><p>Wie die Grundregeln, dazu liegen <b>18 Börsen-News</b> im Stapel (jede Karte erklärt im Reiter „🃏 Börsen-Karten“). Ihre Rückseite ist schwarz-gold mit Kurve – du siehst also, wenn als Nächstes eine News kommt. Wird eine aufgedeckt, passiert sie sofort für alle, danach deckt der Aufdecker nochmal auf.</p>
   <div class="rnews">${NEWS_RULES.map(([i, n, c, t]) => `<div class="rnew"><i>${i}</i><b>${n} <small>${c}</small></b><span>${t}</span></div>`).join('')}</div>
-  <p><b>Kurse</b> rechnen wie an der Börse mal (×2 und danach ÷2 = wieder normal), höchstens ×4, nie unter 0. Der Kurszettel neben dem Stapel zeigt den aktuellen Wert. Auf allen Tierkarten steht der Kurs sofort: alter Wert durchgestrichen, neuer grün (gestiegen) oder rot (gefallen). Gewertet wird mit den Kursen am Spielende; Spezialkarten (250) und Esel-Bonus bleiben gleich.</p>`;
+  <p><b>Kurse</b> rechnen wie an der Börse mal (×2 und danach ÷2 = wieder normal), ohne Obergrenze; nur ein Gerücht kann ein Tier auf 0 bringen. Der Kurszettel neben dem Stapel zeigt den aktuellen Wert. Auf allen Tierkarten steht der Kurs sofort: alter Wert durchgestrichen, neuer grün (gestiegen) oder rot (gefallen). Gewertet wird mit den Kursen am Spielende; Spezialkarten (250) und Esel-Bonus bleiben gleich.</p>`;
   else if (tab === 'karten') body = `
-  <h3>🃏 Börsen-Karten</h3><p>Alle Karten aus Börsen-Chaos. Die Zahl sagt, wie oft sie normalerweise im Stapel liegt (im Warteraum 0–3 einstellbar). <b>Handkarten</b> kommen verdeckt auf deine Hand; jeder startet zusätzlich mit 1 Pfändung und 1 Einspruch.</p>
+  <h3>🃏 Börsen-Karten</h3><p>Alle Karten aus Börsen-Chaos. Die Zahl sagt, wie oft sie normalerweise im Stapel liegt (im Warteraum 0–3 einstellbar). <b>Handkarten</b> kommen verdeckt auf deine Hand; jeder startet zusätzlich mit 1 Pfändung und 1 Einspruch. <b>Pro Zug höchstens eine Handkarte.</b> Hype und Blase gibt es seit v2.56 nicht mehr (steckten schon in Rallye/Sturz).</p>
   <div class="rnews">${NEWS_RULES.map(([i, n, c, t]) => `<div class="rnew"><i>${i}</i><b>${n} <small>${c}</small></b><span>${t}</span></div>`).join('')}<div class="rnew"><i>💸</i><b>Notverkauf <small>mit Pfändung</small></b><span>Statt deines Zuges ein eigenes Tier (keine Ratte) versteigern: Der Höchstbietende zahlt dir, kein Zurückkaufen, ohne Gebot behältst du es.</span></div></div>`;
   else if (tab === 'duo') body = `
   <h3>👥 Zu zweit (Kuhhandel-Master-Variante)</h3>

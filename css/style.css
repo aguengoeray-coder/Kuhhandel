@@ -3897,7 +3897,7 @@ em.kursed .kv, em.cv.kursed .kv { font-weight: 900; }
 .pcblind small { font-weight: 900; font-size: 8.5px; letter-spacing: .08em; }
 .pcard.blind .pcname { background: #F2C230; color: #14202F; }
 @keyframes blindq { 0%, 100% { rotate: -6deg; } 50% { rotate: 6deg; } }
-.blindinfo { text-align: center; line-height: 1.2; } .blindinfo small { font-weight: 600; opacity: .85; }
+.blindinfo { text-align: center; line-height: 1.2; max-width: 150px; padding: 5px 10px; font-size: 12px; border-radius: 14px; } .blindinfo small { font-weight: 600; opacity: .85; font-size: 10px; } /* v2.56: schmaler, damit der Kasten nicht in den linken Platz ragt */
 .blindrev { position: absolute; left: 50%; top: 46%; z-index: 48; translate: -50% -50%; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 18px 12px;
   border-radius: 18px; background: #14202F; border: 3px solid #F2C230; box-shadow: 0 8px 0 rgba(0,0,0,.35); color: #fff; animation: brfade var(--bd, 2.6s) ease both; }
 .brtag { font: 900 16px/1 var(--font-head); color: #F2C230; letter-spacing: .03em; }
@@ -6507,3 +6507,21 @@ html[data-bid10="low"] .dock .bidgrid .bidbtn.main { order: 1; }
 .newsgrid .nhelp { grid-column: 1 / -1; margin: -2px 0 4px; padding: 6px 9px; border-radius: 10px; background: rgba(0,0,0,.06); font-size: 12.5px; line-height: 1.35; }
 .myhand .hcard.versicherung { background: linear-gradient(135deg, #DFF7E3, #6CCB86); }
 .myhand .hcard.geruecht { background: linear-gradient(135deg, #FFE3F0, #F08DB8); }
+/* v2.56 📢 Gerücht-Glücksrad */
+.grdir { font-weight: 900; font-size: 15px !important; }
+.grdir.up { color: #1f8a3b; } .grdir.down { color: #c0392b; }
+.grwheel { position: absolute; left: 50%; top: 47%; translate: -50% -50%; z-index: 41; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 18px 12px; border-radius: 18px; background: rgba(12,24,48,.94); color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.45); pointer-events: none; animation: insfx 2.75s ease both; }
+.grwho { font: 800 15px var(--font-head); }
+.grdisc { position: relative; width: 170px; height: 170px; display: grid; place-items: center; }
+.grspin { position: absolute; inset: 0; border-radius: 50%; border: 4px solid #fff; animation: grspin var(--ms) cubic-bezier(.12,.75,.2,1) both; }
+.grspin span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: var(--m); transform: translateY(-58px); font: 800 12px var(--font-head); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); white-space: nowrap; }
+.grdisc .amini, .grdisc > :last-child:not(.grspin) { position: relative; z-index: 2; scale: .8; }
+.grptr { position: absolute; top: -8px; left: 50%; translate: -50% 0; z-index: 3; width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 20px solid #fff; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.grres { font: 900 18px var(--font-head); font-style: normal; opacity: 0; animation: grres .3s ease both; animation-delay: var(--ms); }
+.grres.ok, .grres.jackpot { color: #7CE495; } .grres.miss, .grres.back { color: #FF8A80; }
+@keyframes grspin { from { rotate: 0deg } to { rotate: var(--end) } }
+@keyframes grres { from { opacity: 0; scale: .6 } to { opacity: 1; scale: 1 } }
+.grdelay { visibility: hidden; animation: grshow 0s linear var(--d) both; }
+.grdelay > * { animation-delay: var(--d) !important; }
+@keyframes grshow { to { visibility: visible } }
+.owners .blindinfo small, .stage .owners .blindinfo small { font-size: 10.5px; text-transform: none; letter-spacing: 0; }
