@@ -3,7 +3,7 @@ import { snapScroll, restoreScroll } from './keepscroll.js';
 import { hudRender, hudServer, hudSync, hudToggle, hudOn } from './perfhud.js';
 import { pingToggle, pingOn } from './pingpill.js';
 import { SUPABASE_URL, SUPABASE_KEY, PUSH_PUBLIC_KEY } from './config.js';
-import { pauseClocks, isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX, NEWS_KINDS, newsCountsOf, NEWS_MAX } from '../src/engine.js';
+import { pauseClocks, isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX, NEWS_KINDS, NEWS_DEFAULT, newsCountsOf, NEWS_MAX } from '../src/engine.js';
 import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showBusy } from './game.js';
 import { buildDemoState } from './demo.js';
 import { botStep, whoMustAct } from './bots.js';
@@ -30,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.54.0';
+export const APP_VERSION = '2.55.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -653,7 +653,7 @@ function renderRoom() {
 }
 
 const MONEY_CARD_COLORS = { 0: '#ECE7DB', 10: '#F6D98B', 20: '#F2B880', 50: '#A8D5B5', 100: '#9FC9E8', 200: '#C9B6E4', 500: '#E7A1A0' };
-const NEWS_LABEL = { rallye: ['📈', 'Kursrallye'], crash: ['📉', 'Kurssturz'], hype: ['🚀', 'Hype'], blase: ['🫧', 'Blase platzt'], kapital: ['📊', 'Kapitalmaßnahme'], dividende: ['💰', 'Dividende'], steuer: ['🧾', 'Steuerprüfung'], panik: ['🔀', 'Marktpanik'], hektik: ['⚡', 'Hektik'], blind: ['🙈', 'Blindmarkt'], pfaendung: ['🔨', 'Pfändung'], einspruch: ['🛡️', 'Einspruch'], duell: ['✊', 'Duell'] };
+const NEWS_LABEL = { rallye: ['📈', 'Kursrallye'], crash: ['📉', 'Kurssturz'], hype: ['🚀', 'Hype'], blase: ['🫧', 'Blase platzt'], kapital: ['📊', 'Kapitalmaßnahme'], dividende: ['💰', 'Dividende'], steuer: ['🧾', 'Steuerprüfung'], panik: ['🔀', 'Marktpanik'], hektik: ['⚡', 'Hektik'], blind: ['🙈', 'Blindmarkt'], pfaendung: ['🔨', 'Pfändung'], einspruch: ['🛡️', 'Einspruch'], duell: ['✊', 'Duell'], versicherung: ['🛡️', 'Versicherung'], geruecht: ['📢', 'Gerücht'] };
 const DEFAULT_MONEY = { 0: 3, 10: 2, 50: 2, 100: 1, 200: 1, 500: 1 };
 
 // Einstellungen im Warteraum speichern (nur Gastgeber). Liegen bis zum Start in games.state.settings.
@@ -2732,20 +2732,26 @@ async function loadPin() {
 }
 
 // v0.80 (Alp) Spielregeln mit Reitern je Spielart – im Spiel öffnet „ⓘ“ direkt die laufende Spielart
-const NEWS_RULES = [
-  ['📈', 'Kursrallye', '2×', 'Ein Tier steigt um +30 bis +100 % (zufällig, meist wenig) – bis Spielende.'],
-  ['📉', 'Kurssturz', '2×', 'Ein Tier fällt um −30 bis −100 % (zufällig, meist kräftig).'],
-  ['🚀', 'Hype', '1×', 'Ein Tier ist doppelt so viel wert (×2).'],
-  ['🫧', 'Blase platzt', '1×', 'Ein Tier ist nur noch halb so viel wert (÷2).'],
-  ['💰', 'Dividende', '1×', 'Alle bekommen 50 aus der Bank.'],
-  ['🧾', 'Steuerprüfung', '1×', 'Jeder gibt seinen höchsten Schein ab (du siehst nur deinen).'],
-  ['🔀', 'Marktpanik', '1×', 'Jeder schiebt einen zufälligen Schein verdeckt nach links.'],
-  ['⚡', 'Hektik', '1×', 'Die nächsten 3 Versteigerungen laufen nur halb so lang.'],
-  ['🙈', 'Blindmarkt', '1×', 'Die nächsten 3 Versteigerungen laufen verdeckt – niemand sieht das Tier, auch der Auktionator nicht. Erst beim Zuschlag wird aufgedeckt (ein Esel bringt den Bonus erst dann).'],
-  ['⚖️', 'Zwangsversteigerung', '2×', 'Handkarte (verdeckt). Spielst du <i>statt</i> deines Zuges: Ein Tier eines Mitspielers wird versteigert, er muss verkaufen und bekommt das Geld; bietet niemand, behält er es. Geschützt: Ratten und Spieler ohne Geld (fertige Quartette sind pfändbar).'],
-  ['🛡️', 'Einspruch', '1×', 'Handkarte. Wehrt eine Pfändung gegen dich automatisch ab.'],
-];
-const RULE_TABS = [['classic', '🐄 Grundregeln'], ['turbo', '⚡ Turbo'], ['boerse', '📈 Börsen-Chaos'], ['duo', '👥 Zu zweit']];
+// v2.54 (Alp): eine Erklärung je Börsen-Karte – für die Regeln, den neuen Reiter „Börsen-Karten“ und das ⓘ im Warteraum
+const NEWS_HELP = {
+  rallye: 'Ein Tier steigt um +30 bis +100 % (zufällig, meist wenig) – bis Spielende.',
+  crash: 'Ein Tier fällt um −30 bis −100 % (zufällig, meist kräftig).',
+  hype: 'Ein Tier ist doppelt so viel wert (×2).',
+  blase: 'Ein Tier ist nur noch halb so viel wert (÷2).',
+  kapital: 'Wird beim Aufdecken ausgelost: Kapitalerhöhung (eine Karte mehr fürs Quartett), Aktienrückkauf (eine weniger), Rattenplage (+1 Ratte) oder Kammerjäger (−1 Ratte).',
+  dividende: 'Alle bekommen 50 aus der Bank.',
+  steuer: 'Jeder gibt seinen höchsten Schein ab (du siehst nur deinen).',
+  panik: 'Jeder schiebt einen zufälligen Schein verdeckt nach links.',
+  hektik: 'Die nächsten 3 Versteigerungen laufen nur halb so lang.',
+  blind: 'Die nächsten 3 Versteigerungen laufen verdeckt – auch der Auktionator sieht das Tier nicht. Aufgedeckt wird beim Zuschlag.',
+  pfaendung: 'Handkarte. <i>Statt</i> deines Zuges: Ein Tier eines Mitspielers wird versteigert, er bekommt das Geld oder kauft es zum Höchstgebot zurück. Geschützt: nur Ratten und versicherte Quartette. <b>💸 Notverkauf:</b> Damit kannst du auch ein eigenes Tier versteigern – der Höchstbietende zahlt dir.',
+  einspruch: 'Handkarte. Wirst du gepfändet oder zum Duell gefordert, fragt das Spiel, ob du sie einsetzt – dann ist der Angriff abgewehrt.',
+  duell: 'Handkarte. <i>Statt</i> deines Zuges: Fordere jemanden um ein Tier, das ihr beide habt. Schnick-Schnack-Schnuck – wer zuerst 3 Runden gewinnt, bekommt das Tier des anderen ohne Geld.',
+  versicherung: 'Handkarte. <i>Statt</i> deines Zuges: Ein volles Quartett von dir ist bis Spielende vor Pfändung und Duell geschützt (🛡️ am Tisch). Kuhhandel bleibt möglich.',
+  geruecht: 'Handkarte. <i>Statt</i> deines Zuges: Wähle ein Tier – Glücksspiel: Sein Kurs ändert sich zufällig um −30 bis +30 % (10er-Schritte, nie 0).',
+};
+const NEWS_RULES = NEWS_KINDS.map((k) => [NEWS_LABEL[k][0], NEWS_LABEL[k][1], `${NEWS_DEFAULT[k]}×`, NEWS_HELP[k]]);
+const RULE_TABS = [['classic', '🐄 Grundregeln'], ['turbo', '⚡ Turbo'], ['boerse', '📈 Börsen-Chaos'], ['karten', '🃏 Börsen-Karten'], ['duo', '👥 Zu zweit']];
 function rulesBody(tab = 'classic') {
   const tabs = `<div class="pf-tabs rtabs" role="tablist">${RULE_TABS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-m="rTab" data-v="${k}">${l}</button>`).join('')}</div>`;
   let body = '';
@@ -2753,9 +2759,12 @@ function rulesBody(tab = 'classic') {
   <h3>⚡ Turbo – schnelle Runde</h3><p>Alles wie in den Grundregeln, nur kürzer:</p>
   <ul class="rlist"><li><b>7 Tierarten</b> – ohne Hahn, Gans und Katze (28 Tierkarten).</li><li><b>Versteigerung 6 s</b> statt 10 s (nach jedem Gebot wieder 6 s).</li><li><b>Kuhhandel-Zeit 12 s</b>, wenn sie eingeschaltet ist.</li><li>Nicht zusammen mit Börsen-Chaos oder Zu zweit.</li></ul>`;
   else if (tab === 'boerse') body = `
-  <h3>📈 Börsen-Chaos</h3><p>Wie die Grundregeln, dazu liegen <b>14 Börsen-News</b> im Stapel. Ihre Rückseite ist schwarz-gold mit Kurve – du siehst also, wenn als Nächstes eine News kommt. Wird eine aufgedeckt, passiert sie sofort für alle, danach deckt der Aufdecker nochmal auf.</p>
+  <h3>📈 Börsen-Chaos</h3><p>Wie die Grundregeln, dazu liegen <b>19 Börsen-News</b> im Stapel (jede Karte erklärt im Reiter „🃏 Börsen-Karten“). Ihre Rückseite ist schwarz-gold mit Kurve – du siehst also, wenn als Nächstes eine News kommt. Wird eine aufgedeckt, passiert sie sofort für alle, danach deckt der Aufdecker nochmal auf.</p>
   <div class="rnews">${NEWS_RULES.map(([i, n, c, t]) => `<div class="rnew"><i>${i}</i><b>${n} <small>${c}</small></b><span>${t}</span></div>`).join('')}</div>
   <p><b>Kurse</b> rechnen wie an der Börse mal (×2 und danach ÷2 = wieder normal), höchstens ×4, nie unter 0. Der Kurszettel neben dem Stapel zeigt den aktuellen Wert. Auf allen Tierkarten steht der Kurs sofort: alter Wert durchgestrichen, neuer grün (gestiegen) oder rot (gefallen). Gewertet wird mit den Kursen am Spielende; Spezialkarten (250) und Esel-Bonus bleiben gleich.</p>`;
+  else if (tab === 'karten') body = `
+  <h3>🃏 Börsen-Karten</h3><p>Alle Karten aus Börsen-Chaos. Die Zahl sagt, wie oft sie normalerweise im Stapel liegt (im Warteraum 0–3 einstellbar). <b>Handkarten</b> kommen verdeckt auf deine Hand; jeder startet zusätzlich mit 1 Pfändung und 1 Einspruch.</p>
+  <div class="rnews">${NEWS_RULES.map(([i, n, c, t]) => `<div class="rnew"><i>${i}</i><b>${n} <small>${c}</small></b><span>${t}</span></div>`).join('')}<div class="rnew"><i>💸</i><b>Notverkauf <small>mit Pfändung</small></b><span>Statt deines Zuges ein eigenes Tier (keine Ratte) versteigern: Der Höchstbietende zahlt dir, kein Zurückkaufen, ohne Gebot behältst du es.</span></div></div>`;
   else if (tab === 'duo') body = `
   <h3>👥 Zu zweit (Kuhhandel-Master-Variante)</h3>
 <p>Genau 2 Spieler. Statt zu versteigern wird <b>aufgeteilt</b>: Wer dran ist, schaut sich die oberste Karte heimlich an und <b>behält</b> sie – dann bekommt der andere die nächste Karte – oder <b>gibt sie ab</b> und bekommt selbst die nächste. 10 s Bedenkzeit, danach wird automatisch behalten. Die Rückseite der nächsten Karte zeigt, ob ein Tier oder 💰 Geld kommt. Geldscheine (ohne 0er) liegen im Stapel – wer welchen Schein bekommt, sehen beide. Der Esel bringt wie sonst beiden den Esel-Bonus, Ratten und Spezialkarten werden einfach mit aufgeteilt. Statt aufzuteilen darf man auch einen Kuhhandel starten. Ist der Stapel leer, gibt es nur noch Kuhhandel; verzichten beide nacheinander, ist das Spiel vorbei. Wertung wie immer.</p>
@@ -2811,7 +2820,7 @@ function renderModal() {
     <p class="mtext small">Die App bewegt kein Geld – sie merkt sich nur in der 💶 Kasse, wer wem was schuldet. Bezahlt wird unter euch.</p>`; }
   if (modal.kind === 'newscnt') { const nc = newsCountsOf(ui.game?.state?.settings); const tot = Object.values(nc).reduce((a, b) => a + b, 0); // v2.28 (Alp): wie „Geld im Stapel“
     body = `<h2>📰 Börsen-News im Stapel</h2><p class="mtext">Wie oft kommt jede Karte in den Stapel? Zusammen: <b>${tot}</b> Karten.</p>
-    <div class="newsgrid">${NEWS_KINDS.map((k) => { const [ic, nm] = NEWS_LABEL[k]; return `<div class="nrow ${nc[k] ? 'on' : ''}"><span>${ic} ${nm}</span><button type="button" data-m="newsStep" data-v="${k}:-1" ${nc[k] ? '' : 'disabled'} aria-label="${nm} weniger">−</button><b>${nc[k]}</b><button type="button" data-m="newsStep" data-v="${k}:1" ${nc[k] < NEWS_MAX ? '' : 'disabled'} aria-label="${nm} mehr">+</button></div>`; }).join('')}</div>
+    <div class="newsgrid">${NEWS_KINDS.map((k) => { const [ic, nm] = NEWS_LABEL[k]; return `<div class="nrow ${nc[k] ? 'on' : ''}"><span>${ic} ${nm} <button type="button" class="newsinfo" data-m="newsInfo" data-v="${k}" aria-label="Was macht ${nm}?" aria-expanded="${modal.newsInfo === k}">i</button></span><button type="button" data-m="newsStep" data-v="${k}:-1" ${nc[k] ? '' : 'disabled'} aria-label="${nm} weniger">−</button><b>${nc[k]}</b><button type="button" data-m="newsStep" data-v="${k}:1" ${nc[k] < NEWS_MAX ? '' : 'disabled'} aria-label="${nm} mehr">+</button></div>${modal.newsInfo === k ? `<p class="nhelp">${NEWS_HELP[k]}</p>` : ''}`; }).join('')}</div>
     <button type="button" class="abtn" data-m="newsReset">↺ Standard</button>`; }
   if (modal.kind === 'tutorial') body = tutorialBody(modal.step || 0);
   if (modal.kind === 'kasse') body = kasseBody();
@@ -3000,6 +3009,7 @@ function renderModal() {
       if (b.dataset.m === 'clearErrors') return adminAction('admin_clear_errors', {}, 'Fehlerberichte gelöscht.');
     }
     if (b.dataset.m === 'color') return saveProfile({ color: b.dataset.v });
+    if (b.dataset.m === 'newsInfo') { modal.newsInfo = modal.newsInfo === b.dataset.v ? null : b.dataset.v; render(); return; } // v2.54 ⓘ je Börsen-Karte
     if (b.dataset.m === 'newsStep') { const [k, d] = String(b.dataset.v).split(':'); saveSettings((cur) => { const nc = newsCountsOf(cur); nc[k] = Math.max(0, Math.min(NEWS_MAX, nc[k] + Number(d))); return { news: nc }; }); return; } // v2.28
     if (b.dataset.m === 'newsReset') { saveSettings({ news: null }); return; }
     if (b.dataset.m === 'stakeSet') { const v = Number(b.dataset.v) || null; const k = seatIn(ui.game) || me.id; modal = null; render(); return saveSettings({ stake: v, stakeOk: v ? { [k]: true } : null }); }

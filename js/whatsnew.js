@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.55.0', date: '18.12.', items: ['🛡️ Neue Börsen-Karte Versicherung: dein volles Quartett ist bis Spielende vor Pfändung und Duell sicher', '📢 Neue Börsen-Karte Gerücht: Kurs eines Tiers zufällig −30 … +30 %', 'ⓘ Jede Börsen-Karte erklärt – im Warteraum und im Spiel unter ℹ️ → „Börsen-Karten“'] },
   { v: '2.54.0', date: '18.12.', items: ['👍 „+10“ und „0er legen“ jetzt unten in der Ecke am Daumen (unter Aussehen umstellbar)', '📶 Ping & FPS oben rechts – im Menü abschaltbar'] },
   { v: '2.53.0', date: '18.12.', items: ['💸 Notverkauf: mit einer Pfändung dein eigenes Tier versteigern – der Höchstbietende zahlt dir'] },
   { v: '2.52.0', date: '18.12.', items: ['⏪ Fehlklick? Der Admin kann jetzt einen Zug zurücknehmen – alle sehen einen kurzen Hinweis'] },

@@ -6489,3 +6489,21 @@ html[data-bid10="low"] .dock .bidgrid .bidbtn.main { order: 1; }
 #pingpill i { width: 7px; height: 7px; border-radius: 50%; background: #9aa3b5; }
 #pingpill.ok i { background: #4ade80; } #pingpill.warn i { background: #facc15; } #pingpill.bad i { background: #f87171; }
 #pingpill span { opacity: .75; }
+
+/* v2.54 🛡️ Versicherung + 📢 Gerücht */
+.insbadge { position: absolute; right: -6px; top: -8px; font-size: 13px; line-height: 1; z-index: 3; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); pointer-events: none; }
+.chip { position: relative; }
+.chip .insbadge { right: -4px; top: -6px; font-size: 11px; }
+.grpick .pfcards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.insfx { position: absolute; left: 50%; top: 42%; translate: -50% -50%; z-index: 40; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 20px; border-radius: 18px; background: rgba(12,24,48,.92); color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: insfx 2.6s ease both; pointer-events: none; }
+.insfx b { font: 800 16px var(--font-head); }
+.insfx small { opacity: .8; }
+.insshield { font-size: 44px; animation: insshield .7s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes insfx { 0% { opacity: 0; scale: .7 } 12% { opacity: 1; scale: 1 } 85% { opacity: 1 } 100% { opacity: 0; scale: .95 } }
+@keyframes insshield { 0% { scale: 0; rotate: -30deg } 100% { scale: 1; rotate: 0deg } }
+.newsinfo { border: 0; background: rgba(255,255,255,.18); color: inherit; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; font-weight: 800; cursor: pointer; padding: 0; flex: none; }
+.newsgrid .nrow button.newsinfo { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--ink); background: #fff; font: 800 11px/1 Georgia, serif; font-style: italic; padding: 0; vertical-align: 1px; margin-left: 2px; }
+.newsgrid .nrow button.newsinfo[aria-expanded="true"] { background: var(--ink); color: #fff; }
+.newsgrid .nhelp { grid-column: 1 / -1; margin: -2px 0 4px; padding: 6px 9px; border-radius: 10px; background: rgba(0,0,0,.06); font-size: 12.5px; line-height: 1.35; }
+.myhand .hcard.versicherung { background: linear-gradient(135deg, #DFF7E3, #6CCB86); }
+.myhand .hcard.geruecht { background: linear-gradient(135deg, #FFE3F0, #F08DB8); }

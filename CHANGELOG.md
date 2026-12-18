@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.55.0 – Versicherung, Gerücht & Börsen-Karten erklärt (Grill mit Alp 18.12.)
+
+- [x] 🛡️ **Versicherung** (Handkarte, 1× im Stapel, 0–3 einstellbar): statt des Zuges auf ein **volles** Quartett (so viele Karten, wie es gerade braucht) – bis Spielende vor Pfändung und Duell geschützt, Kuhhandel bleibt; 🛡️ am Tisch. Notverkauf des eigenen Tiers bleibt erlaubt (`state.insured`, `playVersicherung`).
+- [x] 📢 **Gerücht** (Handkarte, 2×, 0–3): statt des Zuges ein Tier wählen – Kurs zufällig −30 … +30 % in 10er-Schritten, nie 0; wird wie eine Börsen-News für alle gezeigt (`playGeruecht`).
+- [x] ⓘ Erklärungen: im Warteraum neben jeder Börsen-Karte; in den Regeln (ℹ️) neuer Reiter „🃏 Börsen-Karten“ mit allen Karten inkl. Pfändung, Einspruch, Duell, Notverkauf.
+- [x] Börsen-Chaos-Stapel jetzt standardmäßig 19 News (73 Karten).
+
 ## v2.54.0 – Knöpfe am Daumen + Ping für alle (Nico/Alp 18.12.)
 
 - [x] Versteigerung (auch Pfändung/Notverkauf): „+10“ ganz unten in der Ecke, +20/+50/+100 als Reihe darüber (`data-bid10`).
