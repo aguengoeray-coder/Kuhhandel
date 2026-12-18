@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.58.1', date: '19.12.', items: ['⚔️ Waffe und Stufe im Spiel wechseln: wird sofort angezeigt; klappt das Speichern nicht, steht jetzt der Grund da'] },
   { v: '2.58.0', date: '18.12.', items: ['🤖 Testspiel (Debug): Test-Spieler mit Charakter – Draufgänger, Vorsichtig, Zocker – spielen jetzt alle Börsen-Karten', '🐢 Tempo der Test-Spieler einstellbar: Echt, Normal, Schnell'] },
   { v: '2.57.0', date: '18.12.', items: ['🛡️ Einspruch blockt jetzt auch ein Gerücht – jeder mit Einspruch wird gefragt, bevor sich das Rad dreht', '♻️ Ein Tier auf 0 ist nicht mehr tot: steigt es wieder, rechnet das vom Grundwert'] },
   { v: '2.56.0', date: '18.12.', items: ['📢 Gerücht neu: Glücksrad für alle, kostet keinen Zug – eigenes Tier hoch oder fremdes runter (60 %), selten Jackpot ×2 oder Absturz auf 0', '📉 Kurssturz jetzt das Gegenstück zur Rallye (höchstens −50 %), keine Kurs-Obergrenze mehr', '💰 Dividende: +50 je eigenem Quartett', '✊ Duell nur noch um 1 Tier · nur eine Handkarte pro Zug', '🗑️ Hype, Blase und Marktpanik raus (Marktpanik im Warteraum zuschaltbar) · 🛡️ Versicherung auch fürs Team-Quartett'] },

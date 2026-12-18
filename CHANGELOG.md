@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.58.1 – Waffe/Stufe im Spiel (Alp: „passiert gar nichts“)
+
+- [x] ⚔️ Waffe und Stufe wechseln im 💬-Fenster: Auswahl erscheint sofort, Speichern läuft danach (höchstens 8 s); Fehler → zurückdrehen, Meldung mit Grund und automatischer Fehlerbericht (`withTimeout`, `logError`).
+- [x] Demo `?wpn=1`: eigene Waffen für Screenshots/Tests.
+
 ## v2.58.0 – Test-Spieler mit Charakter (Alp 18.12.)
 
 - [x] 🤖 Test-Spieler (nur Testspiel im Debug-Modus) haben einen Charakter: **Draufgänger** (pfändet, duelliert, bietet hoch), **Vorsichtig** (versichert, legt Einspruch ein), **Zocker** (streut Gerüchte, blufft). Sie spielen jetzt alle Handkarten: Pfändung/Notverkauf, Duell, Versicherung, Gerücht und Einspruch (auch gegen Gerüchte) – `PERSONAS`, `botHandCard` in `js/bots.js`.
