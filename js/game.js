@@ -1497,6 +1497,16 @@ export function renderGame(root, ctx) {
     aucLeft = mine ? `<div class="vetobtns"><button type="button" class="pill pill-red" data-a="vetoUse" data-v="1">🛡️ EINSPRUCH</button><button type="button" class="pill pill-white" data-a="vetoUse" data-v="0">${isDu ? 'Duell annehmen' : 'Versteigern lassen'}</button></div>`
       : `<div class="ldecide">Einspruch? …</div>`;
     H.vetoUse = (val) => ctx.act((s) => vetoDecide(s, meId, val === '1', ctx.now()));
+    // v2.57 Einspruch gegen ein Gerücht: alle Mitspieler mit Einspruch dürfen blocken (wer zuerst Ja sagt)
+    if (vt.kind === 'geruecht') {
+      const ask = (vt.askers || []).includes(meId) && !(vt.declined || []).includes(meId);
+      const dirTxt = vt.dir === 'up' ? '↑ teurer' : '↓ billiger';
+      aucBanner = `📢 ${esc(vt.by === meId ? 'Du streust' : `${nameOf(vt.by)} streut`)} ein Gerücht: ${an} ${vt.dir === 'up' ? '↑' : '↓'}`;
+      aucCenter = `<div class="auc vetoask ${ask ? 'mine' : ''}"><div class="revealcard forced">${playCard(vt.animal)}</div><div class="aucinfo">${ask
+        ? `<b>🛡️ Einspruch?</b><small>${an} soll ${dirTxt} werden (Kurs ${kurs}).<br>Ja: Gerücht geblockt, das Rad dreht sich nicht.<br>Nein: Glücksrad.</small>`
+        : `<b>🛡️ Einspruch?</b><small>${vt.by === meId ? 'Mitspieler mit Einspruch überlegen …' : (vt.askers || []).includes(meId) ? 'Du hast Nein gesagt – die anderen überlegen noch …' : 'Wer Einspruch hat, überlegt …'}</small>`}${left != null ? `<span class="vetoleft">${left} s</span>` : ''}</div></div>`;
+      aucLeft = ask ? `<div class="vetobtns"><button type="button" class="pill pill-red" data-a="vetoUse" data-v="1">🛡️ EINSPRUCH</button><button type="button" class="pill pill-white" data-a="vetoUse" data-v="0">Gerücht zulassen</button></div>` : `<div class="ldecide">Einspruch? …</div>`;
+    }
   }
 
   // ----- v2.33 Duell (Börsen-Chaos): Best-of-3 Schnick-Schnack-Schnuck um ein Tier -----
@@ -1990,7 +2000,7 @@ export function renderGame(root, ctx) {
 
     else if (le0.type === 'hand') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} eine Börsen-Karte auf die Hand genommen${le0.kind ? `: <b>${({ pfaendung: '⚖️ Zwangsversteigerung', einspruch: '🛡️ Einspruch', duell: '✊ Duell', versicherung: '🛡️ Versicherung', geruecht: '📢 Gerücht' }[le0.kind] || '')}</b>` : ''}`)}`;
     else if (le0.type === 'pfaendung') evStrip = `${who2(le0.by)}${ea(`${hat(le0.by)}`)}${who2(le0.target, 'dir')}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea('gepfändet ⚖️')}`;
-    else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt 🛡️ – ${le0.kind === 'duell' ? 'kein Duell um' : 'keine Pfändung von'}`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea(`· ${le0.by === meId ? 'du bist' : `${esc(nameOf(le0.by))} ist`} nochmal dran`)}`; // v2.51
+    else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt 🛡️ – ${le0.kind === 'duell' ? 'kein Duell um' : le0.kind === 'geruecht' ? 'kein Gerücht über' : 'keine Pfändung von'}`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea(`· ${le0.by === meId ? 'du bist' : `${esc(nameOf(le0.by))} ist`} nochmal dran`)}`; // v2.51
     else if (le0.type === 'duel_end') evStrip = `${who2(le0.winner)}${ea(`${hat(le0.winner)} das Duell ${le0.score[le0.winner]}:${le0.score[le0.loser]} gewonnen ✊ –`)}${ea(`<b>${le0.count}×</b> ${aname(le0.animal)}`)}${miniCard(le0.animal)}${ea('von')}${who2(le0.loser, 'dir')}${ea('gratis')}`;
     else if (le0.type === 'insure') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} versichert 🛡️`)}${ea(aname(le0.animal))}`;
     else if (le0.type === 'news' && le0.geruecht) evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} ein Gerücht gestreut 📢`)}${ea(le0.wheel && local.grDone !== le0.n && (local.grStart === le0.n || (evFresh && local.newsSig !== `${le0.n}|${le0.kind}`)) ? `<b>${le0.dir === 'up' ? '↑' : '↓'} ${esc(aname(le0.animal))} …</b>` : `<b>${esc(aname(le0.animal))} ${le0.kind === 'rallye' ? '+' : '−'}${le0.pct} %</b>`)}`; // v2.56: Ergebnis erst, wenn das Rad steht
@@ -3367,7 +3377,7 @@ export function renderGame(root, ctx) {
     </div>` : ''}
     ${local.grOpen ? `<div class="rpback" data-a="grClose" aria-hidden="true"></div><div class="pfpick grpick" role="dialog" aria-label="Gerücht">
       <div class="rphead"><span>📢 Gerücht – über welches Tier?</span><button type="button" data-a="grClose" aria-label="Schließen">✕</button></div>
-      ${isNewRules(state) ? `<p class="pfhint">Glücksrad: Hast du das Tier, wettest du auf <b>↑ teurer</b>, sonst auf <b>↓ billiger</b>. 60 % in deine Richtung (5 % Jackpot: ×2 bzw. auf 0), 40 % umgekehrt (5 % Rückschlag). <b>Kostet keinen Zug</b> – danach normal weiter, aber keine weitere Handkarte.</p>` : '<p class="pfhint">Glücksspiel: Der Kurs ändert sich zufällig um <b>−30 … +30 %</b> (10er-Schritte, nie 0). Kostet deinen Zug.</p>'}
+      ${isNewRules(state) ? `<p class="pfhint">Glücksrad: Hast du das Tier, wettest du auf <b>↑ teurer</b>, sonst auf <b>↓ billiger</b>. 60 % in deine Richtung (5 % Jackpot: ×2 bzw. auf 0), 40 % umgekehrt (5 % Rückschlag). <b>Kostet keinen Zug</b> – danach normal weiter, aber keine weitere Handkarte. Mitspieler mit Einspruch können es vorher blocken.</p>` : '<p class="pfhint">Glücksspiel: Der Kurs ändert sich zufällig um <b>−30 … +30 %</b> (10er-Schritte, nie 0). Kostet deinen Zug.</p>'}
       <div class="pfrow"><div class="pfcards">${ANIMALS.map((a) => { const up = geruechtDir(state, meId, a.id) === 'up'; return `<button type="button" class="pfcard" data-a="grGo" data-v="${a.id}" aria-label="Gerücht über ${esc(a.name)}: ${up ? 'teurer' : 'billiger'}">${playCard(a.id)}${isNewRules(state) ? `<small class="grdir ${up ? 'up' : 'down'}">${up ? '↑' : '↓'}</small>` : ''}</button>`; }).join('')}</div></div>
     </div>` : ''}
     ${ctx.toastMsg ? `<div class="toast" role="alert">${esc(ctx.toastMsg)}</div>` : ''}

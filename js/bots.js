@@ -124,6 +124,7 @@ export function botStep(s, bots, now, rand = Math.random) {
   }
   if (s.phase === 'veto') { // v2.25: Test-Spieler legen ab Kurs 250 Einspruch ein
     if (s.veto.until != null && now >= s.veto.until) return vetoTimeout(s, now);
+    if (s.veto.kind === 'geruecht') { const b = s.veto.askers.find((id) => isBot(id) && !s.veto.declined.includes(id)); return b ? vetoDecide(s, b, rand() < 0.3, now) : null; } // v2.57
     if (!isBot(s.veto.target)) return null;
     return vetoDecide(s, s.veto.target, kursValue(s.veto.animal, s.kurse) >= 250, now);
   }

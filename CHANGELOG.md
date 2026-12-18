@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.57.0 – Einspruch gegen Gerücht, Kurs 0 lebt wieder (Grill mit Alp 18.12.)
+
+- [x] 🛡️ Einspruch gegen ein Gerücht (↑ oder ↓): alle Mitspieler mit Einspruch (nicht der eigene Partner) werden 10 s gefragt, bevor sich das Rad dreht; wer zuerst Ja sagt, blockt. Beide Karten weg, keine Erstattung, der Spieler bleibt dran (ohne weitere Handkarte). Sagen alle Nein oder die Zeit ist um → Glücksrad (`veto.kind = 'geruecht'`, `askers`/`declined`).
+- [x] ♻️ Liegt ein Tier auf 0, rechnet eine Steigerung vom Grundwert (+100 % → Grundwert, +50 % → halber Grundwert); sonst wie bisher vom aktuellen Kurs (`applyKurs(…, revive)`).
+- [x] Versicherung bleibt: schützt nur vor Pfändung und Duell (Alp).
+
 ## v2.56.0 – Börsen-Balance (Grill mit Alp 18.12.)
 
 Gilt für neue Partien (`state.rules >= 256`); laufende Partien spielen nach den alten Regeln zu Ende.
