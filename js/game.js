@@ -1198,7 +1198,7 @@ export function renderGame(root, ctx) {
     const count = Array.isArray(p.money) ? p.money.length : p.money;
     let status = karten(count);
     if (state.phase === 'auction') {
-      if (p.id === auction.auctioneer) status = auction.forced ? 'gepfändet' : 'versteigert';
+      if (p.id === auction.auctioneer) status = auction.forced && auction.forced.self ? 'Notverkauf' : auction.forced ? 'gepfändet' : 'versteigert';
       else if (auction.passed.includes(p.id)) status = 'gepasst';
       else if (auction.caps[p.id] != null) status = `max. ${auction.caps[p.id]}`;
     }
@@ -1335,7 +1335,7 @@ export function renderGame(root, ctx) {
           ${avatar(v.players[bi], bi)}<span class="bwho">${a.high.player === meId ? '🔨 Du<small>führst</small>' : `${esc(nameOf(a.high.player))}<small>bietet</small>`}</span><b>${high}</b>${outbidTag()}</div>`;
       })();
 
-    aucBanner = urge ? 'Alle warten auf dich!' : a.forced ? `⚖️ Zwangsversteigerung · ${iAmAuctioneer ? 'dein Tier' : `${esc(nameOf(a.auctioneer))}s Tier`}` : `${esc(nameOf(a.auctioneer))} ${iAmAuctioneer ? 'versteigerst' : 'versteigert'}`;
+    aucBanner = urge ? 'Alle warten auf dich!' : a.forced && a.forced.self ? `💸 Notverkauf · ${iAmAuctioneer ? 'dein Tier' : `${esc(nameOf(a.auctioneer))}s Tier`}` : a.forced ? `⚖️ Zwangsversteigerung · ${iAmAuctioneer ? 'dein Tier' : `${esc(nameOf(a.auctioneer))}s Tier`}` : `${esc(nameOf(a.auctioneer))} ${iAmAuctioneer ? 'versteigerst' : 'versteigert'}`;
     // Nach Ablauf entscheidet der Auktionator: „Zuschlag“ sitzt beim Gebot des Höchstbietenden, „Selbst kaufen“ unten links – weit auseinander
     const decideHere = iAmAuctioneer && !revealing && !running && a.high;
     // v2.0.1 (Alp): beide Entscheidungen klar benannt (Geld nehmen ↔ Tier behalten); Plätze tauschbar unter Aussehen
@@ -1343,7 +1343,7 @@ export function renderGame(root, ctx) {
     const sellInner = decideHere ? `<span class="dchoice dmoney"><i>💰</i><span><b>GELD NEHMEN</b><small>+${high} · ${esc(aName)} geht an ${esc(nameOf(a.high.player))}</small></span></span>` : '';
     const buyInner = decideHere ? (sum(me.money) >= high ? `<span class="dchoice dkeep"><i>${miniCard(a.animal, "dmc")}</i><span><b>${esc(aName).toUpperCase()} BEHALTEN</b><small>du zahlst ${high} an ${esc(nameOf(a.high.player))}</small></span></span>` : `<span class="dchoice dkeep"><i>${miniCard(a.animal, "dmc")}</i><span><b>ZU WENIG GELD</b><small>zum Behalten brauchst du ${high}</small></span></span>`) : '';
     const swapDecide = decideHere && ctx.decideSwap;
-    const sellBtn = decideHere ? (swapDecide
+    const sellBtn = decideHere && a.forced && a.forced.self ? '' : decideHere ? (swapDecide
       ? `<button type="button" class="dbtn keepb ${urge ? 'urge' : ''}" data-a="buy" ${sum(me.money) >= high ? '' : 'disabled'}>${buyInner}</button>`
       : `<button type="button" class="dbtn moneyb ${urge ? 'urge' : 'hintme'}" data-a="sell">${sellInner}</button>`) : '';
     // v0.79 „Warte, warte, warte!“ sitzt unter dem Gebots-Schild – direkt bei Uhr und Preis
@@ -1353,9 +1353,11 @@ export function renderGame(root, ctx) {
     if (iAmAuctioneer) {
       const myTotal = sum(me.money);
       if (revealing) {
-        aucLeft = `<div class="ldecide">${a.forced ? '⚖️ Dein Tier wird gepfändet …' : 'Du deckst auf …'}</div>`;
+        aucLeft = `<div class="ldecide">${a.forced && a.forced.self ? '💸 Dein Notverkauf startet …' : a.forced ? '⚖️ Dein Tier wird gepfändet …' : 'Du deckst auf …'}</div>`;
       } else if (running) {
         aucLeft = ''; // „Du versteigerst“ steht schon oben im Schild
+      } else if (a.high && a.forced && a.forced.self) { // v2.52 Notverkauf: kein Zurückkaufen – nur verkaufen
+        aucLeft = `<button type="button" class="pill dpill moneyb ${urge ? 'urge' : ''}" data-a="sell">${sellInner}</button>`;
       } else if (a.high) {
         aucLeft = swapDecide // v2.23: auch bei Pfändung darf der Besitzer zurückkaufen
           ? `<button type="button" class="pill dpill moneyb ${urge ? 'urge' : ''}" data-a="sell">${sellInner}</button>`
@@ -2610,7 +2612,8 @@ export function renderGame(root, ctx) {
   { const lep = v.lastEvent;
     if (lep && (lep.type === 'pfaendung' || lep.type === 'einspruch') && local.pfSig !== `${lep.n}|${lep.type}`) {
       local.pfSig = `${lep.n}|${lep.type}`;
-      if (evFresh && idxOf(lep.by) >= 0 && idxOf(lep.target) >= 0) {
+      if (evFresh && lep.self) sounds.push('kaching'); // v2.52 Notverkauf: kein Gerichtsvollzieher
+      else if (evFresh && idxOf(lep.by) >= 0 && idxOf(lep.target) >= 0) {
         const r = sceneFx({ kind: lep.type === 'pfaendung' ? 'pfaend' : 'einspruch', from: lep.by, to: lep.target, at: Date.now(), seed: lep.n });
         if (r) keepFx(r.html, r.ms, 'scene');
         (lep.type === 'pfaendung' ? [['pfaendung', 0], [vline('pfaendung', `pf${lep.n}`), 250], [vline([nameLine(lep.target), 'gepfaendet'], `pg${lep.n}`), 1000], ...(lep.target === meId ? [['pfaend_alarm', 300]] : []), ['step', 100], ['gavel', 1120], ['step', 2150]] : [['step', 100], [vline('einspruch', `ej${lep.n}`), 800], ['einspruch', 1050], ['boo', 1700], ['step', 2400]]).forEach((x) => later.push(x));
@@ -3291,8 +3294,8 @@ export function renderGame(root, ctx) {
     ${local.reactTo && ctx.reactionList && idxOf(local.reactTo) >= 0 ? reactPicker() : ''}
     ${local.pfOpen ? `<div class="rpback" data-a="pfClose" aria-hidden="true"></div><div class="pfpick" role="dialog" aria-label="Zwangsversteigerung">
       <div class="rphead"><span>⚖️ Zwangsversteigerung – welches Tier wird gepfändet?</span><button type="button" data-a="pfClose" aria-label="Schließen">✕</button></div>
-      <p class="pfhint">Der Besitzer muss verkaufen und bekommt das Geld. Geschützt sind nur Ratten – auch fertige Quartette und Spieler ohne Geld sind pfändbar.</p>
-      ${v.players.filter((p) => pfTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${esc(p.name)}</b></span><div class="pfcards">${pfTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard" data-a="pfGo" data-v="${esc(p.id)}|${x.animal}" aria-label="${esc(p.name)}: ${esc(ANIMAL_BY_ID[x.animal].name)} pfänden">${playCard(x.animal)}<small>${p.animals[x.animal]}×</small></button>`).join('')}</div></div>`).join('')}
+      <p class="pfhint">Der Besitzer muss verkaufen und bekommt das Geld. Geschützt sind nur Ratten – auch fertige Quartette und Spieler ohne Geld sind pfändbar. <b>💸 Notverkauf:</b> eigenes Tier versteigern – der Höchstbietende zahlt dir (kein Zurückkaufen, ohne Gebot behältst du es).</p>
+      ${[...v.players.filter((p) => p.id !== meId), ...v.players.filter((p) => p.id === meId)].filter((p) => pfTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow ${p.id === meId ? 'pfself' : ''}"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${p.id === meId ? '💸 Notverkauf' : esc(p.name)}</b></span><div class="pfcards">${pfTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard" data-a="pfGo" data-v="${esc(p.id)}|${x.animal}" aria-label="${esc(p.name)}: ${esc(ANIMAL_BY_ID[x.animal].name)} pfänden">${playCard(x.animal)}<small>${p.animals[x.animal]}×</small></button>`).join('')}</div></div>`).join('')}
     </div>` : ''}
     ${local.duOpen ? `<div class="rpback" data-a="duClose" aria-hidden="true"></div><div class="pfpick duelpick" role="dialog" aria-label="Duell">
       <div class="rphead"><span>✊ Duell – gegen wen, um welches Tier?</span><button type="button" data-a="duClose" aria-label="Schließen">✕</button></div>

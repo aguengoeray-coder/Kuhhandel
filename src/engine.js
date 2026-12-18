@@ -84,8 +84,9 @@ export function buyPrice(auction) { return auction && auction.high && !auction.f
 export function canPfaend(state, pid, targetId, animal) {
   if (state.phase !== 'turn' || state.mustDraw || currentPlayer(state).id !== pid) return false;
   if (!((state.hands && state.hands[pid]) || []).includes('pfaendung')) return false;
-  if (targetId === pid) return false;
   const t = state.players.find((p) => p.id === targetId);
+  // v2.52 (Alp): Notverkauf – eigenes Tier (keine Ratte) versteigern lassen, um an Geld zu kommen
+  if (targetId === pid) return !!t && animal !== RAT && !!ANIMAL_BY_ID[animal] && (t.animals[animal] || 0) >= 1;
   if (!t || animal === RAT || !ANIMAL_BY_ID[animal]) return false;
   const n = t.animals[animal] || 0;
   if (n < 1) return false; // v2.45.2 (Alp): auch Karten aus fertigen Quartetten dürfen gepfändet werden
@@ -906,7 +907,7 @@ export function playPfaendung(prev, playerId, targetId, animal, now) {
   if (!canPfaend(state, playerId, targetId, animal)) fail('Dieses Tier kann gerade nicht gepfändet werden.');
   const me = player(state, playerId); const t = player(state, targetId);
   const hand = state.hands[playerId]; hand.splice(hand.indexOf('pfaendung'), 1);
-  const th = (state.hands && state.hands[targetId]) || [];
+  const th = targetId === playerId ? [] : (state.hands && state.hands[targetId]) || []; // Notverkauf: kein Einspruch
   stat(state, playerId).pfaendungen = (stat(state, playerId).pfaendungen || 0) + 1;
   // v2.25 (Alp: „wenn mich jemand pfändet, muss ich entscheiden können, ob ich meinen Einspruch für dieses Tier einsetze“):
   // keine feste Schwelle mehr – wer Einspruch auf der Hand hat, wird gefragt (Phase 'veto', VETO_ASK_MS Bedenkzeit, sonst kein Einspruch)
@@ -1017,13 +1018,14 @@ function duelResolve(state, now) {
 function startForced(state, playerId, targetId, animal, now) {
   const me = player(state, playerId); const t = player(state, targetId);
   t.animals[animal] -= 1;
-  stat(state, targetId).gepfaendet = (stat(state, targetId).gepfaendet || 0) + 1;
-  state.lastEvent = { n: logNo(state), type: 'pfaendung', by: playerId, target: targetId, animal };
-  log(state, `Zwangsversteigerung! ${me.name} lässt ${t.name}s ${animalName(animal)} versteigern.`);
+  const self = playerId === targetId;
+  if (!self) stat(state, targetId).gepfaendet = (stat(state, targetId).gepfaendet || 0) + 1;
+  state.lastEvent = { n: logNo(state), type: 'pfaendung', by: playerId, target: targetId, animal, ...(self ? { self: true } : {}) };
+  log(state, self ? `Notverkauf! ${me.name} lässt sein ${animalName(animal)} versteigern – der Höchstbietende zahlt ihm.` : `Zwangsversteigerung! ${me.name} lässt ${t.name}s ${animalName(animal)} versteigern.`);
   moment(state, { t: 'pfand', p: playerId, o: targetId, a: animal, v: ANIMALS.find((x) => x.id === animal)?.value || 0 });
   const fast = (state.hektik || 0) > 0;
   if (fast) state.hektik -= 1;
-  state.auction = { animal, auctioneer: targetId, forced: { by: playerId }, high: null, caps: {}, passed: [],
+  state.auction = { animal, auctioneer: targetId, forced: { by: playerId, ...(self ? { self: true } : {}) }, high: null, caps: {}, passed: [],
     opensAt: now != null ? now + pfaendShowMs(state) : null, endsAt: now != null ? now + pfaendShowMs(state) + (fast ? hektikMs(state) : auctionStartMs(state)) : null, ...(fast ? { fast: true } : {}) };
   state.phase = 'auction';
 }
@@ -1057,6 +1059,7 @@ export function bid(prev, playerId, amount, now) {
   if (state.phase !== 'auction') fail('Gerade läuft keine Versteigerung.');
   const a = state.auction;
   if (playerId === a.auctioneer) fail('Der Auktionator bietet nicht mit.');
+  if (a.forced && a.forced.self && isTeams(state) && partnerOf(state, a.auctioneer) === playerId) fail('Beim Notverkauf deines Partners bietest du nicht mit.'); // v2.52
   const me = player(state, playerId);
   if (!Number.isInteger(amount) || amount <= 0 || amount % BID_STEP !== 0) fail('Gebote gehen nur in 10er-Schritten.');
   if (a.high && amount <= a.high.amount) fail(`Du musst mehr als ${a.high.amount} bieten.`);
@@ -1191,6 +1194,7 @@ export function closeAuction(prev, playerId, mode, now) {
   }
 
   const bidder = player(state, a.high.player);
+  if (mode === 'buy' && a.forced && a.forced.self) fail('Beim Notverkauf kannst du nicht zurückkaufen.'); // v2.52
   if (mode === 'buy') {
     // v2.23 (Alp Go: „bei Pfändung sein eigenes Tier kaufen können“): auch bei der Zwangsversteigerung darf der Besitzer zum Höchstgebot zurückkaufen (zahlt dem Höchstbietenden)
     if (sum(auctioneer.money) < a.high.amount) fail('Du hast nicht genug Geld für das Vorkaufsrecht.');

@@ -72,6 +72,7 @@ function buildDemoState0(kind, local) {
       if (new URLSearchParams(location.search).get('geldtop')) g.deck[0] = 'geld-50';
       if (new URLSearchParams(location.search).get('teams')) g.settings = { ...(g.settings || {}), teams: true }; // v0.83 Teams
       if (new URLSearchParams(location.search).get('stake')) g.settings = { ...(g.settings || {}), stake: 5 };
+      if (new URLSearchParams(location.search).get('hand')) { g.settings = { ...(g.settings || {}), boerse: true }; g.hands = Object.fromEntries(g.players.map((p) => [p.id, []])); g.hands[g.players[g.turn].id] = ['pfaendung']; } // v2.52 Screenshots: ?demo=turn&hand=1&klick=1 → Pfänden öffnen
       if (new URLSearchParams(location.search).get('mission')) { g.settings = { ...(g.settings || {}), missions: true }; g.missions = { u1: { id: 'handel' }, u2: { id: 'quartett', animal: 'esel' }, u3: { id: 'geizhals' }, u4: { id: 'teuer' } }; g.stats.u1.tradesWon = 2; } // v0.82 Geheimauftrag
       return g;
     }

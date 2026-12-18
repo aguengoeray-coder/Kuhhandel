@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.53.0 – Notverkauf (Alp 18.12., Grill-Runde)
+
+- [x] **Regel (Alp-Go):** Mit einer Pfändungskarte darfst du statt deines Zuges auch ein **eigenes** Tier versteigern lassen („💸 Notverkauf“ unten im Pfänden-Fenster) – auch aus fertigen Quartetten, keine Ratten.
+- [x] Der Höchstbietende zahlt dir und bekommt das Tier; zurückkaufen geht nicht. Bietet niemand, behältst du das Tier (die Karte ist trotzdem weg).
+- [x] Kein Einspruch möglich (niemand wird angegriffen); in Teams bietet dein Partner nicht mit.
+
 ## v2.52.0 – Zug zurück für den Admin (Alp 18.12.)
 
 - [x] Vor jeder Aktion in einer laufenden Online-Partie sichert Supabase den alten Spielstand (letzte 20 je Partie, `game_undo`, Trigger `kh_undo_save`).

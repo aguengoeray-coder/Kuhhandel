@@ -6476,3 +6476,5 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .snd1-play, .snd1-rec { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); font-size: 14px; cursor: pointer; }
 .snd1-play { color: #1a73e8; }
 .snd1 .sseg button { padding: 5px 8px; font-size: 12px; }
+.pfrow.pfself { border-top: 1px dashed rgba(255,255,255,.35); padding-top: 8px; margin-top: 4px; }
+.pfrow.pfself .pfwho b { color: #FFE08A; }
