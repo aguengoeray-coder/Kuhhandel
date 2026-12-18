@@ -1429,7 +1429,7 @@ export function renderGame(root, ctx) {
     aucCenter = `<div class="auc aucmain"><div class="aucrow">
       <div class="aside l"><div class="ratnow ${turnId === meId ? 'me' : ''}">${turnId === meId ? 'Du bist dran' : `${esc(nameOf(turnId))} ist dran`}</div></div>
       <div class="bigcard compact ${entered ? 'deal' : ''}${local.ratWinkAt && Date.now() < local.ratWinkAt + 1400 ? ' wink' : ''}" style="--wk:${local.ratWinkAt ? local.ratWinkAt - Date.now() : 0}ms">${playCard(RAT, 'rat')}</div>
-      <div class="aside r"><div class="potbox">${pot}<small>Gelegt: <b>${karten(potCount)}</b></small></div>${turnId === meId && !ratSwap && !ratLow ? `<button type="button" class="tbtn counter sidebtn" data-a="ratTake"><small>RATTE NEHMEN</small><span class="amt in">+${karten(potCount)}</span></button>` : ''}${turnId === meId && ratSwap && !ratLow ? '<span data-ratgo-mid></span>' : ''}</div>
+      <div class="aside r"><div class="potbox">${pot}<small>Gelegt: <b>${karten(potCount)}</b></small></div>${turnId === meId && (!ratSwap || ratLow) ? `<button type="button" class="tbtn counter sidebtn" data-a="ratTake"><small>RATTE NEHMEN</small><span class="amt in">+${karten(potCount)}</span></button>` : ''}${turnId === meId && ratSwap && !ratLow ? '<span data-ratgo-mid></span>' : ''}</div>
     </div></div>`;
     let ratGoLast = '';
     if (turnId === meId) {
@@ -1439,7 +1439,7 @@ export function renderGame(root, ctx) {
       if (local.ratSel == null && values.length) local.ratSel = Math.min(...values);
       const goBtn = values.length ? `<button type="button" class="pill pill-white nocaps" data-a="ratGo" ${local.ratSel != null ? '' : 'disabled'}><small>VERDECKT LEGEN</small>${local.ratSel != null ? `${local.ratSel}er legen` : 'Schein antippen · 2× tippen legt'}</button>` : '';
       // v2.25.1 (Alp): mit dem Schalter „Geld nehmen tauschen“ liegt „Ratte nehmen“ auf deiner Knopfseite, „Verdeckt legen“ wandert in die Mitte
-      if (ratLow) { aucLeft = `<button type="button" class="pill dpill moneyb" data-a="ratTake"><small>RATTE NEHMEN</small>+${karten(potCount)}</button>`; ratGoLast = goBtn.replace('pill pill-white nocaps', 'pill pill-red nocaps ratgo'); }
+      if (ratLow) { aucLeft = ''; ratGoLast = goBtn.replace('pill pill-white nocaps', 'pill pill-red nocaps ratgo'); }
       else if (ratSwap) { aucLeft = `<button type="button" class="pill dpill moneyb" data-a="ratTake"><small>RATTE NEHMEN</small>+${karten(potCount)}</button>`; aucCenter = aucCenter.replace('<span data-ratgo-mid></span>', goBtn.replace('pill pill-white nocaps', 'tbtn counter sidebtn nocaps')); }
       else aucLeft = goBtn;
       if (values.length) pickMode = 'rat';
