@@ -30,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.58.0';
+export const APP_VERSION = '2.58.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -741,6 +741,8 @@ async function togglePush() {
   }
 }
 
+// v2.58.1: Anfrage, die nie zurückkommt, nach ms als Fehler werten (sonst passiert für den Spieler „gar nichts“)
+function withTimeout(pr, ms) { return Promise.race([Promise.resolve(pr), new Promise((_, rej) => setTimeout(() => rej(new Error('keine Antwort vom Server')), ms))]); }
 function toast(msg) {
   toastMsg = msg;
   clearTimeout(toastTimer);
@@ -842,18 +844,21 @@ function renderPlaying() {
       return [...(shopMe.inventory || [])].filter((id) => id.startsWith('ding:') && BOX_ITEMS[id]).map((id) => ({ id, name: BOX_ITEMS[id].name, rarity: BOX_ITEMS[id].rarity, plus: Number(pl[id]) || 0, fx: shownPlus()[id] || 0, on: id === cur }))
         .sort((a, b) => (R[b.rarity] || 0) - (R[a.rarity] || 0) || b.plus - a.plus); },
     wearWeapon: async (id) => { // v2.18.5 (Alp): eigene Figur antippen → Waffe wechseln, die anderen sehen es sofort
-      const o = { ...(shopMe.outfit || {}) }; if (id) o.ding = id; else delete o.ding;
-      try { const clean = Object.fromEntries(Object.entries(o).filter(([, v]) => v)); let v = clean;
-        if (!DEMO) { const { data, error } = await sb.rpc('shop_set_outfit', { p_outfit: clean }); if (error) throw error; v = data || clean; }
-        shopMe.outfit = v; syncMyOutfit(); render();
-      } catch { toast('Wechseln hat nicht geklappt.'); } },
+      // v2.58.1 (Alp: „im Spiel passiert beim Waffe-Wechseln gar nichts“): sofort anzeigen, dann speichern; Fehler zurückdrehen + melden
+      const prev = shopMe.outfit || {}; const o = { ...prev }; if (id) o.ding = id; else delete o.ding;
+      const clean = Object.fromEntries(Object.entries(o).filter(([, v]) => v));
+      shopMe.outfit = clean; syncMyOutfit(); render();
+      try {
+        if (!DEMO) { const r = await withTimeout(sb.rpc('shop_set_outfit', { p_outfit: clean }), 8000); if (r.error) throw r.error; if (r.data && typeof r.data === 'object') { shopMe.outfit = r.data; syncMyOutfit(); render(); } }
+      } catch (e) { shopMe.outfit = prev; syncMyOutfit(); toast(`Waffe wechseln hat nicht geklappt${e?.message ? `: ${e.message}` : ''}`); logError(`Waffe wechseln: ${e?.message || e}`); } },
     sayWait, // v2.48 Sprüche-Pause im 💬-Fenster anzeigen
     cooldowns: () => ({ scene: [lastSceneAt, SCENE_COOLDOWN], waffe: [lastWaffeAt, WAFFE_COOLDOWN], punch: [lastPunchAt, PUNCH_COOLDOWN] }), // v2.19.4 Angriffs-Karten: Countdown
     weaponFx: async (id, lvl) => { // v2.19 (Alp): im Spiel die Stufe (= Effekt und Angriff) der Waffe wechseln
       const p = Number((shopMe.plus || {})[id]) || 0; lvl = Math.max(0, Math.min(p, lvl | 0));
-      try { if (!DEMO) { const r = await sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }); if (r.error) throw r.error; }
-        shopMe.fx = { ...(shopMe.fx || {}), [id]: lvl }; if (lvl === p) delete shopMe.fx[id]; syncMyOutfit(); render();
-      } catch { toast('Stufe wechseln hat nicht geklappt.'); } },
+      const prev = { ...(shopMe.fx || {}) }; // v2.58.1: sofort anzeigen, dann speichern
+      shopMe.fx = { ...prev, [id]: lvl }; if (lvl === p) delete shopMe.fx[id]; syncMyOutfit(); render();
+      try { if (!DEMO) { const r = await withTimeout(sb.rpc('shop_set_fx', { p_item: id, p_level: lvl }), 8000); if (r.error) throw r.error; }
+      } catch (e) { shopMe.fx = prev; syncMyOutfit(); render(); toast(`Stufe wechseln hat nicht geklappt${e?.message ? `: ${e.message}` : ''}`); logError(`Stufe wechseln: ${e?.message || e}`); } },
     isAdmin: !!ui.isAdmin, perfHud: hudOn(), // v2.32 Leistungsanzeige (Menü, nur Admins)
     pingPill: pingOn(), // v2.54 Ping & FPS für alle
     togglePing: () => { const on = !pingOn(); store.set('kh_ping', on ? '' : '0'); pingToggle(on, !!DEMO); render(); },
@@ -3205,6 +3210,7 @@ function adminBody() {
 function demo(kind) {
   if (params.get('shopav')) shopAvatars.set('u2', params.get('shopav'));
   if (params.get('fits')) { shopOutfits.set('u2', { brust: 'brust:goldruestung', beine: 'beine:raketenstiefel', ding: 'ding:donnerhammer' }); shopOutfits.set('u3', { ding: 'ding:gummihuhn' }); shopOutfits.set('u4', { kopf: 'kopf:krone', ding: 'ding:egitarre' }); ['u2', 'u3', 'u4'].forEach((id, k) => { if (!shopAvatars.get(id)) shopAvatars.set(id, ['boersen-gauner', 'opa-ratte', 'disco-kuh'][k]); }); } // v0.91 Demo
+  if (params.get('wpn')) { shopMe.inventory = new Set(['ding:donnerhammer', 'ding:katana', 'ding:gummihuhn']); shopMe.plus = { 'ding:donnerhammer': 6, 'ding:katana': 2 }; shopMe.outfit = { ding: 'ding:donnerhammer' }; } // v2.58.1 Demo: eigene Waffen (Screenshots/Tests)
   if (params.get('titles')) { shopTitles = new Map([['u2', ['krone']], ['u3', ['rattenschwanz']], ['u4', ['geldregen']], ['u1', ['krone', 'geldregen']]]); }
   if (params.get('podw')) { const [w, d, l] = params.get('podw').split(':'); shopOutfits.set(w, { ding: `ding:${d}`, plus: { [`ding:${d}`]: Number(l) } }); } // v2.13 Screenshots: ?podw=u2:donnerhammer:6
   if (params.get('vsw')) params.get('vsw').split(',').forEach((x) => { const [w, l] = x.split(':'); shopOutfits.set(w, { ding: 'ding:donnerhammer', plus: { 'ding:donnerhammer': Number(l) } }); }); // v2.46 Screenshots VS-Hintergrund: ?vsw=u1:3,u2:9
