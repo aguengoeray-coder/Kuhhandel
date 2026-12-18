@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.58.0 – Test-Spieler mit Charakter (Alp 18.12.)
+
+- [x] 🤖 Test-Spieler (nur Testspiel im Debug-Modus) haben einen Charakter: **Draufgänger** (pfändet, duelliert, bietet hoch), **Vorsichtig** (versichert, legt Einspruch ein), **Zocker** (streut Gerüchte, blufft). Sie spielen jetzt alle Handkarten: Pfändung/Notverkauf, Duell, Versicherung, Gerücht und Einspruch (auch gegen Gerüchte) – `PERSONAS`, `botHandCard` in `js/bots.js`.
+- [x] 🐢 Tempo im Debug-Panel: Echt (2–5 s Bedenkzeit, Standard), Normal, Schnell (wie früher) – `botDelay`, gespeichert in `kh_bot_tempo`.
+- [x] Testspiel startet direkt mit spielenden Test-Spielern; Admin-Autostart kann Börsen-Chaos (`3:boerse`).
+- [x] Test: 12 simulierte Börsen-Chaos-Partien mit Test-Spielern laufen bis zum Ende, Pfändung/Gerücht/Versicherung kommen vor. e2e-Partien laufen im Schnell-Tempo.
+
 ## v2.57.0 – Einspruch gegen Gerücht, Kurs 0 lebt wieder (Grill mit Alp 18.12.)
 
 - [x] 🛡️ Einspruch gegen ein Gerücht (↑ oder ↓): alle Mitspieler mit Einspruch (nicht der eigene Partner) werden 10 s gefragt, bevor sich das Rad dreht; wer zuerst Ja sagt, blockt. Beide Karten weg, keine Erstattung, der Spieler bleibt dran (ohne weitere Handkarte). Sagen alle Nein oder die Zeit ist um → Glücksrad (`veto.kind = 'geruecht'`, `askers`/`declined`).

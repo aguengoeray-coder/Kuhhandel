@@ -3,6 +3,7 @@ import {
   ANIMAL_BY_ID, possibleTrades, drawForAuction, bid, passAuction, closeAuction, buyPrice,
   pay, startTrade, acceptTrade, counterTrade, ANIMALS, RAT, scoreFor, kursValue,
   ratCurrent, ratLay, ratTake, isTeams, teamPool, teamOf, buzz, rpsPick, RPS, specialDecide, specialStage, specialNumber, specialResult, chooseBlock,
+  pfaendTargets, playPfaendung, insureTargets, playVersicherung, canGeruecht, playGeruecht, geruechtDir, partnerOf,
   isDuo, needOf, startPick, startTimeout, vetoDecide, vetoTimeout, duelPick, duelTimeout, duelTargets, playDuell, divideLook, divideChoose, divideTimeout, duoPass, isMoneyCard, isSpecialCard, specialAnimal, moneyValue,
 } from '../src/engine.js';
 
@@ -13,6 +14,47 @@ const randomCards = (money, n, rand) => {
   for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
   return idx.slice(0, Math.min(n, money.length));
 };
+
+// v2.58 (Alp): drei Charaktere, damit im Testspiel alle Börsen-Karten vorkommen
+//   mutig: pfändet, duelliert, bietet hoch · vorsichtig: versichert, legt Einspruch ein · zocker: streut Gerüchte, blufft
+export const PERSONAS = ['mutig', 'vorsichtig', 'zocker'];
+export const PERSONA_NAME = { mutig: 'Draufgänger', vorsichtig: 'Vorsichtig', zocker: 'Zocker' };
+export function personaOf(s, id, bots) { const i = (bots || s.players.map((p) => p.id)).indexOf(id); return PERSONAS[(i < 0 ? 0 : i) % PERSONAS.length]; }
+const holdValue = (s, p) => ANIMALS.reduce((t, a) => t + (p.animals[a.id] || 0) * kursValue(a.id, s.kurse), 0);
+const leaderOf = (s, exceptId) => s.players.filter((p) => p.id !== exceptId && (!isTeams(s) || partnerOf(s, exceptId) !== p.id)).sort((x, y) => holdValue(s, y) - holdValue(s, x))[0];
+
+// v2.58: Handkarten im eigenen Zug (Börsen-Chaos) – gibt einen neuen Spielstand zurück oder null
+function botHandCard(s, me, persona, now, rand) {
+  const hand = (s.hands && s.hands[me.id]) || [];
+  if (!hand.length || s.mustDraw) return null;
+  const P = (id) => s.players.find((p) => p.id === id);
+  const chance = (m, v, z) => rand() < (persona === 'mutig' ? m : persona === 'vorsichtig' ? v : z);
+  // 🛡️ Versicherung: volles Quartett schützen – vor allem, wenn es viel wert ist
+  if (hand.includes('versicherung')) {
+    const t = insureTargets(s, me.id).sort((x, y) => kursValue(y, s.kurse) - kursValue(x, s.kurse));
+    if (t.length && chance(0.4, 0.9, 0.5)) return playVersicherung(s, me.id, t[0], now);
+  }
+  // 📢 Gerücht: eigenes Tier mit den meisten Karten hoch oder das teuerste Tier des Führenden runter
+  if (hand.includes('geruecht') && canGeruecht(s, me.id) && chance(0.25, 0.15, 0.7)) {
+    const own = ANIMALS.filter((a) => (me.animals[a.id] || 0) > 0).sort((x, y) => (me.animals[y.id] || 0) * kursValue(y.id, s.kurse) - (me.animals[x.id] || 0) * kursValue(x.id, s.kurse));
+    const lead = leaderOf(s, me.id);
+    const hit = lead ? ANIMALS.filter((a) => (lead.animals[a.id] || 0) > 0 && geruechtDir(s, me.id, a.id) === 'down').sort((x, y) => (lead.animals[y.id] || 0) * kursValue(y.id, s.kurse) - (lead.animals[x.id] || 0) * kursValue(x.id, s.kurse)) : [];
+    const an = (hit.length && (persona === 'mutig' || rand() < 0.5)) ? hit[0].id : own.length ? own[0].id : hit[0]?.id;
+    if (an) return playGeruecht(s, me.id, an, now);
+  }
+  // ⚖️ Pfändung: wertvolles Tier (bevorzugt des Führenden) – 💸 Notverkauf, wenn das Geld knapp ist
+  if (hand.includes('pfaendung')) {
+    const all = pfaendTargets(s, me.id);
+    const self = all.filter((t) => t.target === me.id);
+    if (self.length && sum(me.money) < 40 && chance(0.4, 0.5, 0.6)) { const t = self.sort((x, y) => kursValue(y.animal, s.kurse) - kursValue(x.animal, s.kurse))[0]; return playPfaendung(s, me.id, t.target, t.animal, now); }
+    const lead = leaderOf(s, me.id);
+    const other = all.filter((t) => t.target !== me.id).sort((x, y) => kursValue(y.animal, s.kurse) + (y.target === lead?.id ? 200 : 0) - kursValue(x.animal, s.kurse) - (x.target === lead?.id ? 200 : 0));
+    if (other.length && chance(0.55, 0.15, 0.3)) return playPfaendung(s, me.id, other[0].target, other[0].animal, now);
+  }
+  // ✊ Duell
+  if (hand.includes('duell') && chance(0.45, 0.1, 0.35)) { const dt = duelTargets(s, me.id); if (dt.length) { const t = dt.sort((x, y) => kursValue(y.animal, s.kurse) - kursValue(x.animal, s.kurse))[0]; return playDuell(s, me.id, t.target, t.animal, now); } }
+  return null;
+}
 
 // Gibt den nächsten Spielzug eines Test-Spielers zurück – oder null, wenn gerade kein Test-Spieler dran ist
 export function botStep(s, bots, now, rand = Math.random) {
@@ -47,7 +89,7 @@ export function botStep(s, bots, now, rand = Math.random) {
     const cur = s.players[s.turn];
     if (!isBot(cur.id)) return null;
     const trades = possibleTrades(s, cur.id);
-    if (!s.mustDraw && (s.hands?.[cur.id] || []).includes('duell') && rand() < 0.3) { const dt = duelTargets(s, cur.id); if (dt.length) { const t = pick(dt, rand); return playDuell(s, cur.id, t.target, t.animal, now); } } // v2.33
+    try { const h = botHandCard(s, cur, personaOf(s, cur.id, bots), now, rand); if (h) return h; } catch { /* Karte gerade nicht spielbar → normal weiter */ } // v2.58
     if (s.deck.length > 0 && (s.mustDraw || trades.length === 0 || rand() < 0.75)) return drawForAuction(s, cur.id, now);
     if (!trades.length) return null;
     const t = pick(trades, rand);
@@ -66,8 +108,9 @@ export function botStep(s, bots, now, rand = Math.random) {
       const candidates = s.players.filter((p) => isBot(p.id) && p.id !== a.auctioneer && !a.passed.includes(p.id) && (!a.high || a.high.player !== p.id));
       if (!candidates.length || rand() > 0.45) return null; // nicht jede Runde reagieren
       const p = pick(candidates, rand);
-      const worth = kursValue(a.animal, s.kurse) * 0.5 + 40; // Börsen-Chaos: aktueller Kurs
-      const limit = Math.min(worth, sum(p.money) + (rand() < 0.15 ? 60 : 0)); // ab und zu bluffen
+      const per = personaOf(s, p.id, bots);
+      const worth = kursValue(a.animal, s.kurse) * (per === 'mutig' ? 0.65 : per === 'vorsichtig' ? 0.4 : 0.5) + 40; // Börsen-Chaos: aktueller Kurs; v2.58 je Charakter
+      const limit = Math.min(worth, sum(p.money) + (rand() < (per === 'zocker' ? 0.35 : 0.15) ? 60 : 0)); // ab und zu bluffen
       const amt = high + pick([10, 10, 20, 50], rand);
       const cap = a.caps[p.id];
       if (amt <= limit && (cap == null || amt <= cap)) return bid(s, p.id, amt, now);
@@ -124,9 +167,15 @@ export function botStep(s, bots, now, rand = Math.random) {
   }
   if (s.phase === 'veto') { // v2.25: Test-Spieler legen ab Kurs 250 Einspruch ein
     if (s.veto.until != null && now >= s.veto.until) return vetoTimeout(s, now);
-    if (s.veto.kind === 'geruecht') { const b = s.veto.askers.find((id) => isBot(id) && !s.veto.declined.includes(id)); return b ? vetoDecide(s, b, rand() < 0.3, now) : null; } // v2.57
+    if (s.veto.kind === 'geruecht') { // v2.58: blocken, wenn das eigene Tier fallen soll oder der Führende profitiert
+      const b = s.veto.askers.find((id) => isBot(id) && !s.veto.declined.includes(id)); if (!b) return null;
+      const v = s.veto; const mine = (P(b).animals[v.animal] || 0) > 0; const per = personaOf(s, b, bots);
+      const lead = leaderOf(s, b);
+      const worth = (v.dir === 'down' && mine) || (v.dir === 'up' && !mine && v.by === lead?.id && kursValue(v.animal, s.kurse) >= 250);
+      return vetoDecide(s, b, worth && rand() < (per === 'vorsichtig' ? 0.9 : 0.6), now);
+    }
     if (!isBot(s.veto.target)) return null;
-    return vetoDecide(s, s.veto.target, kursValue(s.veto.animal, s.kurse) >= 250, now);
+    return vetoDecide(s, s.veto.target, kursValue(s.veto.animal, s.kurse) >= (personaOf(s, s.veto.target, bots) === 'vorsichtig' ? 90 : 250), now);
   }
   if (s.phase === 'block') {
     if (!isBot(s.block.player)) return null;
@@ -177,7 +226,7 @@ export function whoMustAct(s, now) {
   }
   if (s.phase === 'rat') return ratCurrent(s);
   if (s.phase === 'block') return s.block.player;
-  if (s.phase === 'veto') return s.veto.target;
+  if (s.phase === 'veto') return s.veto.kind === 'geruecht' ? (s.veto.askers || []).find((id) => !(s.veto.declined || []).includes(id)) || null : s.veto.target;
   if (s.phase === 'duel' && s.duel) return [s.duel.by, s.duel.target].find((id) => !s.duel.picks[id]) || null; // v2.33
   if (s.phase === 'divide') return s.divide.by;
   if (s.phase === 'special') {
@@ -191,4 +240,13 @@ export function whoMustAct(s, now) {
     }
   }
   return null;
+}
+
+// v2.58: Bedenkzeit der Test-Spieler je Tempo (🐢 echt · 🚶 normal · 🐇 schnell) – kurz bei schnellen Reaktionen, länger bei Entscheidungen
+export const BOT_TEMPOS = { echt: { label: '🐢 Echt', f: 1 }, normal: { label: '🚶 Normal', f: 0.5 }, schnell: { label: '🐇 Schnell', f: 0 } };
+export function botDelay(s, tempo, rand = Math.random) {
+  const f = (BOT_TEMPOS[tempo] || BOT_TEMPOS.echt).f;
+  if (!f) return 600; // schnell: wie früher etwa alle 0,7 s
+  const [lo, hi] = s.phase === 'turn' ? [2000, 5000] : s.phase === 'auction' ? [900, 3500] : s.phase === 'rat' || s.phase === 'payment' ? [1200, 2800] : [1200, 3200];
+  return Math.round((lo + rand() * (hi - lo)) * f);
 }

@@ -27,13 +27,13 @@ async function play(browser, url, g) {
   await page.addInitScript((seed) => {
     let a = seed >>> 0;
     Math.random = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    try { localStorage.setItem('kh_dbg_money', '1'); } catch {}
+    try { localStorage.setItem('kh_dbg_money', '1'); localStorage.setItem('kh_bot_tempo', 'schnell'); } catch {} // v2.58: Bots wie früher im Schnell-Tempo
   }, g.seed);
   await page.goto(url + '/' + g.q); await page.waitForTimeout(600);
   const $ = (s) => page.$(s);
   const tap = async (s) => { const e = await $(s); if (e) { await e.click({ force: true }).catch(() => {}); return true; } return false; };
   const panel = async (sel) => { await tap('[data-dbg="panel"]'); await tap(sel); if (await $('.dpanel')) await tap('[data-dbg="panel"]'); await page.waitForTimeout(150); };
-  await panel('[data-dbg="bots"]'); await panel('[data-dbg="fast"]');
+  await panel('[data-dbg="bots"]:not(.on)'); await panel('[data-dbg="fast"]'); // v2.58: Test-Spieler sind im Testspiel schon an
 
   const st = { ended: false, stuck: null, overlaps: new Map(), steps: 0, events: {} };
   let lastSig = '', sigAt = Date.now(); let shots = 0;

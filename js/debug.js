@@ -20,7 +20,8 @@ export function debugPanel(d) {
       <button type="button" data-dbg="autoView" class="${d.autoView ? 'on' : ''}">Sicht folgt dem, der dran ist: ${onoff(d.autoView)}</button>
       <button type="button" data-dbg="bots" class="${d.bots ? 'on' : ''}">Test-Spieler spielen selbst: ${onoff(d.bots)}</button>
       <button type="button" data-dbg="fast" class="${d.fast ? 'on' : ''}">Countdown 5 s: ${onoff(d.fast)}</button>
-    </div></details>
+    </div>
+    <div class="dviews">Tempo der Test-Spieler: ${[['echt', '🐢 Echt'], ['normal', '🚶 Normal'], ['schnell', '🐇 Schnell']].map(([k, l]) => `<button type="button" class="dview ${d.tempo === k ? 'on' : ''}" data-dbg="tempo" data-v="${k}">${l}</button>`).join('')}</div></details>
     <details data-sec="short"><summary>Abkürzungen</summary>
     <div class="dbtns">
       <button type="button" data-dbg="forward">Vorspulen (bis auf 2 Karten verteilen)</button>

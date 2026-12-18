@@ -6,7 +6,7 @@ import { SUPABASE_URL, SUPABASE_KEY, PUSH_PUBLIC_KEY } from './config.js';
 import { pauseClocks, isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX, NEWS_KINDS, NEWS_DEFAULT, newsCountsOf, NEWS_MAX } from '../src/engine.js';
 import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showBusy } from './game.js';
 import { buildDemoState } from './demo.js';
-import { botStep, whoMustAct } from './bots.js';
+import { botStep, whoMustAct, botDelay, PERSONAS, PERSONA_NAME } from './bots.js';
 import { debugChips, debugPanel } from './debug.js';
 import { audio, playSound, setVolume, hasVoice, SOUND_CATS, catLevel, setCatLevel, SOUND_LIST, oneLevel, setOneLevel, playOriginal } from './sounds.js';
 import { refreshVoices, demoVoices, setSayings, sayLine, vline, setTable, setPeople, voicePrioOn, setVoicePrio } from './stimmen.js';
@@ -30,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.57.0';
+export const APP_VERSION = '2.58.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -48,7 +48,7 @@ const DEBUG = store.get('kh_debug') === '1';
 let theme = loadTheme(store);
 applyTheme(theme);
 const perf = { n: 0, ms: 0, max: 0, slow: 0, state: () => ui.game?.state, apply: (st) => applyLocal(JSON.parse(JSON.stringify(st))) }; window.__khPerf = perf; // v2.31 Messung (Tests: Spielstände abspielen)
-const dbg = { panel: false, viewAs: null, autoView: true, bots: false, fast: false, errors: [], lastSync: null, reportText: '' };
+const dbg = { panel: false, viewAs: null, autoView: true, bots: false, fast: false, tempo: store.get('kh_bot_tempo') || 'echt', botAt: 0, botSeen: -1, errors: [], lastSync: null, reportText: '' };
 const logError = (msg) => {
   dbg.errors.push(`${new Date().toISOString()} ${msg}`);
   if (dbg.errors.length > 30) dbg.errors.shift();
@@ -1073,7 +1073,8 @@ setInterval(() => {
 // ---------- Debug-Modus ----------
 
 function startLocalGame(n, modeSettings = null) {
-  const players = [{ id: 'me', name: me.name || 'Ich' }, ...Array.from({ length: n - 1 }, (_, i) => ({ id: `t${i + 1}`, name: `Test ${i + 1}` }))];
+  // v2.58: Test-Spieler mit Charakter im Namen (Draufgänger / Vorsichtig / Zocker)
+  const players = [{ id: 'me', name: me.name || 'Ich' }, ...Array.from({ length: n - 1 }, (_, i) => ({ id: `t${i + 1}`, name: PERSONA_NAME[PERSONAS[i % PERSONAS.length]] }))];
   let state = createGame({ startRps: !new URLSearchParams(location.search).has('spaet'), now: now(), players, seed: Math.floor(Math.random() * 2 ** 31), settings: modeSettings ? (Object.keys(modeSettings).length ? modeSettings : null) : (store.get('kh_dbg_money') || store.get('kh_dbg_boerse') || new URLSearchParams(location.search).has('boerse')) ? { ...(store.get('kh_dbg_money') ? { money: { ...DEFAULT_MONEY } } : {}), ...(store.get('kh_dbg_boerse') || new URLSearchParams(location.search).has('boerse') ? { boerse: true } : {}) } : null });
   // Debug „?spaet=1“: Test-Spieler spielen bis kurz vor Schluss vor (viele Tiere, viel Geld) – zum Prüfen voller Plätze
   if (new URLSearchParams(location.search).has('spaet')) {
@@ -1082,7 +1083,7 @@ function startLocalGame(n, modeSettings = null) {
     while ((state.deck.length > 14 || state.phase !== 'turn') && state.phase !== 'ended' && k++ < 6000) { try { const n = botStep(state, ids, t); if (n) state = n; } catch { /* weiter */ } t += 700; }
   }
   Object.keys(gameLocal).forEach((k) => delete gameLocal[k]);
-  dbg.viewAs = 'me';
+  dbg.viewAs = 'me'; dbg.bots = true; dbg.autoView = false; dbg.botAt = 0; // v2.58: Test-Spieler spielen von Anfang an selbst
   // Test-Spieler: zufällige, verschiedene Shop-Avatare (nicht deiner)
   const pool = SHOP_AVATARS.map((a) => a.id).filter((id) => id !== shopMe.active).sort(() => Math.random() - 0.5);
   const botAvatars = Object.fromEntries(players.slice(1).map((p, i) => [p.id, pool[i]]));
@@ -1105,13 +1106,17 @@ setInterval(() => {
   const s = ui.game.state;
   if (s.phase === 'ended' || botCalm(s)) return;
   const bots = s.players.map((p) => p.id).filter((id) => id !== 'me');
+  // v2.58: Bedenkzeit je Tempo – nach jeder Änderung am Tisch warten die Test-Spieler kurz, wie echte Mitspieler
+  const ver = ui.game.version || 0;
+  if (ver !== dbg.botSeen) { dbg.botSeen = ver; dbg.botAt = Date.now() + botDelay(s, dbg.tempo); }
+  if (Date.now() < dbg.botAt) return;
   try {
     const next = botStep(s, bots, now());
     if (next) applyLocal(next);
   } catch (e) {
     logError(`Test-Spieler: ${e.message}`);
   }
-}, 700);
+}, 250);
 
 function debugInfo() {
   const g = ui.game;
@@ -1135,6 +1140,7 @@ function debugInfo() {
     autoView: dbg.autoView,
     bots: dbg.bots,
     fast: dbg.fast,
+    tempo: dbg.tempo,
     reportText: dbg.reportText,
   };
 }
@@ -1257,6 +1263,7 @@ app.addEventListener('click', async (e) => {
   else if (k === 'autoView') dbg.autoView = !dbg.autoView;
   else if (k === 'bots') { dbg.bots = !dbg.bots; if (dbg.bots) { dbg.viewAs = 'me'; dbg.autoView = false; } }
   else if (k === 'fast') dbg.fast = !dbg.fast;
+  else if (k === 'tempo') { dbg.tempo = b.dataset.v; store.set('kh_bot_tempo', b.dataset.v); dbg.botAt = 0; } // v2.58
   else if (k === 'reload') { await resync(); }
   else if (['forward', 'donkey', 'rat', 'special', 'news', 'broke', 'quartets', 'end', 'trade22', 'rich', 'zoo'].includes(k)) { dbg.panel = false; return debugShortcut(k); }
   else if (k === 'report') {
@@ -2329,7 +2336,7 @@ async function afterLogin() {
   ui.screen = 'start';
   sb.rpc('is_admin').then(({ data }) => { if (data === true) { ui.isAdmin = true; if (store.get('kh_perfhud') === '1') setPerfHud(true); render(); } }, () => {});
   const autoTest = store.get('kh_dbg_autostart'); // Testspiel aus dem Admin-Bereich (nach dem Neuladen)
-  if (autoTest && DEBUG) { store.del('kh_dbg_autostart'); return startLocalGame(Number(autoTest)); }
+  if (autoTest && DEBUG) { store.del('kh_dbg_autostart'); const [n, m] = String(autoTest).split(':'); return startLocalGame(Number(n), m === 'boerse' ? { boerse: true } : null); } // v2.58: „3:boerse“ = Börsen-Chaos
   watchLobby();
   loadProfiles([me.id]);
   const join = params.get('join');
