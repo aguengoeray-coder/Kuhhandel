@@ -1579,3 +1579,25 @@ test('v2.57 Kurs 0 startet vom Grundwert; Einspruch gegen Gerücht (alle Mitspie
   t = E.vetoDecide(t, 'c', false, 1200); assert.equal(t.phase, 'turn'); assert.equal(t.lastEvent.geruecht, true); assert.notEqual(t.kurse.kuh || 0, 0);
   const to = E.vetoTimeout(s, 1000 + 60000); assert.equal(to.phase, 'turn'); assert.ok(to.lastEvent.wheel);
 });
+
+test('v2.58 Test-Spieler: Börsen-Chaos-Partien mit allen Handkarten laufen bis zum Ende', async () => {
+  const E = await import('../src/engine.js');
+  const B = await import('../js/bots.js');
+  const used = {};
+  for (let seed = 1; seed <= 12; seed++) {
+    const players = ['a', 'b', 'c', 'd'].slice(0, 3 + (seed % 2)).map((id) => ({ id, name: id }));
+    let s = E.createGame({ players, seed, settings: { boerse: true, startHand: { pfaendung: 1, einspruch: 1 } }, now: 0 });
+    let t = 0; let k = 0; let r = seed * 7919;
+    const rand = () => { r = (r * 16807) % 2147483647; return r / 2147483647; };
+    const ids = players.map((p) => p.id);
+    while (s.phase !== 'ended' && k++ < 20000) {
+      const ev0 = s.lastEvent?.n;
+      try { const n = B.botStep(s, ids, t, rand); if (n) s = n; } catch { /* ungültig → weiter */ }
+      if (s.lastEvent?.n !== ev0 && s.lastEvent) { const ty = s.lastEvent.type === 'news' && s.lastEvent.geruecht ? 'geruecht' : s.lastEvent.type; used[ty] = (used[ty] || 0) + 1; }
+      t += 700;
+    }
+    assert.equal(s.phase, 'ended', `Partie ${seed} hängt in Phase ${s.phase}`);
+  }
+  for (const ty of ['pfaendung', 'geruecht', 'insure']) assert.ok(used[ty] > 0, `Test-Spieler spielen ${ty}: ${JSON.stringify(used)}`);
+  assert.equal(B.personaOf({ players: [] }, 't2', ['t1', 't2', 't3']), 'vorsichtig');
+});
