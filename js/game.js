@@ -6,7 +6,7 @@ import {
   drawForAuction, bid, passAuction, closeAuction, pay,
   startTrade, acceptTrade, counterTrade, bestPay,
   RAT, RAT_COUNT, SPECIAL_VALUE, awards, SPECIAL_TICK_MS, SPECIAL_FROM, BATZEN_SHOW_MS, scoreFor,
-  isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets, playDuell, duelTargets, duelPick, duelTimeout, DUEL_WINS, DUEL_SHOW_MS,
+  isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets, playDuell, duelTargets, insureTargets, playVersicherung, playGeruecht, duelPick, duelTimeout, DUEL_WINS, DUEL_SHOW_MS,
   ratCurrent, ratLay, ratTake, buzz, rpsPick, specialDecide, specialStage, specialNumber, specialResult, specialDecideAt, chooseBlock, waitAuction, waitExtraMs, tradeWait, divideWait, batzenStage, showBatzen,
   isDuo, setVetoMin, vetoMinOf, VETO_STEPS, vetoDecide, vetoTimeout, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
 } from '../src/engine.js';
@@ -60,6 +60,7 @@ const ESEL_CLIMB_AT = 700, ESEL_THROW_AT = ESEL_CLIMB_AT + 950, ESEL_THROW_GAP =
 const PUNCH_MS = 3400; // Admin-Fähigkeit „Verprügeln“: Dauer der Animation
 // Börsen-Chaos: aktuelle Kurse des gerade gezeichneten Spiels (null = Grundwerte)
 let KURSE = null;
+let INS = {}; const insured = (pid, id) => !!(INS[pid] || []).includes(id); // v2.54 🛡️ Versicherung
 let NEED = null; const QN = (id) => (NEED && NEED[id]) || 4; // v2.26 Kapitalerhöhung: Karten fürs Quartett je Tier
 const aval = (id) => (id === RAT || !id ? null : kursValue(id, KURSE));
 // v0.81 Kurse wirken sofort (Alp): Weicht der Kurs vom Kartenwert ab, steht der alte Wert durchgestrichen und der neue farbig darunter
@@ -106,14 +107,14 @@ function animalMini(id, n) {
 }
 
 // Auslage: ein Stapel pro Tierart, jede weitere Karte sichtbar versetzt dahinter
-function stackHtml(id, n, { special = false, bump = false, tap = false, trade = false } = {}) {
+function stackHtml(id, n, { special = false, bump = false, tap = false, trade = false, ins = false } = {}) {
   const v = aval(id);
   const done = n === QN(id) && id !== RAT;
   const cards = Array.from({ length: n }, (_, k) => `<div class="scard ${DARK_ANIMALS.has(id) ? 'dark' : ''}" style="--k:${n - 1 - k};--a:${ANIMAL_COLORS[id]}">${k === n - 1 ? `${v != null ? `<em class="${kursDiff(id) ? 'kursed' : ''}">${valHtml(id)}</em>` : ''}<b>${art(id)}</b>` : ''}</div>`).join('');
   const near = n === 3 && id !== RAT;
   const label = `${n}×`; // v0.56.2: wie bei den Mitspielern – Anzahl statt „noch …“
   return `<div class="stack ${done ? 'done' : ''} ${near ? 'near' : ''} ${id === RAT ? 'rat' : ''} ${bump ? 'bump' : ''} ${trade ? 'cantrade' : ''}" data-animal="${id}" style="--n:${n}" title="${n}× ${aname(id)}${special ? ' + Spezialkarte' : ''}"${tap ? ` data-a="setTrade" data-v="${id}" role="button" aria-label="${trade ? `Kuhhandel um ${aname(id)}` : `${aname(id)}: kein Kuhhandel möglich`}"` : ''}>
-    <div class="spile">${cards}${special ? '<span class="spbadge big" aria-label="mit Spezialkarte">★</span>' : ''}${done ? '<span class="scheck">✓</span>' : ''}</div>
+    <div class="spile">${cards}${special ? '<span class="spbadge big" aria-label="mit Spezialkarte">★</span>' : ''}${done ? '<span class="scheck">✓</span>' : ''}${ins ? '<span class="insbadge" title="Versichert: vor Pfändung und Duell geschützt">🛡️</span>' : ''}</div>
     <span class="slabel">${label}</span>
   </div>`;
 }
@@ -140,7 +141,7 @@ function playerChips(p, tradeable = new Set(), max = CHIP_MAX) {
   for (const a of ANIMALS) {
     const n = p.animals[a.id] || 0;
     const sp = sps.has(a.id) && n > 0;
-    if (n > 0) items.push({ rank: n === QN(a.id) ? 0 : tradeable.has(a.id) ? 1 : 3, n, val: a.value, html: chip(a.id, `card ${n === QN(a.id) ? 'done' : n === QN(a.id) - 1 ? 'near3' : ''} ${sp ? 'hassp' : ''}`, `${miniCard(a.id)}<em>${n === 4 ? '✓' : `${n}×`}${sp ? '<b class="emsp" aria-label="plus Spezialkarte">★</b>' : ''}</em>`, `${n}× ${a.name}${sp ? ' + Spezialkarte' : ''}`) });
+    if (n > 0) items.push({ rank: n === QN(a.id) ? 0 : tradeable.has(a.id) ? 1 : 3, n, val: a.value, html: chip(a.id, `card ${n === QN(a.id) ? 'done' : n === QN(a.id) - 1 ? 'near3' : ''} ${sp ? 'hassp' : ''}`, `${miniCard(a.id)}${insured(p.id, a.id) ? '<span class="insbadge" title="Versichert">🛡️</span>' : ''}<em>${n === 4 ? '✓' : `${n}×`}${sp ? '<b class="emsp" aria-label="plus Spezialkarte">★</b>' : ''}</em>`, `${n}× ${a.name}${sp ? ' + Spezialkarte' : ''}`) });
   }
   const r = ratsOf(p);
   if (r > 0) items.push({ rank: tradeable.has(RAT) ? 1 : 2, n: r, val: 0, html: chip(RAT, 'card rat', `${miniCard(RAT)}<em>${r}×</em>`, `${r}× Ratte`) });
@@ -951,6 +952,7 @@ function muscleDonkey(throwDelay, n) {
 const NEWS_ICON = { rallye: '📈', crash: '📉', hype: '🚀', blase: '🫧', dividende: '💰', steuer: '🧾', panik: '🔀', hektik: '⚡', blind: '🙈', kapital: '📊' };
 const KURS_UP = { rallye: true, hype: true, crash: false, blase: false };
 function newsTitle(e) {
+  if (e.geruecht) return `📢 Gerücht: ${e.kind === 'rallye' ? 'Kurs steigt' : 'Kurs fällt'} – ${aname(e.animal)}`; // v2.54
   if (e.kind === 'rallye') return `Kursrallye ${aname(e.animal)}`;
   if (e.kind === 'crash') return `Kurssturz ${aname(e.animal)}`;
   if (e.kind === 'hype') return 'Hype!'; // v0.72: Tier und Wert stehen darunter
@@ -984,7 +986,7 @@ function kursZettel(state) {
 export function renderGame(root, ctx) {
   setTempo(ctx.state);
   const { state, meId, local } = ctx;
-  KURSE = state.kurse || null; NEED = state.need || null;
+  KURSE = state.kurse || null; NEED = state.need || null; INS = state.insured || {};
   avatarLookup = ctx.avatarFor || (() => null);
   const sounds = [];
   const later = []; // Geräusche mit Verzögerung (z. B. Tierlaut, wenn die Karte umgedreht ist)
@@ -1970,10 +1972,12 @@ export function renderGame(root, ctx) {
       evStrip = `${who2(le0.winner)}${ea(hat(le0.winner))}${ea(`<b>${le0.count}×</b> ${aname(le0.animal)}`)}${miniCard(le0.animal)}${ea('von')}${who2(loser, 'dir')}${ea('ertauscht')}${tdiff(le0)}`;
     } else if (le0.type === 'money_drawn') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} einen Geldschein gezogen`)}${moneyCard(le0.value)}`;
 
-    else if (le0.type === 'hand') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} eine Börsen-Karte auf die Hand genommen${le0.kind ? `: <b>${({ pfaendung: '⚖️ Zwangsversteigerung', einspruch: '🛡️ Einspruch', duell: '✊ Duell' }[le0.kind] || '')}</b>` : ''}`)}`;
+    else if (le0.type === 'hand') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} eine Börsen-Karte auf die Hand genommen${le0.kind ? `: <b>${({ pfaendung: '⚖️ Zwangsversteigerung', einspruch: '🛡️ Einspruch', duell: '✊ Duell', versicherung: '🛡️ Versicherung', geruecht: '📢 Gerücht' }[le0.kind] || '')}</b>` : ''}`)}`;
     else if (le0.type === 'pfaendung') evStrip = `${who2(le0.by)}${ea(`${hat(le0.by)}`)}${who2(le0.target, 'dir')}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea('gepfändet ⚖️')}`;
     else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt 🛡️ – ${le0.kind === 'duell' ? 'kein Duell um' : 'keine Pfändung von'}`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea(`· ${le0.by === meId ? 'du bist' : `${esc(nameOf(le0.by))} ist`} nochmal dran`)}`; // v2.51
     else if (le0.type === 'duel_end') evStrip = `${who2(le0.winner)}${ea(`${hat(le0.winner)} das Duell ${le0.score[le0.winner]}:${le0.score[le0.loser]} gewonnen ✊ –`)}${ea(`<b>${le0.count}×</b> ${aname(le0.animal)}`)}${miniCard(le0.animal)}${ea('von')}${who2(le0.loser, 'dir')}${ea('gratis')}`;
+    else if (le0.type === 'insure') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} versichert 🛡️`)}${ea(aname(le0.animal))}`;
+    else if (le0.type === 'news' && le0.geruecht) evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} ein Gerücht gestreut 📢`)}${ea(`<b>${esc(aname(le0.animal))} ${le0.kind === 'rallye' ? '+' : '−'}${le0.pct} %</b>`)}`;
     else if (le0.type === 'news') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} Börsen-News aufgedeckt:`)}${ea(`<b>${esc(newsTitle(le0))}</b>`)}`;
     else if (le0.type === 'rat_taken') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} die Ratte genommen`)}${miniCard(RAT)}${ea(`und ${karten(le0.count)} bekommen`)}`;
   }
@@ -2002,7 +2006,7 @@ export function renderGame(root, ctx) {
     // v0.89 (Alp): genau dieselben Kärtchen wie bei den Mitspielern (keine Kreise mehr)
     return `<div class="mysets" aria-label="Deine Sets"><small>Deine Sets</small>${ids.length || mySpecials.length ? `<div class="chips">${playerChips(me, new Set(), 99)}</div>` : '<em>noch keine Tiere</em>'}</div>`; };
   const myItems = [
-    ...ANIMALS.filter((a) => me.animals[a.id] > 0).map((a) => stackHtml(a.id, me.animals[a.id], { special: mySpecials.includes(a.id), bump: bumpId === a.id, tap: setTap, trade: setTrade.has(a.id) })),
+    ...ANIMALS.filter((a) => me.animals[a.id] > 0).map((a) => stackHtml(a.id, me.animals[a.id], { ins: insured(meId, a.id), special: mySpecials.includes(a.id), bump: bumpId === a.id, tap: setTap, trade: setTrade.has(a.id) })),
     ...mySpecials.filter((id) => !(me.animals[id] > 0)).map((id) => specialMini(id)),
     ...(ratsOf(me) ? [stackHtml(RAT, ratsOf(me), { bump: bumpId === RAT, tap: setTap, trade: setTrade.has(RAT) })] : []),
   ];
@@ -2054,6 +2058,21 @@ export function renderGame(root, ctx) {
   const duelBtn = myHand.includes('duell') && state.phase === 'turn' && myTurn
     ? `<button type="button" class="pill pill-gold pfbtn dubtn" data-a="duOpen" ${duTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : duTargets.length ? '' : 'Gerade habt ihr kein gemeinsames Tier'}">✊ Duell</button>` : '';
   if (local.duOpen && !duTargets.length) local.duOpen = false;
+  // v2.54 🛡️ Versicherung + 📢 Gerücht (Börsen-Chaos-Handkarten, statt des Zuges)
+  const canHand = state.phase === 'turn' && myTurn;
+  const insTargets = canHand && myHand.includes('versicherung') ? insureTargets(state, meId) : [];
+  const insBtn = myHand.includes('versicherung') && canHand
+    ? `<button type="button" class="pill pill-gold pfbtn insbtn" data-a="insOpen" ${insTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : insTargets.length ? '' : 'Versichern geht nur für ein volles Quartett'}">🛡️ Versichern</button>` : '';
+  const grBtn = myHand.includes('geruecht') && canHand
+    ? `<button type="button" class="pill pill-gold pfbtn grbtn" data-a="grOpen" ${!v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : ''}">📢 Gerücht</button>` : '';
+  if (local.insOpen && !insTargets.length) local.insOpen = false;
+  if (local.grOpen && !(myHand.includes('geruecht') && canHand)) local.grOpen = false;
+  H.insOpen = () => { local.insOpen = true; local.pfOpen = local.duOpen = local.grOpen = false; ctx.rerender(); };
+  H.insClose = () => { local.insOpen = false; ctx.rerender(); };
+  H.insGo = (an) => { if (showBusy() || calmLeft) return; local.insOpen = false; ctx.act((s) => playVersicherung(s, meId, an, ctx.now())); };
+  H.grOpen = () => { local.grOpen = true; local.pfOpen = local.duOpen = local.insOpen = false; ctx.rerender(); };
+  H.grClose = () => { local.grOpen = false; ctx.rerender(); };
+  H.grGo = (an) => { if (showBusy() || calmLeft) return; local.grOpen = false; ctx.act((s) => playGeruecht(s, meId, an, ctx.now())); };
   H.duOpen = () => { local.duOpen = true; local.pfOpen = false; ctx.rerender(); };
   H.duClose = () => { local.duOpen = false; ctx.rerender(); };
   H.duGo = (val) => { if (showBusy() || calmLeft) return; const [tid, an] = String(val).split('|'); local.duOpen = false; ctx.act((s) => playDuell(s, meId, tid, an, ctx.now())); };
@@ -2066,7 +2085,7 @@ export function renderGame(root, ctx) {
   if (state.phase === 'turn' && myTurn && !local.tradeOpen) {
     leftActionsHtml = `
       <button type="button" class="pill pill-red ${calmLeft ? 'calm' : 'hintme'}" data-a="auction" ${v.deck > 0 && !calmLeft ? '' : 'disabled'} ${calmLeft ? `style="--el:-${(local.calmDur || CALM_MS) - calmLeft}ms;--calm:${local.calmDur || CALM_MS}ms"` : ''}>${isDuo(state) ? 'KARTE<br>ANSEHEN' : 'KARTE<br>AUFDECKEN'}</button>
-      <button type="button" class="pill pill-white" data-a="tradeOpen" ${trades.length && !v.mustDraw && !calmLeft ? '' : 'disabled'}>Kuhhandel</button>${pfaendBtn}${duelBtn}${isDuo(state) && v.deck === 0 ? `<button type="button" class="pill pill-white pill-small duopass" data-a="duoPass" ${calmLeft ? 'disabled' : ''} title="Verzichten beide nacheinander, ist das Spiel vorbei">Verzichten${state.duoPasses ? ' · dann Ende' : ''}</button>` : ''}`;
+      <button type="button" class="pill pill-white" data-a="tradeOpen" ${trades.length && !v.mustDraw && !calmLeft ? '' : 'disabled'}>Kuhhandel</button>${pfaendBtn}${duelBtn}${insBtn}${grBtn}${isDuo(state) && v.deck === 0 ? `<button type="button" class="pill pill-white pill-small duopass" data-a="duoPass" ${calmLeft ? 'disabled' : ''} title="Verzichten beide nacheinander, ist das Spiel vorbei">Verzichten${state.duoPasses ? ' · dann Ende' : ''}</button>` : ''}`;
   }
   const askMe = local.urgeNow || (state.phase === 'turn' && myTurn && !local.tradeOpen) || (state.phase === 'payment' && v.payment.payer === meId)
     || (state.phase === 'trade' && v.trade.target === meId) || (state.phase === 'rat' && ratCurrent(v) === meId) || (state.phase === 'block' && v.block.player === meId);
@@ -2536,6 +2555,13 @@ export function renderGame(root, ctx) {
       <div class="money big" style="--m:${MONEY_COLORS[lem.value] || '#eee'}">${mIn(lem.value)}${lem.value >= 100 ? glitz(lem.value >= 500 ? 14 : lem.value >= 200 ? 10 : 6, lem.value >= 500 ? 'gold' : '') : ''}</div>
       <span class="mrlabel">${esc(lem.player === meId ? 'Du' : nameOf(lem.player))} ${lem.player === meId ? 'ziehst' : 'zieht'} <b>${lem.value}</b></span></div>`, 2700);
   }
+  // v2.54 🛡️ Versicherung: kurz groß für alle
+  const insSig = lem?.type === 'insure' ? `${lem.n}` : null;
+  if (insSig && evFresh && local.insSig !== insSig) {
+    local.insSig = insSig;
+    keepFx(`<div class="insfx" role="status"><span class="insshield">🛡️</span>${miniCard(lem.animal)}<b>${esc(lem.player === meId ? 'Du versicherst' : `${nameOf(lem.player)} versichert`)} ${esc(aname(lem.animal))}</b><small>Vor Pfändung und Duell geschützt</small></div>`, 2600);
+    sounds.push('news');
+  }
   // Börsen-News aufgedeckt: große Karte in der Mitte (3,4 s), mit deinem persönlichen Teil (Steuer/Marktpanik)
   const newsSig = lem?.type === 'news' ? `${lem.n}|${lem.kind}` : null;
   if (newsSig && evFresh && local.newsSig !== newsSig) {
@@ -2611,7 +2637,7 @@ export function renderGame(root, ctx) {
   { const leh = v.lastEvent;
     if (evFresh && leh && leh.type === 'hand' && leh.player === meId && leh.kind) {
       let seen = false; try { seen = localStorage.getItem(`kh_handtip_${leh.kind}`) === '1'; localStorage.setItem(`kh_handtip_${leh.kind}`, '1'); } catch { /* egal */ }
-      if (!seen || DEMO_HANDTIP) keepFx(`<div class="handtip" role="status"><b>${({ pfaendung: '⚖️ Zwangsversteigerung', einspruch: '🛡️ Einspruch', duell: '✊ Duell' }[leh.kind] || '')}</b> ist jetzt auf deiner Hand (nur du siehst, welche Karte).<br>${leh.kind === 'pfaendung' ? 'Spiel sie später <u>statt</u> deines Zuges: Knopf „⚖️ Pfänden“ – ein Tier eines Mitspielers wird versteigert, er muss verkaufen.' : leh.kind === 'duell' ? 'Spiel sie <u>statt</u> deines Zuges: Knopf „✊ Duell“ – Schnick-Schnack-Schnuck (Best-of-3) um ein Tier, das ihr beide habt. Wer gewinnt, bekommt die Tiere gratis.' : 'Will dich jemand pfänden oder zum Duell fordern, wirst du gefragt, ob du ihn einsetzt.'}</div>`, 6500);
+      if (!seen || DEMO_HANDTIP) keepFx(`<div class="handtip" role="status"><b>${({ pfaendung: '⚖️ Zwangsversteigerung', einspruch: '🛡️ Einspruch', duell: '✊ Duell', versicherung: '🛡️ Versicherung', geruecht: '📢 Gerücht' }[leh.kind] || '')}</b> ist jetzt auf deiner Hand (nur du siehst, welche Karte).<br>${leh.kind === 'pfaendung' ? 'Spiel sie später <u>statt</u> deines Zuges: Knopf „⚖️ Pfänden“ – ein Tier eines Mitspielers wird versteigert, er muss verkaufen.' : leh.kind === 'duell' ? 'Spiel sie <u>statt</u> deines Zuges: Knopf „✊ Duell“ – Schnick-Schnack-Schnuck (Best-of-3) um ein Tier, das ihr beide habt. Wer gewinnt, bekommt die Tiere gratis.' : 'Will dich jemand pfänden oder zum Duell fordern, wirst du gefragt, ob du ihn einsetzt.'}</div>`, 6500);
     }
   }
   // v0.65 Zwangsversteigerung / Einspruch: Auftritt des Gerichtsvollziehers (bei allen)
@@ -3286,7 +3312,7 @@ export function renderGame(root, ctx) {
       const pr = avatarLookup(meId); const now = Date.now(); const jub = DEMO_JUB || (local.meJubAt && now >= local.meJubAt && now < local.meJubAt + 1700);
       if (local.meJubAt && now < local.meJubAt + 1700) wakeLocal(now < local.meJubAt ? local.meJubAt : local.meJubAt + 1710);
       const meOut = local.out && local.out[meId] && local.out[meId].from <= now && now < local.out[meId].until;
-      return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<i class="hcard ${k}" title="Einspruch: wirst du gepfändet oder zum Duell gefordert, entscheidest du dann, ob du ihn einsetzt">🛡️</i>` : k === 'duell' ? `<i class="hcard ${k}" title="Duell: statt eines Zuges um ein gemeinsames Tier Schnick-Schnack-Schnuck spielen">✊</i>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
+      return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<i class="hcard ${k}" title="Einspruch: wirst du gepfändet oder zum Duell gefordert, entscheidest du dann, ob du ihn einsetzt">🛡️</i>` : k === 'duell' ? `<i class="hcard ${k}" title="Duell: statt eines Zuges um ein gemeinsames Tier Schnick-Schnack-Schnuck spielen">✊</i>` : k === 'versicherung' ? `<i class="hcard ${k}" title="Versicherung: statt eines Zuges ein volles Quartett vor Pfändung und Duell schützen">🛡️</i>` : k === 'geruecht' ? `<i class="hcard ${k}" title="Gerücht: statt eines Zuges den Kurs eines Tiers −30 … +30 % verändern">📢</i>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
         <span class="mefig ${jub ? 'swing' : ''} " ${ctx.reactionList ? `data-a="reactTo" data-v="${esc(meId)}" role="button" aria-label="Reaktion an alle (💬)"` : ''}>${pr?.shop ? shopAvatarFull(pr.shop, '', pr.outfit) : aliveFig(me, meIdx, null)}${kingHat(meId)}${ouchOn(meId) ? OUCH : ''}${moodHtml(meId)}${titleBits(pr)}</span><span class="mename">Du</span>${jub ? '<i class="mejubstar" aria-hidden="true">🎉</i>' : ''}</div>`;
     })())}
     ${memoPart('gright', `<div class="gright">${playersCol}</div>`)}
@@ -3307,6 +3333,16 @@ export function renderGame(root, ctx) {
       <div class="rphead"><span>✊ Duell – gegen wen, um welches Tier?</span><button type="button" data-a="duClose" aria-label="Schließen">✕</button></div>
       <p class="pfhint">Schnick-Schnack-Schnuck – wer zuerst 3 Runden gewinnt. Wer gewinnt, bekommt die eingesetzten Tiere des anderen – ohne Geld (2 gegen 2 → um 2). Einspruch blockt das Duell.</p>
       ${v.players.filter((p) => duTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${esc(p.name)}</b></span><div class="pfcards">${duTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard" data-a="duGo" data-v="${esc(p.id)}|${x.animal}" aria-label="Duell mit ${esc(p.name)} um ${esc(ANIMAL_BY_ID[x.animal].name)}">${playCard(x.animal)}<small>${me.animals[x.animal] || 0}:${p.animals[x.animal]}</small></button>`).join('')}</div></div>`).join('')}
+    </div>` : ''}
+    ${local.insOpen ? `<div class="rpback" data-a="insClose" aria-hidden="true"></div><div class="pfpick inspick" role="dialog" aria-label="Versicherung">
+      <div class="rphead"><span>🛡️ Versicherung – welches Quartett?</span><button type="button" data-a="insClose" aria-label="Schließen">✕</button></div>
+      <p class="pfhint">Dein volles Quartett ist bis Spielende <b>vor Pfändung und Duell geschützt</b>. Kuhhandel bleibt möglich. Kostet deinen Zug.</p>
+      <div class="pfrow"><div class="pfcards">${insTargets.map((an) => `<button type="button" class="pfcard" data-a="insGo" data-v="${an}" aria-label="${esc(ANIMAL_BY_ID[an].name)} versichern">${playCard(an)}<small>${me.animals[an]}×</small></button>`).join('')}</div></div>
+    </div>` : ''}
+    ${local.grOpen ? `<div class="rpback" data-a="grClose" aria-hidden="true"></div><div class="pfpick grpick" role="dialog" aria-label="Gerücht">
+      <div class="rphead"><span>📢 Gerücht – über welches Tier?</span><button type="button" data-a="grClose" aria-label="Schließen">✕</button></div>
+      <p class="pfhint">Glücksspiel: Der Kurs ändert sich zufällig um <b>−30 … +30 %</b> (10er-Schritte, nie 0). Kostet deinen Zug.</p>
+      <div class="pfrow"><div class="pfcards">${ANIMALS.map((a) => `<button type="button" class="pfcard" data-a="grGo" data-v="${a.id}" aria-label="Gerücht über ${esc(a.name)}">${playCard(a.id)}</button>`).join('')}</div></div>
     </div>` : ''}
     ${ctx.toastMsg ? `<div class="toast" role="alert">${esc(ctx.toastMsg)}</div>` : ''}
   </div></div>`;
