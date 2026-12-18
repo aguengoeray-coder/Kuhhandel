@@ -6478,3 +6478,14 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .snd1 .sseg button { padding: 5px 8px; font-size: 12px; }
 .pfrow.pfself { border-top: 1px dashed rgba(255,255,255,.35); padding-top: 8px; margin-top: 4px; }
 .pfrow.pfself .pfwho b { color: #FFE08A; }
+
+/* v2.54 (Nico/Alp): „+10“ unten in der Ecke, am nächsten zum Daumen – +20/+50/+100 als Reihe darüber (unter Aussehen umstellbar) */
+html[data-bid10="low"] .dock .bidgrid .bidbtn.main { order: 1; }
+/* v2.54: Rattenrunde – „0er legen“ unten in der Ecke, Ratte nehmen + Auto-0 darüber */
+.dock .ratgo { order: 5; width: 100%; }
+/* v2.54 Ping & FPS oben rechts für alle */
+#pingpill { position: fixed; z-index: 9990; top: max(4px, env(safe-area-inset-top, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 99px; background: rgba(8, 10, 20, .62); color: #fff; font: 700 10px/1.4 Inter, system-ui, sans-serif; pointer-events: none; white-space: nowrap; }
+#pingpill[hidden] { display: none; }
+#pingpill i { width: 7px; height: 7px; border-radius: 50%; background: #9aa3b5; }
+#pingpill.ok i { background: #4ade80; } #pingpill.warn i { background: #facc15; } #pingpill.bad i { background: #f87171; }
+#pingpill span { opacity: .75; }

@@ -1,6 +1,7 @@
 // Kuhhandel – Startseite, Lobby und Warteraum
 import { snapScroll, restoreScroll } from './keepscroll.js';
 import { hudRender, hudServer, hudSync, hudToggle, hudOn } from './perfhud.js';
+import { pingToggle, pingOn } from './pingpill.js';
 import { SUPABASE_URL, SUPABASE_KEY, PUSH_PUBLIC_KEY } from './config.js';
 import { pauseClocks, isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX, NEWS_KINDS, newsCountsOf, NEWS_MAX } from '../src/engine.js';
 import { renderGame, SEAT_COLORS, fitStage, miniCard, CALM_TYPES, calmFor, showBusy } from './game.js';
@@ -29,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.53.0';
+export const APP_VERSION = '2.54.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -71,6 +72,7 @@ function reportError(msg) {
 function setPerfHud(on) {
   hudToggle(on, on && sb && !DEMO ? (s) => { try { sb.from('error_reports').insert({ version: APP_VERSION, message: `Leistung: ${s.fps} fps, ${s.jank} Ruckler (max ${s.worst} ms), Zeichnen ${s.renderAvg}/${s.renderMax} ms, Server ${s.serverAvg}/${s.serverMax} ms (${s.conflicts}× schneller), Sync ${s.syncAvg} ms`, context: { perf: s, screen: ui.screen, phase: ui.game?.state?.phase || null, players: ui.game?.players?.length || null, fx: document.documentElement.dataset.fx || null, ua: navigator.userAgent.slice(0, 200) } }).then(() => toast('Danke – Werte gespeichert.'), () => toast('Senden hat nicht geklappt.')); } catch { /* egal */ } } : null);
 }
+if (store.get('kh_ping') !== '0' && !params.get('noping')) setTimeout(() => pingToggle(true, !!DEMO), 0); // v2.54 standardmäßig an
 if (params.get('perf')) setTimeout(() => setPerfHud(true), 0); // Screenshots/Tests
 window.addEventListener('error', (e) => logError(`Fehler: ${e.message} (${e.filename}:${e.lineno})`));
 window.addEventListener('unhandledrejection', (e) => logError(`Fehler: ${e.reason?.message || e.reason}`));
@@ -811,6 +813,7 @@ function renderPlaying() {
     toggleSound: () => { const order = ['off', 'low', 'on', 'high']; const next = order[(order.indexOf(soundLevel()) + 1) % order.length]; store.set('kh_sound', next); setVolume(SOUND_LEVELS[next]); if (next !== 'off') playSound('bid'); render(); },
     vibe: vibeOn(),
     decideSwap: !!theme.dswap, // v2.0.1 „Geld nehmen“ bei meinen Knöpfen
+    rat0Low: theme.rat0 !== 'top', // v2.54 „0er legen“ unten in der Ecke
     introsOff: !!store.get('kh_intros_off') || matchMedia('(prefers-reduced-motion: reduce)').matches, // v0.63 Schalter „Intros aus“
     toggleIntros: () => { if (store.get('kh_intros_off')) store.del('kh_intros_off'); else store.set('kh_intros_off', '1'); render(); },
     toggleVibe: () => { store.set('kh_vibe', vibeOn() ? 'off' : 'on'); render(); },
@@ -852,6 +855,8 @@ function renderPlaying() {
         shopMe.fx = { ...(shopMe.fx || {}), [id]: lvl }; if (lvl === p) delete shopMe.fx[id]; syncMyOutfit(); render();
       } catch { toast('Stufe wechseln hat nicht geklappt.'); } },
     isAdmin: !!ui.isAdmin, perfHud: hudOn(), // v2.32 Leistungsanzeige (Menü, nur Admins)
+    pingPill: pingOn(), // v2.54 Ping & FPS für alle
+    togglePing: () => { const on = !pingOn(); store.set('kh_ping', on ? '' : '0'); pingToggle(on, !!DEMO); render(); },
     togglePerfHud: () => { const on = !hudOn(); store.set('kh_perfhud', on ? '1' : ''); setPerfHud(on); render(); },
     canUndo: !!ui.isAdmin && !ui.game?.local, // v2.52 Zug zurück (nur Admin, nur Online-Partien)
     undo: () => adminUndo(ui.game?.id),
