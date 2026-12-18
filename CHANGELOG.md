@@ -10,6 +10,7 @@ Gilt für neue Partien (`state.rules >= 256`); laufende Partien spielen nach den
 - [x] ✊ Duell immer nur um 1 Tier. ☝️ Höchstens eine Handkarte pro eigenem Zug (`state.handUsed`, auch nach abgewehrtem Einspruch).
 - [x] 🛡️ Versicherung auch für Team-Quartette, schützt beide Partner.
 - [x] Börsen-Chaos-Stapel: 18 News (72 Karten).
+- [x] Blindmarkt-Hinweis bei der Versteigerung schmaler (ragte in den linken Platz).
 
 ## v2.55.0 – Versicherung, Gerücht & Börsen-Karten erklärt (Grill mit Alp 18.12.)
 
