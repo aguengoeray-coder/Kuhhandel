@@ -659,6 +659,23 @@ function freezeAt(str, frac, k) { // <animate> in Filtern auf einen festen Zeitp
     return `<${tag}${at}/>`;
   });
 }
+// v2.58.2 (Alp: „höhere Effekte kosten viele FPS“): der Bildstreifen war selbst noch ein SVG mit Filtern – der Browser musste ihn
+// bei jedem Bild neu berechnen. Jetzt wird er einmal in ein fertiges Pixelbild (PNG) umgewandelt und nur noch verschoben.
+function rasterSprite(key, svgUrl, w, h) {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return;
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      c.toBlob((b) => {
+        if (!b) return; const png = URL.createObjectURL(b); SPR.set(key, png);
+        document.querySelectorAll('image.wsheet').forEach((im) => { if (im.getAttribute('href') === svgUrl) im.setAttribute('href', png); });
+      }, 'image/png');
+    } catch { /* Browser erlaubt es nicht → SVG-Streifen bleibt */ }
+  };
+  img.src = svgUrl;
+}
 function auraSprite(key, defs, live, n, cyc) {
   let url = SPR.get(key);
   if (!url) {
@@ -666,8 +683,10 @@ function auraSprite(key, defs, live, n, cyc) {
       return `<svg x="${k * SW}" y="0" width="${SW}" height="${SH}" viewBox="${SX} ${SY} ${SW} ${SH}" overflow="hidden"><defs>${d}</defs>${body}</svg>`; }).join(''); // v2.33.2: jedes Bild für sich beschnitten (hohe Flammen bluten sonst ins Nachbarbild)
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SW * n * 2}" height="${SH * 2}" viewBox="0 0 ${SW * n} ${SH}"><defs><linearGradient id="gold-glow" x2="0" y2="1"><stop stop-color="#FFE98A"/><stop offset="1" stop-color="#D99519"/></linearGradient></defs>${frames}</svg>`;
     url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); SPR.set(key, url);
+    rasterSprite(key, url, SW * n * 2, SH * 2);
   }
-  return `<g class="wfa"><svg class="wspr" x="${SX}" y="${SY}" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" overflow="hidden"><image class="wsheet n${n}" href="${url}" width="${SW * n}" height="${SH}" preserveAspectRatio="none" style="--sw:-${SW * n}px;animation-duration:${(+cyc).toFixed(2)}s"/></svg></g>`;
+  // v2.58.2: zusätzlich hart beschneiden – sonst zeigte Chrome den ganzen Bildstreifen (alle Einzelbilder quer über den Tisch)
+  return `<g class="wfa" clip-path="url(#kh-wsclip)"><clipPath id="kh-wsclip" clipPathUnits="userSpaceOnUse"><rect x="${SX}" y="${SY}" width="${SW}" height="${SH}"/></clipPath><svg class="wspr" x="${SX}" y="${SY}" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" overflow="hidden"><image class="wsheet n${n}" href="${url}" width="${SW * n}" height="${SH}" preserveAspectRatio="none" style="--sw:-${SW * n}px;animation-duration:${(+cyc).toFixed(2)}s"/></svg></g>`;
 }
 
 export function weaponAura(level, art, id = null, tag = '') {
