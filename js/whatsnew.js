@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.63.0', date: '19.12.', items: ['🃏 Alle Handkarten kosten keinen Zug mehr: eine pro Zug ausspielen, danach normal aufdecken oder handeln', '👀 Zieht jemand eine Handkarte, sehen alle kurz, welche – danach nur noch die Anzahl (merken!)', '🗂️ Deine Handkarten gestapelt mit Anzahl – alle passen auf den Bildschirm'] },
   { v: '2.62.0', date: '19.12.', items: ['🃏 Handkarten antippen: Erklärung, Gratis/Kostet Zug und „Ausspielen“ direkt neben deiner Figur', '✋ Einspruch hat jetzt ein eigenes Symbol (🛡️ ist die Versicherung)', '☝️ Viele Scheine? Finger aufs Geld halten und wischen – der Schein unterm Finger wird groß'] },
   { v: '2.61.0', date: '19.12.', items: ['🃏 Neue Start-Hand im Börsen-Chaos: 1 Einspruch + 1 Gerücht – die Pfändung kommt erst über den Stapel (2×)', '🛡️ Versicherung kostet keinen Zug mehr – danach normal weiterspielen'] },
   { v: '2.60.1', date: '19.12.', items: ['⚖️ Börsen-Chaos: 1 Pfändung statt 2 im Stapel, dafür 2 Einsprüche und 2 Versicherungen – mehr Abwehr, kürzere Partien'] },

@@ -101,6 +101,7 @@ Bekannte Einschränkung: Einige Demos (`auction`, `cantpay`, `rat`, `rps` …) s
 | v2.58–v2.60 | Test-Spieler mit Charakter + Tempo; FPS-Fix (Aura beschnitten/PNG, Figuren-Deko am Tisch still, Effekte-Stufen); 🛠️ Admin im Spiel (Zug zurück, Pause, Messabend `app_flags`); Pause bedienbar; Debug-Werkzeuge für Börsen-Karten | ✅ |
 | v2.60.1–v2.61 | Grill 19.12. (Alp): Start-Hand 1 Einspruch + 1 Gerücht; Stapel Pfändung 2, Einspruch 1, Duell 1, Versicherung 2, Gerücht 1; Zugkosten: Pfändung/Notverkauf/Duell ja, Versicherung/Gerücht nein | ✅ |
 | v2.62 | Handkarten antippbar (links bleiben, Erklärfenster + Ausspielen), Einspruch ✋, Aufräumen alter Texte; Dock-Lupe bleibt nur beim Auswählen (Alp 19.12.) | ✅ |
+| v2.63 | Grill 19.12. (Alp): alle Handkarten gratis (1 pro Zug, nur vor dem Aufdecken, danach wieder dran; Notverkauf auch); gezogene Handkarte sehen alle kurz, danach nur Anzahl; Namen bleiben (Pfändung, Kapitalmaßnahme) | ✅ |
 | nächste | 2-Spieler-Modus (Originalregeln prüfen, Vorschlag an Alp) | 🟡 |
 | später | Erfolge + Saison-Rangliste (SQL), Zuschauen, Zug-Zeitlimit mit Bot-Vertretung, Shop: Tischdesigns/Kartenrücken, Avatar-Accessoires/Haustiere/Abzeichen (Preise = Alp), Einstellung „Animationen kurz“ | – |
 

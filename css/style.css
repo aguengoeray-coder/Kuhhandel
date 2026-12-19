@@ -4754,6 +4754,16 @@ html[data-hand="l"] .stage .fan-wrap .fansum { order: -1; }
 .rp-targets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 2px 0 6px; font: 700 12px var(--font-head); }
 .rp-targets button { border: 2px solid #E4DFD3; background: #fff; border-radius: 999px; padding: 4px 12px; font: 800 13px var(--font-head); color: var(--ink); cursor: pointer; }
 .rp-targets button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+/* v2.63: gezogene Handkarte für alle groß zeigen, dann zum Platz fliegen */
+.stage .handrev { position: absolute; left: 50%; top: 46%; z-index: 74; translate: -50% -50%; width: 128px; padding: 10px 8px 12px; border-radius: 14px; background: linear-gradient(160deg, #FFF8E6, #F2D58A); border: 3px solid #fff; box-shadow: 0 0 0 3px #D9A441, 0 10px 26px rgba(0,0,0,.5); color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; animation: hrevIn .35s cubic-bezier(.2,1.4,.4,1) both, hrevFly .55s ease-in 2.05s forwards; }
+.handrev.geruecht { background: linear-gradient(160deg, #FFF0F5, #F28DB2); } .handrev.einspruch { background: linear-gradient(160deg, #EEF5FF, #7FB2F0); } .handrev.versicherung { background: linear-gradient(160deg, #EFFBF1, #6CCB86); }
+.handrev small { font: 800 11px var(--font-head); opacity: .8; text-align: center; }
+.handrev i { font-style: normal; font-size: 44px; line-height: 1.1; }
+.handrev b { font: 800 17px var(--font-head); }
+@keyframes hrevIn { from { scale: .3; rotate: -12deg; opacity: 0; } }
+@keyframes hrevFly { to { transform: translate(var(--tx, 0px), var(--ty, 0px)); scale: .22; opacity: .2; } }
+.myhand.two { display: grid; grid-template-columns: repeat(2, 30px); grid-auto-flow: row; gap: 4px; top: auto; bottom: 34px; }
+.myhand .hcard .hc-n { position: absolute; right: -7px; bottom: -6px; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px; background: #D7263D; color: #fff; font: 800 11px/17px var(--font-head); box-shadow: 0 0 0 2px #fff; }
 /* v2.62 (Alp): Handkarten antippbar – Erklärfenster neben deiner Figur */
 .meplate .myhand button.hcard { border: 0; padding: 0; font: inherit; cursor: pointer; position: relative; }
 .myhand .hcard { width: 30px; height: 40px; font-size: 18px; border-radius: 6px; }
