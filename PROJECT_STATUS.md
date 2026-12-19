@@ -98,6 +98,7 @@ Bekannte Einschränkung: Einige Demos (`auction`, `cantpay`, `rat`, `rps` …) s
 | v2.56 | Grill 18.12. (Alp): Gerücht = Glücksrad ohne Zugkosten (60 % zu deinen Gunsten, Richtung automatisch, 5 % Jackpot/Rückschlag bis auf 0); Sturz spiegelbildlich, keine Kurs-Obergrenze; Hype/Blase raus, Marktpanik Standard 0; Dividende je Quartett; Duell um 1; eine Handkarte pro Zug; Versicherung im Team. Nur neue Partien (`state.rules`) | ✅ |
 | v2.57 | Grill 18.12. (Alp): Einspruch gegen Gerücht (alle mit Einspruch, vor dem Rad, keine Erstattung); Kurs 0 steigt vom Grundwert; Versicherung schützt weiter nur vor Pfändung + Duell | ✅ |
 | v2.58 | Test-Spieler mit Charakter (Draufgänger/Vorsichtig/Zocker) spielen alle Börsen-Karten; Tempo Echt/Normal/Schnell (Standard Echt); nur Testspiel | ✅ |
+| v2.58–v2.60 | Test-Spieler mit Charakter + Tempo; FPS-Fix (Aura beschnitten/PNG, Figuren-Deko am Tisch still, Effekte-Stufen); 🛠️ Admin im Spiel (Zug zurück, Pause, Messabend `app_flags`); Pause bedienbar; Debug-Werkzeuge für Börsen-Karten | ✅ |
 | nächste | 2-Spieler-Modus (Originalregeln prüfen, Vorschlag an Alp) | 🟡 |
 | später | Erfolge + Saison-Rangliste (SQL), Zuschauen, Zug-Zeitlimit mit Bot-Vertretung, Shop: Tischdesigns/Kartenrücken, Avatar-Accessoires/Haustiere/Abzeichen (Preise = Alp), Einstellung „Animationen kurz“ | – |
 

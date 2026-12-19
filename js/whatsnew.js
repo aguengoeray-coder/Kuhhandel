@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.60.0', date: '19.12.', items: ['⏸ In der Pause gehen Ton, Aussehen und Regeln – Admins auch Zug zurück und Leistungsanzeige', '☰ Spielmenü aufgeräumt: ein ✨ Effekte-Knopf mit allen 5 Stufen, Statistik/Bestenliste nur noch auf der Startseite', '🧪 Debug-Fenster: Handkarten geben, bestimmte News oben, Kurs setzen (auch auf 0)'] },
   { v: '2.59.0', date: '19.12.', items: ['🛠️ Admin im Spiel: Menü ☰ ganz oben – Zug zurück, Spiel pausieren/fortsetzen, Leistungsanzeige, Messabend', '🧪 Im Testspiel funktionieren Zug zurück und Pause auch'] },
   { v: '2.58.3', date: '19.12.', items: ['✨ Waffen-Effekte bewegen sich am Tisch wieder (Aura, Leuchten, Funken) – ohne Ruckeln', '⚙️ Aussehen → ✨ Effekte: Waffen bewegt (Standard) · + meine Figur · Alles bewegt · Still · Aus'] },
   { v: '2.58.2', date: '19.12.', items: ['⚔️ Waffe und Stufe im Spiel lassen sich wieder antippen (ein unsichtbarer Effekt lag über dem Fenster)', '🚀 Viel flüssiger mit hohen Waffen: Figuren-Effekte stehen am Tisch still, Auren werden als fertiges Bild gezeichnet – mit +10 bei allen von 2 auf 40–55 fps im Test', '🐞 Auren von +10-Waffen erschienen manchmal als schwarze Flammen quer über dem Tisch'] },

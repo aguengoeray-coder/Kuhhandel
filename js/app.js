@@ -30,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.59.0';
+export const APP_VERSION = '2.60.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -850,6 +850,8 @@ function renderPlaying() {
     push: PUSH_PUBLIC_KEY ? pushOn() : null,
     togglePush,
     toggleFx() { theme = { ...theme, fx: theme.fx === 'aus' ? '' : 'aus' }; saveTheme(store, theme); applyTheme(theme); render(); },
+    // v2.60 (Alp): ein Effekte-Knopf im Spielmenü mit allen 5 Einstellungen (wie unter Aussehen)
+    fxMode: theme.fx || '', cycleFx() { const L = ['', 'meine', 'alle', 'still', 'aus']; theme = { ...theme, fx: L[(L.indexOf(theme.fx || '') + 1) % L.length] }; saveTheme(store, theme); applyTheme(theme); render(); },
     online: local ? null : onlineForDisplay(),
     standalone: isStandalone(),
     openModal,
@@ -1190,6 +1192,9 @@ function debugInfo() {
     players: s?.players || [],
     viewAs: dbg.viewAs,
     viewName: nameOf(dbg.viewAs),
+    boerse: !!ui.game?.state?.kurse, // v2.60: Börsen-Werkzeuge im Debug-Fenster
+    newsKinds: NEWS_KINDS.map((k) => [k, NEWS_LABEL[k] ? `${NEWS_LABEL[k][0]} ${NEWS_LABEL[k][1]}` : k]),
+    animals: ANIMALS.map((a) => [a.id, a.name]),
     autoView: dbg.autoView,
     bots: dbg.bots,
     fast: dbg.fast,
@@ -1257,6 +1262,17 @@ function debugShortcut(kind) {
     if (i < 0) return toast(kind === 'rat' ? 'Keine Ratte mehr im Stapel.' : kind === 'news' ? 'Keine Börsen-News im Stapel (nur in der Spielart Börsen-Chaos).' : 'Keine Spezialkarte mehr im Stapel.');
     s.deck.unshift(...s.deck.splice(i, 1));
     s.log.push(kind === 'rat' ? 'Debug: Ratte liegt oben.' : kind === 'news' ? 'Debug: Börsen-News liegt oben.' : 'Debug: Spezialkarte liegt oben.');
+  } else if (kind === 'newsK') { // v2.60: bestimmte Börsen-News oben auf den Stapel (neu erzeugt)
+    const nk = document.getElementById('dbgNewsK')?.value; const an = document.getElementById('dbgNewsA')?.value || 'kuh';
+    if (!nk) return;
+    const card = ['rallye', 'crash'].includes(nk) ? `news-${nk}-${an}-60` : ['hype', 'blase'].includes(nk) ? `news-${nk}-${an}` : `news-${nk}`;
+    s.deck.unshift(card); s.log.push(`Debug: ${card} liegt oben.`);
+  } else if (kind === 'hand') {
+    const hk = arguments[1]; s.hands = s.hands || {}; (s.hands[dbg.viewAs] = s.hands[dbg.viewAs] || []).push(hk); s.log.push(`Debug: Handkarte ${hk}.`);
+  } else if (kind === 'kurs') {
+    const an = document.getElementById('dbgKursA')?.value || 'kuh'; const f = Number(arguments[1]); s.kurse = s.kurse || {};
+    if (f === 1) delete s.kurse[an]; else if (f === 0) s.kurse[an] = -100; else s.kurse[an] = Math.round((100 + (s.kurse[an] || 0)) * f) - 100;
+    s.log.push(`Debug: Kurs ${an} gesetzt.`);
   } else if (kind === 'broke') {
     s.players.find((p) => p.id === dbg.viewAs).money = [0, 10];
     s.log.push('Debug: Geld geleert.');
@@ -1319,6 +1335,7 @@ app.addEventListener('click', async (e) => {
   else if (k === 'tempo') { dbg.tempo = b.dataset.v; store.set('kh_bot_tempo', b.dataset.v); dbg.botAt = 0; } // v2.58
   else if (k === 'reload') { await resync(); }
   else if (['forward', 'donkey', 'rat', 'special', 'news', 'broke', 'quartets', 'end', 'trade22', 'rich', 'zoo'].includes(k)) { dbg.panel = false; return debugShortcut(k); }
+  else if (['newsK', 'hand', 'kurs'].includes(k)) return debugShortcut(k, b.dataset.v); // v2.60: Fenster bleibt offen
   else if (k === 'report') {
     const text = buildReport();
     try { await navigator.clipboard.writeText(text); dbg.reportText = ''; toast('Fehlerbericht kopiert – einfach an Claude schicken.'); return; }
@@ -2573,16 +2590,32 @@ function noteUndo(g) {
   if (neu && g.status === 'playing') toast('⏪ Admin hat einen Zug zurückgenommen');
 }
 
-// v2.4: Admin hat das Spiel pausiert → Abdeckung, bis es weitergeht
+// v2.4: Admin hat das Spiel pausiert → Abdeckung, bis es weitergeht.
+// v2.60 (Alp): in der Pause bleiben Einstellungen (Ton, Aussehen, Regeln) und für Admins der Admin-Teil bedienbar – nur der Tisch ist gesperrt.
+function pauseInner(g) {
+  const adm = !!ui.isAdmin || !!g.local;
+  return `<div><b>⏸ Pause</b><span>${g.local ? 'Testspiel angehalten.' : 'Ein Admin hat das Spiel angehalten.'}<br>Gleich geht es weiter – deine Zeit läuft nicht ab.</span>
+    ${adm ? '<button type="button" class="pill pill-red" data-p="resume">▶ Fortsetzen</button>' : ''}
+    <div class="pzrow"><button type="button" class="pill pill-white pill-small" data-p="m:sound">🔊 Ton</button><button type="button" class="pill pill-white pill-small" data-p="m:design">🎨 Aussehen</button><button type="button" class="pill pill-white pill-small" data-p="m:rules">📖 Regeln</button></div>
+    ${adm ? `<div class="pzrow adm"><button type="button" class="pill pill-small ${ui.pzUndoAsk ? 'pill-red' : 'pill-white'}" data-p="undo">${ui.pzUndoAsk ? '⏪ Wirklich? Nochmal tippen' : '⏪ Zug zurück'}</button><button type="button" class="pill pill-white pill-small" data-p="hud">📊 Leistungsanzeige: ${hudOn() ? 'an' : 'aus'}</button>${ui.isAdmin && !g.local ? `<button type="button" class="pill pill-white pill-small" data-p="measure">📈 Messen: ${flags.perf ? 'an' : 'aus'}</button>` : ''}</div>` : ''}
+  </div>`;
+}
 function syncPause(g) {
   let el = document.getElementById('pauseov');
   if (g && g.paused_at && g.status === 'playing') {
     if (!el) {
       el = document.createElement('div'); el.id = 'pauseov';
-      el.innerHTML = `<div><b>⏸ Pause</b><span>Ein Admin hat das Spiel angehalten.<br>Gleich geht es weiter – deine Zeit läuft nicht ab.</span>${ui.isAdmin || g.local ? '<button type="button" class="pill pill-red" data-resume>▶ Fortsetzen</button>' : ''}</div>`; // v2.59: Admin setzt direkt hier fort
-      el.addEventListener('click', async (e) => { const b = e.target.closest('[data-resume]'); if (!b || !ui.game) return; if (ui.game.local) return localPause(false); b.disabled = true; const { error } = await sb.rpc('admin_resume_game', { p_game: ui.game.id }); if (error) { b.disabled = false; toast(`Hat nicht geklappt: ${error.message}`); } });
+      el.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-p]'); if (!b || !ui.game) return; const k = b.dataset.p;
+        if (k.startsWith('m:')) return openModal(k.slice(2));
+        if (k === 'hud') { const on = !hudOn(); store.set('kh_perfhud', on ? '1' : ''); setPerfHud(on); return syncPause(ui.game); }
+        if (k === 'measure') { await setFlag('perf', { on: !flags.perf }); return syncPause(ui.game); }
+        if (k === 'undo') { if (!ui.pzUndoAsk) { ui.pzUndoAsk = true; syncPause(ui.game); setTimeout(() => { ui.pzUndoAsk = false; if (ui.game) syncPause(ui.game); }, 4000); return; } ui.pzUndoAsk = false; if (ui.game.local) { const lp = ui.game.paused_at; localUndo(); ui.game = { ...ui.game, paused_at: lp }; } else await adminUndo(ui.game.id); return syncPause(ui.game); }
+        if (k === 'resume') { if (ui.game.local) return localPause(false); b.disabled = true; const { error } = await sb.rpc('admin_resume_game', { p_game: ui.game.id }); if (error) { b.disabled = false; toast(`Hat nicht geklappt: ${error.message}`); } }
+      });
       document.body.appendChild(el);
     }
+    const h = pauseInner(g); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
   } else if (el) el.remove();
 }
 function showGame(g) {
