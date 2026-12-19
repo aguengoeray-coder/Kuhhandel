@@ -1,6 +1,6 @@
 // Kuhhandel – Startseite, Lobby und Warteraum
 import { snapScroll, restoreScroll } from './keepscroll.js';
-import { hudRender, hudServer, hudSync, hudToggle, hudOn } from './perfhud.js';
+import { hudRender, hudServer, hudSync, hudToggle, hudOn, hudMeasure, hudStats, hudFpsMin } from './perfhud.js';
 import { pingToggle, pingOn } from './pingpill.js';
 import { SUPABASE_URL, SUPABASE_KEY, PUSH_PUBLIC_KEY } from './config.js';
 import { pauseClocks, isDuo, isBoerse, isTurbo, createGame, MIN_PLAYERS, MAX_PLAYERS, GameError, DONKEY_PAYOUTS, debugEnd, animalsOf, tradeTimerSec, logNo, startHandOf, START_HAND_MAX, NEWS_KINDS, NEWS_DEFAULT, newsCountsOf, NEWS_MAX } from '../src/engine.js';
@@ -30,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.58.3';
+export const APP_VERSION = '2.59.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -72,6 +72,34 @@ function reportError(msg) {
 function setPerfHud(on) {
   hudToggle(on, on && sb && !DEMO ? (s) => { try { sb.from('error_reports').insert({ version: APP_VERSION, message: `Leistung: ${s.fps} fps, ${s.jank} Ruckler (max ${s.worst} ms), Zeichnen ${s.renderAvg}/${s.renderMax} ms, Server ${s.serverAvg}/${s.serverMax} ms (${s.conflicts}× schneller), Sync ${s.syncAvg} ms`, context: { perf: s, screen: ui.screen, phase: ui.game?.state?.phase || null, players: ui.game?.players?.length || null, fx: document.documentElement.dataset.fx || null, ua: navigator.userAgent.slice(0, 200) } }).then(() => toast('Danke – Werte gespeichert.'), () => toast('Senden hat nicht geklappt.')); } catch { /* egal */ } } : null);
 }
+// v2.59 (Alp: Messabend): App-Schalter für alle Geräte (Tabelle app_flags, nur Admins ändern über admin_set_flag)
+const flags = { perf: false, loaded: 0 };
+async function loadFlags() {
+  if (!sb || DEMO || !me?.id) return;
+  flags.loaded = Date.now();
+  try { const { data } = await sb.from('app_flags').select('key,value'); const f = Object.fromEntries((data || []).map((r) => [r.key, r.value])); flags.perf = !!(f.perf && f.perf.on); } catch { /* Tabelle fehlt noch → aus */ }
+}
+async function setFlag(key, value) {
+  if (DEMO) { flags[key] = !!value.on; return render(); }
+  const { error } = await sb.rpc('admin_set_flag', { p_key: key, p_value: value });
+  if (error) return toast(`Hat nicht geklappt: ${error.message}`);
+  flags[key] = !!value.on; render();
+}
+// Leistung messen (alle Handys): in Online-Partien still mitzählen und jede Minute einen Messwert in die Fehlerliste schreiben
+let perfLastSend = 0; let perfWas = false;
+setInterval(() => {
+  if (me?.id && (!flags.loaded || Date.now() - flags.loaded > 5 * 60000)) loadFlags();
+  const want = flags.perf && ui.screen === 'playing' && !!ui.game && !DEMO && !!sb; // v2.59: auch im Testspiel (context.game = „testspiel“)
+  if (want !== perfWas) { hudMeasure(want); perfWas = want; perfLastSend = Date.now(); }
+  if (!want || Date.now() - perfLastSend < 60000 || document.hidden) return;
+  perfLastSend = Date.now();
+  try {
+    const s = hudStats(); const min = hudFpsMin();
+    const dev = (navigator.userAgent.match(/iPhone OS [\d_]+|iPad; CPU OS [\d_]+|Android [\d.]+/) || ['?'])[0].replace(/_/g, '.');
+    sb.from('error_reports').insert({ version: APP_VERSION, message: `Messung: ${s.fps} fps (min ${min}), ${s.jank} Ruckler (max ${s.worst} ms), Zeichnen ${s.renderAvg}/${s.renderMax} ms, Server ${s.serverAvg}/${s.serverMax} ms, Sync ${s.syncAvg} ms`.slice(0, 500),
+      context: { perf: { ...s, fpsMin: min }, measure: true, dev, name: me.name || null, phase: ui.game?.state?.phase || null, players: ui.game?.players?.length || null, fx: document.documentElement.dataset.fx || null, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, game: ui.game?.local ? 'testspiel' : ui.game?.id || null } }).then(() => {}, () => {});
+  } catch { /* nie das Spiel stören */ }
+}, 1000);
 if (store.get('kh_ping') !== '0' && !params.get('noping')) setTimeout(() => pingToggle(true, !!DEMO), 0); // v2.54 standardmäßig an
 if (params.get('perf')) setTimeout(() => setPerfHud(true), 0); // Screenshots/Tests
 window.addEventListener('error', (e) => logError(`Fehler: ${e.message} (${e.filename}:${e.lineno})`));
@@ -863,8 +891,12 @@ function renderPlaying() {
     pingPill: pingOn(), // v2.54 Ping & FPS für alle
     togglePing: () => { const on = !pingOn(); store.set('kh_ping', on ? '' : '0'); pingToggle(on, !!DEMO); render(); },
     togglePerfHud: () => { const on = !hudOn(); store.set('kh_perfhud', on ? '1' : ''); setPerfHud(on); render(); },
-    canUndo: !!ui.isAdmin && !ui.game?.local, // v2.52 Zug zurück (nur Admin, nur Online-Partien)
-    undo: () => adminUndo(ui.game?.id),
+    perfMeasure: flags.perf, togglePerfMeasure: () => setFlag('perf', { on: !flags.perf }), // v2.59 Messabend (alle Handys)
+    paused: !!ui.game?.paused_at, // v2.59 Pause aus dem Admin-Menü im Spiel
+    adminMenu: !!ui.isAdmin || !!ui.game?.local, // v2.59 🛠️ Admin im Spiel (im Testspiel für alle zum Ausprobieren)
+    pauseGame: async (on) => { if (ui.game?.local) return localPause(on); if (DEMO || !ui.game) return toast('Pausieren geht nur in einer Partie.'); const { error } = await sb.rpc(on ? 'admin_pause_game' : 'admin_resume_game', { p_game: ui.game.id }); if (error) toast(`Hat nicht geklappt: ${error.message}`); },
+    canUndo: !!ui.isAdmin || !!ui.game?.local, // v2.52 Zug zurück (Admin); v2.59 auch im Testspiel
+    undo: () => (ui.game?.local ? localUndo() : adminUndo(ui.game?.id)), // v2.59: auch im Testspiel
     reactionEmoji: 0,
     emojiList: REACT_EMOJI, // v0.88: Emojis im 💬-Fenster (Schnell-Emojis am Rand sind wieder weg)
     reactionBase: REACTIONS.length, // ab hier: gekaufte Shop-Sprüche
@@ -1097,7 +1129,23 @@ function startLocalGame(n, modeSettings = null) {
   render();
 }
 
+// v2.59 (Alp: Admin-Funktionen auch im Testspiel): Verlauf für „Zug zurück“, Pause verschiebt alle Zeiten
+const localHist = [];
+const shiftTimes = (j, d) => (typeof j === 'number' ? (j >= 1500000000000 && j <= 4000000000000 ? j + d : j) : Array.isArray(j) ? j.map((x) => shiftTimes(x, d)) : j && typeof j === 'object' ? Object.fromEntries(Object.entries(j).map(([k, v]) => [k, shiftTimes(v, d)])) : j);
+function localUndo() {
+  if (!ui.game?.local || !localHist.length) return toast('Kein Zug zum Zurücknehmen.');
+  const prev = localHist.pop();
+  ui.game = { ...ui.game, state: prev, version: (ui.game.version || 0) + 1, status: 'playing' }; dbg.botAt = Date.now() + 2500; render();
+}
+function localPause(on) {
+  if (!ui.game?.local) return;
+  if (on && !ui.game.paused_at) ui.game = { ...ui.game, paused_at: new Date().toISOString(), pausedMs: now() };
+  else if (!on && ui.game.paused_at) { const d = Math.round(now() - (ui.game.pausedMs || now())); ui.game = { ...ui.game, paused_at: null, pausedMs: null, state: shiftTimes(ui.game.state, d), version: (ui.game.version || 0) + 1 }; dbg.botAt = Date.now() + 1500; }
+  syncPause(ui.game); render();
+}
 function applyLocal(next) {
+  if (ui.game?.paused_at) return; // v2.59: in der Pause passiert nichts
+  if (ui.game?.state && ui.game.state !== next) { localHist.push(ui.game.state); if (localHist.length > 40) localHist.shift(); }
   if (dbg.fast && next.phase === 'auction' && next.auction.endsAt != null) {
     next.auction.endsAt = Math.min(next.auction.endsAt, now() + 5000);
   }
@@ -2529,7 +2577,12 @@ function noteUndo(g) {
 function syncPause(g) {
   let el = document.getElementById('pauseov');
   if (g && g.paused_at && g.status === 'playing') {
-    if (!el) { el = document.createElement('div'); el.id = 'pauseov'; el.innerHTML = '<div><b>⏸ Pause</b><span>Ein Admin hat das Spiel angehalten.<br>Gleich geht es weiter – deine Zeit läuft nicht ab.</span></div>'; document.body.appendChild(el); }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'pauseov';
+      el.innerHTML = `<div><b>⏸ Pause</b><span>Ein Admin hat das Spiel angehalten.<br>Gleich geht es weiter – deine Zeit läuft nicht ab.</span>${ui.isAdmin || g.local ? '<button type="button" class="pill pill-red" data-resume>▶ Fortsetzen</button>' : ''}</div>`; // v2.59: Admin setzt direkt hier fort
+      el.addEventListener('click', async (e) => { const b = e.target.closest('[data-resume]'); if (!b || !ui.game) return; if (ui.game.local) return localPause(false); b.disabled = true; const { error } = await sb.rpc('admin_resume_game', { p_game: ui.game.id }); if (error) { b.disabled = false; toast(`Hat nicht geklappt: ${error.message}`); } });
+      document.body.appendChild(el);
+    }
   } else if (el) el.remove();
 }
 function showGame(g) {
@@ -3014,6 +3067,7 @@ function renderModal() {
       if (b.dataset.m === 'unadmin') return adminAction('admin_set_admin', { p_user: v, p_on: false }, `${nameOf(v)} ist kein Admin mehr.`);
       if (b.dataset.m === 'delUser') return adminAction('admin_delete_user', { p_user: v }, `${nameOf(v)} wurde gelöscht.`);
       if (b.dataset.m === 'undoGame') return adminUndo(v);
+      if (b.dataset.m === 'perfFlag') return setFlag('perf', { on: !flags.perf }); // v2.59
       if (b.dataset.m === 'pauseGame') return adminAction('admin_pause_game', { p_game: v }, '⏸ Spiel pausiert – alle sehen eine Pause-Anzeige.');
       if (b.dataset.m === 'resumeGame') return adminAction('admin_resume_game', { p_game: v }, '▶ Spiel läuft weiter, die Zeiten sind angepasst.');
       if (b.dataset.m === 'delGame') return adminAction('admin_delete_game', { p_game: v }, 'Spiel gelöscht.');
@@ -3150,6 +3204,8 @@ function adminBody() {
   if (tab === 'debug') {
     const money = !!store.get('kh_dbg_money');
     list = `<ul class="alist">
+      <li><div class="arow"><b>📈 Leistung messen (alle Handys)</b><small>Für einen Messabend: Jedes Handy schickt in Online-Partien jede Minute FPS, Ruckler, Zeichen- und Server-Zeit (Fehlerliste, „Messung: …“). Danach wieder ausschalten.</small></div>
+        <div class="aacts"><button type="button" class="toggle ${flags.perf ? 'on' : ''}" data-m="perfFlag" aria-pressed="${flags.perf}" aria-label="Leistung messen"><i></i></button></div></li>
       <li><div class="arow"><b>Debug-Modus auf diesem Gerät</b><small>Zeigt im Spiel die DEBUG-Leiste (Sicht wechseln, Test-Spieler, Abkürzungen, Infofenster). Die Seite lädt dafür kurz neu.</small></div>
         <div class="aacts"><button type="button" class="toggle ${DEBUG ? 'on' : ''}" data-m="dbgToggle" aria-pressed="${DEBUG}" aria-label="Debug-Modus"><i></i></button></div></li>
       <li><div class="arow"><b>Testspiel</b><small>Läuft nur auf diesem Gerät mit Test-Spielern – ohne Datenbank, echte Spiele bleiben unberührt.${DEBUG ? '' : ' Schaltet den Debug-Modus dafür mit ein.'}</small></div>

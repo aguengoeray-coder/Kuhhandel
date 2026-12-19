@@ -7,12 +7,12 @@ const pick = (arr, t) => arr.filter((x) => t - x.t <= W);
 const avg = (a) => (a.length ? a.reduce((s, x) => s + x.v, 0) / a.length : 0);
 const max = (a) => (a.length ? Math.max(...a.map((x) => x.v)) : 0);
 
-const st = { on: false, frames: [], jank: [], render: [], server: [], sync: [], conflicts: [], el: null, raf: 0, last: 0, timer: 0, onSend: null };
+const st = { silent: false, on: false, frames: [], jank: [], render: [], server: [], sync: [], conflicts: [], el: null, raf: 0, last: 0, timer: 0, onSend: null };
 
 export function hudRender(ms) { if (st.on) st.render.push({ t: now(), v: ms }); }
 export function hudServer(ms, conflict = false) { if (!st.on) return; st.server.push({ t: now(), v: ms }); if (conflict) st.conflicts.push({ t: now(), v: 1 }); }
 export function hudSync(ms) { if (st.on && Number.isFinite(ms) && ms > -5000 && ms < 60000) st.sync.push({ t: now(), v: Math.max(0, ms) }); }
-export const hudOn = () => st.on;
+export const hudOn = () => !!st.el; // sichtbar? (v2.59: stilles Mitmessen zählt nicht)
 
 function loop(t) {
   if (!st.on) return;
@@ -42,8 +42,16 @@ function paint() {
     + `<span class="${col(s.syncAvg, 400, 1000)}" title="Züge der anderen: Verzögerung (ungefähr)">🔁 ${s.syncN ? s.syncAvg + ' ms' : '–'}</span>`
     + (st.onSend ? '<button type="button" data-hudsend>📤</button>' : '');
 }
+// v2.59 (Alp: Messabend): still mitmessen ohne Anzeige – für „Leistung messen (alle Handys)“
+export function hudMeasure(on) {
+  st.silent = !!on;
+  if (on && !st.on) { st.on = true; st.last = 0; cancelAnimationFrame(st.raf); st.raf = requestAnimationFrame(loop); }
+  if (!on && st.on && !st.el) { st.on = false; cancelAnimationFrame(st.raf); for (const k of ['frames', 'jank', 'render', 'server', 'sync', 'conflicts']) st[k] = []; }
+}
+// v2.59: schlechteste Sekunde im Fenster (niedrigste FPS)
+export function hudFpsMin() { const t = now(); const b = {}; for (const f of pick(st.frames, t)) { const k = Math.floor((t - f.t) / 1000); b[k] = (b[k] || 0) + 1; } const v = Object.entries(b).filter(([k]) => +k < 9).map(([, n]) => n); return v.length ? Math.min(...v) : 0; }
 export function hudToggle(on, onSend = null) {
-  st.on = on; st.onSend = onSend;
+  st.on = on || st.silent; st.onSend = onSend;
   if (on) {
     if (!st.el) {
       st.el = document.createElement('div'); st.el.id = 'perfhud'; st.el.setAttribute('role', 'status');
@@ -53,8 +61,8 @@ export function hudToggle(on, onSend = null) {
     st.last = 0; cancelAnimationFrame(st.raf); st.raf = requestAnimationFrame(loop);
     clearInterval(st.timer); st.timer = setInterval(paint, 1000); paint();
   } else {
-    cancelAnimationFrame(st.raf); clearInterval(st.timer);
+    clearInterval(st.timer);
     if (st.el) { st.el.remove(); st.el = null; }
-    for (const k of ['frames', 'jank', 'render', 'server', 'sync', 'conflicts']) st[k] = [];
+    if (!st.silent) { cancelAnimationFrame(st.raf); for (const k of ['frames', 'jank', 'render', 'server', 'sync', 'conflicts']) st[k] = []; }
   }
 }

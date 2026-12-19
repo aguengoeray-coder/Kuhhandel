@@ -6538,3 +6538,9 @@ html[data-fx="meine"] .stage.calm-fx :is(.meplate, .mefig) :is(.shop-avatar-full
 html[data-fx="meine"] .stage.calm-fx .mefig::before, html[data-fx="meine"] .stage.calm-fx .mefig::after,
 html[data-fx="alle"] .stage.calm-fx :is(.prow, .meplate, .mefig) :is(.shop-avatar-full, .shop-avatar-full *, .shop-avatar, .shop-avatar *, .afull, .afull *, .fxb, .fxb *, .fxf, .fxf *, .sa-rider, .sa-rider *),
 html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::after { animation-play-state: running !important; }
+/* v2.59 🛠️ Admin im Spiel */
+.menu .adminbox { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 0 0 4px; border-radius: 14px; background: rgba(0,0,0,.25); border: 1.5px dashed rgba(255,255,255,.35); }
+.menu > [data-a="adminOpen"], .menu > .adminbox { grid-column: 1 / -1; width: 100%; }
+.menu > [data-a="adminOpen"] { border-radius: 999px; aspect-ratio: auto; height: auto; min-height: 40px; }
+.menu .adminbox { flex-direction: row; flex-wrap: wrap; }
+.menu .adminbox > .pill { flex: 1 1 45%; }
