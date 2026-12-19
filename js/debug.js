@@ -29,6 +29,9 @@ export function debugPanel(d) {
       <button type="button" data-dbg="rat">Ratte als nächste Karte</button>
       <button type="button" data-dbg="special">Spezialkarte als nächste Karte</button>
       <button type="button" data-dbg="news">Börsen-News als nächste Karte</button>
+      ${d.boerse ? `<div class="dtool"><span>Bestimmte News oben:</span><select id="dbgNewsK">${(d.newsKinds || []).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select><select id="dbgNewsA">${(d.animals || []).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select><button type="button" data-dbg="newsK">Oben drauf</button></div>
+      <div class="dtool"><span>Handkarte für „${esc(d.viewName)}“:</span>${[['pfaendung', '⚖️ Pfändung'], ['einspruch', '🛡️ Einspruch'], ['duell', '✊ Duell'], ['versicherung', '🛡️ Versicherung'], ['geruecht', '📢 Gerücht']].map(([k, l]) => `<button type="button" data-dbg="hand" data-v="${k}">${l}</button>`).join('')}</div>
+      <div class="dtool"><span>Kurs:</span><select id="dbgKursA">${(d.animals || []).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select><button type="button" data-dbg="kurs" data-v="0">auf 0</button><button type="button" data-dbg="kurs" data-v="0.5">÷2</button><button type="button" data-dbg="kurs" data-v="2">×2</button><button type="button" data-dbg="kurs" data-v="1">Grundwert</button></div>` : ''}
       <button type="button" data-dbg="broke">Geld von „${esc(d.viewName)}“ auf 0 + 10 setzen</button>
       <button type="button" data-dbg="rich">„${esc(d.viewName)}“ bekommt viel Geld (13 Scheine)</button>
       <button type="button" data-dbg="zoo">„${esc(d.viewName)}“ bekommt viele Tiere</button>

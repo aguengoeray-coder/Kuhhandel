@@ -2156,17 +2156,15 @@ export function renderGame(root, ctx) {
         ${ctx.isAdmin ? `<button type="button" class="pill pill-white pill-small" data-a="perfMeasure">📈 Messen (alle Handys): ${ctx.perfMeasure ? 'an' : 'aus'}</button>` : ''}
       </div>` : ''}` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="sound">🔊 Ton & Sounds ›</button>
-      <button type="button" class="pill pill-white pill-small" data-a="intros">⚔️ Duell-Intros: ${ctx.introsOff ? 'aus' : 'an'}</button>
-      <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="modal" data-v="mystats">📊 Statistik</button>
-      <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="stats">🏆 Bestenliste</button></div>
-      <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="modal" data-v="bugs">🐞 Fehler melden</button></div>
-      <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="rules">Spielregeln</button>
-      <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="design">🎨 Aussehen</button>
+      <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="design">🎨 Aussehen ›</button>
+      <button type="button" class="pill pill-white pill-small" data-a="fxcycle">✨ Effekte: ${({ '': 'Waffen bewegt', meine: '+ meine Figur', alle: 'Alles bewegt', still: 'Still', aus: 'Aus' })[ctx.fxMode || ''] || 'Waffen bewegt'}</button>
       <button type="button" class="pill pill-white pill-small" data-a="pingpill">📶 Ping & FPS: ${ctx.pingPill ? 'an' : 'aus'}</button>
-      <button type="button" class="pill pill-white pill-small" data-a="fxtoggle">✨ Set-Effekte: ${document.documentElement.dataset.fx === 'aus' ? 'aus' : 'an'}</button>
+      <button type="button" class="pill pill-white pill-small" data-a="intros">⚔️ Duell-Intros: ${ctx.introsOff ? 'aus' : 'an'}</button>
+      <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="rules">📖 Spielregeln</button>
+      <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="bugs">🐞 Fehler melden</button>
       ${ctx.push != null ? `<button type="button" class="pill pill-white pill-small" data-a="push">🔔 Benachrichtigung: ${ctx.push ? 'an' : 'aus'}</button>` : ''}
-      <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="pin">Wiedereinstieg-Code</button>
-      ${ctx.standalone ? '' : '<button type="button" class="pill pill-white pill-small" data-a="modal" data-v="install">Als App aufs Handy</button>'}
+      <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="pin">🔑 Wiedereinstieg-Code</button>
+      ${ctx.standalone ? '' : '<button type="button" class="pill pill-white pill-small" data-a="modal" data-v="install">📲 Als App aufs Handy</button>'}
       <button type="button" class="pill pill-white pill-small" data-a="exit">Spiel verlassen</button></div>` : ''}
   </div>`;
 
@@ -2267,6 +2265,7 @@ export function renderGame(root, ctx) {
   H.pauseGame = () => { ctx.pauseGame && ctx.pauseGame(!ctx.paused); local.menu = false; ctx.rerender(); };
   H.perfMeasure = () => ctx.togglePerfMeasure && ctx.togglePerfMeasure();
   H.fxtoggle = () => ctx.toggleFx && ctx.toggleFx(); // v2.3.4: Set-Effekte schnell an/aus
+  H.fxcycle = () => ctx.cycleFx && ctx.cycleFx(); // v2.60: alle 5 Effekte-Einstellungen
   H.modal = (kind) => ctx.openModal(kind);
   H.gameRecap = () => ctx.openGameRecap?.(); // v2.1.6: Spiel-Rückblick direkt vom Endbildschirm
   H.auction = () => (showBusy() || calmLeft) ? undefined : ctx.act((s) => (isDuo(s) ? divideLook(s, meId, ctx.now()) : drawForAuction(s, meId, ctx.now())));

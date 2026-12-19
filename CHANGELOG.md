@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.60.0 – Pause bedienbar, Menü aufgeräumt, Debug-Werkzeuge (Alp 19.12.)
+
+- [x] ⏸ Pause-Abdeckung unter den Fenstern: Ton, Aussehen, Regeln für alle; Admins (und im Testspiel) zusätzlich Fortsetzen, Zug zurück (zweimal tippen), Leistungsanzeige, Messen.
+- [x] ☰ Spielmenü: Admin · Ton · Aussehen · ✨ Effekte (alle 5 Stufen: Waffen bewegt / + meine Figur / Alles bewegt / Still / Aus) · Ping & FPS · Duell-Intros · Regeln · Fehler melden · Benachrichtigung · Wiedereinstieg · App · Verlassen. Statistik/Bestenliste nur noch auf der Startseite; alter „Set-Effekte an/aus“ ersetzt.
+- [x] 🧪 Debug-Fenster (Börsen-Chaos): Handkarte geben (Pfändung, Einspruch, Duell, Versicherung, Gerücht) für den angesehenen Spieler, bestimmte News oben auf den Stapel (Tier wählbar), Kurs eines Tiers auf 0 / ÷2 / ×2 / Grundwert.
+
 ## v2.59.0 – 🛠️ Admin im Spiel + Messabend (Alp 19.12.)
 
 - [x] 🛠️ Menü ☰ ganz oben „Admin“ (Admins; im Testspiel für alle): ⏪ Zug zurück, ⏸ Spiel pausieren / ▶ Fortsetzen, 📊 Leistungsanzeige, 📈 Messen (alle Handys). Pause-Abdeckung hat für Admins „▶ Fortsetzen“.
