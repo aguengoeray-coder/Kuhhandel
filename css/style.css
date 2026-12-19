@@ -4754,15 +4754,26 @@ html[data-hand="l"] .stage .fan-wrap .fansum { order: -1; }
 .rp-targets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 2px 0 6px; font: 700 12px var(--font-head); }
 .rp-targets button { border: 2px solid #E4DFD3; background: #fff; border-radius: 999px; padding: 4px 12px; font: 800 13px var(--font-head); color: var(--ink); cursor: pointer; }
 .rp-targets button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-/* v2.0.3 Einspruch-Schwelle */
+/* v2.62 (Alp): Handkarten antippbar – Erklärfenster neben deiner Figur */
 .meplate .myhand button.hcard { border: 0; padding: 0; font: inherit; cursor: pointer; position: relative; }
-.meplate .myhand .hcard small { position: absolute; bottom: -8px; left: 50%; translate: -50% 0; font: 800 9px var(--font-head); background: #2B5FA8; color: #fff; padding: 0 3px; border-radius: 4px; white-space: nowrap; }
-.stage .vetopop { position: absolute; left: 12px; bottom: 120px; z-index: 72; width: 270px; background: #fff; color: var(--ink); border: 3px solid #2B5FA8; border-radius: 16px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 6px; }
-.stage .vetopop b { font: 800 15px var(--font-head); }
-.stage .vetopop small { font-size: 11.5px; line-height: 1.3; color: var(--muted); }
-.stage .vetopop div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-.stage .vetopop button { border: 2px solid #E4DFD3; background: #fff; border-radius: 10px; padding: 7px 2px; font: 800 13px var(--font-head); color: var(--ink); cursor: pointer; }
-.stage .vetopop button.on { background: #2B5FA8; color: #fff; border-color: #2B5FA8; }
+.myhand .hcard { width: 30px; height: 40px; font-size: 18px; border-radius: 6px; }
+.myhand .hcard.on { outline: 3px solid #FFD23F; outline-offset: 1px; transform: translateX(4px) scale(1.08); }
+.myhand .hcard.geruecht { background: linear-gradient(135deg, #FFE1EC, #F28DB2); }
+.myhand .hcard.pfaendung { background: linear-gradient(135deg, #FFF3C4, #F2C230); }
+.stage .handpop { position: absolute; left: 88px; bottom: 56px; z-index: 72; width: min(330px, 60vw); max-height: calc(100% - 80px); overflow: auto; background: #FFF8E6; color: var(--ink); border: 3px solid #D9A441; border-radius: 16px; padding: 10px 12px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 6px; pointer-events: auto; animation: hpIn .16s ease-out; }
+@keyframes hpIn { from { opacity: 0; translate: -8px 0; } }
+.handpop .hp-head { display: flex; align-items: center; gap: 8px; }
+.handpop .hp-head i { font-style: normal; font-size: 24px; }
+.handpop .hp-head b { font: 800 19px var(--font-head); }
+.handpop .hp-head em { font: 800 10.5px var(--font-head); font-style: normal; color: #fff; padding: 3px 8px; border-radius: 999px; letter-spacing: .4px; }
+.handpop .hp-gratis { background: #3E8E2A; } .handpop .hp-zug { background: #D7263D; } .handpop .hp-abwehr { background: #2F3848; }
+.handpop .hp-x { margin-left: auto; border: 0; background: rgba(0,0,0,.08); width: 30px; height: 30px; border-radius: 50%; font-size: 14px; cursor: pointer; color: var(--ink); }
+.handpop .hp-sub { font-size: 11.5px; color: #8A6A45; margin-top: -4px; }
+.handpop p { margin: 0; font-size: 13px; line-height: 1.4; }
+.handpop .hp-why { font-size: 12.5px; font-weight: 700; color: #8A5A1E; background: rgba(217,164,65,.18); border-radius: 10px; padding: 6px 9px; }
+.handpop .hp-go { align-self: stretch; font-size: 16px; padding: 9px 12px; }
+.fan-wrap .docktip { position: absolute; left: 50%; top: -8px; translate: -50% 0; z-index: 80; white-space: nowrap; background: rgba(20,24,40,.88); color: #fff; font: 800 12.5px var(--font-head); padding: 5px 11px; border-radius: 999px; pointer-events: none; animation: dtPulse 1.6s ease-in-out infinite; }
+@keyframes dtPulse { 50% { translate: -50% -3px; } }
 .stage .meplate .myhand, .stage .meplate .myhand button.hcard { pointer-events: auto; z-index: 30; }
 /* v2.0.3 (Alp): Namen im Kuhhandel-VS knallig in Spielerfarbe */
 .eintro .einame { background: #FFD23F; color: #2A2420; border: 3px solid #2A2420; font-size: 22px; padding: 4px 16px; text-shadow: none; box-shadow: 0 4px 0 rgba(0,0,0,.35), 0 0 16px rgba(255,255,255,.35); }

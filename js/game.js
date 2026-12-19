@@ -8,7 +8,7 @@ import {
   RAT, RAT_COUNT, SPECIAL_VALUE, awards, SPECIAL_TICK_MS, SPECIAL_FROM, BATZEN_SHOW_MS, scoreFor,
   isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets, playDuell, duelTargets, insureTargets, playVersicherung, playGeruecht, canGeruecht, geruechtDir, handUsed, isNewRules, duelPick, duelTimeout, DUEL_WINS, DUEL_SHOW_MS,
   ratCurrent, ratLay, ratTake, buzz, rpsPick, specialDecide, specialStage, specialNumber, specialResult, specialDecideAt, chooseBlock, waitAuction, waitExtraMs, tradeWait, divideWait, batzenStage, showBatzen,
-  isDuo, setVetoMin, vetoMinOf, VETO_STEPS, vetoDecide, vetoTimeout, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
+  isDuo, vetoDecide, vetoTimeout, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
 } from '../src/engine.js';
 import { art, STAR } from './animals.js';
 import { quartetShow, qshowMs, quartetSound, ratKingShow, kingMs, ratHat } from './quartets.js';
@@ -466,6 +466,18 @@ function fitAbove(bz, root, lowSel) {
 // v2.1.8: viele Scheine – Fächer so weit zusammenschieben, dass er nie unter die Knöpfe (rechts) oder die Geld-Summe (links) ragt
 // v2.48 Dock-Lupe (Geld-Fächer): Schein am Finger wird größer und hebt sich, Nachbarn etwas – wie die App-Leiste beim Mac
 const DOCK_HOLD = 260;
+// v2.62 (Alp: „Handkarten anklickbar, damit man sieht, was die bringen“): Erklärung je Handkarte im Fenster neben deiner Figur
+export const HAND_INFO = {
+  geruecht: { icon: '📢', name: 'Gerücht', cost: 'gratis', text: 'Wähle ein Tier: Sein <b>Kurs</b> (Wert bei der Wertung) ändert sich für alle. Hast du das Tier, wettest du auf <b>↑ teurer</b>, sonst auf <b>↓ billiger</b>. Glücksrad: 60 % in deine Richtung (davon 5 % Jackpot ×2 bzw. auf 0), 40 % in die falsche Richtung. Mitspieler mit Einspruch können es blocken.' },
+  einspruch: { icon: '✋', name: 'Einspruch', cost: 'abwehr', text: 'Spielst du nicht selbst aus: Wirst du <b>gepfändet</b> oder zum <b>Duell</b> gefordert oder streut ein anderer ein <b>Gerücht</b>, fragt dich das Spiel 10 s lang, ob du ihn einsetzt. Ja = abgewehrt, beide Karten sind weg.' },
+  pfaendung: { icon: '⚖️', name: 'Pfändung', cost: 'zug', text: 'Statt deines Zugs wird 1 Tier eines Mitspielers <b>versteigert</b>. Er bekommt das Geld oder kauft es zum Höchstgebot zurück. Nicht: Ratten, versicherte Quartette. <b>💸 Notverkauf:</b> auch ein eigenes Tier versteigern – das Geld bekommst du.' },
+  versicherung: { icon: '🛡️', name: 'Versicherung', cost: 'gratis', text: 'Ein <b>volles Quartett</b> ist bis Spielende vor Pfändung und Duell geschützt. Kurse und Kuhhandel treffen es weiter. Danach spielst du normal weiter.' },
+  duell: { icon: '✊', name: 'Duell', cost: 'zug', text: 'Statt deines Zugs um ein Tier, das <b>ihr beide habt</b>: Schnick-Schnack-Schnuck, wer zuerst <b>3 Runden</b> gewinnt, bekommt 1 Karte davon vom anderen – ohne Geld.' },
+};
+const HAND_COST = { gratis: ['GRATIS', 'kostet keinen Zug'], zug: ['KOSTET ZUG', 'statt Aufdecken/Kuhhandel'], abwehr: ['ABWEHR', 'kommt im Zug der anderen'] };
+// v2.62: einmaliger Hinweis auf die Dock-Lupe (ab 8 Scheinen), bis man sie einmal benutzt hat
+function dockTipSeen() { try { return localStorage.getItem('kh_docktip') === '1'; } catch { return true; } }
+function dockTipDone(root) { try { localStorage.setItem('kh_docktip', '1'); } catch {} root.querySelectorAll('.docktip').forEach((e) => e.remove()); }
 function dockMove(root, x, vibe) {
   const d = tapState.dock; if (!d) return;
   const btns = [...root.querySelectorAll('.fan-wrap.picking button.money')]; if (!btns.length) return;
@@ -1353,7 +1365,7 @@ export function renderGame(root, ctx) {
           ${avatar(v.players[bi], bi)}<span class="bwho">${a.high.player === meId ? '🔨 Du<small>führst</small>' : `${esc(nameOf(a.high.player))}<small>bietet</small>`}</span><b>${high}</b>${outbidTag()}</div>`;
       })();
 
-    aucBanner = urge ? 'Alle warten auf dich!' : a.forced && a.forced.self ? `💸 Notverkauf · ${iAmAuctioneer ? 'dein Tier' : `${esc(nameOf(a.auctioneer))}s Tier`}` : a.forced ? `⚖️ Zwangsversteigerung · ${iAmAuctioneer ? 'dein Tier' : `${esc(nameOf(a.auctioneer))}s Tier`}` : `${esc(nameOf(a.auctioneer))} ${iAmAuctioneer ? 'versteigerst' : 'versteigert'}`;
+    aucBanner = urge ? 'Alle warten auf dich!' : a.forced && a.forced.self ? `💸 Notverkauf · ${iAmAuctioneer ? 'dein Tier' : `${esc(nameOf(a.auctioneer))}s Tier`}` : a.forced ? `⚖️ Pfändung · ${iAmAuctioneer ? 'dein Tier' : `${esc(nameOf(a.auctioneer))}s Tier`}` : `${esc(nameOf(a.auctioneer))} ${iAmAuctioneer ? 'versteigerst' : 'versteigert'}`;
     // Nach Ablauf entscheidet der Auktionator: „Zuschlag“ sitzt beim Gebot des Höchstbietenden, „Selbst kaufen“ unten links – weit auseinander
     const decideHere = iAmAuctioneer && !revealing && !running && a.high;
     // v2.0.1 (Alp): beide Entscheidungen klar benannt (Geld nehmen ↔ Tier behalten); Plätze tauschbar unter Aussehen
@@ -1492,9 +1504,9 @@ export function renderGame(root, ctx) {
     const isDu = vt.kind === 'duell'; // v2.33 Duell: gleiche Frage, anderer Text
     aucBanner = isDu ? `✊ ${esc(vt.by === meId ? 'Du forderst' : `${nameOf(vt.by)} fordert`)} ${mine ? 'dich' : esc(nameOf(vt.target))} zum Duell` : `⚖️ ${esc(vt.by === meId ? 'Du pfändest' : `${nameOf(vt.by)} pfändet`)} ${mine ? 'dein' : `${esc(nameOf(vt.target))}s`} Tier`;
     aucCenter = `<div class="auc vetoask ${mine ? 'mine' : ''}"><div class="revealcard forced">${playCard(vt.animal)}</div><div class="aucinfo">${mine
-      ? (isDu ? `<b>🛡️ Einspruch?</b><small>Duell um ${an} · Schnick-Schnack-Schnuck<br>Ja: Duell abgeblockt.<br>Nein: Wer zuerst 3 Runden gewinnt, bekommt die Tiere.</small>` : `<b>🛡️ Einspruch?</b><small>${an} · Kurs ${kurs}<br>Ja: Pfändung abgewehrt.<br>Nein: ${an} wird versteigert.</small>`)
-      : `<b>🛡️ ${esc(nameOf(vt.target))}</b><small>überlegt: Einspruch oder nicht?</small>`}${left != null ? `<span class="vetoleft">${left} s</span>` : ''}</div></div>`;
-    aucLeft = mine ? `<div class="vetobtns"><button type="button" class="pill pill-red" data-a="vetoUse" data-v="1">🛡️ EINSPRUCH</button><button type="button" class="pill pill-white" data-a="vetoUse" data-v="0">${isDu ? 'Duell annehmen' : 'Versteigern lassen'}</button></div>`
+      ? (isDu ? `<b>✋ Einspruch?</b><small>Duell um ${an} · Schnick-Schnack-Schnuck<br>Ja: Duell abgeblockt.<br>Nein: Wer zuerst 3 Runden gewinnt, bekommt die Tiere.</small>` : `<b>✋ Einspruch?</b><small>${an} · Kurs ${kurs}<br>Ja: Pfändung abgewehrt.<br>Nein: ${an} wird versteigert.</small>`)
+      : `<b>✋ ${esc(nameOf(vt.target))}</b><small>überlegt: Einspruch oder nicht?</small>`}${left != null ? `<span class="vetoleft">${left} s</span>` : ''}</div></div>`;
+    aucLeft = mine ? `<div class="vetobtns"><button type="button" class="pill pill-red" data-a="vetoUse" data-v="1">✋ EINSPRUCH</button><button type="button" class="pill pill-white" data-a="vetoUse" data-v="0">${isDu ? 'Duell annehmen' : 'Versteigern lassen'}</button></div>`
       : `<div class="ldecide">Einspruch? …</div>`;
     H.vetoUse = (val) => ctx.act((s) => vetoDecide(s, meId, val === '1', ctx.now()));
     // v2.57 Einspruch gegen ein Gerücht: alle Mitspieler mit Einspruch dürfen blocken (wer zuerst Ja sagt)
@@ -1503,9 +1515,9 @@ export function renderGame(root, ctx) {
       const dirTxt = vt.dir === 'up' ? '↑ teurer' : '↓ billiger';
       aucBanner = `📢 ${esc(vt.by === meId ? 'Du streust' : `${nameOf(vt.by)} streut`)} ein Gerücht: ${an} ${vt.dir === 'up' ? '↑' : '↓'}`;
       aucCenter = `<div class="auc vetoask ${ask ? 'mine' : ''}"><div class="revealcard forced">${playCard(vt.animal)}</div><div class="aucinfo">${ask
-        ? `<b>🛡️ Einspruch?</b><small>${an} soll ${dirTxt} werden (Kurs ${kurs}).<br>Ja: Gerücht geblockt, das Rad dreht sich nicht.<br>Nein: Glücksrad.</small>`
-        : `<b>🛡️ Einspruch?</b><small>${vt.by === meId ? 'Mitspieler mit Einspruch überlegen …' : (vt.askers || []).includes(meId) ? 'Du hast Nein gesagt – die anderen überlegen noch …' : 'Wer Einspruch hat, überlegt …'}</small>`}${left != null ? `<span class="vetoleft">${left} s</span>` : ''}</div></div>`;
-      aucLeft = ask ? `<div class="vetobtns"><button type="button" class="pill pill-red" data-a="vetoUse" data-v="1">🛡️ EINSPRUCH</button><button type="button" class="pill pill-white" data-a="vetoUse" data-v="0">Gerücht zulassen</button></div>` : `<div class="ldecide">Einspruch? …</div>`;
+        ? `<b>✋ Einspruch?</b><small>${an} soll ${dirTxt} werden (Kurs ${kurs}).<br>Ja: Gerücht geblockt, das Rad dreht sich nicht.<br>Nein: Glücksrad.</small>`
+        : `<b>✋ Einspruch?</b><small>${vt.by === meId ? 'Mitspieler mit Einspruch überlegen …' : (vt.askers || []).includes(meId) ? 'Du hast Nein gesagt – die anderen überlegen noch …' : 'Wer Einspruch hat, überlegt …'}</small>`}${left != null ? `<span class="vetoleft">${left} s</span>` : ''}</div></div>`;
+      aucLeft = ask ? `<div class="vetobtns"><button type="button" class="pill pill-red" data-a="vetoUse" data-v="1">✋ EINSPRUCH</button><button type="button" class="pill pill-white" data-a="vetoUse" data-v="0">Gerücht zulassen</button></div>` : `<div class="ldecide">Einspruch? …</div>`;
     }
   }
 
@@ -1998,9 +2010,9 @@ export function renderGame(root, ctx) {
       evStrip = `${who2(le0.winner)}${ea(hat(le0.winner))}${ea(`<b>${le0.count}×</b> ${aname(le0.animal)}`)}${miniCard(le0.animal)}${ea('von')}${who2(loser, 'dir')}${ea('ertauscht')}${tdiff(le0)}`;
     } else if (le0.type === 'money_drawn') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} einen Geldschein gezogen`)}${moneyCard(le0.value)}`;
 
-    else if (le0.type === 'hand') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} eine Börsen-Karte auf die Hand genommen${le0.kind ? `: <b>${({ pfaendung: '⚖️ Zwangsversteigerung', einspruch: '🛡️ Einspruch', duell: '✊ Duell', versicherung: '🛡️ Versicherung', geruecht: '📢 Gerücht' }[le0.kind] || '')}</b>` : ''}`)}`;
+    else if (le0.type === 'hand') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} eine Börsen-Karte auf die Hand genommen${le0.kind ? `: <b>${({ pfaendung: '⚖️ Pfändung', einspruch: '✋ Einspruch', duell: '✊ Duell', versicherung: '🛡️ Versicherung', geruecht: '📢 Gerücht' }[le0.kind] || '')}</b>` : ''}`)}`;
     else if (le0.type === 'pfaendung') evStrip = `${who2(le0.by)}${ea(`${hat(le0.by)}`)}${who2(le0.target, 'dir')}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea('gepfändet ⚖️')}`;
-    else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt 🛡️ – ${le0.kind === 'duell' ? 'kein Duell um' : le0.kind === 'geruecht' ? 'kein Gerücht über' : 'keine Pfändung von'}`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea(`· ${le0.by === meId ? 'du bist' : `${esc(nameOf(le0.by))} ist`} nochmal dran`)}`; // v2.51
+    else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt ✋ – ${le0.kind === 'duell' ? 'kein Duell um' : le0.kind === 'geruecht' ? 'kein Gerücht über' : 'keine Pfändung von'}`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea(`· ${le0.by === meId ? 'du bist' : `${esc(nameOf(le0.by))} ist`} nochmal dran`)}`; // v2.51
     else if (le0.type === 'duel_end') evStrip = `${who2(le0.winner)}${ea(`${hat(le0.winner)} das Duell ${le0.score[le0.winner]}:${le0.score[le0.loser]} gewonnen ✊ –`)}${ea(`<b>${le0.count}×</b> ${aname(le0.animal)}`)}${miniCard(le0.animal)}${ea('von')}${who2(le0.loser, 'dir')}${ea('gratis')}`;
     else if (le0.type === 'insure') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} versichert 🛡️`)}${ea(aname(le0.animal))}`;
     else if (le0.type === 'news' && le0.geruecht) evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} ein Gerücht gestreut 📢`)}${ea(le0.wheel && local.grDone !== le0.n && (local.grStart === le0.n || (evFresh && local.newsSig !== `${le0.n}|${le0.kind}`)) ? `<b>${le0.dir === 'up' ? '↑' : '↓'} ${esc(aname(le0.animal))} …</b>` : `<b>${esc(aname(le0.animal))} ${le0.kind === 'rallye' ? '+' : '−'}${le0.pct} %</b>`)}`; // v2.56: Ergebnis erst, wenn das Rad steht
@@ -2092,6 +2104,22 @@ export function renderGame(root, ctx) {
   const grBtn = myHand.includes('geruecht') && canHand
     ? `<button type="button" class="pill pill-gold pfbtn grbtn" data-a="grOpen" ${canGeruecht(state, meId) && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : ''}">📢 Gerücht</button>` : '';
   if (local.insOpen && !insTargets.length) local.insOpen = false;
+  // v2.62: Erklärfenster zur angetippten Handkarte (mit „Ausspielen“, wenn es gerade geht)
+  if (local.handInfo && !myHand.includes(local.handInfo)) local.handInfo = null;
+  const handPop = (() => {
+    const k = local.handInfo; const hi = k && HAND_INFO[k]; if (!hi) return '';
+    const n = myHand.filter((x) => x === k).length; const [cl, sub] = HAND_COST[hi.cost];
+    const ok = { pfaendung: pfTargets.length, duell: duTargets.length, versicherung: insTargets.length, geruecht: canGeruecht(state, meId) }[k];
+    const why = k === 'einspruch' ? 'Wird automatisch angeboten, wenn du angegriffen wirst.'
+      : !(state.phase === 'turn' && myTurn) ? 'Ausspielen geht nur, wenn du dran bist.'
+      : v.mustDraw ? 'Erst noch eine Karte aufdecken.'
+      : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte – du hast schon eine gespielt.'
+      : !ok ? ({ pfaendung: 'Gerade kann nichts gepfändet werden.', duell: 'Gerade habt ihr kein gemeinsames Tier.', versicherung: 'Du brauchst ein volles Quartett.', geruecht: '' }[k] || '') : '';
+    const canGo = k !== 'einspruch' && !why && !calmLeft;
+    return `<div class="handpop ${k}" role="dialog" aria-label="${hi.name}"><div class="hp-head"><i>${hi.icon}</i><b>${hi.name}${n > 1 ? ` ×${n}` : ''}</b><em class="hp-${hi.cost}">${cl}</em><button type="button" class="hp-x" data-a="handClose" aria-label="Schließen">✕</button></div>
+      <small class="hp-sub">${sub}</small><p>${hi.text}</p>
+      ${k === 'einspruch' ? `<p class="hp-why">✋ ${why}</p>` : canGo ? `<button type="button" class="pill pill-gold hp-go" data-a="handPlay" data-v="${k}">${hi.icon} Ausspielen</button>` : `<p class="hp-why">${why || 'Gerade nicht möglich.'}</p>`}</div>`;
+  })();
   if (local.grOpen && !(myHand.includes('geruecht') && canHand)) local.grOpen = false;
   H.insOpen = () => { local.insOpen = true; local.pfOpen = local.duOpen = local.grOpen = false; ctx.rerender(); };
   H.insClose = () => { local.insOpen = false; ctx.rerender(); };
@@ -2132,7 +2160,7 @@ export function renderGame(root, ctx) {
     <div class="auslage shelf ${local.tradeOpen && !local.tradePicked && state.phase !== 'trade' ? 'hide' : ''}${state.phase === 'trade' || (local.tradeOpen && local.tradePicked) ? ' intrade' : ''}" style="--sc:${Math.min(SHELF_MAX * 1.22, (myItems.length >= 8 ? 390 : myItems.length >= 6 ? 430 : 470) / Math.max(1, myItems.length * 44)).toFixed(3)};--sg:${myItems.length > 8 ? 5 : 12}px" aria-label="Deine Karten">${myAnimals}</div>
     ${'' /* v2.0.1 (Alp): beim Kuhhandel dieselbe Auslage wie immer statt eigener Leiste */}
     ${leftActionsHtml ? `<div class="dock">${leftActionsHtml}</div>` : ''}
-    <div class="fan-wrap slots ${pickMode ? 'picking' : ''} ${iLead ? 'leading' : ''}" style="--ov:${fanOv}px" aria-label="Dein Geld: ${sum(me.money)} Taler">${fan}${handMoney.length ? `<span class="fansum wallet" aria-hidden="true"><b>${sum(handMoney)}<i class="taler"></i></b><small>${handMoney.length} Schein${handMoney.length === 1 ? '' : 'e'}</small>${(() => { // v2.1.8 (Alp): fester Platz links vom Fächer (nie mehr von Tieren/Knöpfen verdeckt) + Anzahl Scheine // v1.9.1 (Alp): nachdem du geboten hast – darunter ein gleich großes Kästchen: so viel Geld hättest du nach dem Bezahlen (ohne Wechselgeld)
+    <div class="fan-wrap slots ${pickMode ? 'picking' : ''} ${iLead ? 'leading' : ''}" style="--ov:${fanOv}px" aria-label="Dein Geld: ${sum(me.money)} Taler">${fan}${pickMode && me.money.length >= 8 && !dockTipSeen() ? '<span class="docktip">☝️ Finger halten und wischen</span>' : ''}${handMoney.length ? `<span class="fansum wallet" aria-hidden="true"><b>${sum(handMoney)}<i class="taler"></i></b><small>${handMoney.length} Schein${handMoney.length === 1 ? '' : 'e'}</small>${(() => { // v2.1.8 (Alp): fester Platz links vom Fächer (nie mehr von Tieren/Knöpfen verdeckt) + Anzahl Scheine // v1.9.1 (Alp): nachdem du geboten hast – darunter ein gleich großes Kästchen: so viel Geld hättest du nach dem Bezahlen (ohne Wechselgeld)
       const au = state.phase === 'auction' ? auction : null; if (!au || !au.high || au.high.player !== meId || !au.high.amount) return '';
       const pk = bestPay(me.money, au.high.amount); if (!pk.length || sum(me.money) < au.high.amount) return `<em class="fanrest no" title="Dein Gebot ist höher als dein Geld">−${au.high.amount - sum(me.money)}<i class="taler"></i></em>`;
       const paid = pk.reduce((t, i) => t + me.money[i], 0); return `<em class="fanrest" title="Nach dem Bezahlen deines Gebots (${au.high.amount})">${sum(me.money) - paid}<i class="taler"></i></em>`; })()}</span>` : pickMode === 'sel' && me.money.length ? '<span class="fanempty">Alles im Feld</span>' : ''}</div>
@@ -2680,7 +2708,7 @@ export function renderGame(root, ctx) {
   { const leh = v.lastEvent;
     if (evFresh && leh && leh.type === 'hand' && leh.player === meId && leh.kind) {
       let seen = false; try { seen = localStorage.getItem(`kh_handtip_${leh.kind}`) === '1'; localStorage.setItem(`kh_handtip_${leh.kind}`, '1'); } catch { /* egal */ }
-      if (!seen || DEMO_HANDTIP) keepFx(`<div class="handtip" role="status"><b>${({ pfaendung: '⚖️ Zwangsversteigerung', einspruch: '🛡️ Einspruch', duell: '✊ Duell', versicherung: '🛡️ Versicherung', geruecht: '📢 Gerücht' }[leh.kind] || '')}</b> ist jetzt auf deiner Hand (nur du siehst, welche Karte).<br>${leh.kind === 'pfaendung' ? 'Spiel sie später <u>statt</u> deines Zuges: Knopf „⚖️ Pfänden“ – ein Tier eines Mitspielers wird versteigert, er muss verkaufen.' : leh.kind === 'duell' ? 'Spiel sie <u>statt</u> deines Zuges: Knopf „✊ Duell“ – Schnick-Schnack-Schnuck (Best-of-3) um ein Tier, das ihr beide habt. Wer gewinnt, bekommt die Tiere gratis.' : 'Will dich jemand pfänden oder zum Duell fordern, wirst du gefragt, ob du ihn einsetzt.'}</div>`, 6500);
+      if (!seen || DEMO_HANDTIP) keepFx(`<div class="handtip" role="status"><b>${(HAND_INFO[leh.kind] || {}).icon || ''} ${(HAND_INFO[leh.kind] || {}).name || ''}</b> ist jetzt auf deiner Hand (nur du siehst, welche Karte).<br>${(HAND_INFO[leh.kind] || {}).text || ''}<br><small>Tipp: Antippen der Karte links neben deiner Figur erklärt sie jederzeit.</small></div>`, 7500);
     }
   }
   // v0.65 Zwangsversteigerung / Einspruch: Auftritt des Gerichtsvollziehers (bei allen)
@@ -3331,8 +3359,9 @@ export function renderGame(root, ctx) {
     const all = groups.flat(); setSayOrder([...all, ...sayOrder().filter((x) => !all.includes(x))]); ctx.rerender();
   };
   H.sayShow = (i) => { const r = ctx.reactionList[Number(i)]; setHiddenSays(hiddenSays().filter((x) => x !== r)); ctx.rerender(); };
-  H.vetoOpen = () => { local.vetoOpen = !local.vetoOpen; ctx.rerender(); };
-  H.vetoSet = (val) => { local.vetoOpen = false; const m = Number(val); ctx.act((s) => setVetoMin(s, meId, m)); };
+  H.handInfo = (k) => { local.handInfo = local.handInfo === k ? null : k; ctx.rerender(); };
+  H.handClose = () => { local.handInfo = null; ctx.rerender(); };
+  H.handPlay = (k) => { const go = { pfaendung: 'pfOpen', duell: 'duOpen', versicherung: 'insOpen', geruecht: 'grOpen' }[k]; local.handInfo = null; if (go && H[go]) H[go](); else ctx.rerender(); };
   H.actTo = (id) => { local.actTo = id; ctx.rerender(); };
   H.emoji = (i) => { const e = (ctx.emojiList || [])[Number(i)]; const to = local.reactTo; local.reactTo = null; if (e) ctx.react(e, to === meId ? null : to); else ctx.rerender(); };
   // v0.68: Scroll-Stand offener Fenster (💬-Menü, Menü, Pfänden-Auswahl, Abrechnung) beim Neuzeichnen behalten
@@ -3357,20 +3386,20 @@ export function renderGame(root, ctx) {
       const pr = avatarLookup(meId); const now = Date.now(); const jub = DEMO_JUB || (local.meJubAt && now >= local.meJubAt && now < local.meJubAt + 1700);
       if (local.meJubAt && now < local.meJubAt + 1700) wakeLocal(now < local.meJubAt ? local.meJubAt : local.meJubAt + 1710);
       const meOut = local.out && local.out[meId] && local.out[meId].from <= now && now < local.out[meId].until;
-      return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten">${myHand.map((k) => k === 'einspruch' ? `<i class="hcard ${k}" title="Einspruch: wirst du gepfändet oder zum Duell gefordert, entscheidest du dann, ob du ihn einsetzt">🛡️</i>` : k === 'duell' ? `<i class="hcard ${k}" title="Duell: statt eines Zuges um ein gemeinsames Tier Schnick-Schnack-Schnuck spielen">✊</i>` : k === 'versicherung' ? `<i class="hcard ${k}" title="Versicherung: statt eines Zuges ein volles Quartett vor Pfändung und Duell schützen">🛡️</i>` : k === 'geruecht' ? `<i class="hcard ${k}" title="Gerücht: statt eines Zuges den Kurs eines Tiers −30 … +30 % verändern">📢</i>` : `<i class="hcard ${k}" title="Zwangsversteigerung: statt eines Zuges ein Tier pfänden">⚖️</i>`).join('')}</span>` : ''}
+      return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten – antippen für Erklärung">${myHand.map((k) => `<button type="button" class="hcard ${k}${local.handInfo === k ? ' on' : ''}" data-a="handInfo" data-v="${k}" aria-label="${(HAND_INFO[k] || {}).name || k} – Erklärung">${(HAND_INFO[k] || {}).icon || '?'}</button>`).join('')}</span>` : ''}
         <span class="mefig ${jub ? 'swing' : ''} " ${ctx.reactionList ? `data-a="reactTo" data-v="${esc(meId)}" role="button" aria-label="Reaktion an alle (💬)"` : ''}>${pr?.shop ? shopAvatarFull(pr.shop, '', pr.outfit) : aliveFig(me, meIdx, null)}${kingHat(meId)}${ouchOn(meId) ? OUCH : ''}${moodHtml(meId)}${titleBits(pr)}</span><span class="mename">Du</span>${jub ? '<i class="mejubstar" aria-hidden="true">🎉</i>' : ''}</div>`;
     })())}
     ${memoPart('gright', `<div class="gright">${playersCol}</div>`)}
     ${overlay}
-    ${local.vetoOpen && myHand.includes('einspruch') ? `<div class="vetopop" role="dialog" aria-label="Einspruch einstellen"><b>🛡️ Einspruch nutzen …</b><small>Wird eins deiner Tiere gepfändet, wehrt der Einspruch das automatisch ab – aber nur ab diesem Wert. Billigere Tiere werden versteigert, dein Einspruch bleibt für später.</small><div>${VETO_STEPS.map((m) => `<button type="button" class="${vetoMinOf(state, meId) === m ? 'on' : ''}" data-a="vetoSet" data-v="${m}">${m ? `ab ${m}` : 'immer'}</button>`).join('')}</div></div>` : ''}
+    ${handPop}
     ${standingsHtml}${setsPop}${quickHtml}${rpsHtml}${evStrip && state.phase === 'turn' && !local.tradeOpen && !local.reactTo ? `<div class="lastround" role="status"><small>Letzte Runde</small><div class="evstrip">${evStrip}</div></div>` : ''}
     ${effects}
     ${wake ? `<i hidden data-wake="${wake}"></i>` : ''}
     ${(ctx.autoplay || []).includes(meId) && state.phase !== 'ended' ? `<div class="botbar" role="alert"><span>🤖 Ein Test-Spieler spielt gerade für dich.</span><button type="button" data-a="selfPlay">Selbst weiterspielen</button></div>` : ''}
     ${local.reactTo && ctx.reactionList && idxOf(local.reactTo) >= 0 ? '<div class="rpback" data-a="reactClose" aria-hidden="true"></div>' : ''}
     ${local.reactTo && ctx.reactionList && idxOf(local.reactTo) >= 0 ? reactPicker() : ''}
-    ${local.pfOpen ? `<div class="rpback" data-a="pfClose" aria-hidden="true"></div><div class="pfpick" role="dialog" aria-label="Zwangsversteigerung">
-      <div class="rphead"><span>⚖️ Zwangsversteigerung – welches Tier wird gepfändet?</span><button type="button" data-a="pfClose" aria-label="Schließen">✕</button></div>
+    ${local.pfOpen ? `<div class="rpback" data-a="pfClose" aria-hidden="true"></div><div class="pfpick" role="dialog" aria-label="Pfändungerung">
+      <div class="rphead"><span>⚖️ Pfändung – welches Tier wird versteigert?</span><button type="button" data-a="pfClose" aria-label="Schließen">✕</button></div>
       <p class="pfhint">Der Besitzer muss verkaufen und bekommt das Geld. Geschützt sind nur Ratten – auch fertige Quartette und Spieler ohne Geld sind pfändbar. <b>💸 Notverkauf:</b> eigenes Tier versteigern – der Höchstbietende zahlt dir (kein Zurückkaufen, ohne Gebot behältst du es).</p>
       ${[...v.players.filter((p) => p.id !== meId), ...v.players.filter((p) => p.id === meId)].filter((p) => pfTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow ${p.id === meId ? 'pfself' : ''}"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${p.id === meId ? '💸 Notverkauf' : esc(p.name)}</b></span><div class="pfcards">${pfTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard" data-a="pfGo" data-v="${esc(p.id)}|${x.animal}" aria-label="${esc(p.name)}: ${esc(ANIMAL_BY_ID[x.animal].name)} pfänden">${playCard(x.animal)}<small>${p.animals[x.animal]}×</small></button>`).join('')}</div></div>`).join('')}
     </div>` : ''}
@@ -3419,7 +3448,7 @@ export function renderGame(root, ctx) {
     dockEnd(root, false);
     if (b && e.isPrimary && b.matches('.fan-wrap.picking button.money')) {
       const x0 = e.clientX, y0 = e.clientY;
-      tapState.dockT = setTimeout(() => { tapState.dock = { x: x0, y: y0, cur: null }; root.querySelector('.fan-wrap.picking')?.classList.add('dock-on'); dockMove(root, x0, ctx.vibe !== false); }, DOCK_HOLD);
+      tapState.dockT = setTimeout(() => { tapState.dock = { x: x0, y: y0, cur: null }; dockTipDone(root); root.querySelector('.fan-wrap.picking')?.classList.add('dock-on'); dockMove(root, x0, ctx.vibe !== false); }, DOCK_HOLD);
     }
   };
   root.onpointermove = (e) => {
@@ -3427,7 +3456,7 @@ export function renderGame(root, ctx) {
     if (tapState.dock) { e.preventDefault(); dockMove(root, e.clientX, ctx.vibe !== false); return; }
     if (tapState.dockT && tapState.down && Math.hypot(e.clientX - tapState.down.x, e.clientY - tapState.down.y) > 10) {
       // schon vor dem Halten gewischt → Lupe sofort an (wie beim Mac-Dock einfach drüberfahren)
-      clearTimeout(tapState.dockT); tapState.dockT = 0; tapState.dock = { cur: null }; root.querySelector('.fan-wrap.picking')?.classList.add('dock-on'); dockMove(root, e.clientX, ctx.vibe !== false);
+      clearTimeout(tapState.dockT); tapState.dockT = 0; tapState.dock = { cur: null }; dockTipDone(root); root.querySelector('.fan-wrap.picking')?.classList.add('dock-on'); dockMove(root, e.clientX, ctx.vibe !== false);
     }
   };
   root.onpointercancel = () => dockEnd(root, false);
@@ -3452,8 +3481,8 @@ export function renderGame(root, ctx) {
   root.__khH = H; // v2.46: Knopf-Prüfung (e2e) – hat jeder Knopf eine Aktion?
   root.onclick = (e) => {
     // v1.9.1 (Alp): offenes Menü / 💬-Fenster / Sets / Auftrag schließt, wenn man daneben aufs Spielfeld tippt
-    if ((local.menu || local.reactTo || local.setsOf || local.missOpen || local.vetoOpen) && !e.target.closest('.menu, .reactpick, .setspop, .misspop, .vetopop, [data-a="vetoOpen"], [data-a="menu"], [data-a="reactTo"], [data-a="setsOf"], [data-a="missOpen"], [data-dbg]')) {
-      local.menu = false; local.reactTo = null; local.setsOf = null; local.missOpen = false; local.vetoOpen = false; ctx.rerender(); return;
+    if ((local.menu || local.reactTo || local.setsOf || local.missOpen || local.handInfo) && !e.target.closest('.menu, .reactpick, .setspop, .misspop, .handpop, .myhand, .vetopop, [data-a="vetoOpen"], [data-a="menu"], [data-a="reactTo"], [data-a="setsOf"], [data-a="missOpen"], [data-dbg]')) {
+      local.menu = false; local.reactTo = null; local.setsOf = null; local.missOpen = false; local.handInfo = null; ctx.rerender(); return;
     }
     const b = e.target.closest('[data-a]');
     if (!b || b.disabled) return;

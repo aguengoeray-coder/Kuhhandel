@@ -30,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.61.0';
+export const APP_VERSION = '2.62.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -545,7 +545,7 @@ function modePanel(id) {
     ];
     right = `<div class="mp-hd"><b>${esc(m.name)}</b><span>${esc(m.tag)} · ${o.duo ? '2 Spieler' : esc(m.players || '3–4 Spieler')}</span><button type="button" class="mp-info" data-mp="info" aria-label="Regeln dieser Spielart">i</button></div>
       ${tiles.length > 6 || id === 'boerse' ? '' : `<div class="mp-facts">${(m.facts || []).slice(0, 3).map((f) => `<i>${esc(f)}</i>`).join('')}</div>`}
-      ${id === 'boerse' ? (() => { const sh = startHandOf(o); return `<div class="mp-hand"><b>Start-Hand</b>${[['einspruch', '🛡️ Einspruch'], ['geruecht', '📢 Gerücht'], ['pfaendung', '🔨 Pfändung']].map(([k, l]) => `<span>${l}<button type="button" data-mphand="${k}" data-d="-1" ${sh[k] ? '' : 'disabled'} aria-label="weniger">−</button><b>${sh[k]}</b><button type="button" data-mphand="${k}" data-d="1" ${sh[k] < START_HAND_MAX ? '' : 'disabled'} aria-label="mehr">+</button></span>`).join('')}</div>`; })() : ''}
+      ${id === 'boerse' ? (() => { const sh = startHandOf(o); return `<div class="mp-hand"><b>Start-Hand</b>${[['einspruch', '✋ Einspruch'], ['geruecht', '📢 Gerücht'], ['pfaendung', '⚖️ Pfändung']].map(([k, l]) => `<span>${l}<button type="button" data-mphand="${k}" data-d="-1" ${sh[k] ? '' : 'disabled'} aria-label="weniger">−</button><b>${sh[k]}</b><button type="button" data-mphand="${k}" data-d="1" ${sh[k] < START_HAND_MAX ? '' : 'disabled'} aria-label="mehr">+</button></span>`).join('')}</div>`; })() : ''}
       <div class="mp-tiles">${tiles.map(([k, ic, l, s]) => `<div class="mp-tile ${o[k] ? 'on' : ''}"><button type="button" class="mp-tbtn" data-mp="${k}" role="switch" aria-checked="${!!o[k]}"><span class="ic" aria-hidden="true">${ic}</span><span class="tx"><b>${l}</b><small>${s}</small></span><i class="sw" aria-hidden="true"></i></button>${k === 'money' && o.money ? '<button type="button" class="mp-edit" data-mp="moneyEdit">Scheine anpassen ›</button>' : ''}</div>`).join('')}</div>
       ${tempoSeg(o.tempo, true, 'data-mptempo')}
       <div class="mp-gorow"><button type="button" class="pill pill-red mp-go" data-mp="create">Raum erstellen</button>${DEBUG ? `<button type="button" class="pill pill-white mp-tst" data-mptest="3" title="Testspiel (nur auf diesem Gerät)">🧪 3</button><button type="button" class="pill pill-white mp-tst" data-mptest="4" title="Testspiel (nur auf diesem Gerät)">🧪 4</button>` : ''}</div>`;
@@ -622,7 +622,7 @@ function renderRoom() {
   const settingsBox = `<div class="room-settings v2">
     <div class="rs-grp"><small>Spielart</small>${modeSeg}</div>
     <div class="rs-grp">${tempoSeg(st0.tempo, isHost, 'data-tempo') || '<small>Tempo: Normal</small>'}</div>
-    ${st0.boerse ? `<div class="rs-grp wide"><small>Start-Hand</small><div class="rs-steps">${shStep('einspruch', '🛡️', 'Einspruch')}${shStep('geruecht', '📢', 'Gerücht')}${shStep('pfaendung', '🔨', 'Pfändung')}${(() => { const nc = Object.values(newsCountsOf(st0)).reduce((a, b) => a + b, 0); return isHost ? `<button type="button" class="rs-chip on" data-newsopen>📰 News · ${nc}</button>` : `<span class="rs-chip on">📰 News · ${nc}</span>`; })()}</div></div>` : ''}
+    ${st0.boerse ? `<div class="rs-grp wide"><small>Start-Hand</small><div class="rs-steps">${shStep('einspruch', '✋', 'Einspruch')}${shStep('geruecht', '📢', 'Gerücht')}${shStep('pfaendung', '⚖️', 'Pfändung')}${(() => { const nc = Object.values(newsCountsOf(st0)).reduce((a, b) => a + b, 0); return isHost ? `<button type="button" class="rs-chip on" data-newsopen>📰 News · ${nc}</button>` : `<span class="rs-chip on">📰 News · ${nc}</span>`; })()}</div></div>` : ''}
     <div class="rs-grp wide"><small>Extras</small><div class="rs-chips">
       ${isHost ? `<button type="button" class="rs-chip ${money ? 'on' : ''}" id="moneyToggle" aria-pressed="${!!money}">${money ? '✓ ' : ''}💵 Geld-Stapel${money ? ` · ${moneyCount}` : ''}</button>` : money ? `<span class="rs-chip on">✓ 💵 Geld im Stapel · ${moneyCount}</span>` : ''}
       ${[['tradeTimer', `⏱ Handel ${tradeTimerSec({ settings: { ...st0, tradeTimer: 20 } })} s`], ['moneyCounts', '💰 Geld zählt'], ['missions', '🎯 Aufträge'], ['hideDiff', '🙈 Diff. geheim'], ...(duo ? [] : [['teams', '🤝 Teams 2:2']]), ['stake', st0.stake ? `💶 ${st0.stake} €` : '💶 Einsatz']].map(([k, l]) => chip(k, l)).join('')}
@@ -681,7 +681,7 @@ function renderRoom() {
 }
 
 const MONEY_CARD_COLORS = { 0: '#ECE7DB', 10: '#F6D98B', 20: '#F2B880', 50: '#A8D5B5', 100: '#9FC9E8', 200: '#C9B6E4', 500: '#E7A1A0' };
-const NEWS_LABEL = { rallye: ['📈', 'Kursrallye'], crash: ['📉', 'Kurssturz'], hype: ['🚀', 'Hype'], blase: ['🫧', 'Blase platzt'], kapital: ['📊', 'Kapitalmaßnahme'], dividende: ['💰', 'Dividende'], steuer: ['🧾', 'Steuerprüfung'], panik: ['🔀', 'Marktpanik'], hektik: ['⚡', 'Hektik'], blind: ['🙈', 'Blindmarkt'], pfaendung: ['🔨', 'Pfändung'], einspruch: ['🛡️', 'Einspruch'], duell: ['✊', 'Duell'], versicherung: ['🛡️', 'Versicherung'], geruecht: ['📢', 'Gerücht'] };
+const NEWS_LABEL = { rallye: ['📈', 'Kursrallye'], crash: ['📉', 'Kurssturz'], hype: ['🚀', 'Hype'], blase: ['🫧', 'Blase platzt'], kapital: ['📊', 'Kapitalmaßnahme'], dividende: ['💰', 'Dividende'], steuer: ['🧾', 'Steuerprüfung'], panik: ['🔀', 'Marktpanik'], hektik: ['⚡', 'Hektik'], blind: ['🙈', 'Blindmarkt'], pfaendung: ['⚖️', 'Pfändung'], einspruch: ['✋', 'Einspruch'], duell: ['✊', 'Duell'], versicherung: ['🛡️', 'Versicherung'], geruecht: ['📢', 'Gerücht'] };
 const DEFAULT_MONEY = { 0: 3, 10: 2, 50: 2, 100: 1, 200: 1, 500: 1 };
 
 // Einstellungen im Warteraum speichern (nur Gastgeber). Liegen bis zum Start in games.state.settings.
@@ -2236,7 +2236,7 @@ function gameDetailBody(all, gid, pid) {
   const firsts = [...new Set(mom.map((m) => m.t))].map((t) => mom.filter((m) => m.t === t).sort((a, b) => b.v - a.v)[0]);
   const pickM = [...firsts, ...mom.filter((m) => !firsts.includes(m)).sort((a, b) => b.v - a.v)].slice(0, 5).sort((a, b) => a.n - b.n);
   const an = (a) => (a === 'ratte' ? 'Ratte' : aname(a));
-  const momTxt = (m) => m.t === 'buy' ? (m.f ? `<b>${esc(m.p)}</b> ersteigert bei der Zwangsversteigerung ${esc(an(m.a))} für <b>${m.v}</b>` : `<b>${esc(m.p)}</b> ersteigert ${esc(an(m.a))} für <b>${m.v}</b>`)
+  const momTxt = (m) => m.t === 'buy' ? (m.f ? `<b>${esc(m.p)}</b> ersteigert bei der Pfändung ${esc(an(m.a))} für <b>${m.v}</b>` : `<b>${esc(m.p)}</b> ersteigert ${esc(an(m.a))} für <b>${m.v}</b>`)
     : m.t === 'trade' ? (m.x ? `<b>${esc(m.o)}</b> nimmt <b>${m.v}</b> Taler an – <b>${esc(m.p)}</b> bekommt ${m.k}× ${esc(an(m.a))}` : `<b>${esc(m.p)}</b> gewinnt den Kuhhandel gegen <b>${esc(m.o)}</b> um ${m.k}× ${esc(an(m.a))} (${m.v} geboten${m.d <= 10 ? ', hauchdünn!' : ''})`)
     : m.t === 'rat' ? `<b>${esc(m.p)}</b> nimmt die Ratte und kassiert <b>${m.c} Scheine</b> (${m.v} Taler)`
     : m.t === 'pfand' ? `<b>${esc(m.p)}</b> lässt <b>${esc(m.o)}</b>s ${esc(an(m.a))} pfänden`
