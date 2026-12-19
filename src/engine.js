@@ -58,7 +58,7 @@ export const DIVIDENDE = 50;
 // Gespeichert bleibt der Kurs in Prozentpunkten zum Grundwert (+100 = ×2), damit laufende Partien weiter stimmen.
 export const KURS_MAX_FACTOR = 4;
 // v2.56 (Grill mit Alp 18.12.): neue Börsen-Regeln nur für neue Partien (state.rules >= 256)
-export const RULES_NOW = 256;
+export const RULES_NOW = 261; // v2.61: Versicherung kostet keinen Zug mehr
 export const isNewRules = (state) => ((state && state.rules) || 0) >= 256;
 // v2.56: Kurssturz spiegelbildlich zur Rallye (+p % ↔ ÷(1+p %)), keine Obergrenze mehr
 export function crashFactor(state, p) { return isNewRules(state) ? 100 / (100 + p) : 1 - p / 100; }
@@ -82,7 +82,8 @@ export const START_HAND_MAX = 3;
 export function startHandOf(settings) {
   const h = (settings && settings.startHand) || {};
   const n = (x, d) => (Number.isInteger(x) ? Math.max(0, Math.min(START_HAND_MAX, x)) : d);
-  return { pfaendung: n(h.pfaendung, 1), einspruch: n(h.einspruch, 1) };
+  // v2.61 (Alp): Start-Hand = was sofort hilft – 1 Einspruch + 1 Gerücht; Pfändung kommt erst über den Stapel (einstellbar)
+  return { pfaendung: n(h.pfaendung, 0), einspruch: n(h.einspruch, 1), geruecht: n(h.geruecht, 1) };
 }
 export const PFAEND_SHOW_MS = 3200; // Auftritt des Gerichtsvollziehers, erst danach wird geboten (Info-Fenster: folgt dem Tempo leicht)
 export function pfaendShowMs(state) { return Math.round(PFAEND_SHOW_MS * infoFactor(state)); }
@@ -128,7 +129,7 @@ export function needOf(stateOrNeed, animal) { const nd = stateOrNeed && (stateOr
 // v2.28 (Alp): Anzahl jeder Börsen-News im Warteraum einstellbar (wie „Geld im Stapel“) – settings.news { art: Anzahl }
 // v2.56: Hype und Blase gestrichen (= Rallye/Sturz), alte Karten laufender Partien wirken weiter (KURS_FACTOR)
 export const NEWS_KINDS = ['rallye', 'crash', 'kapital', 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'einspruch', 'duell', 'versicherung', 'geruecht'];
-export const NEWS_DEFAULT = { rallye: 3, crash: 3, kapital: 1, dividende: 1, steuer: 1, panik: 0, hektik: 1, blind: 1, pfaendung: 1, einspruch: 2, duell: 1, versicherung: 2, geruecht: 2 }; // v2.60.1 (Alp): weniger Pfändung, mehr Abwehr
+export const NEWS_DEFAULT = { rallye: 3, crash: 3, kapital: 1, dividende: 1, steuer: 1, panik: 0, hektik: 1, blind: 1, pfaendung: 2, einspruch: 1, duell: 1, versicherung: 2, geruecht: 1 }; // v2.61 (Alp): Start-Hand Einspruch + Gerücht, Pfändung aus dem Stapel
 export const NEWS_MAX = 3;
 export function newsCountsOf(settings) { const n = settings && settings.news; const out = {}; for (const k of NEWS_KINDS) { const v = n && n[k] != null ? Number(n[k]) : NEWS_DEFAULT[k]; out[k] = Math.max(0, Math.min(NEWS_MAX, Number.isFinite(v) ? Math.floor(v) : NEWS_DEFAULT[k])); } return out; }
 function newsCards(seed, settings) {
@@ -397,7 +398,7 @@ export function createGame({ players, seed = Date.now(), settings = null, startR
   // v0.90 (Alp): Börsen-Chaos – jeder startet mit Pfändung/Einspruch auf der Hand (Standard je 1, im Raum 0–3 einstellbar)
   if (isBoerse(settings)) {
     const sh = startHandOf(settings);
-    state.hands = Object.fromEntries(state.players.map((p) => [p.id, [...Array(sh.pfaendung).fill('pfaendung'), ...Array(sh.einspruch).fill('einspruch')]]));
+    state.hands = Object.fromEntries(state.players.map((p) => [p.id, [...Array(sh.pfaendung).fill('pfaendung'), ...Array(sh.einspruch).fill('einspruch'), ...Array(sh.geruecht).fill('geruecht')]]));
   }
   log(state, 'Das Spiel beginnt.');
   // v2.0 (Alp): Schnick-Schnack-Schnuck entscheidet, wer anfängt (alle wählen gleichzeitig, 10 s, sonst zufällig)
@@ -987,6 +988,8 @@ export function playVersicherung(prev, playerId, animal, now) {
   state.insured = { ...(state.insured || {}), [playerId]: [...((state.insured || {})[playerId] || []), animal] };
   state.lastEvent = { n: logNo(state), type: 'insure', player: playerId, animal };
   log(state, `${player(state, playerId).name} versichert sein ${animalName(animal)}-Quartett – ab jetzt vor Pfändung und Duell geschützt.`);
+  // v2.61 (Alp): Versicherung kostet keinen Zug mehr (zählt aber als die eine Handkarte) – ältere Partien wie gehabt
+  if ((state.rules || 0) >= 261) { state.handUsed = playerId; return state; }
   nextTurn(state);
   return state;
 }

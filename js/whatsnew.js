@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.61.0', date: '19.12.', items: ['🃏 Neue Start-Hand im Börsen-Chaos: 1 Einspruch + 1 Gerücht – die Pfändung kommt erst über den Stapel (2×)', '🛡️ Versicherung kostet keinen Zug mehr – danach normal weiterspielen'] },
   { v: '2.60.1', date: '19.12.', items: ['⚖️ Börsen-Chaos: 1 Pfändung statt 2 im Stapel, dafür 2 Einsprüche und 2 Versicherungen – mehr Abwehr, kürzere Partien'] },
   { v: '2.60.0', date: '19.12.', items: ['⏸ In der Pause gehen Ton, Aussehen und Regeln – Admins auch Zug zurück und Leistungsanzeige', '☰ Spielmenü aufgeräumt: ein ✨ Effekte-Knopf mit allen 5 Stufen, Statistik/Bestenliste nur noch auf der Startseite', '🧪 Debug-Fenster: Handkarten geben, bestimmte News oben, Kurs setzen (auch auf 0)'] },
   { v: '2.59.0', date: '19.12.', items: ['🛠️ Admin im Spiel: Menü ☰ ganz oben – Zug zurück, Spiel pausieren/fortsetzen, Leistungsanzeige, Messabend', '🧪 Im Testspiel funktionieren Zug zurück und Pause auch'] },

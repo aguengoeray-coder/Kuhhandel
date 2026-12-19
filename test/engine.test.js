@@ -731,12 +731,12 @@ test('Debug: Spiel sofort beenden – nur wenn alle Quartette verteilt, dann reg
 });
 
 // ---------- Börsen-Chaos ----------
-test('Börsen-Chaos: 73 Karten (54 + 19 News: 3× Rallye, 3× Sturz, Kapitalmaßnahme, Blindmarkt, Zwangsversteigerung, 2× Einspruch, Duell, 2× Versicherung, 2× Gerücht; v2.60.1), nie zusammen mit Turbo', async () => {
+test('Börsen-Chaos: 72 Karten (54 + 18 News: 3× Rallye, 3× Sturz, Kapitalmaßnahme, Blindmarkt, 2× Zwangsversteigerung, Einspruch, Duell, 2× Versicherung, Gerücht; v2.61), nie zusammen mit Turbo', async () => {
   const { isNewsCard, newsOf, isBoerse } = await import('../src/engine.js');
   const g = createGame({ players: P, seed: 9, settings: { boerse: true } });
-  assert.equal(g.deck.length, 73);
+  assert.equal(g.deck.length, 72);
   const news = g.deck.filter(isNewsCard).map((c) => newsOf(c).kind).sort();
-  assert.deepEqual(news, ['blind', 'crash', 'crash', 'crash', 'dividende', 'duell', 'einspruch', 'einspruch', 'geruecht', 'geruecht', 'hektik', 'kapital', 'pfaendung', 'rallye', 'rallye', 'rallye', 'steuer', 'versicherung', 'versicherung']);
+  assert.deepEqual(news, ['blind', 'crash', 'crash', 'crash', 'dividende', 'duell', 'einspruch', 'geruecht', 'hektik', 'kapital', 'pfaendung', 'pfaendung', 'rallye', 'rallye', 'rallye', 'steuer', 'versicherung', 'versicherung']);
   assert.deepEqual(g.kurse, {});
   const t = createGame({ players: P.slice(0, 3), seed: 9, settings: { boerse: true, turbo: true } });
   assert.equal(t.deck.filter(isNewsCard).length, 0);
@@ -745,7 +745,7 @@ test('Börsen-Chaos: 73 Karten (54 + 19 News: 3× Rallye, 3× Sturz, Kapitalmaß
 });
 
 function boerseWithTop(card) {
-  const g = createGame({ players: P, seed: 1, settings: { boerse: true, startHand: { pfaendung: 0, einspruch: 0 } } });
+  const g = createGame({ players: P, seed: 1, settings: { boerse: true, startHand: { pfaendung: 0, einspruch: 0, geruecht: 0 } } });
   g.deck = [card, 'kuh', 'hahn', 'esel', 'pferd', 'schaf'];
   g.rules = 0; // diese Tests prüfen die alten Börsen-Regeln (laufende Partien vor v2.56); neue Regeln: eigener Test
   return g;
@@ -1210,12 +1210,12 @@ test('v0.87: nach „kann nicht zahlen“ gibt es das Tier nicht umsonst – Ver
   assert.equal(h.phase, 'turn');
 });
 
-test('v0.90: Börsen-Chaos – jeder startet mit 1 Pfändung + 1 Einspruch (einstellbar 0–3)', () => {
+test('v0.90/v2.61: Börsen-Chaos – jeder startet mit 1 Einspruch + 1 Gerücht (einstellbar 0–3, Pfändung Standard 0)', () => {
   const g = createGame({ players: P, seed: 3, settings: { boerse: true } });
-  for (const p of g.players) assert.deepEqual(g.hands[p.id], ['pfaendung', 'einspruch']);
-  const h = createGame({ players: P, seed: 3, settings: { boerse: true, startHand: { pfaendung: 3, einspruch: 0 } } });
+  for (const p of g.players) assert.deepEqual(g.hands[p.id], ['einspruch', 'geruecht']);
+  const h = createGame({ players: P, seed: 3, settings: { boerse: true, startHand: { pfaendung: 3, einspruch: 0, geruecht: 0 } } });
   assert.deepEqual(h.hands[P[0].id], ['pfaendung', 'pfaendung', 'pfaendung']);
-  const k = createGame({ players: P, seed: 3, settings: { boerse: true, startHand: { pfaendung: 9, einspruch: -2 } } });
+  const k = createGame({ players: P, seed: 3, settings: { boerse: true, startHand: { pfaendung: 9, einspruch: -2, geruecht: 0 } } });
   assert.deepEqual(k.hands[P[0].id], ['pfaendung', 'pfaendung', 'pfaendung']);
   assert.equal(createGame({ players: P, seed: 3 }).hands, undefined);
 });
@@ -1342,9 +1342,9 @@ test('v2.23 hideDiff: Unbeteiligte sehen beim Kuhhandel keine Differenz', () => 
   assert.equal(viewFor(g2, P[2].id).lastEvent.diff, 10);
 });
 
-test('v2.28 Börsen-News: Anzahl je Karte einstellbar (0–3), Standard = 19 (v2.60.1)', async () => {
+test('v2.28 Börsen-News: Anzahl je Karte einstellbar (0–3), Standard = 18 (v2.61)', async () => {
   const { isNewsCard, newsOf, newsCountsOf, NEWS_DEFAULT } = await import('../src/engine.js');
-  assert.equal(Object.values(NEWS_DEFAULT).reduce((a, b) => a + b, 0), 19);
+  assert.equal(Object.values(NEWS_DEFAULT).reduce((a, b) => a + b, 0), 18);
   const g = createGame({ players: P, seed: 9, settings: { boerse: true, news: { kapital: 3, rallye: 0, steuer: 9 } } });
   const kinds = g.deck.filter(isNewsCard).map((c) => newsOf(c).kind);
   assert.equal(kinds.filter((k) => k === 'kapital').length, 3);
@@ -1516,7 +1516,7 @@ test('v2.54 Versicherung: nur volles Quartett, schützt vor Pfändung und Duell;
 test('v2.56 Börsen-Balance: Sturz spiegelbildlich ohne Obergrenze, Dividende je Quartett, Duell um 1, eine Handkarte pro Zug, Gerücht ohne Zugende, Versicherung im Team', async () => {
   const E = await import('../src/engine.js');
   const P3 = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
-  const top = (card) => { const g = E.createGame({ players: P3, seed: 1, settings: { boerse: true, startHand: { pfaendung: 0, einspruch: 0 } } }); g.deck = [card, 'kuh', 'hahn', 'esel']; return g; };
+  const top = (card) => { const g = E.createGame({ players: P3, seed: 1, settings: { boerse: true, startHand: { pfaendung: 0, einspruch: 0, geruecht: 0 } } }); g.deck = [card, 'kuh', 'hahn', 'esel']; return g; };
   assert.equal(top('x').rules, E.RULES_NOW);
   // Rallye +100 dann Sturz 100 → wieder 800; Sturz 100 zeigt −50 %
   let g = E.drawForAuction(top('news-rallye-kuh-100'), 'a', 0); g.deck.unshift('news-crash-kuh-100'); g = E.drawForAuction(g, 'a', 0);
@@ -1553,7 +1553,8 @@ test('v2.56 Börsen-Balance: Sturz spiegelbildlich ohne Obergrenze, Dividende je
   t4.players[0].animals.kuh = 2; t4.players[2].animals.kuh = 2;
   assert.deepEqual(E.insureTargets(t4, 'a'), ['kuh']);
   t4 = E.playVersicherung(t4, 'a', 'kuh', 0); t4.mustDraw = false;
-  assert.equal(E.currentPlayer(t4).id, 'b');
+  assert.equal(E.currentPlayer(t4).id, 'a'); assert.equal(t4.handUsed, 'a'); // v2.61: Versicherung kostet keinen Zug
+  t4.turn = 1; t4.handUsed = null;
   assert.equal(E.canPfaend(t4, 'b', 'c', 'kuh'), false); assert.equal(E.canPfaend(t4, 'b', 'a', 'kuh'), false);
 });
 
