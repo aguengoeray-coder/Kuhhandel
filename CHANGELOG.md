@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.61.0 – Start-Hand und Zugkosten (Alp 19.12.)
+
+- [x] Start-Hand Börsen-Chaos: 1 Einspruch + 1 Gerücht (Pfändung 0, alles 0–3 einstellbar, Warteraum mit drei Reglern).
+- [x] Stapel: Pfändung 2, Einspruch 1, Duell 1, Versicherung 2, Gerücht 1 (18 News, 72 Karten).
+- [x] 🛡️ Versicherung kostet keinen Zug mehr (zählt als die eine Handkarte); Pfändung, Notverkauf und Duell kosten weiter den Zug. Neue Partien (`RULES_NOW = 261`).
+
 ## v2.60.1 – Kartenmengen Börsen-Chaos (Alp 19.12.)
 
 - [x] Standard im Stapel: Pfändung 2 → 1, Einspruch 1 → 2, Versicherung 1 → 2 (19 News, 73 Karten). Starthand bleibt 1 Pfändung + 1 Einspruch; im Warteraum weiter je 0–3 einstellbar.

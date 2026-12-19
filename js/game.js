@@ -3381,7 +3381,7 @@ export function renderGame(root, ctx) {
     </div>` : ''}
     ${local.insOpen ? `<div class="rpback" data-a="insClose" aria-hidden="true"></div><div class="pfpick inspick" role="dialog" aria-label="Versicherung">
       <div class="rphead"><span>🛡️ Versicherung – welches Quartett?</span><button type="button" data-a="insClose" aria-label="Schließen">✕</button></div>
-      <p class="pfhint">Dein volles Quartett ist bis Spielende <b>vor Pfändung und Duell geschützt</b>. Kuhhandel bleibt möglich. Kostet deinen Zug.</p>
+      <p class="pfhint">Dein volles Quartett ist bis Spielende <b>vor Pfändung und Duell geschützt</b>. Kuhhandel bleibt möglich. ${(state.rules || 0) >= 261 ? '<b>Kostet keinen Zug</b> – danach normal weiter, aber keine weitere Handkarte.' : 'Kostet deinen Zug.'}</p>
       <div class="pfrow"><div class="pfcards">${insTargets.map((an) => `<button type="button" class="pfcard" data-a="insGo" data-v="${an}" aria-label="${esc(ANIMAL_BY_ID[an].name)} versichern">${playCard(an)}<small>${me.animals[an]}×</small></button>`).join('')}</div></div>
     </div>` : ''}
     ${local.grOpen ? `<div class="rpback" data-a="grClose" aria-hidden="true"></div><div class="pfpick grpick" role="dialog" aria-label="Gerücht">
