@@ -30,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.60.0';
+export const APP_VERSION = '2.60.1';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -2858,7 +2858,7 @@ function rulesBody(tab = 'classic') {
   <h3>⚡ Turbo – schnelle Runde</h3><p>Alles wie in den Grundregeln, nur kürzer:</p>
   <ul class="rlist"><li><b>7 Tierarten</b> – ohne Hahn, Gans und Katze (28 Tierkarten).</li><li><b>Versteigerung 6 s</b> statt 10 s (nach jedem Gebot wieder 6 s).</li><li><b>Kuhhandel-Zeit 12 s</b>, wenn sie eingeschaltet ist.</li><li>Nicht zusammen mit Börsen-Chaos oder Zu zweit.</li></ul>`;
   else if (tab === 'boerse') body = `
-  <h3>📈 Börsen-Chaos</h3><p>Wie die Grundregeln, dazu liegen <b>18 Börsen-News</b> im Stapel (jede Karte erklärt im Reiter „🃏 Börsen-Karten“). Ihre Rückseite ist schwarz-gold mit Kurve – du siehst also, wenn als Nächstes eine News kommt. Wird eine aufgedeckt, passiert sie sofort für alle, danach deckt der Aufdecker nochmal auf.</p>
+  <h3>📈 Börsen-Chaos</h3><p>Wie die Grundregeln, dazu liegen <b>19 Börsen-News</b> im Stapel (jede Karte erklärt im Reiter „🃏 Börsen-Karten“). Ihre Rückseite ist schwarz-gold mit Kurve – du siehst also, wenn als Nächstes eine News kommt. Wird eine aufgedeckt, passiert sie sofort für alle, danach deckt der Aufdecker nochmal auf.</p>
   <div class="rnews">${NEWS_RULES.map(([i, n, c, t]) => `<div class="rnew"><i>${i}</i><b>${n} <small>${c}</small></b><span>${t}</span></div>`).join('')}</div>
   <p><b>Kurse</b> rechnen wie an der Börse mal (×2 und danach ÷2 = wieder normal), ohne Obergrenze; nur ein Gerücht kann ein Tier auf 0 bringen – steigt es danach, rechnet das vom Grundwert (+100 % = wieder Grundwert). Der Kurszettel neben dem Stapel zeigt den aktuellen Wert. Auf allen Tierkarten steht der Kurs sofort: alter Wert durchgestrichen, neuer grün (gestiegen) oder rot (gefallen). Gewertet wird mit den Kursen am Spielende; Spezialkarten (250) und Esel-Bonus bleiben gleich.</p>`;
   else if (tab === 'karten') body = `

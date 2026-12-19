@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.60.1 – Kartenmengen Börsen-Chaos (Alp 19.12.)
+
+- [x] Standard im Stapel: Pfändung 2 → 1, Einspruch 1 → 2, Versicherung 1 → 2 (19 News, 73 Karten). Starthand bleibt 1 Pfändung + 1 Einspruch; im Warteraum weiter je 0–3 einstellbar.
+
 ## v2.60.0 – Pause bedienbar, Menü aufgeräumt, Debug-Werkzeuge (Alp 19.12.)
 
 - [x] ⏸ Pause-Abdeckung unter den Fenstern: Ton, Aussehen, Regeln für alle; Admins (und im Testspiel) zusätzlich Fortsetzen, Zug zurück (zweimal tippen), Leistungsanzeige, Messen.
