@@ -30,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.58.1';
+export const APP_VERSION = '2.58.2';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1483,6 +1483,7 @@ async function loadShop(force = false) {
     Object.assign(shopMe, { state: 'ok', balance: params.get('dub') ? Number(params.get('dub')) : 105, active: av, owned: new Set([av, 'noergler', 'boersen-gauner', 'spruch-nico', 'spruch-gute-ideen', ...(params.get('eigen') ? ['spruch-eigener'] : [])]), freeLeft: params.get('free') === '0' ? 0 : 2, custom: params.get('eigen') || '' });
     if (params.get('freebox')) shopMe.freeBoxes = Number(params.get('freebox')); // Screenshot: 5× öffnen
     Object.assign(shopMe, { staub: Number(params.get('staub') ?? 60), luck: Number(params.get('luck') ?? 1), plus: params.get('plus') ? { [(params.get('wear') || '').match(/ding:[a-z]+/)?.[0] || 'ding:donnerhammer']: Number(params.get('plus')) } : {}, fx: {}, streak: Number(params.get('streak') ?? 3) }); // v2.3 Schmiede
+    if (params.get('wpn')) { const all = params.get('wpn') === 'alle' ? Object.keys(BOX_ITEMS).filter((k) => k.startsWith('ding:')) : ['ding:donnerhammer', 'ding:gummihuhn']; shopMe.inventory = new Set(all); shopMe.plus = Object.fromEntries(all.map((k, i) => [k, params.get('wpn') === 'alle' ? 10 - (i % 4) : 6])); shopMe.outfit = { ding: all[0] }; } // v2.58.1 Demo: eigene Waffen (Screenshots/Tests)
     if (params.get('eigen')) { customSayings.set(me.id, params.get('eigen')); customSayings.set('u2', 'Nico, schrei nicht!'); }
     shopAvatars.set(me.id, av);
     return;
@@ -3210,10 +3211,10 @@ function adminBody() {
 function demo(kind) {
   if (params.get('shopav')) shopAvatars.set('u2', params.get('shopav'));
   if (params.get('fits')) { shopOutfits.set('u2', { brust: 'brust:goldruestung', beine: 'beine:raketenstiefel', ding: 'ding:donnerhammer' }); shopOutfits.set('u3', { ding: 'ding:gummihuhn' }); shopOutfits.set('u4', { kopf: 'kopf:krone', ding: 'ding:egitarre' }); ['u2', 'u3', 'u4'].forEach((id, k) => { if (!shopAvatars.get(id)) shopAvatars.set(id, ['boersen-gauner', 'opa-ratte', 'disco-kuh'][k]); }); } // v0.91 Demo
-  if (params.get('wpn')) { shopMe.inventory = new Set(['ding:donnerhammer', 'ding:katana', 'ding:gummihuhn']); shopMe.plus = { 'ding:donnerhammer': 6, 'ding:katana': 2 }; shopMe.outfit = { ding: 'ding:donnerhammer' }; } // v2.58.1 Demo: eigene Waffen (Screenshots/Tests)
   if (params.get('titles')) { shopTitles = new Map([['u2', ['krone']], ['u3', ['rattenschwanz']], ['u4', ['geldregen']], ['u1', ['krone', 'geldregen']]]); }
   if (params.get('podw')) { const [w, d, l] = params.get('podw').split(':'); shopOutfits.set(w, { ding: `ding:${d}`, plus: { [`ding:${d}`]: Number(l) } }); } // v2.13 Screenshots: ?podw=u2:donnerhammer:6
   if (params.get('vsw')) params.get('vsw').split(',').forEach((x) => { const [w, l] = x.split(':'); shopOutfits.set(w, { ding: 'ding:donnerhammer', plus: { 'ding:donnerhammer': Number(l) } }); }); // v2.46 Screenshots VS-Hintergrund: ?vsw=u1:3,u2:9
+  if (params.get('heavy')) { const L = Number(params.get('heavy')); const W = ['drachenwacht', 'flammenschwert', 'regenbogenklinge', 'einhornlanze']; ['u1', 'u2', 'u3', 'u4'].forEach((id, k) => shopOutfits.set(id, { kopf: 'kopf:kosmoskrone', brust: 'brust:sternenmantel', beine: 'beine:kometenstiefel', ding: `ding:${W[k]}`, plus: { [`ding:${W[k]}`]: L } })); } // v2.58.2 Leistungstest: alle mit Set + Waffe +10 (?heavy=10)
   if (params.get('allav')) [['u1', 'alp-quasselt'], ['u2', 'nico-schreit'], ['u3', 'bennet-verletzt'], ['u4', 'kuh-kaiser']].forEach(([id, av]) => shopAvatars.set(id, av));
   const demoProfiles = { u1: ['Alp', 'pferd', '#1D5FC2'], u2: ['Nico', 'schwein', '#B8285F'], u3: ['Bennet', 'esel', '#0B7A68'], u4: ['Mo', 'hahn', '#B58A00'] };
   Object.entries(demoProfiles).forEach(([id, [name, animal, color]]) => profiles.set(id, { id, name, animal, color }));

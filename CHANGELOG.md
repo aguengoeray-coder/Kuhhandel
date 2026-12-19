@@ -1,5 +1,15 @@
 # Änderungsprotokoll
 
+## v2.58.2 – Flüssig spielen (Alp: „mindestens 30 fps, Waffe/Stufe im Spiel geht nicht“)
+
+Messung im Testlauf (Chrome, CPU ×4 gedrosselt, 4 Figuren mit Set + Waffe +10, `?demo=turn&allav=1&heavy=10`): vorher 2 fps, nachher 40–55 fps; Waffen-Reiter mit 65 Waffen 18 → 45 fps.
+- [x] 🐞 Waffe/Stufe im 💬-Fenster nicht tippbar: das Blitz-Licht des VS-Hintergrunds (`.wb1::before`/`.wb8::before`, v2.46) hing auch an den Stufen-Knöpfen +1/+8 und lag unsichtbar über dem ganzen Fenster → nur noch im VS-Band (`.eiband`).
+- [x] 🐞 Aura-Bildstreifen wurde nicht beschnitten (alle Einzelbilder als schwarze Flammen quer über den Tisch, sehr teuer) → zusätzlicher `clipPath`.
+- [x] 🚀 Aura-Bildstreifen wird einmal in ein PNG umgerechnet (`rasterSprite`) statt als SVG mit Filtern bei jedem Bild neu gezeichnet.
+- [x] 🚀 Figuren-Deko (Aura, Set-Effekte, Atmen, SVG-Animationen) steht am Tisch immer still, nicht nur in hektischen Phasen; keine Leucht-Filter am Tisch. Bei Angriffen (Szene) läuft alles voll.
+- [x] 🚀 Waffen-Liste im 💬-Fenster ohne Bewegung/Filter.
+- [x] Demo-Parameter `heavy=<Stufe>` (alle mit Set + Waffe) und `wpn=alle` (alle Waffen) für Leistungstests.
+
 ## v2.58.1 – Waffe/Stufe im Spiel (Alp: „passiert gar nichts“)
 
 - [x] ⚔️ Waffe und Stufe wechseln im 💬-Fenster: Auswahl erscheint sofort, Speichern läuft danach (höchstens 8 s); Fehler → zurückdrehen, Meldung mit Grund und automatischer Fehlerbericht (`withTimeout`, `logError`).

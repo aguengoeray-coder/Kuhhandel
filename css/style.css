@@ -6066,6 +6066,8 @@ svg.wspr { overflow: hidden !important; }
 .stage.calm-fx :is(.prow, .meplate, .mefig) :is(.shop-avatar-full, .shop-avatar-full *, .shop-avatar, .shop-avatar *, .afull, .afull *, .fxb, .fxb *, .fxf, .fxf *, .sa-rider, .sa-rider *),
 .stage.calm-fx :is(.shop-avatar, .shop-avatar *):not([data-fxat] *),
 .stage.calm-fx :is(.prow .seatfig, .mefig)::before, .stage.calm-fx :is(.prow .seatfig, .mefig)::after { animation-play-state: paused !important; }
+/* v2.58.2: am Tisch keine teuren Leucht-Filter an den Figuren (der filterfreie Leuchtrand .wgl bleibt sichtbar) */
+.stage.calm-fx :is(.prow, .meplate, .mefig) :is(.shop-avatar-full, .shop-avatar-full *) { filter: none !important; }
 /* v2.32 Leistungsanzeige (Admins, Menü → 📊 Leistung) */
 #perfhud { position: fixed; z-index: 99999; top: max(2px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 3px 8px; border-radius: 10px; background: rgba(8, 10, 20, .82); color: #fff; font: 700 11px/1.2 Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: auto; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
 #perfhud .ok { color: #7CF29A; } #perfhud .warn { color: #FFD34E; } #perfhud .bad { color: #FF6B6B; }
@@ -6383,7 +6385,8 @@ html.in-stage #app.playing { overflow: clip; } /* abgeschnitten wird erst am Bil
 .wb-bolts path { vector-effect: non-scaling-stroke; stroke-width: 4px; }
 .wb-bolts path + path { animation: wbflash .7s steps(1) .3s infinite; }
 @keyframes wbflash { 0%, 18% { opacity: 1; } 19%, 34% { opacity: 0; } 35%, 46% { opacity: .9; } 47%, 100% { opacity: 0; } }
-.wb1::before, .wb8::before { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; animation: wbsky .9s steps(1) infinite; z-index: 1; }
+/* v2.58.2 (Alp: „Waffe/Stufe im Spiel tippbar?“): nur im VS-Band – vorher legte sich das Blitz-Licht der Stufen-Knöpfe +1/+8 unsichtbar über das ganze Waffen-Fenster und schluckte jeden Tipp (und kostete FPS) */
+.eiband.wb1::before, .eiband.wb8::before { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; animation: wbsky .9s steps(1) infinite; z-index: 1; }
 @keyframes wbsky { 0% { opacity: .22; } 8% { opacity: 0; } 36% { opacity: .14; } 42% { opacity: 0; } }
 
 /* 2 Eis – Schneeflocken + Frost am Rand */
@@ -6525,3 +6528,5 @@ html[data-bid10="low"] .dock .bidgrid .bidbtn.main { order: 1; }
 .grdelay > * { animation-delay: var(--d) !important; }
 @keyframes grshow { to { visibility: visible } }
 .owners .blindinfo small, .stage .owners .blindinfo small { font-size: 10.5px; text-transform: none; letter-spacing: 0; }
+/* v2.58.2: Waffen-Liste im 💬-Fenster ohne Bewegung und Leucht-Filter – bis zu 65 Waffen-Bilder auf einmal */
+.reactpick .rp-wpn svg, .reactpick .rp-wpn svg * { animation-play-state: paused !important; filter: none !important; }

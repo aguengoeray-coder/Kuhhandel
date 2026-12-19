@@ -395,7 +395,7 @@ const KEEP_POPS = ['.menu', '.misspop']; // tiefer liegende Fenster: werden umge
 // alten Knoten an den neuen angleichen: gleiche Teile bleiben (laufende Animationen, Scroll), nur Geändertes wird ersetzt
 const CALM_PHASES = ['auction', 'special', 'trade', 'rat', 'divide', 'veto', 'payment', 'duel'];
 // SVG-eigene Animationen (<animate>) lassen sich nicht per CSS anhalten → am Tisch passend pausieren
-function calmSmil(root) { const st = root.querySelector('#stage'); if (!st) return; const on = st.classList.contains('calm-fx'); st.querySelectorAll('.prow svg, .meplate svg').forEach((sv) => { if (sv.ownerSVGElement) return; try { if (on && !sv.animationsPaused()) sv.pauseAnimations(); else if (!on && sv.animationsPaused()) sv.unpauseAnimations(); } catch { /* egal */ } }); }
+function calmSmil(root) { const st = root.querySelector('#stage'); if (!st) return; const on = st.classList.contains('calm-fx'); st.querySelectorAll('.prow svg, .meplate svg').forEach((sv) => { if (sv.ownerSVGElement) return; try { if (on && !sv.animationsPaused()) sv.pauseAnimations(); else if (!on && sv.animationsPaused()) sv.unpauseAnimations(); } catch { /* egal */ } }); st.querySelectorAll('.reactpick .rp-wpn svg').forEach((sv) => { try { if (!sv.animationsPaused()) sv.pauseAnimations(); } catch { /* egal */ } }); } // v2.58.2: Waffen-Liste im 💬-Fenster steht still
 const FRESH_SEL = '[data-fxat], [data-route], .actor, .tprop, .fly[data-flyto], [data-aim-to], [data-aim-from]';
 function patchNode(o, n) {
   if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { o.replaceWith(n); return n; }
@@ -3339,7 +3339,9 @@ export function renderGame(root, ctx) {
   // v2.31 (Alp: „lagt“): große, unveränderte Teile (Spielerleiste, Tisch, deine Figur) gar nicht erst neu einlesen – nur ein Platzhalter, der alte Teil bleibt stehen
   const memoHit = new Set(); // v2.38.1: Teile, die unverändert stehen bleiben
   const memoPart = (key, html) => { local.memo = local.memo || {}; const nh = html.replace(/(--[a-z]+|animation-delay)\s*:\s*-?\d+(?:\.\d+)?m?s/g, '$1'); const ok = local.memo[key] === nh && root.querySelector(`#stage > .${key}`); local.memo[key] = nh; if (ok) memoHit.add(key); return ok ? `<div class="${key}" data-same></div>` : html; };
-  const calmFx = CALM_PHASES.includes(state.phase) && !(local.fx || []).some((f) => f.tag === 'scene' && f.until > Date.now()); // v2.32.1: während eines Angriffs (Szene) läuft alles voll // v2.31 (Alp: „bei Auktionen lagt es“): in den heißen Momenten stehen die Deko-Animationen der Figuren still
+  // v2.58.2 (Alp: „Spiel muss flüssig auf mindestens 30 fps laufen“): Figuren-Deko (Aura, Set-Effekte, Atmen) steht am Tisch IMMER still –
+  // nicht nur in hektischen Phasen. Nur während eines Angriffs (Szene) läuft alles voll. Messung: +10-Figuren 12 → 40 fps (CPU ×2).
+  const calmFx = !(local.fx || []).some((f) => f.tag === 'scene' && f.until > Date.now()); // v2.32.1: während eines Angriffs (Szene) läuft alles voll // v2.31 (Alp: „bei Auktionen lagt es“): in den heißen Momenten stehen die Deko-Animationen der Figuren still
   const stageHtml = `<div class="stage-wrap"><div class="stage p${v.players.length}${calmFx ? ' calm-fx' : ''}" id="stage">
     ${pausedLeft > 0 ? '<div class="clockpause" role="status">⏸ Uhr steht kurz</div>' : ''}
     ${memoPart('gleft', left)}
