@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.62.0 – Handkarten antippbar + Aufräumen (Alp 19.12.)
+
+- [x] Handkarten links neben deiner Figur größer, eigenes Symbol je Karte (📢 ✋ ⚖️ 🛡️ ✊); Antippen öffnet Erklärfenster (`HAND_INFO`, `handPop`) mit Gratis/Kostet Zug und „Ausspielen“ bzw. Grund, warum es gerade nicht geht.
+- [x] Tipp beim Ziehen einer Handkarte korrigiert (Versicherung/Gerücht zeigten den Einspruch-Text, Pfändung „muss verkaufen“, Duell „Best-of-3“).
+- [x] Altes Einspruch-Schwellen-Fenster (v2.0.3, seit v2.25 ohne Wirkung) entfernt.
+- [x] Einspruch überall ✋ statt 🛡️; „Zwangsversteigerung“ in der App einheitlich „Pfändung“.
+- [x] Dock-Lupe: einmaliger Hinweis „Finger halten und wischen“ ab 8 Scheinen beim Auswählen (`kh_docktip`).
+
 ## v2.61.0 – Start-Hand und Zugkosten (Alp 19.12.)
 
 - [x] Start-Hand Börsen-Chaos: 1 Einspruch + 1 Gerücht (Pfändung 0, alles 0–3 einstellbar, Warteraum mit drei Reglern).
