@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.58.3', date: '19.12.', items: ['✨ Waffen-Effekte bewegen sich am Tisch wieder (Aura, Leuchten, Funken) – ohne Ruckeln', '⚙️ Aussehen → ✨ Effekte: Waffen bewegt (Standard) · + meine Figur · Alles bewegt · Still · Aus'] },
   { v: '2.58.2', date: '19.12.', items: ['⚔️ Waffe und Stufe im Spiel lassen sich wieder antippen (ein unsichtbarer Effekt lag über dem Fenster)', '🚀 Viel flüssiger mit hohen Waffen: Figuren-Effekte stehen am Tisch still, Auren werden als fertiges Bild gezeichnet – mit +10 bei allen von 2 auf 40–55 fps im Test', '🐞 Auren von +10-Waffen erschienen manchmal als schwarze Flammen quer über dem Tisch'] },
   { v: '2.58.1', date: '19.12.', items: ['⚔️ Waffe und Stufe im Spiel wechseln: wird sofort angezeigt; klappt das Speichern nicht, steht jetzt der Grund da'] },
   { v: '2.58.0', date: '18.12.', items: ['🤖 Testspiel (Debug): Test-Spieler mit Charakter – Draufgänger, Vorsichtig, Zocker – spielen jetzt alle Börsen-Karten', '🐢 Tempo der Test-Spieler einstellbar: Echt, Normal, Schnell'] },
