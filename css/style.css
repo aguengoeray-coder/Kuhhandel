@@ -6530,3 +6530,11 @@ html[data-bid10="low"] .dock .bidgrid .bidbtn.main { order: 1; }
 .owners .blindinfo small, .stage .owners .blindinfo small { font-size: 10.5px; text-transform: none; letter-spacing: 0; }
 /* v2.58.2: Waffen-Liste im 💬-Fenster ohne Bewegung und Leucht-Filter – bis zu 65 Waffen-Bilder auf einmal */
 .reactpick .rp-wpn svg, .reactpick .rp-wpn svg * { animation-play-state: paused !important; filter: none !important; }
+/* v2.58.3 (Alp: „Waffen-Effekte und hohe FPS“): am Tisch bewegen sich je nach Einstellung (Aussehen → ✨ Effekte)
+   Waffen bewegt (Standard): Aura-Bildstreifen, Leuchtrand, Funken der Waffe – kostet kaum etwas (gemessen 55 → 52 fps)
+   + meine Figur: dazu deine eigene Figur komplett · Alles bewegt: alle Figuren komplett (teurer) · Still: sichtbar, aber nichts bewegt sich (v2.58.2) · Aus: keine Effekte */
+html:not([data-fx="aus"]):not([data-fx="still"]) .stage.calm-fx :is(.prow, .meplate, .mefig) :is(.wsheet, .wgl, .wgl *, .wfx, .wfx *, .wsp, .wsp *) { animation-play-state: running !important; }
+html[data-fx="meine"] .stage.calm-fx :is(.meplate, .mefig) :is(.shop-avatar-full, .shop-avatar-full *, .fxb, .fxb *, .fxf, .fxf *, .sa-rider, .sa-rider *),
+html[data-fx="meine"] .stage.calm-fx .mefig::before, html[data-fx="meine"] .stage.calm-fx .mefig::after,
+html[data-fx="alle"] .stage.calm-fx :is(.prow, .meplate, .mefig) :is(.shop-avatar-full, .shop-avatar-full *, .shop-avatar, .shop-avatar *, .afull, .afull *, .fxb, .fxb *, .fxf, .fxf *, .sa-rider, .sa-rider *),
+html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::after { animation-play-state: running !important; }

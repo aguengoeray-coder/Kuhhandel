@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.58.3 – Waffen-Effekte wieder bewegt (Alp)
+
+- [x] ✨ Am Tisch bewegen sich wieder Aura-Bildstreifen, Leuchtrand und Funken der Waffe (Standard „Waffen bewegt“); Set-Effekte und Atmen bleiben still. Messung (CPU ×4, 4× +10): alles still ≈ 47 fps, Waffen bewegt ≈ 35–43 fps, alles bewegt ≈ 35 fps – auf dem iPhone lief „still“ konstant mit 60.
+- [x] ⚙️ Aussehen → ✨ Effekte: Waffen bewegt · + meine Figur · Alles bewegt · Still · Aus (`data-fx`, `calmSmil` lässt SVG-Animationen bei „Alles“/„meine“ laufen).
+
 ## v2.58.2 – Flüssig spielen (Alp: „mindestens 30 fps, Waffe/Stufe im Spiel geht nicht“)
 
 Messung im Testlauf (Chrome, CPU ×4 gedrosselt, 4 Figuren mit Set + Waffe +10, `?demo=turn&allav=1&heavy=10`): vorher 2 fps, nachher 40–55 fps; Waffen-Reiter mit 65 Waffen 18 → 45 fps.
