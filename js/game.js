@@ -2148,6 +2148,13 @@ export function renderGame(root, ctx) {
       <button type="button" class="round rinfo" data-a="modal" data-v="rules:${isDuo(state) ? 'duo' : isBoerse(state) ? 'boerse' : isTurbo(state) ? 'turbo' : 'classic'}" aria-label="Regeln dieser Spielart">i</button>${missPop}
     </div>
     ${local.menu ? `<div class="menu">
+      ${ctx.adminMenu ? `<button type="button" class="pill pill-small ${local.adminOpen ? 'pill-red' : 'pill-gold'}" data-a="adminOpen">🛠️ Admin ${local.adminOpen ? '▾' : '›'}</button>
+      ${local.adminOpen ? `<div class="adminbox">
+        ${ctx.canUndo && state.phase !== 'ended' ? `<button type="button" class="pill pill-small ${local.undoAsk ? 'pill-red' : 'pill-white'}" data-a="undo">${local.undoAsk ? '⏪ Wirklich zurück? Nochmal tippen' : '⏪ Zug zurück'}</button>` : ''}
+        ${state.phase !== 'ended' ? `<button type="button" class="pill pill-white pill-small" data-a="pauseGame">${ctx.paused ? '▶ Fortsetzen' : '⏸ Spiel pausieren'}</button>` : ''}
+        <button type="button" class="pill pill-white pill-small" data-a="perfhud">📊 Leistungsanzeige: ${ctx.perfHud ? 'an' : 'aus'}</button>
+        ${ctx.isAdmin ? `<button type="button" class="pill pill-white pill-small" data-a="perfMeasure">📈 Messen (alle Handys): ${ctx.perfMeasure ? 'an' : 'aus'}</button>` : ''}
+      </div>` : ''}` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="sound">🔊 Ton & Sounds ›</button>
       <button type="button" class="pill pill-white pill-small" data-a="intros">⚔️ Duell-Intros: ${ctx.introsOff ? 'aus' : 'an'}</button>
       <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="modal" data-v="mystats">📊 Statistik</button>
@@ -2155,9 +2162,7 @@ export function renderGame(root, ctx) {
       <div class="menu-row"><button type="button" class="pill pill-white pill-small" data-a="modal" data-v="bugs">🐞 Fehler melden</button></div>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="rules">Spielregeln</button>
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="design">🎨 Aussehen</button>
-      ${ctx.canUndo && state.phase !== 'ended' ? `<button type="button" class="pill pill-small ${local.undoAsk ? 'pill-red' : 'pill-white'}" data-a="undo">${local.undoAsk ? '⏪ Wirklich zurück? Nochmal tippen' : '⏪ Zug zurück (Admin)'}</button>` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="pingpill">📶 Ping & FPS: ${ctx.pingPill ? 'an' : 'aus'}</button>
-      ${ctx.isAdmin ? `<button type="button" class="pill pill-white pill-small" data-a="perfhud">📊 Leistung: ${ctx.perfHud ? 'an' : 'aus'}</button>` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="fxtoggle">✨ Set-Effekte: ${document.documentElement.dataset.fx === 'aus' ? 'aus' : 'an'}</button>
       ${ctx.push != null ? `<button type="button" class="pill pill-white pill-small" data-a="push">🔔 Benachrichtigung: ${ctx.push ? 'an' : 'aus'}</button>` : ''}
       <button type="button" class="pill pill-white pill-small" data-a="modal" data-v="pin">Wiedereinstieg-Code</button>
@@ -2258,6 +2263,9 @@ export function renderGame(root, ctx) {
   };
   H.pingpill = () => ctx.togglePing && ctx.togglePing(); // v2.54
   H.perfhud = () => ctx.togglePerfHud && ctx.togglePerfHud(); // v2.32 Leistungsanzeige (nur Admins)
+  H.adminOpen = () => { local.adminOpen = !local.adminOpen; local.undoAsk = false; ctx.rerender(); }; // v2.59 🛠️ Admin im Spiel
+  H.pauseGame = () => { ctx.pauseGame && ctx.pauseGame(!ctx.paused); local.menu = false; ctx.rerender(); };
+  H.perfMeasure = () => ctx.togglePerfMeasure && ctx.togglePerfMeasure();
   H.fxtoggle = () => ctx.toggleFx && ctx.toggleFx(); // v2.3.4: Set-Effekte schnell an/aus
   H.modal = (kind) => ctx.openModal(kind);
   H.gameRecap = () => ctx.openGameRecap?.(); // v2.1.6: Spiel-Rückblick direkt vom Endbildschirm

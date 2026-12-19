@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.59.0 – 🛠️ Admin im Spiel + Messabend (Alp 19.12.)
+
+- [x] 🛠️ Menü ☰ ganz oben „Admin“ (Admins; im Testspiel für alle): ⏪ Zug zurück, ⏸ Spiel pausieren / ▶ Fortsetzen, 📊 Leistungsanzeige, 📈 Messen (alle Handys). Pause-Abdeckung hat für Admins „▶ Fortsetzen“.
+- [x] 🧪 Testspiel: Zug zurück (Verlauf der letzten 40 Stände) und Pause (alle Zeiten werden beim Fortsetzen verschoben, Test-Spieler warten).
+- [x] 📈 Messabend: Admin-Schalter (Spiel-Menü und Admin → Debug) für alle Geräte (`app_flags`, `admin_set_flag`); jedes Handy schickt in Partien jede Minute „Messung: …“ (FPS Ø/min, Ruckler, Zeichnen, Server, Sync, Gerät, Phase, Effekte) in die Fehlerliste.
+- [x] SQL `supabase/v2.59-app-flags.sql` (Rückweg im Kopf der Datei).
+
 ## v2.58.3 – Waffen-Effekte wieder bewegt (Alp)
 
 - [x] ✨ Am Tisch bewegen sich wieder Aura-Bildstreifen, Leuchtrand und Funken der Waffe (Standard „Waffen bewegt“); Set-Effekte und Atmen bleiben still. Messung (CPU ×4, 4× +10): alles still ≈ 47 fps, Waffen bewegt ≈ 35–43 fps, alles bewegt ≈ 35 fps – auf dem iPhone lief „still“ konstant mit 60.
