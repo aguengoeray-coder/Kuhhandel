@@ -731,12 +731,12 @@ test('Debug: Spiel sofort beenden – nur wenn alle Quartette verteilt, dann reg
 });
 
 // ---------- Börsen-Chaos ----------
-test('Börsen-Chaos: 72 Karten (54 + 18 News: 3× Rallye, 3× Sturz, Kapitalmaßnahme, Blindmarkt, 2× Zwangsversteigerung, Einspruch, Duell, Versicherung, 2× Gerücht; v2.56 ohne Hype/Blase/Marktpanik), nie zusammen mit Turbo', async () => {
+test('Börsen-Chaos: 73 Karten (54 + 19 News: 3× Rallye, 3× Sturz, Kapitalmaßnahme, Blindmarkt, Zwangsversteigerung, 2× Einspruch, Duell, 2× Versicherung, 2× Gerücht; v2.60.1), nie zusammen mit Turbo', async () => {
   const { isNewsCard, newsOf, isBoerse } = await import('../src/engine.js');
   const g = createGame({ players: P, seed: 9, settings: { boerse: true } });
-  assert.equal(g.deck.length, 72);
+  assert.equal(g.deck.length, 73);
   const news = g.deck.filter(isNewsCard).map((c) => newsOf(c).kind).sort();
-  assert.deepEqual(news, ['blind', 'crash', 'crash', 'crash', 'dividende', 'duell', 'einspruch', 'geruecht', 'geruecht', 'hektik', 'kapital', 'pfaendung', 'pfaendung', 'rallye', 'rallye', 'rallye', 'steuer', 'versicherung']);
+  assert.deepEqual(news, ['blind', 'crash', 'crash', 'crash', 'dividende', 'duell', 'einspruch', 'einspruch', 'geruecht', 'geruecht', 'hektik', 'kapital', 'pfaendung', 'rallye', 'rallye', 'rallye', 'steuer', 'versicherung', 'versicherung']);
   assert.deepEqual(g.kurse, {});
   const t = createGame({ players: P.slice(0, 3), seed: 9, settings: { boerse: true, turbo: true } });
   assert.equal(t.deck.filter(isNewsCard).length, 0);
@@ -1342,9 +1342,9 @@ test('v2.23 hideDiff: Unbeteiligte sehen beim Kuhhandel keine Differenz', () => 
   assert.equal(viewFor(g2, P[2].id).lastEvent.diff, 10);
 });
 
-test('v2.28 Börsen-News: Anzahl je Karte einstellbar (0–3), Standard = 18 (v2.56)', async () => {
+test('v2.28 Börsen-News: Anzahl je Karte einstellbar (0–3), Standard = 19 (v2.60.1)', async () => {
   const { isNewsCard, newsOf, newsCountsOf, NEWS_DEFAULT } = await import('../src/engine.js');
-  assert.equal(Object.values(NEWS_DEFAULT).reduce((a, b) => a + b, 0), 18);
+  assert.equal(Object.values(NEWS_DEFAULT).reduce((a, b) => a + b, 0), 19);
   const g = createGame({ players: P, seed: 9, settings: { boerse: true, news: { kapital: 3, rallye: 0, steuer: 9 } } });
   const kinds = g.deck.filter(isNewsCard).map((c) => newsOf(c).kind);
   assert.equal(kinds.filter((k) => k === 'kapital').length, 3);

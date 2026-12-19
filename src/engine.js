@@ -128,7 +128,7 @@ export function needOf(stateOrNeed, animal) { const nd = stateOrNeed && (stateOr
 // v2.28 (Alp): Anzahl jeder Börsen-News im Warteraum einstellbar (wie „Geld im Stapel“) – settings.news { art: Anzahl }
 // v2.56: Hype und Blase gestrichen (= Rallye/Sturz), alte Karten laufender Partien wirken weiter (KURS_FACTOR)
 export const NEWS_KINDS = ['rallye', 'crash', 'kapital', 'dividende', 'steuer', 'panik', 'hektik', 'blind', 'pfaendung', 'einspruch', 'duell', 'versicherung', 'geruecht'];
-export const NEWS_DEFAULT = { rallye: 3, crash: 3, kapital: 1, dividende: 1, steuer: 1, panik: 0, hektik: 1, blind: 1, pfaendung: 2, einspruch: 1, duell: 1, versicherung: 1, geruecht: 2 };
+export const NEWS_DEFAULT = { rallye: 3, crash: 3, kapital: 1, dividende: 1, steuer: 1, panik: 0, hektik: 1, blind: 1, pfaendung: 1, einspruch: 2, duell: 1, versicherung: 2, geruecht: 2 }; // v2.60.1 (Alp): weniger Pfändung, mehr Abwehr
 export const NEWS_MAX = 3;
 export function newsCountsOf(settings) { const n = settings && settings.news; const out = {}; for (const k of NEWS_KINDS) { const v = n && n[k] != null ? Number(n[k]) : NEWS_DEFAULT[k]; out[k] = Math.max(0, Math.min(NEWS_MAX, Number.isFinite(v) ? Math.floor(v) : NEWS_DEFAULT[k])); } return out; }
 function newsCards(seed, settings) {
