@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.63.0 – Alle Handkarten gratis, offen gezogen (Alp 19.12.)
+
+- [x] **Regel (Alp):** Zwangsversteigerung/Pfändung, Notverkauf und Duell kosten keinen Zug mehr – höchstens 1 Handkarte pro Zug, nur vor dem Aufdecken/Kuhhandel; danach ist der Spieler wieder dran (`state.returnTo`). Nur neue Partien (`RULES_NOW = 263`).
+- [x] Gezogene Handkarte sehen alle: große Karte „… bekommt ✋ Einspruch“, fliegt zum Platz; danach nur die Anzahl.
+- [x] Fehler behoben: Online sah man bei Mitspielern die Zahl ihrer Handkarten nicht (Anzeige erwartete eine Liste).
+- [x] Eigene Handkarten gestapelt mit Anzahl (eine Kachel je Sorte, ab 4 Sorten zweispaltig) – nichts rutscht mehr aus dem Bild.
+- [x] Texte (Erklärfenster, Regeln, Ziehen-Tipp) auf „kostet keinen Zug“.
+- [x] Knöpfe Pfänden/Duell/Versichern/Gerücht als kleine 2×2-Kacheln (Symbol + Name) unter Kuhhandel – die Spalte rutscht nicht mehr unter den rechten Mitspieler.
+
 ## v2.62.0 – Handkarten antippbar + Aufräumen (Alp 19.12.)
 
 - [x] Handkarten links neben deiner Figur größer, eigenes Symbol je Karte (📢 ✋ ⚖️ 🛡️ ✊); Antippen öffnet Erklärfenster (`HAND_INFO`, `handPop`) mit Gratis/Kostet Zug und „Ausspielen“ bzw. Grund, warum es gerade nicht geht.

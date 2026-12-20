@@ -470,11 +470,13 @@ const DOCK_HOLD = 260;
 export const HAND_INFO = {
   geruecht: { icon: '📢', name: 'Gerücht', cost: 'gratis', text: 'Wähle ein Tier: Sein <b>Kurs</b> (Wert bei der Wertung) ändert sich für alle. Hast du das Tier, wettest du auf <b>↑ teurer</b>, sonst auf <b>↓ billiger</b>. Glücksrad: 60 % in deine Richtung (davon 5 % Jackpot ×2 bzw. auf 0), 40 % in die falsche Richtung. Mitspieler mit Einspruch können es blocken.' },
   einspruch: { icon: '✋', name: 'Einspruch', cost: 'abwehr', text: 'Spielst du nicht selbst aus: Wirst du <b>gepfändet</b> oder zum <b>Duell</b> gefordert oder streut ein anderer ein <b>Gerücht</b>, fragt dich das Spiel 10 s lang, ob du ihn einsetzt. Ja = abgewehrt, beide Karten sind weg.' },
-  pfaendung: { icon: '⚖️', name: 'Pfändung', cost: 'zug', text: 'Statt deines Zugs wird 1 Tier eines Mitspielers <b>versteigert</b>. Er bekommt das Geld oder kauft es zum Höchstgebot zurück. Nicht: Ratten, versicherte Quartette. <b>💸 Notverkauf:</b> auch ein eigenes Tier versteigern – das Geld bekommst du.' },
+  pfaendung: { icon: '⚖️', name: 'Pfändung', cost: 'zug', text: 'Vor deinem Zug wird 1 Tier eines Mitspielers <b>versteigert</b>. Er bekommt das Geld oder kauft es zum Höchstgebot zurück. Nicht: Ratten, versicherte Quartette. <b>💸 Notverkauf:</b> auch ein eigenes Tier versteigern – das Geld bekommst du. Danach bist du wieder dran.' },
   versicherung: { icon: '🛡️', name: 'Versicherung', cost: 'gratis', text: 'Ein <b>volles Quartett</b> ist bis Spielende vor Pfändung und Duell geschützt. Kurse und Kuhhandel treffen es weiter. Danach spielst du normal weiter.' },
-  duell: { icon: '✊', name: 'Duell', cost: 'zug', text: 'Statt deines Zugs um ein Tier, das <b>ihr beide habt</b>: Schnick-Schnack-Schnuck, wer zuerst <b>3 Runden</b> gewinnt, bekommt 1 Karte davon vom anderen – ohne Geld.' },
+  duell: { icon: '✊', name: 'Duell', cost: 'zug', text: 'Vor deinem Zug um ein Tier, das <b>ihr beide habt</b>: Schnick-Schnack-Schnuck, wer zuerst <b>3 Runden</b> gewinnt, bekommt 1 Karte davon vom anderen – ohne Geld. Danach bist du wieder dran.' },
 };
-const HAND_COST = { gratis: ['GRATIS', 'kostet keinen Zug'], zug: ['KOSTET ZUG', 'statt Aufdecken/Kuhhandel'], abwehr: ['ABWEHR', 'kommt im Zug der anderen'] };
+const HAND_COST = { gratis: ['GRATIS', 'kostet keinen Zug – 1 Handkarte pro Zug, vor dem Aufdecken'], zug: ['KOSTET ZUG', 'statt Aufdecken/Kuhhandel'], abwehr: ['ABWEHR', 'kommt im Zug der anderen'] };
+export const HAND_ORDER = ['geruecht', 'einspruch', 'pfaendung', 'versicherung', 'duell'];
+const handCost = (state, k) => (HAND_INFO[k] || {}).cost === 'zug' && (state.rules || 0) >= 263 ? 'gratis' : (HAND_INFO[k] || {}).cost; // v2.63: alle Handkarten gratis
 // v2.62: einmaliger Hinweis auf die Dock-Lupe (ab 8 Scheinen), bis man sie einmal benutzt hat
 function dockTipSeen() { try { return localStorage.getItem('kh_docktip') === '1'; } catch { return true; } }
 function dockTipDone(root) { try { localStorage.setItem('kh_docktip', '1'); } catch {} root.querySelectorAll('.docktip').forEach((e) => e.remove()); }
@@ -1269,7 +1271,7 @@ export function renderGame(root, ctx) {
     const om = state.phase === 'auction' && v.auction?.openMoney?.[p.id];
     const openMoney = om ? `<div class="openmoney" title="${esc(p.name)} hat offen gezeigt" aria-label="Offene Scheine: ${om.join(', ') || 'keine'}">${om.length ? om.map((m) => `<i style="--m:${MONEY_COLORS[m]}">${m}</i>`).join('') : '<em>keine Scheine</em>'}<b>= ${om.reduce((x, y) => x + y, 0)}</b></div>` : '';
     const ratPile = laidN ? `<div class="ratpile" aria-label="${laidN} gelegt">${Array.from({ length: Math.min(laidN, 6) }, () => '<i></i>').join('')}<b>${laidN}</b></div>` : '';
-    return `<div data-seatpid="${esc(p.id)}" class="prow seat-${seatOf(p.id)}${state.phase === 'turn' && myTurn && local.tradeOpen && local.tradeTarget === p.id ? ' trtarget' : ''}${turnMark}${dim}${isLeader ? ' leader' : ''}${topRarity(avatarLookup(p.id)?.outfit) ? ` rar-${topRarity(avatarLookup(p.id)?.outfit)}` : ''}${local.out && local.out[p.id] && local.out[p.id].from <= Date.now() && Date.now() < local.out[p.id].until ? ' out' : ''}${ouchOn(p.id) ? ' ouch' : ''}${koOn(p.id) ? ' ko' : ''}${heroCls(p.id)}" data-pid="${esc(p.id)}" data-a="setsOf" data-v="${esc(p.id)}" style="--c:${SEAT_COLORS[i]}${flashing ? `;--fl:-${flashEl}ms` : ''}">${coin}${ratPile}${openMoney}${(() => { const hn = Array.isArray(state.hands?.[p.id]) ? state.hands[p.id].length : 0; return hn ? `<span class="handchip" title="${hn} Börsen-Karte${hn > 1 ? 'n' : ''} auf der Hand" aria-label="${hn} Karte${hn > 1 ? 'n' : ''} auf der Hand"><i></i>${hn > 1 ? `×${hn}` : ''}</span>` : ''; })()}
+    return `<div data-seatpid="${esc(p.id)}" class="prow seat-${seatOf(p.id)}${state.phase === 'turn' && myTurn && local.tradeOpen && local.tradeTarget === p.id ? ' trtarget' : ''}${turnMark}${dim}${isLeader ? ' leader' : ''}${topRarity(avatarLookup(p.id)?.outfit) ? ` rar-${topRarity(avatarLookup(p.id)?.outfit)}` : ''}${local.out && local.out[p.id] && local.out[p.id].from <= Date.now() && Date.now() < local.out[p.id].until ? ' out' : ''}${ouchOn(p.id) ? ' ouch' : ''}${koOn(p.id) ? ' ko' : ''}${heroCls(p.id)}" data-pid="${esc(p.id)}" data-a="setsOf" data-v="${esc(p.id)}" style="--c:${SEAT_COLORS[i]}${flashing ? `;--fl:-${flashEl}ms` : ''}">${coin}${ratPile}${openMoney}${(() => { const hh = state.hands?.[p.id]; const hn = Array.isArray(hh) ? hh.length : Number(hh) || 0; /* v2.63: online kommt nur die Anzahl an */ return hn ? `<span class="handchip" title="${hn} Börsen-Karte${hn > 1 ? 'n' : ''} auf der Hand" aria-label="${hn} Karte${hn > 1 ? 'n' : ''} auf der Hand"><i></i>${hn > 1 ? `×${hn}` : ''}</span>` : ''; })()}
       ${bubble}${nudge}${pickTargets.includes(p.id) ? `<button type="button" class="seatpick ${local.tradeTarget === p.id ? 'on' : ''}" data-a="tTarget" data-v="${esc(p.id)}" aria-label="Kuhhandel mit ${esc(p.name)}"><span>${local.tradeTarget === p.id ? '✓ gewählt' : local.tradeTarget ? 'wechseln' : '👆 wählen'}</span></button>` : ''}
       <div class="pid" data-a="${isMe ? 'reactTo' : 'setsOf'}" data-v="${esc(p.id)}" role="button" aria-label="${esc(isMe ? 'Reaktion senden' : `Tiere von ${p.name} ansehen`)}">
         ${turnMark ? '<span class="turnhint" aria-label="ist dran">⏳</span>' : ''}<div class="avatar seatfig" style="--c:${SEAT_COLORS[i]};--bd:-${(i * 0.9).toFixed(1)}s" aria-hidden="true">${aliveFig(p, i, avatarLookup(p.id)?.shop)}${kingHat(p.id)}${moodHtml(p.id)}</div>${ouchOn(p.id) ? `<span class="ouchwrap">${OUCH}</span>` : ''}
@@ -2091,24 +2093,24 @@ export function renderGame(root, ctx) {
   const myHand = (state.hands && state.hands[meId]) || [];
   const pfTargets = state.phase === 'turn' && myTurn && myHand.includes('pfaendung') ? pfaendTargets(state, meId) : [];
   const pfaendBtn = myHand.includes('pfaendung') && state.phase === 'turn' && myTurn
-    ? `<button type="button" class="pill pill-gold pfbtn" data-a="pfOpen" ${pfTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : pfTargets.length ? '' : 'Gerade kann nichts gepfändet werden'}">⚖️ Pfänden</button>` : '';
+    ? `<button type="button" aria-label="Pfänden" class="pill pill-gold hicon pfbtn" data-a="pfOpen" ${pfTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : pfTargets.length ? '' : 'Gerade kann nichts gepfändet werden'}"><i>⚖️</i><span>Pfänden</span></button>` : '';
   const duTargets = state.phase === 'turn' && myTurn && myHand.includes('duell') ? duelTargets(state, meId) : []; // v2.33
   const duelBtn = myHand.includes('duell') && state.phase === 'turn' && myTurn
-    ? `<button type="button" class="pill pill-gold pfbtn dubtn" data-a="duOpen" ${duTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : duTargets.length ? '' : 'Gerade habt ihr kein gemeinsames Tier'}">✊ Duell</button>` : '';
+    ? `<button type="button" aria-label="Duell" class="pill pill-gold hicon pfbtn dubtn" data-a="duOpen" ${duTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : duTargets.length ? '' : 'Gerade habt ihr kein gemeinsames Tier'}"><i>✊</i><span>Duell</span></button>` : '';
   if (local.duOpen && !duTargets.length) local.duOpen = false;
   // v2.54 🛡️ Versicherung + 📢 Gerücht (Börsen-Chaos-Handkarten, statt des Zuges)
   const canHand = state.phase === 'turn' && myTurn;
   const insTargets = canHand && myHand.includes('versicherung') ? insureTargets(state, meId) : [];
   const insBtn = myHand.includes('versicherung') && canHand
-    ? `<button type="button" class="pill pill-gold pfbtn insbtn" data-a="insOpen" ${insTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : insTargets.length ? '' : 'Versichern geht nur für ein volles Quartett'}">🛡️ Versichern</button>` : '';
+    ? `<button type="button" aria-label="Versichern" class="pill pill-gold hicon pfbtn insbtn" data-a="insOpen" ${insTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : insTargets.length ? '' : 'Versichern geht nur für ein volles Quartett'}"><i>🛡️</i><span>Versichern</span></button>` : '';
   const grBtn = myHand.includes('geruecht') && canHand
-    ? `<button type="button" class="pill pill-gold pfbtn grbtn" data-a="grOpen" ${canGeruecht(state, meId) && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : ''}">📢 Gerücht</button>` : '';
+    ? `<button type="button" aria-label="Gerücht" class="pill pill-gold hicon pfbtn grbtn" data-a="grOpen" ${canGeruecht(state, meId) && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : ''}"><i>📢</i><span>Gerücht</span></button>` : '';
   if (local.insOpen && !insTargets.length) local.insOpen = false;
   // v2.62: Erklärfenster zur angetippten Handkarte (mit „Ausspielen“, wenn es gerade geht)
   if (local.handInfo && !myHand.includes(local.handInfo)) local.handInfo = null;
   const handPop = (() => {
     const k = local.handInfo; const hi = k && HAND_INFO[k]; if (!hi) return '';
-    const n = myHand.filter((x) => x === k).length; const [cl, sub] = HAND_COST[hi.cost];
+    const n = myHand.filter((x) => x === k).length; const cost = handCost(state, k); const [cl, sub] = HAND_COST[cost];
     const ok = { pfaendung: pfTargets.length, duell: duTargets.length, versicherung: insTargets.length, geruecht: canGeruecht(state, meId) }[k];
     const why = k === 'einspruch' ? 'Wird automatisch angeboten, wenn du angegriffen wirst.'
       : !(state.phase === 'turn' && myTurn) ? 'Ausspielen geht nur, wenn du dran bist.'
@@ -2116,7 +2118,7 @@ export function renderGame(root, ctx) {
       : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte – du hast schon eine gespielt.'
       : !ok ? ({ pfaendung: 'Gerade kann nichts gepfändet werden.', duell: 'Gerade habt ihr kein gemeinsames Tier.', versicherung: 'Du brauchst ein volles Quartett.', geruecht: '' }[k] || '') : '';
     const canGo = k !== 'einspruch' && !why && !calmLeft;
-    return `<div class="handpop ${k}" role="dialog" aria-label="${hi.name}"><div class="hp-head"><i>${hi.icon}</i><b>${hi.name}${n > 1 ? ` ×${n}` : ''}</b><em class="hp-${hi.cost}">${cl}</em><button type="button" class="hp-x" data-a="handClose" aria-label="Schließen">✕</button></div>
+    return `<div class="handpop ${k}" role="dialog" aria-label="${hi.name}"><div class="hp-head"><i>${hi.icon}</i><b>${hi.name}${n > 1 ? ` ×${n}` : ''}</b><em class="hp-${cost}">${cl}</em><button type="button" class="hp-x" data-a="handClose" aria-label="Schließen">✕</button></div>
       <small class="hp-sub">${sub}</small><p>${hi.text}</p>
       ${k === 'einspruch' ? `<p class="hp-why">✋ ${why}</p>` : canGo ? `<button type="button" class="pill pill-gold hp-go" data-a="handPlay" data-v="${k}">${hi.icon} Ausspielen</button>` : `<p class="hp-why">${why || 'Gerade nicht möglich.'}</p>`}</div>`;
   })();
@@ -2139,7 +2141,7 @@ export function renderGame(root, ctx) {
   if (state.phase === 'turn' && myTurn && !local.tradeOpen) {
     leftActionsHtml = `
       <button type="button" class="pill pill-red ${calmLeft ? 'calm' : 'hintme'}" data-a="auction" ${v.deck > 0 && !calmLeft ? '' : 'disabled'} ${calmLeft ? `style="--el:-${(local.calmDur || CALM_MS) - calmLeft}ms;--calm:${local.calmDur || CALM_MS}ms"` : ''}>${isDuo(state) ? 'KARTE<br>ANSEHEN' : 'KARTE<br>AUFDECKEN'}</button>
-      <button type="button" class="pill pill-white" data-a="tradeOpen" ${trades.length && !v.mustDraw && !calmLeft ? '' : 'disabled'}>Kuhhandel</button>${pfaendBtn}${duelBtn}${insBtn}${grBtn}${isDuo(state) && v.deck === 0 ? `<button type="button" class="pill pill-white pill-small duopass" data-a="duoPass" ${calmLeft ? 'disabled' : ''} title="Verzichten beide nacheinander, ist das Spiel vorbei">Verzichten${state.duoPasses ? ' · dann Ende' : ''}</button>` : ''}`;
+      <button type="button" class="pill pill-white" data-a="tradeOpen" ${trades.length && !v.mustDraw && !calmLeft ? '' : 'disabled'}>Kuhhandel</button>${pfaendBtn || duelBtn || insBtn || grBtn ? `<div class="hbrow" role="group" aria-label="Handkarte ausspielen">${pfaendBtn}${duelBtn}${insBtn}${grBtn}</div>` : ''}${isDuo(state) && v.deck === 0 ? `<button type="button" class="pill pill-white pill-small duopass" data-a="duoPass" ${calmLeft ? 'disabled' : ''} title="Verzichten beide nacheinander, ist das Spiel vorbei">Verzichten${state.duoPasses ? ' · dann Ende' : ''}</button>` : ''}`;
   }
   const askMe = local.urgeNow || (state.phase === 'turn' && myTurn && !local.tradeOpen) || (state.phase === 'payment' && v.payment.payer === meId)
     || (state.phase === 'trade' && v.trade.target === meId) || (state.phase === 'rat' && ratCurrent(v) === meId) || (state.phase === 'block' && v.block.player === meId);
@@ -2704,11 +2706,18 @@ export function renderGame(root, ctx) {
     waffe: [['schritte_nah', 150]], // v2.10: Rest je Stufe unten; v2.36 eigene Schritte (Alps Wahl)
     baum: [['step', 120], ['flipcard', 1500], ['crumple', 2450], ['flipcard', 3500], ['lighter', 4500], ['puff', 5200], ['puff', 5900], ['puff', 6600], ['step', 7000]],
   };
+  // v2.63 (Alp: „wie bei Geldscheinen einmal aufdecken, damit man weiß, wer welche bekommen hat“): gezogene Handkarte groß zeigen, dann zum Platz fliegen
+  { const ler = v.lastEvent;
+    if (evFresh && ler && ler.type === 'hand' && ler.kind && (state.rules || 0) >= 263 && HAND_INFO[ler.kind]) {
+      const hi = HAND_INFO[ler.kind]; const mine = ler.player === meId;
+      keepFx(`<div class="handrev ${ler.kind}" data-aim-to="${mine ? '@me' : esc(ler.player)}" data-aim-anchor="center" role="status"><small>${mine ? 'Du bekommst' : `${esc(nameOf(ler.player))} bekommt`}</small><i>${hi.icon}</i><b>${hi.name}</b></div>`, 2700);
+    }
+  }
   // v0.65 Neue Handkarte: beim ersten Mal (pro Gerät und Kartenart) kurz erklären
   { const leh = v.lastEvent;
     if (evFresh && leh && leh.type === 'hand' && leh.player === meId && leh.kind) {
       let seen = false; try { seen = localStorage.getItem(`kh_handtip_${leh.kind}`) === '1'; localStorage.setItem(`kh_handtip_${leh.kind}`, '1'); } catch { /* egal */ }
-      if (!seen || DEMO_HANDTIP) keepFx(`<div class="handtip" role="status"><b>${(HAND_INFO[leh.kind] || {}).icon || ''} ${(HAND_INFO[leh.kind] || {}).name || ''}</b> ist jetzt auf deiner Hand (nur du siehst, welche Karte).<br>${(HAND_INFO[leh.kind] || {}).text || ''}<br><small>Tipp: Antippen der Karte links neben deiner Figur erklärt sie jederzeit.</small></div>`, 7500);
+      if (!seen || DEMO_HANDTIP) keepFx(`<div class="handtip" role="status"><b>${(HAND_INFO[leh.kind] || {}).icon || ''} ${(HAND_INFO[leh.kind] || {}).name || ''}</b> ist jetzt auf deiner Hand${(state.rules || 0) >= 263 ? ' (alle haben kurz gesehen, welche – danach nur die Anzahl)' : ' (nur du siehst, welche Karte)'}.<br>${(HAND_INFO[leh.kind] || {}).text || ''}<br><small>Tipp: Antippen der Karte links neben deiner Figur erklärt sie jederzeit.</small></div>`, 7500);
     }
   }
   // v0.65 Zwangsversteigerung / Einspruch: Auftritt des Gerichtsvollziehers (bei allen)
@@ -3386,7 +3395,7 @@ export function renderGame(root, ctx) {
       const pr = avatarLookup(meId); const now = Date.now(); const jub = DEMO_JUB || (local.meJubAt && now >= local.meJubAt && now < local.meJubAt + 1700);
       if (local.meJubAt && now < local.meJubAt + 1700) wakeLocal(now < local.meJubAt ? local.meJubAt : local.meJubAt + 1710);
       const meOut = local.out && local.out[meId] && local.out[meId].from <= now && now < local.out[meId].until;
-      return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand" aria-label="Deine Handkarten – antippen für Erklärung">${myHand.map((k) => `<button type="button" class="hcard ${k}${local.handInfo === k ? ' on' : ''}" data-a="handInfo" data-v="${k}" aria-label="${(HAND_INFO[k] || {}).name || k} – Erklärung">${(HAND_INFO[k] || {}).icon || '?'}</button>`).join('')}</span>` : ''}
+      return `<div data-seatpid="${esc(meId)}" class="meplate full ${pr?.shop ? '' : 'gen'} ${meOut ? 'out' : ''} ${jub ? 'jub' : ''} ${ouchOn(meId) ? 'ouch' : ''} ${koOn(meId) ? 'ko' : ''}${heroCls(meId)} ${DEMO_JUB ? 'demo' : ''}" style="--c:${SEAT_COLORS[meIdx]}">${myHand.length ? `<span class="myhand${new Set(myHand).size > 3 ? ' two' : ''}" aria-label="Deine Handkarten – antippen für Erklärung">${HAND_ORDER.filter((k) => myHand.includes(k)).concat(myHand.filter((k) => !HAND_ORDER.includes(k)).filter((k, i, a) => a.indexOf(k) === i)).map((k) => { const c = myHand.filter((x) => x === k).length; return `<button type="button" class="hcard ${k}${local.handInfo === k ? ' on' : ''}" data-a="handInfo" data-v="${k}" aria-label="${c}× ${(HAND_INFO[k] || {}).name || k} – Erklärung">${(HAND_INFO[k] || {}).icon || '?'}${c > 1 ? `<b class="hc-n">${c}</b>` : ''}</button>`; }).join('')}</span>` : ''}
         <span class="mefig ${jub ? 'swing' : ''} " ${ctx.reactionList ? `data-a="reactTo" data-v="${esc(meId)}" role="button" aria-label="Reaktion an alle (💬)"` : ''}>${pr?.shop ? shopAvatarFull(pr.shop, '', pr.outfit) : aliveFig(me, meIdx, null)}${kingHat(meId)}${ouchOn(meId) ? OUCH : ''}${moodHtml(meId)}${titleBits(pr)}</span><span class="mename">Du</span>${jub ? '<i class="mejubstar" aria-hidden="true">🎉</i>' : ''}</div>`;
     })())}
     ${memoPart('gright', `<div class="gright">${playersCol}</div>`)}

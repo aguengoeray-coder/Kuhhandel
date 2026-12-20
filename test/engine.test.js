@@ -1309,6 +1309,24 @@ test('v2.25 Einspruch: der Gepfändete entscheidet pro Pfändung (ja / nein / Ze
   const to = E.vetoTimeout(q, 1000 + E.VETO_ASK_MS); assert.equal(to.phase, 'auction'); assert.ok(to.hands.b.includes('einspruch'));
 });
 
+test('v2.63 alle Handkarten gratis: nach Zwangsversteigerung/Notverkauf/Duell ist der Spieler wieder dran (alte Partien: nächster)', async () => {
+  const E = await import('../src/engine.js');
+  const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  const mk = (rules) => { const s = E.createGame({ players: P, seed: 5, settings: { boerse: true } }); s.rules = rules; s.turn = 0; s.phase = 'turn'; s.mustDraw = false; s.hands = { a: ['pfaendung', 'duell'], b: [], c: [] }; s.players[1].animals.hahn = 1; s.players[0].animals.hahn = 1; s.players[0].animals.gans = 1; return s; };
+  // Zwangsversteigerung, niemand bietet → B behält, A ist wieder dran (Handkarte verbraucht)
+  let q = E.playPfaendung(mk(E.RULES_NOW), 'a', 'b', 'hahn', 1000); assert.equal(q.phase, 'auction');
+  q = E.closeAuction(q, 'b', 'sell', 1e9); assert.equal(q.phase, 'turn'); assert.equal(E.currentPlayer(q).id, 'a'); assert.equal(q.handUsed, 'a');
+  assert.ok(!E.canDuel(q, 'a', 'b', 'hahn'), 'nur 1 Handkarte pro Zug');
+  // Notverkauf → auch wieder dran
+  let n = E.playPfaendung(mk(E.RULES_NOW), 'a', 'a', 'gans', 1000); n = E.closeAuction(n, 'a', 'sell', 1e9); assert.equal(E.currentPlayer(n).id, 'a');
+  // alte Partie (v2.61): Zug ist weg
+  let o = E.playPfaendung(mk(261), 'a', 'b', 'hahn', 1000); o = E.closeAuction(o, 'b', 'sell', 1e9); assert.equal(E.currentPlayer(o).id, 'b');
+  // Duell: nach dem Ende wieder A
+  let d = E.playDuell(mk(E.RULES_NOW), 'a', 'b', 'hahn', 1000); assert.equal(d.phase, 'duel');
+  for (let i = 0; i < 40 && d.phase === 'duel'; i++) d = E.duelTimeout(d, 1e6 * (i + 1));
+  assert.equal(d.phase, 'turn'); assert.equal(E.currentPlayer(d).id, 'a'); assert.equal(d.handUsed, 'a');
+});
+
 test('v2.2.2 Börsen-Chaos: Herausforderer zeigt einen Schein offen, nur dort erlaubt', () => {
   let g = gameWithDeck(['hahn']);
   g.players[0].animals.kuh = 1; g.players[1].animals.kuh = 1;
@@ -1599,6 +1617,7 @@ test('v2.58 Test-Spieler: Börsen-Chaos-Partien mit allen Handkarten laufen bis 
     }
     assert.equal(s.phase, 'ended', `Partie ${seed} hängt in Phase ${s.phase}`);
   }
-  for (const ty of ['pfaendung', 'geruecht', 'insure']) assert.ok(used[ty] > 0, `Test-Spieler spielen ${ty}: ${JSON.stringify(used)}`);
+  for (const ty of ['pfaendung', 'geruecht']) assert.ok(used[ty] > 0, // v2.63: Versicherung nur noch per Einzeltest (Quartett + Karte selten gleichzeitig)
+ `Test-Spieler spielen ${ty}: ${JSON.stringify(used)}`);
   assert.equal(B.personaOf({ players: [] }, 't2', ['t1', 't2', 't3']), 'vorsichtig');
 });

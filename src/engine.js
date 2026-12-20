@@ -58,7 +58,7 @@ export const DIVIDENDE = 50;
 // Gespeichert bleibt der Kurs in Prozentpunkten zum Grundwert (+100 = ×2), damit laufende Partien weiter stimmen.
 export const KURS_MAX_FACTOR = 4;
 // v2.56 (Grill mit Alp 18.12.): neue Börsen-Regeln nur für neue Partien (state.rules >= 256)
-export const RULES_NOW = 261; // v2.61: Versicherung kostet keinen Zug mehr
+export const RULES_NOW = 263; // v2.61: Versicherung kostet keinen Zug mehr · v2.63: alle Handkarten gratis
 export const isNewRules = (state) => ((state && state.rules) || 0) >= 256;
 // v2.56: Kurssturz spiegelbildlich zur Rallye (+p % ↔ ÷(1+p %)), keine Obergrenze mehr
 export function crashFactor(state, p) { return isNewRules(state) ? 100 / (100 + p) : 1 - p / 100; }
@@ -602,10 +602,19 @@ function nextTurn(state) {
   state.special = null;
   state.mustDraw = false;
   if (state.revenge && state.revenge.used) state.revenge = null; // Sperre galt für genau einen Zug
+  const back = state.returnTo; state.returnTo = null; // v2.63: nach Zwangsversteigerung/Notverkauf/Duell ist der Spieler wieder dran
   state.handUsed = null; // v2.56 eine Handkarte pro eigenem Zug
   if (state.deck.length === 0 && allQuartetsComplete(state)) {
     endGame(state);
     return;
+  }
+  if (back) {
+    const i = state.players.findIndex((p) => p.id === back);
+    if (i >= 0 && (state.deck.length > 0 || possibleTrades(state, back).length > 0)) {
+      state.turn = i; state.phase = 'turn'; state.handUsed = back; // Handkarte für diesen Zug verbraucht – jetzt normal aufdecken oder handeln
+      return;
+    }
+    if (i >= 0) state.turn = i; // kann nichts mehr tun → ganz normal weiter zum Nächsten
   }
   for (let step = 0; step < state.players.length; step++) {
     state.turn = (state.turn + 1) % state.players.length;
@@ -1087,6 +1096,7 @@ export function playDuell(prev, playerId, targetId, animal, now) {
   return state;
 }
 function startDuel(state, by, target, animal, now) {
+  if ((state.rules || 0) >= 263) state.returnTo = by; // v2.63 (Alp): Duell kostet keinen Zug mehr
   const a = player(state, by), b = player(state, target);
   const count = isNewRules(state) ? 1 : tradeCount(animal, a.animals[animal] || 0, b.animals[animal] || 0); // v2.56 (Alp): Duell immer nur um 1 Tier
   state.duel = { by, target, animal, count, round: 1, wins: { [by]: 0, [target]: 0 }, picks: {}, until: now != null ? now + DUEL_PICK_MS : null, last: null };
@@ -1142,6 +1152,7 @@ function duelResolve(state, now) {
   log(state, w ? `Duell, Runde ${d.last.round}: ${player(state, w).name} punktet (${d.wins[A]}:${d.wins[B]}).` : `Duell, Runde ${d.last.round}: Gleichstand – zählt nicht.`);
 }
 function startForced(state, playerId, targetId, animal, now) {
+  if ((state.rules || 0) >= 263) state.returnTo = playerId; // v2.63 (Alp): Zwangsversteigerung/Notverkauf kosten keinen Zug mehr
   const me = player(state, playerId); const t = player(state, targetId);
   t.animals[animal] -= 1;
   const self = playerId === targetId;
@@ -1864,7 +1875,7 @@ export function viewFor(state, playerId) {
   // v0.85 (Alp): zu zweit sieht jeder, wer welchen Geldschein beim Aufteilen bekommen hat
   // Handkarten: eigene offen, fremde nur als Anzahl (Bluff!)
   if (v.hands) for (const id of Object.keys(v.hands)) if (id !== playerId) v.hands[id] = v.hands[id].length;
-  if (v.lastEvent && v.lastEvent.type === 'hand' && v.lastEvent.player !== playerId) delete v.lastEvent.kind;
+  if (v.lastEvent && v.lastEvent.type === 'hand' && v.lastEvent.player !== playerId && (state.rules || 0) < 263) delete v.lastEvent.kind; // v2.63 (Alp): gezogene Handkarte sehen alle (danach nur die Anzahl)
   if (v.lastEvent && v.lastEvent.type === 'rat_taken' && v.lastEvent.player !== playerId) delete v.lastEvent.cards;
   // Börsen-News: Steuer/Marktpanik – jeder sieht nur seine eigenen Scheine (gegeben bzw. bekommen)
   if (v.lastEvent && v.lastEvent.type === 'news') {

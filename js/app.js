@@ -30,7 +30,7 @@ function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {}));
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
 import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.62.0';
+export const APP_VERSION = '2.63.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -2843,9 +2843,9 @@ const NEWS_HELP = {
   panik: 'Jeder schiebt einen zufälligen Schein verdeckt nach links. Standardmäßig aus – hier wieder einschaltbar.',
   hektik: 'Die nächsten 3 Versteigerungen laufen nur halb so lang.',
   blind: 'Die nächsten 3 Versteigerungen laufen verdeckt – auch der Auktionator sieht das Tier nicht. Aufgedeckt wird beim Zuschlag.',
-  pfaendung: 'Handkarte. <i>Statt</i> deines Zuges: Ein Tier eines Mitspielers wird versteigert, er bekommt das Geld oder kauft es zum Höchstgebot zurück. Geschützt: nur Ratten und versicherte Quartette. <b>💸 Notverkauf:</b> Damit kannst du auch ein eigenes Tier versteigern – der Höchstbietende zahlt dir.',
+  pfaendung: 'Handkarte, <b>kostet keinen Zug</b> (vor dem Aufdecken): Ein Tier eines Mitspielers wird versteigert, er bekommt das Geld oder kauft es zum Höchstgebot zurück. Geschützt: nur Ratten und versicherte Quartette. <b>💸 Notverkauf:</b> Damit kannst du auch ein eigenes Tier versteigern – der Höchstbietende zahlt dir.',
   einspruch: 'Handkarte. Wirst du gepfändet oder zum Duell gefordert, fragt das Spiel, ob du sie einsetzt – dann ist der Angriff abgewehrt. Auch gegen jedes Gerücht (egal ob ↑ oder ↓, auch wenn du das Tier nicht hast): Wer zuerst Ja sagt, blockt – das Rad dreht sich nicht.',
-  duell: 'Handkarte. <i>Statt</i> deines Zuges: Fordere jemanden um ein Tier, das ihr beide habt. Schnick-Schnack-Schnuck – wer zuerst 3 Runden gewinnt, bekommt 1 Tier des anderen ohne Geld.',
+  duell: 'Handkarte, <b>kostet keinen Zug</b> (vor dem Aufdecken): Fordere jemanden um ein Tier, das ihr beide habt. Schnick-Schnack-Schnuck – wer zuerst 3 Runden gewinnt, bekommt 1 Tier des anderen ohne Geld.',
   versicherung: 'Handkarte, <b>kostet keinen Zug</b>: Ein volles Quartett von dir (im Team: eures) ist bis Spielende vor Pfändung und Duell geschützt (🛡️ am Tisch). Kuhhandel bleibt möglich.',
   geruecht: 'Handkarte, <b>kostet keinen Zug</b>: Wähle ein Tier, ein Glücksrad dreht sich für alle. Hast du das Tier, wettest du auf teurer, sonst auf billiger. 60 % in deine Richtung (20–40 %; 5 % Jackpot: ×2 bzw. auf 0), 40 % umgekehrt (5 % Rückschlag). Mitspieler können es mit Einspruch blocken. Liegt ein Tier auf 0, rechnet die nächste Steigerung vom Grundwert.',
 };
@@ -2862,8 +2862,8 @@ function rulesBody(tab = 'classic') {
   <div class="rnews">${NEWS_RULES.map(([i, n, c, t]) => `<div class="rnew"><i>${i}</i><b>${n} <small>${c}</small></b><span>${t}</span></div>`).join('')}</div>
   <p><b>Kurse</b> rechnen wie an der Börse mal (×2 und danach ÷2 = wieder normal), ohne Obergrenze; nur ein Gerücht kann ein Tier auf 0 bringen – steigt es danach, rechnet das vom Grundwert (+100 % = wieder Grundwert). Der Kurszettel neben dem Stapel zeigt den aktuellen Wert. Auf allen Tierkarten steht der Kurs sofort: alter Wert durchgestrichen, neuer grün (gestiegen) oder rot (gefallen). Gewertet wird mit den Kursen am Spielende; Spezialkarten (250) und Esel-Bonus bleiben gleich.</p>`;
   else if (tab === 'karten') body = `
-  <h3>🃏 Börsen-Karten</h3><p>Alle Karten aus Börsen-Chaos. Die Zahl sagt, wie oft sie normalerweise im Stapel liegt (im Warteraum 0–3 einstellbar). <b>Handkarten</b> kommen verdeckt auf deine Hand; jeder startet zusätzlich mit 1 Einspruch und 1 Gerücht. <b>Pro Zug höchstens eine Handkarte.</b> Hype und Blase gibt es seit v2.56 nicht mehr (steckten schon in Rallye/Sturz).</p>
-  <div class="rnews">${NEWS_RULES.map(([i, n, c, t]) => `<div class="rnew"><i>${i}</i><b>${n} <small>${c}</small></b><span>${t}</span></div>`).join('')}<div class="rnew"><i>💸</i><b>Notverkauf <small>mit Pfändung</small></b><span>Statt deines Zuges ein eigenes Tier (keine Ratte) versteigern: Der Höchstbietende zahlt dir, kein Zurückkaufen, ohne Gebot behältst du es.</span></div></div>`;
+  <h3>🃏 Börsen-Karten</h3><p>Alle Karten aus Börsen-Chaos. Die Zahl sagt, wie oft sie normalerweise im Stapel liegt (im Warteraum 0–3 einstellbar). <b>Handkarten</b>: Wer eine zieht, zeigt sie kurz allen – danach sehen die anderen nur noch die Anzahl (merken!). Jeder startet zusätzlich mit 1 Einspruch und 1 Gerücht. Alle Handkarten <b>kosten keinen Zug</b>: höchstens <b>eine pro Zug</b>, vor dem Aufdecken bzw. Kuhhandel – danach bist du normal dran.</p>
+  <div class="rnews">${NEWS_RULES.map(([i, n, c, t]) => `<div class="rnew"><i>${i}</i><b>${n} <small>${c}</small></b><span>${t}</span></div>`).join('')}<div class="rnew"><i>💸</i><b>Notverkauf <small>mit Pfändung</small></b><span>Vor deinem Zug ein eigenes Tier (keine Ratte) versteigern: Der Höchstbietende zahlt dir, kein Zurückkaufen, ohne Gebot behältst du es. Danach bist du wieder dran.</span></div></div>`;
   else if (tab === 'duo') body = `
   <h3>👥 Zu zweit (Kuhhandel-Master-Variante)</h3>
 <p>Genau 2 Spieler. Statt zu versteigern wird <b>aufgeteilt</b>: Wer dran ist, schaut sich die oberste Karte heimlich an und <b>behält</b> sie – dann bekommt der andere die nächste Karte – oder <b>gibt sie ab</b> und bekommt selbst die nächste. 10 s Bedenkzeit, danach wird automatisch behalten. Die Rückseite der nächsten Karte zeigt, ob ein Tier oder 💰 Geld kommt. Geldscheine (ohne 0er) liegen im Stapel – wer welchen Schein bekommt, sehen beide. Der Esel bringt wie sonst beiden den Esel-Bonus, Ratten und Spezialkarten werden einfach mit aufgeteilt. Statt aufzuteilen darf man auch einen Kuhhandel starten. Ist der Stapel leer, gibt es nur noch Kuhhandel; verzichten beide nacheinander, ist das Spiel vorbei. Wertung wie immer.</p>
