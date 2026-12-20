@@ -6571,3 +6571,10 @@ html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[da
 #pauseov > div { max-height: 100dvh; overflow-y: auto; padding: 10px; }
 #pauseov .pzrow.adm { padding: 8px; border-radius: 14px; border: 1.5px dashed rgba(255,255,255,.35); }
 .dpanel .dtool { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 4px 0; } .dpanel .dtool select { max-width: 130px; } /* v2.60 */
+
+/* v2.63 (Alp): Handkarten-Knöpfe als Symbol-Reihe unter Kuhhandel – Spalte wird nicht höher */
+.hbrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: 100%; box-sizing: border-box; }
+.hbrow .pill.hicon { min-width: 0; height: 38px; min-height: 0; padding: 0 2px; border-radius: 12px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.05; font-size: 11px !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; }
+.hbrow .pill.hicon i { font-style: normal; font-size: 15px; line-height: 1.05; }
+.hbrow .pill.hicon span { overflow: hidden; text-overflow: ellipsis; }
+.hbrow .pill.hicon:only-child { grid-column: span 2; }

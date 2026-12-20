@@ -7,6 +7,7 @@
 - [x] Fehler behoben: Online sah man bei Mitspielern die Zahl ihrer Handkarten nicht (Anzeige erwartete eine Liste).
 - [x] Eigene Handkarten gestapelt mit Anzahl (eine Kachel je Sorte, ab 4 Sorten zweispaltig) – nichts rutscht mehr aus dem Bild.
 - [x] Texte (Erklärfenster, Regeln, Ziehen-Tipp) auf „kostet keinen Zug“.
+- [x] Knöpfe Pfänden/Duell/Versichern/Gerücht als kleine 2×2-Kacheln (Symbol + Name) unter Kuhhandel – die Spalte rutscht nicht mehr unter den rechten Mitspieler.
 
 ## v2.62.0 – Handkarten antippbar + Aufräumen (Alp 19.12.)
 

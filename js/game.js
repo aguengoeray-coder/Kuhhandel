@@ -2093,18 +2093,18 @@ export function renderGame(root, ctx) {
   const myHand = (state.hands && state.hands[meId]) || [];
   const pfTargets = state.phase === 'turn' && myTurn && myHand.includes('pfaendung') ? pfaendTargets(state, meId) : [];
   const pfaendBtn = myHand.includes('pfaendung') && state.phase === 'turn' && myTurn
-    ? `<button type="button" class="pill pill-gold pfbtn" data-a="pfOpen" ${pfTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : pfTargets.length ? '' : 'Gerade kann nichts gepfändet werden'}">⚖️ Pfänden</button>` : '';
+    ? `<button type="button" aria-label="Pfänden" class="pill pill-gold hicon pfbtn" data-a="pfOpen" ${pfTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : pfTargets.length ? '' : 'Gerade kann nichts gepfändet werden'}"><i>⚖️</i><span>Pfänden</span></button>` : '';
   const duTargets = state.phase === 'turn' && myTurn && myHand.includes('duell') ? duelTargets(state, meId) : []; // v2.33
   const duelBtn = myHand.includes('duell') && state.phase === 'turn' && myTurn
-    ? `<button type="button" class="pill pill-gold pfbtn dubtn" data-a="duOpen" ${duTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : duTargets.length ? '' : 'Gerade habt ihr kein gemeinsames Tier'}">✊ Duell</button>` : '';
+    ? `<button type="button" aria-label="Duell" class="pill pill-gold hicon pfbtn dubtn" data-a="duOpen" ${duTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : duTargets.length ? '' : 'Gerade habt ihr kein gemeinsames Tier'}"><i>✊</i><span>Duell</span></button>` : '';
   if (local.duOpen && !duTargets.length) local.duOpen = false;
   // v2.54 🛡️ Versicherung + 📢 Gerücht (Börsen-Chaos-Handkarten, statt des Zuges)
   const canHand = state.phase === 'turn' && myTurn;
   const insTargets = canHand && myHand.includes('versicherung') ? insureTargets(state, meId) : [];
   const insBtn = myHand.includes('versicherung') && canHand
-    ? `<button type="button" class="pill pill-gold pfbtn insbtn" data-a="insOpen" ${insTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : insTargets.length ? '' : 'Versichern geht nur für ein volles Quartett'}">🛡️ Versichern</button>` : '';
+    ? `<button type="button" aria-label="Versichern" class="pill pill-gold hicon pfbtn insbtn" data-a="insOpen" ${insTargets.length && !v.mustDraw && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : insTargets.length ? '' : 'Versichern geht nur für ein volles Quartett'}"><i>🛡️</i><span>Versichern</span></button>` : '';
   const grBtn = myHand.includes('geruecht') && canHand
-    ? `<button type="button" class="pill pill-gold pfbtn grbtn" data-a="grOpen" ${canGeruecht(state, meId) && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : ''}">📢 Gerücht</button>` : '';
+    ? `<button type="button" aria-label="Gerücht" class="pill pill-gold hicon pfbtn grbtn" data-a="grOpen" ${canGeruecht(state, meId) && !calmLeft ? '' : 'disabled'} title="${v.mustDraw ? 'Erst noch eine Karte aufdecken' : handUsed(state, meId) ? 'Pro Zug nur eine Handkarte' : ''}"><i>📢</i><span>Gerücht</span></button>` : '';
   if (local.insOpen && !insTargets.length) local.insOpen = false;
   // v2.62: Erklärfenster zur angetippten Handkarte (mit „Ausspielen“, wenn es gerade geht)
   if (local.handInfo && !myHand.includes(local.handInfo)) local.handInfo = null;
@@ -2141,7 +2141,7 @@ export function renderGame(root, ctx) {
   if (state.phase === 'turn' && myTurn && !local.tradeOpen) {
     leftActionsHtml = `
       <button type="button" class="pill pill-red ${calmLeft ? 'calm' : 'hintme'}" data-a="auction" ${v.deck > 0 && !calmLeft ? '' : 'disabled'} ${calmLeft ? `style="--el:-${(local.calmDur || CALM_MS) - calmLeft}ms;--calm:${local.calmDur || CALM_MS}ms"` : ''}>${isDuo(state) ? 'KARTE<br>ANSEHEN' : 'KARTE<br>AUFDECKEN'}</button>
-      <button type="button" class="pill pill-white" data-a="tradeOpen" ${trades.length && !v.mustDraw && !calmLeft ? '' : 'disabled'}>Kuhhandel</button>${pfaendBtn}${duelBtn}${insBtn}${grBtn}${isDuo(state) && v.deck === 0 ? `<button type="button" class="pill pill-white pill-small duopass" data-a="duoPass" ${calmLeft ? 'disabled' : ''} title="Verzichten beide nacheinander, ist das Spiel vorbei">Verzichten${state.duoPasses ? ' · dann Ende' : ''}</button>` : ''}`;
+      <button type="button" class="pill pill-white" data-a="tradeOpen" ${trades.length && !v.mustDraw && !calmLeft ? '' : 'disabled'}>Kuhhandel</button>${pfaendBtn || duelBtn || insBtn || grBtn ? `<div class="hbrow" role="group" aria-label="Handkarte ausspielen">${pfaendBtn}${duelBtn}${insBtn}${grBtn}</div>` : ''}${isDuo(state) && v.deck === 0 ? `<button type="button" class="pill pill-white pill-small duopass" data-a="duoPass" ${calmLeft ? 'disabled' : ''} title="Verzichten beide nacheinander, ist das Spiel vorbei">Verzichten${state.duoPasses ? ' · dann Ende' : ''}</button>` : ''}`;
   }
   const askMe = local.urgeNow || (state.phase === 'turn' && myTurn && !local.tradeOpen) || (state.phase === 'payment' && v.payment.payer === meId)
     || (state.phase === 'trade' && v.trade.target === meId) || (state.phase === 'rat' && ratCurrent(v) === meId) || (state.phase === 'block' && v.block.player === meId);
