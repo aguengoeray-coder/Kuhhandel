@@ -23,7 +23,7 @@ function paint() {
   if (!live()) { st.el.hidden = true; return; }
   st.el.hidden = false;
   const ms = st.pings.length ? Math.round(st.pings.reduce((a, b) => a + b, 0) / st.pings.length) : null;
-  const q = st.fail ? 'bad' : ms == null ? 'wait' : ms < 80 ? 'ok' : ms < 200 ? 'warn' : 'bad';
+  const q = st.fail ? 'bad' : ms == null ? 'pend' : ms < 80 ? 'ok' : ms < 200 ? 'warn' : 'bad'; // v2.65: nicht 'wait' – die Klasse .wait (Warte-Fenster) machte die Pille zum großen dunklen Schatten
   st.el.className = q;
   st.el.innerHTML = `<i aria-hidden="true"></i>${st.fail ? 'offline' : ms == null ? '…' : `${ms}ms`} <span>${Math.min(st.fps, 120)}fps</span>`;
   st.el.setAttribute('aria-label', `Verbindung ${st.fail ? 'offline' : ms == null ? 'wird gemessen' : `${ms} Millisekunden`}, ${st.fps} Bilder pro Sekunde`);

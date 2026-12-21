@@ -58,7 +58,7 @@ export const DIVIDENDE = 50;
 // Gespeichert bleibt der Kurs in Prozentpunkten zum Grundwert (+100 = ×2), damit laufende Partien weiter stimmen.
 export const KURS_MAX_FACTOR = 4;
 // v2.56 (Grill mit Alp 18.12.): neue Börsen-Regeln nur für neue Partien (state.rules >= 256)
-export const RULES_NOW = 264; // v2.61: Versicherung kostet keinen Zug mehr · v2.63: alle Handkarten gratis · v2.64: Pfändung/Notverkauf/Duell kosten wieder den Zug, Spezialkarten pfändbar, Esel-Dividende
+export const RULES_NOW = 265; // v2.61: Versicherung kostet keinen Zug mehr · v2.63: alle Handkarten gratis · v2.64: Pfändung/Notverkauf/Duell kosten wieder den Zug, Spezialkarten pfändbar, Esel-Dividende
 export const isNewRules = (state) => ((state && state.rules) || 0) >= 256;
 // v2.56: Kurssturz spiegelbildlich zur Rallye (+p % ↔ ÷(1+p %)), keine Obergrenze mehr
 export function crashFactor(state, p) { return isNewRules(state) ? 100 / (100 + p) : 1 - p / 100; }
@@ -445,8 +445,19 @@ export function isQuartetComplete(state, animal) {
 function tradeCount(id, mine, theirs) { return id === RAT ? (mine === theirs ? mine : 1) : (mine === 2 && theirs === 2 ? 2 : 1); }
 // v2.29 (Alp): „Keine Sofort-Revanche“ – ist der Stapel leer, darf der Verlierer eines Kuhhandels in seinem nächsten Zug
 // nicht direkt denselben Spieler um dasselbe Tier zurückfordern (sonst kann es bei ungerader Kartenzahl endlos hin und her gehen)
-export function revengeBlocked(state, playerId, targetId, animal) { const r = state.revenge; return !!(r && state.deck.length === 0 && r.p === playerId && r.o === targetId && r.a === animal); }
-function setRevenge(state, loserId, winnerId, animal) { state.revenge = state.deck.length === 0 ? { p: loserId, o: winnerId, a: animal } : null; }
+export function revengeBlocked(state, playerId, targetId, animal) {
+  const r = state.revenge;
+  if (!(r && state.deck.length === 0 && r.p === playerId && r.o === targetId && r.a === animal)) return false;
+  // v2.65 (Alp: „Wozu diese Sperre? Es ist immer Geld im Spiel“): keine Sofort-Revanche-Sperre mehr –
+  // nur Notbremse, wenn dasselbe Tier zwischen denselben beiden 3× hintereinander ganz ohne Geld hin und her ging (sonst endlos)
+  if ((state.rules || 0) >= 265) return (r.zero || 0) >= 3;
+  return true;
+}
+function setRevenge(state, loserId, winnerId, animal, money = 1) {
+  if (state.deck.length !== 0) { state.revenge = null; return; }
+  const r = state.revenge; const same = r && r.a === animal && ((r.p === winnerId && r.o === loserId) || (r.p === loserId && r.o === winnerId));
+  state.revenge = { p: loserId, o: winnerId, a: animal, zero: money > 0 ? 0 : (same ? (r.zero || 0) : 0) + 1 };
+}
 export function possibleTrades(state, playerId) {
   const me = player(state, playerId);
   const out = [];
@@ -1509,7 +1520,7 @@ export function acceptTrade(prev, playerId) {
   stat(state, ch.id).tradesWon += 1;
   stat(state, tg.id).tradesLost += 1;
   vsStat(state, ch.id, tg.id);
-  setRevenge(state, tg.id, ch.id, t.animal); // v2.29
+  setRevenge(state, tg.id, ch.id, t.animal, sum(t.offer)); // v2.29 / v2.65 Notbremse nur ohne Geld
   moment(state, { t: 'trade', p: ch.id, o: tg.id, a: t.animal, k: t.count, v: sum(t.offer), x: 1 });
   if (t.animal !== RAT) tradeStat(state, ch.id, sum(t.offer));
   bluff(state, ch.id, t.offer);
@@ -1550,7 +1561,7 @@ export function counterTrade(prev, playerId, cardIndices) {
   stat(state, winner.id).tradesWon += 1;
   stat(state, loser.id).tradesLost += 1;
   vsStat(state, winner.id, loser.id);
-  setRevenge(state, loser.id, winner.id, t.animal); // v2.29
+  setRevenge(state, loser.id, winner.id, t.animal, sum(t.offer) + counterSum); // v2.29 / v2.65 Notbremse nur ohne Geld
   moment(state, { t: 'trade', p: winner.id, o: loser.id, a: t.animal, k: t.count, v: Math.max(offerSum, counterSum), d: Math.abs(offerSum - counterSum) });
   if (t.animal !== RAT) tradeStat(state, winner.id, Math.abs(offerSum - counterSum));
   bluff(state, winner.id, challengerWins ? t.offer : counter);

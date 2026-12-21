@@ -876,7 +876,7 @@ function weaponBg(L, cx) {
   return h;
 }
 
-function encounterHtml({ parts, title, badge = '', center = '', vs = 'VS', sub = '', short = false, rival = false, dark = false, ms = 0 }) {
+function encounterHtml({ parts, title, badge = '', center = '', vs = 'VS', sub = '', short = false, rival = false, dark = false, ms = 0, theme = '' }) {
   const n = parts.length; const slant = n === 2 ? 11 : 6;
   const b = (k, top) => (k <= 0 ? 0 : k >= n ? 100 : (k / n) * 100 + (top ? slant : -slant));
   const dirs = INTRO_DIRS[n] || parts.map((_, i) => (i % 2 ? 'b' : 't'));
@@ -889,7 +889,7 @@ function encounterHtml({ parts, title, badge = '', center = '', vs = 'VS', sub =
     return `<div class="eiband d-${dirs[i]}${L != null ? ` wb wb${L}${alt ? ' alt' : ''}` : ''}" style="--c:${p.color};clip-path:${poly};--k:${i};--cx:${cx}%"><i class="eilines"></i>${wfx}</div>
       <div class="eiwho d-${dirs[i]}" style="left:${cx}%;--k:${i};--c:${p.color}"><div class="eifig">${p.fig}</div><b class="einame">${esc(p.name)}</b>${p.tag ? `<small class="eitag">„${esc(p.tag)}“</small>` : ''}</div>`;
   }).join('');
-  return `<div class="eintro n${n} ${vs.length > 5 ? 'longvs' : ''} ${short ? 'short' : ''} ${dark ? 'dark' : ''} ${rival ? 'rival' : ''}" role="img" aria-label="${esc(title)}" style="--dur:${introDur({ short, ms })}ms">
+  return `<div class="eintro n${n} ${vs.length > 5 ? 'longvs' : ''} ${short ? 'short' : ''} ${dark ? 'dark' : ''} ${rival ? 'rival' : ''}${theme ? ` th-${theme}` : ''}" role="img" aria-label="${esc(title)}" style="--dur:${introDur({ short, ms })}ms">
     ${bands}<i class="eiflash"></i>
     <div class="eititle"><b>${esc(title)}</b>${badge ? `<span class="eibadge">${esc(badge)}</span>` : ''}</div>
     <div class="eivs">${rival ? '<i class="eiflame"></i>' : ''}<b>${esc(vs)}</b>${center}${sub ? `<small class="eisub">${esc(sub)}</small>` : ''}</div></div>`;
@@ -900,6 +900,8 @@ const WAITPOP_MS = 1900;
 const waitBtn = (can, plus, act, cls = '') => (can ? `<button type="button" class="waitbtn ${cls}" data-a="${act}" aria-label="Warte, warte, warte – ${plus}"><b>✋ Warte, warte, warte!</b><small>${plus}</small></button>` : '');
 let WAIT_NAME = (pid) => pid, WAIT_ME = null, WAIT_COLOR = () => '#FFD34E';
 const waitPop = (pid, sec) => `<div class="waitpop" role="status" style="--c:${WAIT_COLOR(pid)}"><b>✋ WARTE, WARTE, WARTE!</b><small>${esc(pid === WAIT_ME ? 'Du' : WAIT_NAME(pid))} ${pid === WAIT_ME ? 'brauchst' : 'braucht'} Bedenkzeit · +${sec} s</small></div>`;
+const pick3 = (arr, n) => arr[Math.abs(Number(n) || 0) % arr.length];
+const GR_INTRO_MS = 2200, EIN_INTRO_MS = 2200, INS_INTRO_MS = 2000; // v2.65 Ansagen Gerücht/Einspruch/Versicherung
 const introDur = (o) => (o.fixed ? o.ms : Math.round((o.short ? INTRO_SHORT_MS : o.ms || INTRO_MS) * INFO_F)); // fixed: Spezialkarten-Takt bleibt immer gleich
 
 // ---------- v0.62 „Profilbild wird lebendig“ ----------
@@ -1010,7 +1012,7 @@ function kursZettel(state) {
   if (!state.kurse) return needRows.length ? `<span class="kurszettel" aria-label="Kurse">${needRows.join('')}</span>` : '';
   const rows = ANIMALS.filter((a) => state.kurse[a.id]).map((a) => { const up = state.kurse[a.id] > 0; return `<span class="kz ${up ? 'up' : 'down'}" data-animal="${a.id}" style="--a:${ANIMAL_COLORS[a.id]}" title="${aname(a.id)}"><em>${art(a.id)}</em><b>${aval(a.id)}</b><i>${up ? '▲' : '▼'}</i></span>`; });
   const all = [...rows, ...needRows];
-  return all.length ? `<span class="kurszettel" aria-label="Kurse">${all.join('')}</span>` : '';
+  return all.length ? `<span class="kurszettel${all.length > 5 ? ' two' : ''}" aria-label="Kurse">${all.join('')}</span>` : ''; // v2.65: viele Kurse zweispaltig, damit nichts oben/unten rausragt
 }
 
 export function renderGame(root, ctx) {
@@ -2502,7 +2504,7 @@ export function renderGame(root, ctx) {
   let effects = '';
   // Einmal-Effekte merken (Startzeit), damit sie beim nächsten Neuzeichnen an der richtigen Stelle weiterlaufen
   local.fx = (local.fx || []).filter((f) => f.until > Date.now());
-  const keepFx = (html, dur, tag = null) => { if (html) local.fx.push({ html, at: Date.now(), until: Date.now() + dur, tag }); if (local.fx.length > 14) local.fx.splice(0, local.fx.length - 14); };
+  const keepFx = (html, dur, tag = null) => { if (html) local.fx.push({ html, at: Date.now(), until: Date.now() + dur, tag }); while (local.fx.length > 14) { const i = local.fx.findIndex((f) => f.tag !== 'intro' && f.tag !== 'qshow'); local.fx.splice(i >= 0 ? i : 0, 1); } }; // v2.65: große Ansagen nie wegen vieler Effekte verdrängen
   if (local.waitQ) { keepFx(local.waitQ, WAITPOP_MS, 'waitpop'); local.waitQ = null; }
   // v1.2 Goldrausch: Verwandlung (hoch/runter) groß zeigen – Blitz an der Figur + Banner
   { const le0 = v.lastEvent; if (false && evFresh && le0 && le0.power) { // v2.0.2 (Alp): Goldrausch entfernt const pw = le0.power; const up = pw.to > pw.from; const who = pw.id === meId ? 'Du' : (v.players.find((p) => p.id === pw.id)?.name || '');
@@ -2625,6 +2627,14 @@ export function renderGame(root, ctx) {
     keepFx(`<div class="insfx" role="status"><span class="insshield">🛡️</span>${miniCard(lem.animal)}<b>${esc(lem.player === meId ? 'Du versicherst' : `${nameOf(lem.player)} versichert`)} ${esc(aname(lem.animal))}</b><small>Vor Pfändung und Duell geschützt</small></div>`, 2600);
     sounds.push('news');
   }
+  // v2.65: Glücksrad läuft (nach der Gerücht-Ansage) – einmal anstoßen
+  if (local.grWheelFx && local.grWheelFx.done !== true && lem && lem.type === 'news' && lem.n === local.grWheelFx.n) {
+    local.grWheelFx.done = true; const WH = WHEEL_MS;
+    keepFx(geruechtWheel(lem, meId, nameOf), WH + 150);
+    sounds.push('news'); for (let t = 250; t < WH - 500; t += t < 1200 ? 110 : 190) later.push(['tick', t]);
+    keepFx(`<div class="grdelay" style="--d:${WH}ms">${newsReveal(lem, meId, nameOf)}</div>`, WH + newsMs());
+    later.push([lem.wheel === 'jackpot' || lem.wheel === 'back' ? 'wow' : lem.kind === 'crash' ? 'boo' : 'coins', WH + 200]);
+  }
   // Börsen-News aufgedeckt: große Karte in der Mitte (3,4 s), mit deinem persönlichen Teil (Steuer/Marktpanik)
   const newsSig = lem?.type === 'news' ? `${lem.n}|${lem.kind}` : null;
   if (newsSig && evFresh && local.newsSig !== newsSig) {
@@ -2632,11 +2642,17 @@ export function renderGame(root, ctx) {
     // v2.56 📢 Gerücht: erst dreht sich für alle das Glücksrad, dann kommt die News-Karte
     const WH = lem.geruecht && lem.wheel ? WHEEL_MS : 0;
     if (WH) {
-      local.grStart = lem.n; setTimeout(() => { local.grDone = lem.n; ctx.rerender(); }, WH);
-      keepFx(geruechtWheel(lem, meId, nameOf), WH + 150);
-      sounds.push('news'); for (let t = 250; t < WH - 500; t += t < 1200 ? 110 : 190) later.push(['tick', t]);
-      keepFx(`<div class="grdelay" style="--d:${WH}ms">${newsReveal(lem, meId, nameOf)}</div>`, WH + newsMs());
-      later.push([lem.wheel === 'jackpot' || lem.wheel === 'back' ? 'wow' : lem.kind === 'crash' ? 'boo' : 'coins', WH + 200]);
+      local.grStart = lem.n;
+      // v2.65 (Alp): erst die große Gerücht-Ansage (pink, Megafon), dann das Glücksrad – wurde schon bei der Einspruch-Frage angesagt, sofort das Rad
+      const gk = `${lem.player}|${lem.animal}`;
+      const GI = local.grIntro && local.grIntro.k === gk && Date.now() - local.grIntro.at < 30000 ? 0 : ctx.introsOff ? 0 : (local.grIntroReq = lem, introDur({ ms: GR_INTRO_MS }));
+      local.grIntro = { k: gk, at: Date.now() };
+      const runWheel = () => {
+        local.grWheelFx = { n: lem.n, at: Date.now() };
+        setTimeout(() => { local.grDone = lem.n; ctx.rerender(); }, WH);
+        ctx.rerender();
+      };
+      if (GI) setTimeout(runWheel, GI); else runWheel();
     } else {
       keepFx(newsReveal(lem, meId, nameOf), newsMs());
       sounds.push('news'); later.push([lem.kind === 'crash' || lem.kind === 'blase' || lem.kind === 'steuer' ? 'boo' : lem.kind === 'hektik' ? 'tick' : 'coins', 600]);
@@ -2848,17 +2864,18 @@ export function renderGame(root, ctx) {
   if (evNew && le) {
     const isRatT = le.animal === RAT;
     const thing = le.type === 'trade' ? `${le.count}× ${esc(isRatT ? 'Ratte' : aname(le.animal))}` : '';
-    const afterFlip = 1500; // Scheine sind umgedreht, Differenz steht da
+    const P0 = tradePre(le); // v2.65 (Alp: „man sieht das Ergebnis nicht, es kommt direkt QUARTETT!“): Auftritte erst, wenn das Ergebnis-Fenster da ist (Einsätze laufen noch in die Mitte)
+    const afterFlip = P0 + 1500; // Scheine sind umgedreht, Differenz steht da
     const zeros = (c) => Array.isArray(c) && c.length > 0 && c.every((m) => m === 0);
     const iAmIn = le.type === 'trade' && (le.challenger === meId || le.target === meId);
     const winCards = le.type === 'trade' ? (le.accepted || le.winner === le.challenger ? le.offer : le.counter) : null;
     if (le.type === 'trade' && !le.accepted && le.diff === 0) boom('GLEICHSTAND!', isRatT ? `${nmB(le.challenger)} ${vb(le.challenger, 'wirst', 'wird')} ${thing} los` : `${nmB(le.challenger)} ${vb(le.challenger, 'holst', 'holt')} ${thing} umsonst`, 'tie', afterFlip);
     // Bluff: nur die beiden Beteiligten sehen die Beträge – also auch nur sie den Auftritt
-    else if (iAmIn && zeros(winCards)) boom('BLUFF!', `${nmB(le.winner)} ${vb(le.winner, 'gewinnst', 'gewinnt')} mit lauter Nullen`, 'bluff', le.accepted ? 300 : afterFlip);
+    else if (iAmIn && zeros(winCards)) boom('BLUFF!', `${nmB(le.winner)} ${vb(le.winner, 'gewinnst', 'gewinnt')} mit lauter Nullen`, 'bluff', le.accepted ? P0 + 300 : afterFlip);
     // v0.86 (Alp): Kuhhandel für höchstens 50 gewonnen → „Sehr günstig!“ (nur die Beteiligten kennen die Beträge)
-    else if (iAmIn && cheapWin(le)) boom('SEHR GÜNSTIG!', `${nmB(le.winner)} ${vb(le.winner, 'holst', 'holt')} ${thing} für nur ${cheapWin(le)}`, 'cheap', le.accepted ? 300 : afterFlip);
+    else if (iAmIn && cheapWin(le)) boom('SEHR GÜNSTIG!', `${nmB(le.winner)} ${vb(le.winner, 'holst', 'holt')} ${thing} für nur ${cheapWin(le)}`, 'cheap', le.accepted ? P0 + 300 : afterFlip);
     else if (le.type === 'special_won' && !le.count) boom('GESCHENKT!', `Niemand buzzert – ${nmB(le.buyer)} ${vb(le.buyer, 'bekommst', 'bekommt')} die Spezialkarte umsonst`, 'gift', 0);
-    else if (local.qBadge === evSig) { const qp = receiverOf(le); boom('QUARTETT!', `${nmB(qp)} ${vb(qp, 'hast', 'hat')} alle 4× ${esc(aname(le.animal))}`, 'quartet', le.type === 'trade' && !le.accepted ? afterFlip : 300); }
+    else if (local.qBadge === evSig) { const qp = receiverOf(le); boom('QUARTETT!', `${nmB(qp)} ${vb(qp, 'hast', 'hat')} alle 4× ${esc(aname(le.animal))}`, 'quartet', le.type === 'trade' && !le.accepted ? afterFlip : P0 + 300); }
   }
   // Alle Ratten bei einem: er muss ein Quartett blockieren
   if (entered && state.phase === 'block' && v.block && !king) boom('RATTENKÖNIG!', `${nmB(v.block.player)} ${vb(v.block.player, 'hast', 'hat')} alle Ratten – ein Quartett zählt nicht`, 'rat', 0);
@@ -2944,6 +2961,45 @@ export function renderGame(root, ctx) {
         local.potLand = Date.now() + d0 + POT_WALK_MS + 160;
         later.push(['trade', d0 + 60]);
       }
+    }
+  }
+  // v2.65: 📢 Gerücht – pinke Ansage (bei der Einspruch-Frage oder direkt vor dem Glücksrad)
+  { const nmS = (id) => (id === meId ? 'Du' : nameOf(id));
+    const grScene = (e) => {
+      const up = e.dir === 'up'; const an = esc(aname(e.animal));
+      const quote = up ? pick3(['Psst … ', 'Hab gehört … ', 'Insider sagen … '], e.n) + `der ${an}-Kurs geht durch die Decke!` : pick3(['Psst … ', 'Gerüchteküche: ', 'Hab gehört … '], e.n) + `der ${an}-Kurs stürzt bald ab!`;
+      return { parts: [partOf(e.player || e.by)], title: 'GERÜCHT!', vs: '📢', theme: 'gr', ms: GR_INTRO_MS, sound: 'intro',
+        center: `<span class="eigr"><span class="eigrcard"><span class="eigrpic" style="--a:${ANIMAL_COLORS[e.animal] || '#888'}">${art(e.animal)}</span><i class="eigrarrow ${up ? 'up' : 'down'}">${up ? '▲' : '▼'}</i></span><i class="eibubble">„${quote}“</i></span>`,
+        sub: `${nmS(e.player || e.by)} ${(e.player || e.by) === meId ? 'wettest' : 'wettet'} auf ${up ? 'steigenden' : 'fallenden'} ${an}-Kurs` };
+    };
+    if (evFresh && le && le.type === 'veto_ask' && le.kind === 'geruecht') { local.grIntro = { k: `${le.by}|${le.animal}`, at: Date.now() }; playIntro(`gr|${le.n}`, grScene({ ...le, player: le.by })); }
+    if (local.grIntroReq) { const e = local.grIntroReq; local.grIntroReq = null; playIntro(`grw|${e.n}`, grScene(e)); }
+    // ✋ Einspruch: große blaue Hand „STOP!“ auf der Angriffskarte
+    if (evFresh && le && le.type === 'einspruch') {
+      const kindTxt = { pfaendung: 'die Zwangsversteigerung', duell: 'das Duell', geruecht: 'das Gerücht' }[le.kind || 'pfaendung'];
+      playIntro(`ein|${le.n}`, { parts: le.by && le.target && le.by !== le.target ? [partOf(le.target), partOf(le.by)] : [partOf(le.target)], title: 'EINSPRUCH!', vs: 'STOP!', theme: 'ein', ms: EIN_INTRO_MS, sound: 'intro',
+        center: `<span class="eiein">${le.animal ? `<span class="eieincard">${playCard(le.animal)}</span>` : ''}<i class="eihand">✋</i></span>`,
+        sub: `${nmS(le.target)} ${le.target === meId ? 'wehrst' : 'wehrt'} ${kindTxt} ab!` });
+    }
+    // 🛡️ Versicherung: Stempel „VERSICHERT“ aufs Quartett
+    if (evFresh && le && le.type === 'insure') {
+      playIntro(`ins|${le.n}`, { parts: [partOf(le.player)], title: 'VERSICHERT!', vs: '🛡️', theme: 'ins', ms: INS_INTRO_MS, sound: 'intro',
+        center: `<span class="eiins"><span class="eiinscards">${[0, 1, 2, 3].map((k) => `<span style="--k:${k}">${playCard(le.animal)}</span>`).join('')}</span><i class="eistamp ins">🛡️ VERSICHERT</i></span>`,
+        sub: `${nmS(le.player)} ${le.player === meId ? 'schützt dein' : 'schützt sein'} ${esc(aname(le.animal))}-Quartett` });
+    }
+  }
+  // v2.65 (Alp: „Pfändung und Gerücht sehen gleich aus – größere Ansagen wie beim Kuhhandel“): Zwangsversteigerung / Notverkauf als VS-Szene
+  if (evFresh && le && ((le.type === 'veto_ask' && !le.kind) || le.type === 'pfaendung')) {
+    const pfk = `${le.by}|${le.target}|${le.animal}|${le.special ? 1 : 0}`;
+    if (!(local.pfIntro && local.pfIntro.k === pfk && Date.now() - local.pfIntro.at < 30000)) { // nach „kein Einspruch“ nicht nochmal
+      local.pfIntro = { k: pfk, at: Date.now() };
+      const self = le.type === 'pfaendung' && le.self;
+      const what = `${le.special ? `${esc(aname(le.animal))}-Spezialkarte` : esc(aname(le.animal))}`;
+      const nmS = (id) => (id === meId ? 'Du' : nameOf(id));
+      const card = `<span class="eipfcard${le.special ? ' sp' : ''}">${playCard(le.animal, le.special ? 'special' : undefined)}<i class="eistamp${self ? ' sell' : ''}">${self ? '💸 VERKAUF' : '⚖️ GEPFÄNDET'}</i>${self ? '' : '<i class="eihammer">🔨</i>'}</span>`;
+      playIntro(`pf|${le.n}|${pfk}`, self
+        ? { parts: [partOf(le.by)], title: 'NOTVERKAUF!', vs: '💸', theme: 'sell', ms: 2300, center: card, sub: `${nmS(le.by)} ${le.by === meId ? 'verkaufst' : 'verkauft'} ${le.by === meId ? 'dein' : 'sein'}${le.special ? 'e' : ''} ${what}`, sound: 'intro' }
+        : { parts: [partOf(le.by), partOf(le.target)], title: 'ZWANGSVERSTEIGERUNG!', vs: 'VS', theme: 'pfand', ms: 2400, center: card, sub: `${nmS(le.by)} ${le.by === meId ? 'pfändest' : 'pfändet'} ${le.target === meId ? 'dein' : `${nmS(le.target)}s`} ${what}`, sound: 'intro' });
     }
   }
   if (evFresh && le?.type === 'trade' && le.winner) { const pk = pairKey(le.challenger, le.target); local.duelWins[pk] = local.duelWins[pk] || {}; local.duelWins[pk][le.winner] = (local.duelWins[pk][le.winner] || 0) + 1; }

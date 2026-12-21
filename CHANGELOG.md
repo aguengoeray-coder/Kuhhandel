@@ -1,5 +1,14 @@
 # Änderungsprotokoll
 
+## v2.65.0 – Große Ansagen, Revanche-Sperre raus, Reparaturen (Alp 21.12.)
+
+- [x] 🎬 Ansagen im Kuhhandel-VS-Stil (`encounterHtml` mit `theme`): Zwangsversteigerung (rot, Hammer + Stempel), Notverkauf (grün), Einspruch (blau, Hand „STOP!“), Gerücht (pink, Megafon + Sprechblase, danach Glücksrad), Versicherung (grün, Stempel). Abschaltbar wie die Duell-Intros.
+- [x] Sofort-Revanche-Sperre entfällt (`rules >= 265`) – nur Notbremse nach 3× Hin und Her ganz ohne Geld; Kapitalerhöhung/Aktienrückkauf bleiben.
+- [x] Fix: Ping-&-FPS-Anzeige wurde im Wartezustand zum großen dunklen „iPhone-Schatten“ (Klasse `.wait`).
+- [x] Fix: Kuhhandel mit Quartett – „QUARTETT!“ kam vor dem Ergebnis-Fenster (Vorlauf der Einsätze nicht eingerechnet).
+- [x] Kurszettel bei vielen Kursen zweispaltig (ragte auf dem iPhone oben/unten raus).
+- [x] Große Ansagen werden nicht mehr von vielen gleichzeitigen Effekten verdrängt.
+
 ## v2.64.0 – Pfändung kostet wieder Zug, Spezialkarten pfändbar, Esel-Dividende (Alp 21.12.)
 
 - [x] Pfändung, Notverkauf und Duell kosten wieder den Zug (Bennet war am Ende per Gratis-Pfändung + Kuhhandel doppelt dran); Gerücht/Versicherung bleiben gratis. Neue Partien (`RULES_NOW = 264`).
