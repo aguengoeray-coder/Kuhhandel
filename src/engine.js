@@ -58,7 +58,7 @@ export const DIVIDENDE = 50;
 // Gespeichert bleibt der Kurs in Prozentpunkten zum Grundwert (+100 = ×2), damit laufende Partien weiter stimmen.
 export const KURS_MAX_FACTOR = 4;
 // v2.56 (Grill mit Alp 18.12.): neue Börsen-Regeln nur für neue Partien (state.rules >= 256)
-export const RULES_NOW = 264; // v2.61: Versicherung kostet keinen Zug mehr · v2.63: alle Handkarten gratis · v2.64: Pfändung/Notverkauf/Duell kosten wieder den Zug, Spezialkarten pfändbar, Esel-Dividende
+export const RULES_NOW = 265; // v2.61: Versicherung kostet keinen Zug mehr · v2.63: alle Handkarten gratis · v2.64: Pfändung/Notverkauf/Duell kosten wieder den Zug, Spezialkarten pfändbar, Esel-Dividende
 export const isNewRules = (state) => ((state && state.rules) || 0) >= 256;
 // v2.56: Kurssturz spiegelbildlich zur Rallye (+p % ↔ ÷(1+p %)), keine Obergrenze mehr
 export function crashFactor(state, p) { return isNewRules(state) ? 100 / (100 + p) : 1 - p / 100; }
@@ -445,7 +445,13 @@ export function isQuartetComplete(state, animal) {
 function tradeCount(id, mine, theirs) { return id === RAT ? (mine === theirs ? mine : 1) : (mine === 2 && theirs === 2 ? 2 : 1); }
 // v2.29 (Alp): „Keine Sofort-Revanche“ – ist der Stapel leer, darf der Verlierer eines Kuhhandels in seinem nächsten Zug
 // nicht direkt denselben Spieler um dasselbe Tier zurückfordern (sonst kann es bei ungerader Kartenzahl endlos hin und her gehen)
-export function revengeBlocked(state, playerId, targetId, animal) { const r = state.revenge; return !!(r && state.deck.length === 0 && r.p === playerId && r.o === targetId && r.a === animal); }
+export function revengeBlocked(state, playerId, targetId, animal) {
+  const r = state.revenge;
+  if (!(r && state.deck.length === 0 && r.p === playerId && r.o === targetId && r.a === animal)) return false;
+  // v2.65 (Alp): Endlos-Hin-und-Her ohne Geld gibt es nur bei ungerader Kartenzahl (5er-Quartett nach Kapitalerhöhung, 3 oder 5 Ratten) – sonst darf man sofort zurückfordern
+  if ((state.rules || 0) >= 265) { const total = animal === RAT ? state.players.reduce((n, p) => n + (p.animals[RAT] || 0), 0) : needOf(state, animal); return total % 2 === 1; }
+  return true;
+}
 function setRevenge(state, loserId, winnerId, animal) { state.revenge = state.deck.length === 0 ? { p: loserId, o: winnerId, a: animal } : null; }
 export function possibleTrades(state, playerId) {
   const me = player(state, playerId);
