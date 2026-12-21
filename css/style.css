@@ -6578,3 +6578,17 @@ html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[da
 .hbrow .pill.hicon i { font-style: normal; font-size: 15px; line-height: 1.05; }
 .hbrow .pill.hicon span { overflow: hidden; text-overflow: ellipsis; }
 .hbrow .pill.hicon:only-child { grid-column: span 2; }
+
+/* v2.65 (Alp): eigene Ansagen für Handkarten im Stil des Kuhhandel-VS – eigene Farbe je Karte */
+.eintro.th-pfand .eititle b { background: #B3121F; color: #FFE27A; }
+.eintro.th-sell .eititle b { background: #1F7A3A; color: #E9FFD8; }
+.eintro.th-pfand .eiflash { background: radial-gradient(circle at 50% 55%, rgba(255,80,60,.55), transparent 60%); }
+.eintro .eipfcard { position: relative; display: inline-block; width: 92px; margin: 6px auto 0; animation: eipfin .5s cubic-bezier(.2,1.4,.4,1) .35s both; }
+.eintro .eipfcard .card { width: 100%; }
+.eintro .eistamp { position: absolute; left: 50%; top: 46%; translate: -50% -50%; rotate: -14deg; padding: 3px 8px; border: 3px solid #D7263D; border-radius: 8px; color: #D7263D; background: rgba(255,255,255,.88); font: 900 13px var(--font-head); font-style: normal; white-space: nowrap; letter-spacing: .5px; animation: eistamp .35s cubic-bezier(.3,1.6,.5,1) 1.05s both; }
+.eintro .eistamp.sell { border-color: #1F7A3A; color: #1F7A3A; }
+.eintro .eihammer { position: absolute; right: -34px; top: -26px; font-size: 40px; font-style: normal; transform-origin: 80% 90%; animation: eihammer .55s ease-in .6s both; }
+@keyframes eipfin { from { scale: .2; rotate: 20deg; opacity: 0; } }
+@keyframes eistamp { from { scale: 3; opacity: 0; } 70% { scale: .9; opacity: 1; } }
+@keyframes eihammer { 0% { rotate: -60deg; opacity: 0; } 30% { opacity: 1; } 80% { rotate: 25deg; } 100% { rotate: 0deg; } }
+.eintro[class*=" th-"] { z-index: 85; } /* v2.65: über dem Gerichtsvollzieher-Auftritt, der darunter schon startet */

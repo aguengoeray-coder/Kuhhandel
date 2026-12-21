@@ -876,7 +876,7 @@ function weaponBg(L, cx) {
   return h;
 }
 
-function encounterHtml({ parts, title, badge = '', center = '', vs = 'VS', sub = '', short = false, rival = false, dark = false, ms = 0 }) {
+function encounterHtml({ parts, title, badge = '', center = '', vs = 'VS', sub = '', short = false, rival = false, dark = false, ms = 0, theme = '' }) {
   const n = parts.length; const slant = n === 2 ? 11 : 6;
   const b = (k, top) => (k <= 0 ? 0 : k >= n ? 100 : (k / n) * 100 + (top ? slant : -slant));
   const dirs = INTRO_DIRS[n] || parts.map((_, i) => (i % 2 ? 'b' : 't'));
@@ -889,7 +889,7 @@ function encounterHtml({ parts, title, badge = '', center = '', vs = 'VS', sub =
     return `<div class="eiband d-${dirs[i]}${L != null ? ` wb wb${L}${alt ? ' alt' : ''}` : ''}" style="--c:${p.color};clip-path:${poly};--k:${i};--cx:${cx}%"><i class="eilines"></i>${wfx}</div>
       <div class="eiwho d-${dirs[i]}" style="left:${cx}%;--k:${i};--c:${p.color}"><div class="eifig">${p.fig}</div><b class="einame">${esc(p.name)}</b>${p.tag ? `<small class="eitag">„${esc(p.tag)}“</small>` : ''}</div>`;
   }).join('');
-  return `<div class="eintro n${n} ${vs.length > 5 ? 'longvs' : ''} ${short ? 'short' : ''} ${dark ? 'dark' : ''} ${rival ? 'rival' : ''}" role="img" aria-label="${esc(title)}" style="--dur:${introDur({ short, ms })}ms">
+  return `<div class="eintro n${n} ${vs.length > 5 ? 'longvs' : ''} ${short ? 'short' : ''} ${dark ? 'dark' : ''} ${rival ? 'rival' : ''}${theme ? ` th-${theme}` : ''}" role="img" aria-label="${esc(title)}" style="--dur:${introDur({ short, ms })}ms">
     ${bands}<i class="eiflash"></i>
     <div class="eititle"><b>${esc(title)}</b>${badge ? `<span class="eibadge">${esc(badge)}</span>` : ''}</div>
     <div class="eivs">${rival ? '<i class="eiflame"></i>' : ''}<b>${esc(vs)}</b>${center}${sub ? `<small class="eisub">${esc(sub)}</small>` : ''}</div></div>`;
@@ -2945,6 +2945,20 @@ export function renderGame(root, ctx) {
         local.potLand = Date.now() + d0 + POT_WALK_MS + 160;
         later.push(['trade', d0 + 60]);
       }
+    }
+  }
+  // v2.65 (Alp: „Pfändung und Gerücht sehen gleich aus – größere Ansagen wie beim Kuhhandel“): Zwangsversteigerung / Notverkauf als VS-Szene
+  if (evFresh && le && ((le.type === 'veto_ask' && !le.kind) || le.type === 'pfaendung')) {
+    const pfk = `${le.by}|${le.target}|${le.animal}|${le.special ? 1 : 0}`;
+    if (!(local.pfIntro && local.pfIntro.k === pfk && Date.now() - local.pfIntro.at < 30000)) { // nach „kein Einspruch“ nicht nochmal
+      local.pfIntro = { k: pfk, at: Date.now() };
+      const self = le.type === 'pfaendung' && le.self;
+      const what = `${le.special ? `${esc(aname(le.animal))}-Spezialkarte` : esc(aname(le.animal))}`;
+      const nmS = (id) => (id === meId ? 'Du' : nameOf(id));
+      const card = `<span class="eipfcard${le.special ? ' sp' : ''}">${playCard(le.animal, le.special ? 'special' : undefined)}<i class="eistamp${self ? ' sell' : ''}">${self ? '💸 VERKAUF' : '⚖️ GEPFÄNDET'}</i>${self ? '' : '<i class="eihammer">🔨</i>'}</span>`;
+      playIntro(`pf|${le.n}|${pfk}`, self
+        ? { parts: [partOf(le.by)], title: 'NOTVERKAUF!', vs: '💸', theme: 'sell', ms: 2300, center: card, sub: `${nmS(le.by)} ${le.by === meId ? 'verkaufst' : 'verkauft'} ${le.by === meId ? 'dein' : 'sein'}${le.special ? 'e' : ''} ${what}`, sound: 'intro' }
+        : { parts: [partOf(le.by), partOf(le.target)], title: 'ZWANGSVERSTEIGERUNG!', vs: 'VS', theme: 'pfand', ms: 2400, center: card, sub: `${nmS(le.by)} ${le.by === meId ? 'pfändest' : 'pfändet'} ${le.target === meId ? 'dein' : `${nmS(le.target)}s`} ${what}`, sound: 'intro' });
     }
   }
   if (evFresh && le?.type === 'trade' && le.winner) { const pk = pairKey(le.challenger, le.target); local.duelWins[pk] = local.duelWins[pk] || {}; local.duelWins[pk][le.winner] = (local.duelWins[pk][le.winner] || 0) + 1; }
