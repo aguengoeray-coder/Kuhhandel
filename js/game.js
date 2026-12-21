@@ -2848,17 +2848,18 @@ export function renderGame(root, ctx) {
   if (evNew && le) {
     const isRatT = le.animal === RAT;
     const thing = le.type === 'trade' ? `${le.count}× ${esc(isRatT ? 'Ratte' : aname(le.animal))}` : '';
-    const afterFlip = 1500; // Scheine sind umgedreht, Differenz steht da
+    const P0 = tradePre(le); // v2.65 (Alp: „man sieht das Ergebnis nicht, es kommt direkt QUARTETT!“): Auftritte erst, wenn das Ergebnis-Fenster da ist (Einsätze laufen noch in die Mitte)
+    const afterFlip = P0 + 1500; // Scheine sind umgedreht, Differenz steht da
     const zeros = (c) => Array.isArray(c) && c.length > 0 && c.every((m) => m === 0);
     const iAmIn = le.type === 'trade' && (le.challenger === meId || le.target === meId);
     const winCards = le.type === 'trade' ? (le.accepted || le.winner === le.challenger ? le.offer : le.counter) : null;
     if (le.type === 'trade' && !le.accepted && le.diff === 0) boom('GLEICHSTAND!', isRatT ? `${nmB(le.challenger)} ${vb(le.challenger, 'wirst', 'wird')} ${thing} los` : `${nmB(le.challenger)} ${vb(le.challenger, 'holst', 'holt')} ${thing} umsonst`, 'tie', afterFlip);
     // Bluff: nur die beiden Beteiligten sehen die Beträge – also auch nur sie den Auftritt
-    else if (iAmIn && zeros(winCards)) boom('BLUFF!', `${nmB(le.winner)} ${vb(le.winner, 'gewinnst', 'gewinnt')} mit lauter Nullen`, 'bluff', le.accepted ? 300 : afterFlip);
+    else if (iAmIn && zeros(winCards)) boom('BLUFF!', `${nmB(le.winner)} ${vb(le.winner, 'gewinnst', 'gewinnt')} mit lauter Nullen`, 'bluff', le.accepted ? P0 + 300 : afterFlip);
     // v0.86 (Alp): Kuhhandel für höchstens 50 gewonnen → „Sehr günstig!“ (nur die Beteiligten kennen die Beträge)
-    else if (iAmIn && cheapWin(le)) boom('SEHR GÜNSTIG!', `${nmB(le.winner)} ${vb(le.winner, 'holst', 'holt')} ${thing} für nur ${cheapWin(le)}`, 'cheap', le.accepted ? 300 : afterFlip);
+    else if (iAmIn && cheapWin(le)) boom('SEHR GÜNSTIG!', `${nmB(le.winner)} ${vb(le.winner, 'holst', 'holt')} ${thing} für nur ${cheapWin(le)}`, 'cheap', le.accepted ? P0 + 300 : afterFlip);
     else if (le.type === 'special_won' && !le.count) boom('GESCHENKT!', `Niemand buzzert – ${nmB(le.buyer)} ${vb(le.buyer, 'bekommst', 'bekommt')} die Spezialkarte umsonst`, 'gift', 0);
-    else if (local.qBadge === evSig) { const qp = receiverOf(le); boom('QUARTETT!', `${nmB(qp)} ${vb(qp, 'hast', 'hat')} alle 4× ${esc(aname(le.animal))}`, 'quartet', le.type === 'trade' && !le.accepted ? afterFlip : 300); }
+    else if (local.qBadge === evSig) { const qp = receiverOf(le); boom('QUARTETT!', `${nmB(qp)} ${vb(qp, 'hast', 'hat')} alle 4× ${esc(aname(le.animal))}`, 'quartet', le.type === 'trade' && !le.accepted ? afterFlip : P0 + 300); }
   }
   // Alle Ratten bei einem: er muss ein Quartett blockieren
   if (entered && state.phase === 'block' && v.block && !king) boom('RATTENKÖNIG!', `${nmB(v.block.player)} ${vb(v.block.player, 'hast', 'hat')} alle Ratten – ein Quartett zählt nicht`, 'rat', 0);
