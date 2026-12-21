@@ -119,7 +119,7 @@ Farben nur über die CSS-Variablen aus `js/theme.js` (--tbl-*, --bg, --back …)
 
 ## Verbindlicher KI-Arbeitsablauf
 
-1. Vor jeder Arbeit: diese Datei, `PROJECT_STATUS.md` und offene Einträge in `AI_HANDOFF.md` lesen; danach `main`, eigenen Branch, relevante Fremdbranches und Datei-Owner auf GitHub prüfen.
+1. Vor jeder Arbeit: diese Datei, `PROJECT_STATUS.md` und offene Einträge in `AI_HANDOFF.md` lesen (bei Regelfragen zusätzlich `REGEL_BEGRUENDUNGEN.md`); danach `main`, eigenen Branch, relevante Fremdbranches und Datei-Owner auf GitHub prüfen.
 2. Bei widersprüchlicher Dokumentation anhalten und den tatsächlichen Code-/Git-Stand klären.
 3. Pro Aufgabe genau ein schreibender Owner; Reviewer bleiben read-only. Die im neuesten Handoff genannten Dateigrenzen sind verbindlich.
 4. Nach jeder Arbeitseinheit passende Tests ausführen, `PROJECT_STATUS.md` aktualisieren und einen datierten Handoff-Eintrag mit Branch, Commit, Dateien, Tests und offenen Punkten ergänzen.
@@ -154,6 +154,7 @@ Farben nur über die CSS-Variablen aus `js/theme.js` (--tbl-*, --bg, --back …)
 - `AGENTS.md` und `CLAUDE.md` müssen identisch sein.
 - `PROJECT_STATUS.md` ist die kompakte Quelle für aktuellen Projektstand und Roadmap; keine parallelen, redundanten Roadmap-/Teamdateien pflegen.
 - `AI_HANDOFF.md` enthält offene Übergaben (mit Vorlage); abgeschlossene Einträge stehen in `AI_HANDOFF_ARCHIV.md`.
+- `REGEL_BEGRUENDUNGEN.md`: **Warum** es jede Hausregel gibt + Prüfliste vor jeder Regeländerung (Annahmen nennen, Geld bleibt im Spiel, erst Logik dann Simulation, theoretisch vs. echt, Ruhephase). Vor jeder Regeländerung lesen und danach aktualisieren.
 - App-Version: `APP_VERSION` in `js/app.js` = `version.json` = oberster Versionskopf in `CHANGELOG.md`.
 - `package.json`-Version ist npm-Paketmetadatum und derzeit bewusst `0.1.0`; nicht mit der App-Version verwechseln.
 - `npm test` und `node scripts/check.mjs` müssen vor einem PR grün sein.
