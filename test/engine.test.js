@@ -1420,13 +1420,14 @@ test('v2.29 Kapitalmaßnahme: Erhöhung, Rückkauf, Rattenplage oder Kammerjäge
   assert.ok(seen.has('erhoehung') && seen.has('rueckkauf') && seen.has('ratten') && seen.has('kammer'), [...seen].join(','));
 });
 
-test('v2.65 Sofort-Revanche nur noch bei ungerader Kartenzahl gesperrt (5er-Quartett, ungerade Ratten)', async () => {
+test('v2.65 Sofort-Revanche wieder erlaubt – Notbremse nur nach 3 Handeln ohne Geld', async () => {
   const E = await import('../src/engine.js');
   const g = E.createGame({ players: P.slice(0, 3), seed: 4, settings: { boerse: true } });
   g.deck = []; const [a, b] = g.players.map((p) => p.id);
-  g.revenge = { p: a, o: b, a: 'katze' }; g.need = { pferd: 5 };
-  assert.equal(E.revengeBlocked(g, a, b, 'katze'), false, '4er-Quartett: sofort zurückfordern erlaubt');
-  g.revenge = { p: a, o: b, a: 'pferd' }; assert.equal(E.revengeBlocked(g, a, b, 'pferd'), true, '5er-Quartett: gesperrt');
+  g.revenge = { p: a, o: b, a: 'pferd', zero: 0 }; g.need = { pferd: 5 };
+  assert.equal(E.revengeBlocked(g, a, b, 'pferd'), false, 'mit Geld: sofort zurückfordern erlaubt (auch beim 5er)');
+  g.revenge.zero = 2; assert.equal(E.revengeBlocked(g, a, b, 'pferd'), false);
+  g.revenge.zero = 3; assert.equal(E.revengeBlocked(g, a, b, 'pferd'), true, '3× ohne Geld hin und her: Notbremse');
   const old = structuredClone(g); old.rules = 264; old.revenge = { p: a, o: b, a: 'katze' }; assert.equal(E.revengeBlocked(old, a, b, 'katze'), true, 'alte Partie: wie bisher');
 });
 

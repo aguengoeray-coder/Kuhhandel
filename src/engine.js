@@ -448,11 +448,16 @@ function tradeCount(id, mine, theirs) { return id === RAT ? (mine === theirs ? m
 export function revengeBlocked(state, playerId, targetId, animal) {
   const r = state.revenge;
   if (!(r && state.deck.length === 0 && r.p === playerId && r.o === targetId && r.a === animal)) return false;
-  // v2.65 (Alp): Endlos-Hin-und-Her ohne Geld gibt es nur bei ungerader Kartenzahl (5er-Quartett nach Kapitalerhöhung, 3 oder 5 Ratten) – sonst darf man sofort zurückfordern
-  if ((state.rules || 0) >= 265) { const total = animal === RAT ? state.players.reduce((n, p) => n + (p.animals[RAT] || 0), 0) : needOf(state, animal); return total % 2 === 1; }
+  // v2.65 (Alp: „Wozu diese Sperre? Es ist immer Geld im Spiel“): keine Sofort-Revanche-Sperre mehr –
+  // nur Notbremse, wenn dasselbe Tier zwischen denselben beiden 3× hintereinander ganz ohne Geld hin und her ging (sonst endlos)
+  if ((state.rules || 0) >= 265) return (r.zero || 0) >= 3;
   return true;
 }
-function setRevenge(state, loserId, winnerId, animal) { state.revenge = state.deck.length === 0 ? { p: loserId, o: winnerId, a: animal } : null; }
+function setRevenge(state, loserId, winnerId, animal, money = 1) {
+  if (state.deck.length !== 0) { state.revenge = null; return; }
+  const r = state.revenge; const same = r && r.a === animal && ((r.p === winnerId && r.o === loserId) || (r.p === loserId && r.o === winnerId));
+  state.revenge = { p: loserId, o: winnerId, a: animal, zero: money > 0 ? 0 : (same ? (r.zero || 0) : 0) + 1 };
+}
 export function possibleTrades(state, playerId) {
   const me = player(state, playerId);
   const out = [];
@@ -1515,7 +1520,7 @@ export function acceptTrade(prev, playerId) {
   stat(state, ch.id).tradesWon += 1;
   stat(state, tg.id).tradesLost += 1;
   vsStat(state, ch.id, tg.id);
-  setRevenge(state, tg.id, ch.id, t.animal); // v2.29
+  setRevenge(state, tg.id, ch.id, t.animal, sum(t.offer)); // v2.29 / v2.65 Notbremse nur ohne Geld
   moment(state, { t: 'trade', p: ch.id, o: tg.id, a: t.animal, k: t.count, v: sum(t.offer), x: 1 });
   if (t.animal !== RAT) tradeStat(state, ch.id, sum(t.offer));
   bluff(state, ch.id, t.offer);
@@ -1556,7 +1561,7 @@ export function counterTrade(prev, playerId, cardIndices) {
   stat(state, winner.id).tradesWon += 1;
   stat(state, loser.id).tradesLost += 1;
   vsStat(state, winner.id, loser.id);
-  setRevenge(state, loser.id, winner.id, t.animal); // v2.29
+  setRevenge(state, loser.id, winner.id, t.animal, sum(t.offer) + counterSum); // v2.29 / v2.65 Notbremse nur ohne Geld
   moment(state, { t: 'trade', p: winner.id, o: loser.id, a: t.animal, k: t.count, v: Math.max(offerSum, counterSum), d: Math.abs(offerSum - counterSum) });
   if (t.animal !== RAT) tradeStat(state, winner.id, Math.abs(offerSum - counterSum));
   bluff(state, winner.id, challengerWins ? t.offer : counter);
