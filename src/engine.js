@@ -58,7 +58,7 @@ export const DIVIDENDE = 50;
 // Gespeichert bleibt der Kurs in Prozentpunkten zum Grundwert (+100 = ×2), damit laufende Partien weiter stimmen.
 export const KURS_MAX_FACTOR = 4;
 // v2.56 (Grill mit Alp 18.12.): neue Börsen-Regeln nur für neue Partien (state.rules >= 256)
-export const RULES_NOW = 263; // v2.61: Versicherung kostet keinen Zug mehr · v2.63: alle Handkarten gratis
+export const RULES_NOW = 264; // v2.61: Versicherung kostet keinen Zug mehr · v2.63: alle Handkarten gratis · v2.64: Pfändung/Notverkauf/Duell kosten wieder den Zug, Spezialkarten pfändbar, Esel-Dividende
 export const isNewRules = (state) => ((state && state.rules) || 0) >= 256;
 // v2.56: Kurssturz spiegelbildlich zur Rallye (+p % ↔ ÷(1+p %)), keine Obergrenze mehr
 export function crashFactor(state, p) { return isNewRules(state) ? 100 / (100 + p) : 1 - p / 100; }
@@ -90,10 +90,17 @@ export function pfaendShowMs(state) { return Math.round(PFAEND_SHOW_MS * infoFac
 // Preis fürs Vorkaufsrecht (bei Zwangsversteigerung gibt es keins)
 export function buyPrice(auction) { return auction && auction.high && !auction.forced ? auction.high.amount : 0; }
 // Darf pid gerade dieses Tier von target pfänden?
-export function canPfaend(state, pid, targetId, animal) {
+export function canPfaend(state, pid, targetId, animal, special = false) {
   if (state.phase !== 'turn' || state.mustDraw || currentPlayer(state).id !== pid) return false;
   if (!((state.hands && state.hands[pid]) || []).includes('pfaendung') || handUsed(state, pid)) return false;
   const t = state.players.find((p) => p.id === targetId);
+  if (special) { // v2.64 (Alp): auch die Spezialkarte eines Tiers ist pfändbar (wie ein Tier versteigert); versichertes Quartett schützt sie mit
+    if ((state.rules || 0) < 264 || !t || !ANIMAL_BY_ID[animal] || !(t.specials || []).includes(animal)) return false;
+    if (targetId === pid) return true; // Notverkauf der eigenen Spezialkarte
+    if (isInsured(state, targetId, animal)) return false;
+    if (isTeams(state) && targetId === partnerOf(state, pid)) return false;
+    return true;
+  }
   // v2.52 (Alp): Notverkauf – eigenes Tier (keine Ratte) versteigern lassen, um an Geld zu kommen
   if (targetId === pid) return !!t && animal !== RAT && !!ANIMAL_BY_ID[animal] && (t.animals[animal] || 0) >= 1;
   if (!t || animal === RAT || !ANIMAL_BY_ID[animal]) return false;
@@ -106,6 +113,7 @@ export function canPfaend(state, pid, targetId, animal) {
 export function pfaendTargets(state, pid) {
   const out = [];
   for (const t of state.players) for (const a of ANIMALS) if (canPfaend(state, pid, t.id, a.id)) out.push({ target: t.id, animal: a.id });
+  for (const t of state.players) for (const a of ANIMALS) if (canPfaend(state, pid, t.id, a.id, true)) out.push({ target: t.id, animal: a.id, special: true }); // v2.64
   return out;
 }
 export const isNewsCard = (card) => typeof card === 'string' && card.startsWith(NEWS_PREFIX);
@@ -681,12 +689,9 @@ function applyNews(state, me, card) {
     const shownPct = n.kind === 'crash' && n.pct ? crashPct(state, n.pct) : n.pct;
     Object.assign(ev, { animal: n.animal, from: before, to: kursValue(n.animal, state.kurse) }, shownPct ? { pct: shownPct } : {});
   } else if (n.kind === 'dividende') {
+    if ((state.rules || 0) >= 264) state.divOn = true; // v2.64 (Alp): ab jetzt schüttet jeder Esel die Dividende nochmal aus
     if (isNewRules(state)) { // v2.56 (Alp): +50 je eigenem Quartett statt „alle +50“ (Team: je Team-Quartett, an den Partner mit den meisten Karten)
-      ev.amounts = {};
-      const done = (pool, a) => a.id !== RAT && (pool.animals[a.id] || 0) >= needOf(state, a.id) && (pool.animals[a.id] || 0) > 0;
-      if (isTeams(state)) for (const t of [0, 1]) { const pool = teamPool(state, t); for (const a of ANIMALS) if (done(pool, a)) { const ms = teamMembers(state, t); const best = ms.reduce((x, y) => ((y.animals[a.id] || 0) > (x.animals[a.id] || 0) ? y : x)); ev.amounts[best.id] = (ev.amounts[best.id] || 0) + DIVIDENDE; } }
-      else for (const p of state.players) { const q = ANIMALS.filter((a) => done(p, a)).length; if (q) ev.amounts[p.id] = q * DIVIDENDE; }
-      for (const [pid, amt] of Object.entries(ev.amounts)) giveCards(player(state, pid), bankCards(amt));
+      ev.amounts = payDividend(state);
       ev.amount = DIVIDENDE;
     } else {
       for (const p of state.players) giveCards(p, bankCards(DIVIDENDE));
@@ -821,7 +826,7 @@ export function drawForAuction(prev, playerId, now) {
     state.donkeysDrawn += 1;
     for (const p of state.players) giveCards(p, bankCards(payout));
     log(state, `${state.donkeysDrawn}. Esel – alle bekommen ${payout} Taler von der Bank.`);
-    state.lastEvent = { n: logNo(state), type: 'donkey', number: state.donkeysDrawn, payout };
+    { const div = eselDividende(state); state.lastEvent = { n: logNo(state), type: 'donkey', number: state.donkeysDrawn, payout, ...(div ? { div } : {}) }; }
   } else {
     state.lastEvent = { n: logNo(state), type: 'draw', animal };
   }
@@ -837,6 +842,22 @@ export function drawForAuction(prev, playerId, now) {
 // 1) Wer dran ist, schaut sich die oberste Karte heimlich an (divideLook).
 // 2) Er behält sie – dann bekommt der andere die nächste Karte (die er vorher nicht kennt) – oder gibt sie ab
 //    und bekommt selbst die nächste (divideChoose). Tiere, Ratten, Spezialkarten liegen offen, Geld kommt auf die Hand.
+// v2.56 Dividende: +50 je fertigem Quartett (Team: je Team-Quartett, an den Partner mit den meisten Karten) – v2.64 auch bei jedem Esel nach der Dividende
+function payDividend(state) {
+  const amounts = {};
+  const done = (pool, a) => a.id !== RAT && (pool.animals[a.id] || 0) >= needOf(state, a.id) && (pool.animals[a.id] || 0) > 0;
+  if (isTeams(state)) for (const t of [0, 1]) { const pool = teamPool(state, t); for (const a of ANIMALS) if (done(pool, a)) { const ms = teamMembers(state, t); const best = ms.reduce((x, y) => ((y.animals[a.id] || 0) > (x.animals[a.id] || 0) ? y : x)); amounts[best.id] = (amounts[best.id] || 0) + DIVIDENDE; } }
+  else for (const p of state.players) { const q = ANIMALS.filter((a) => done(p, a)).length; if (q) amounts[p.id] = q * DIVIDENDE; }
+  for (const [pid, amt] of Object.entries(amounts)) giveCards(player(state, pid), bankCards(amt));
+  return amounts;
+}
+// v2.64 (Alp): nach der Dividenden-Karte schüttet jeder Esel die Dividende nochmal aus
+function eselDividende(state) {
+  if (!state.divOn) return null;
+  const am = payDividend(state); if (!Object.keys(am).length) return null;
+  log(state, `Esel-Dividende: ${Object.entries(am).map(([pid, v]) => `${player(state, pid).name} +${v}`).join(', ')}.`);
+  return am;
+}
 function receiveCard(state, p, card) {
   if (isMoneyCard(card)) { const v = moneyValue(card); giveCards(p, [v]); stat(state, p.id).moneyDrawn += v; return; }
   if (isSpecialCard(card)) { p.specials.push(specialAnimal(card)); return; }
@@ -847,7 +868,8 @@ function receiveCard(state, p, card) {
     state.donkeysDrawn += 1;
     for (const q of state.players) giveCards(q, bankCards(payout));
     log(state, `${state.donkeysDrawn}. Esel – alle bekommen ${payout} Taler.`);
-    return { payout, nr: state.donkeysDrawn };
+    const div = eselDividende(state);
+    return { payout, nr: state.donkeysDrawn, ...(div ? { div } : {}) };
   }
   return null;
 }
@@ -933,11 +955,12 @@ export function setVetoMin(prev, playerId, min) {
   state.vetoMin = { ...(state.vetoMin || {}), [playerId]: min };
   return state;
 }
-export function playPfaendung(prev, playerId, targetId, animal, now) {
+export function playPfaendung(prev, playerId, targetId, animal, now, special = false) {
   const state = clone(prev);
   requireTurn(state, playerId);
   if (state.mustDraw) fail('Du musst erst noch eine Karte aufdecken.');
-  if (!canPfaend(state, playerId, targetId, animal)) fail('Dieses Tier kann gerade nicht gepfändet werden.');
+  special = !!special;
+  if (!canPfaend(state, playerId, targetId, animal, special)) fail(special ? 'Diese Spezialkarte kann gerade nicht gepfändet werden.' : 'Dieses Tier kann gerade nicht gepfändet werden.');
   const me = player(state, playerId); const t = player(state, targetId);
   const hand = state.hands[playerId]; hand.splice(hand.indexOf('pfaendung'), 1); state.handUsed = playerId;
   const th = targetId === playerId ? [] : (state.hands && state.hands[targetId]) || []; // Notverkauf: kein Einspruch
@@ -945,13 +968,13 @@ export function playPfaendung(prev, playerId, targetId, animal, now) {
   // v2.25 (Alp: „wenn mich jemand pfändet, muss ich entscheiden können, ob ich meinen Einspruch für dieses Tier einsetze“):
   // keine feste Schwelle mehr – wer Einspruch auf der Hand hat, wird gefragt (Phase 'veto', VETO_ASK_MS Bedenkzeit, sonst kein Einspruch)
   if (th.includes('einspruch')) {
-    state.veto = { by: playerId, target: targetId, animal, until: now != null ? now + VETO_ASK_MS : null };
+    state.veto = { by: playerId, target: targetId, animal, ...(special ? { special: true } : {}), until: now != null ? now + VETO_ASK_MS : null };
     state.phase = 'veto';
-    state.lastEvent = { n: logNo(state), type: 'veto_ask', by: playerId, target: targetId, animal };
-    log(state, `${me.name} will ${t.name}s ${animalName(animal)} pfänden – ${t.name} überlegt, ob er Einspruch einlegt …`);
+    state.lastEvent = { n: logNo(state), type: 'veto_ask', by: playerId, target: targetId, animal, ...(special ? { special: true } : {}) };
+    log(state, `${me.name} will ${t.name}s ${animalName(animal)}${special ? '-Spezialkarte' : ''} pfänden – ${t.name} überlegt, ob er Einspruch einlegt …`);
     return state;
   }
-  startForced(state, playerId, targetId, animal, now);
+  startForced(state, playerId, targetId, animal, now, special);
   return state;
 }
 export const VETO_ASK_MS = 10000;
@@ -1096,7 +1119,7 @@ export function playDuell(prev, playerId, targetId, animal, now) {
   return state;
 }
 function startDuel(state, by, target, animal, now) {
-  if ((state.rules || 0) >= 263) state.returnTo = by; // v2.63 (Alp): Duell kostet keinen Zug mehr
+  if ((state.rules || 0) === 263) state.returnTo = by; // v2.63: Duell gratis – v2.64 (Alp): kostet wieder den Zug
   const a = player(state, by), b = player(state, target);
   const count = isNewRules(state) ? 1 : tradeCount(animal, a.animals[animal] || 0, b.animals[animal] || 0); // v2.56 (Alp): Duell immer nur um 1 Tier
   state.duel = { by, target, animal, count, round: 1, wins: { [by]: 0, [target]: 0 }, picks: {}, until: now != null ? now + DUEL_PICK_MS : null, last: null };
@@ -1151,18 +1174,18 @@ function duelResolve(state, now) {
   state.lastEvent = { n: logNo(state), type: 'duel_round', by: A, target: B, last: d.last, wins: { ...d.wins } };
   log(state, w ? `Duell, Runde ${d.last.round}: ${player(state, w).name} punktet (${d.wins[A]}:${d.wins[B]}).` : `Duell, Runde ${d.last.round}: Gleichstand – zählt nicht.`);
 }
-function startForced(state, playerId, targetId, animal, now) {
-  if ((state.rules || 0) >= 263) state.returnTo = playerId; // v2.63 (Alp): Zwangsversteigerung/Notverkauf kosten keinen Zug mehr
+function startForced(state, playerId, targetId, animal, now, special = false) {
+  if ((state.rules || 0) === 263) state.returnTo = playerId; // v2.63: gratis – v2.64 (Alp): Zwangsversteigerung/Notverkauf kosten wieder den Zug
   const me = player(state, playerId); const t = player(state, targetId);
-  t.animals[animal] -= 1;
+  if (special) t.specials.splice(t.specials.indexOf(animal), 1); else t.animals[animal] -= 1; // v2.64 Spezialkarte
   const self = playerId === targetId;
   if (!self) stat(state, targetId).gepfaendet = (stat(state, targetId).gepfaendet || 0) + 1;
-  state.lastEvent = { n: logNo(state), type: 'pfaendung', by: playerId, target: targetId, animal, ...(self ? { self: true } : {}) };
-  log(state, self ? `Notverkauf! ${me.name} lässt sein ${animalName(animal)} versteigern – der Höchstbietende zahlt ihm.` : `Zwangsversteigerung! ${me.name} lässt ${t.name}s ${animalName(animal)} versteigern.`);
+  state.lastEvent = { n: logNo(state), type: 'pfaendung', by: playerId, target: targetId, animal, ...(self ? { self: true } : {}), ...(special ? { special: true } : {}) };
+  { const what = special ? `${animalName(animal)}-Spezialkarte` : animalName(animal); log(state, self ? `Notverkauf! ${me.name} lässt seine ${what} versteigern – der Höchstbietende zahlt ihm.` : `Zwangsversteigerung! ${me.name} lässt ${t.name}s ${what} versteigern.`); }
   moment(state, { t: 'pfand', p: playerId, o: targetId, a: animal, v: ANIMALS.find((x) => x.id === animal)?.value || 0 });
   const fast = (state.hektik || 0) > 0;
   if (fast) state.hektik -= 1;
-  state.auction = { animal, auctioneer: targetId, forced: { by: playerId, ...(self ? { self: true } : {}) }, high: null, caps: {}, passed: [],
+  state.auction = { animal, ...(special ? { sp: true } : {}), auctioneer: targetId, forced: { by: playerId, ...(self ? { self: true } : {}) }, high: null, caps: {}, passed: [],
     opensAt: now != null ? now + pfaendShowMs(state) : null, endsAt: now != null ? now + pfaendShowMs(state) + (fast ? hektikMs(state) : auctionStartMs(state)) : null, ...(fast ? { fast: true } : {}) };
   state.phase = 'auction';
 }
@@ -1184,7 +1207,7 @@ export function vetoDecide(prev, playerId, use, now) {
   }
   if (v.kind === 'duell') { log(state, `${player(state, v.target).name} nimmt das Duell an.`); startDuel(state, v.by, v.target, v.animal, now); return state; }
   log(state, `${player(state, v.target).name} lässt die Pfändung zu.`);
-  startForced(state, v.by, v.target, v.animal, now);
+  startForced(state, v.by, v.target, v.animal, now, !!v.special);
   return state;
 }
 export function vetoTimeout(prev, now) {
@@ -1326,6 +1349,7 @@ export function closeAuction(prev, playerId, mode, now) {
       state.donkeysDrawn += 1;
       for (const p of state.players) giveCards(p, bankCards(payout));
       rev.eselBonus = payout; rev.eselNr = state.donkeysDrawn;
+      { const div = eselDividende(state); if (div) rev.div = div; }
     }
     log(state, `Aufgedeckt: ${animalName(a.animal)}${rev.eselBonus ? ` – ${rev.eselNr}. Esel, alle bekommen ${rev.eselBonus} Taler` : ''}.`);
     state.blindReveal = rev;
@@ -1342,7 +1366,7 @@ export function closeAuction(prev, playerId, mode, now) {
     return state;
   }
   if (!a.high) {
-    auctioneer.animals[a.animal] += 1;
+    if (a.sp) auctioneer.specials.push(a.animal); else auctioneer.animals[a.animal] += 1; // v2.64 Spezialkarte
     if (!a.forced) { const fs = stat(state, auctioneer.id); fs.freebies = (fs.freebies || 0) + 1; } // v2.0 umsonst bekommen
     state.lastEvent = { n: logNo(state), type: 'auction_won', animal: a.animal, buyer: auctioneer.id, amount: 0, ...(a.forced ? { forced: true } : {}) };
     log(state, a.forced ? `Niemand bietet – ${auctioneer.name} behält ${animalName(a.animal)}.` : `Niemand bietet – ${auctioneer.name} bekommt ${animalName(a.animal)} umsonst.`);
@@ -1355,7 +1379,7 @@ export function closeAuction(prev, playerId, mode, now) {
   if (mode === 'buy') {
     // v2.23 (Alp Go: „bei Pfändung sein eigenes Tier kaufen können“): auch bei der Zwangsversteigerung darf der Besitzer zum Höchstgebot zurückkaufen (zahlt dem Höchstbietenden)
     if (sum(auctioneer.money) < a.high.amount) fail('Du hast nicht genug Geld für das Vorkaufsrecht.');
-    state.payment = { payer: auctioneer.id, payee: bidder.id, amount: a.high.amount, animal: a.animal, buyer: auctioneer.id, self: true }; // Vorkaufsrecht
+    state.payment = { payer: auctioneer.id, payee: bidder.id, amount: a.high.amount, animal: a.animal, buyer: auctioneer.id, self: true, ...(a.sp ? { sp: true } : {}) }; // Vorkaufsrecht
     log(state, `${auctioneer.name} nutzt das Vorkaufsrecht für ${a.high.amount}.`);
     state.phase = 'payment';
     return state;
@@ -1379,7 +1403,7 @@ export function closeAuction(prev, playerId, mode, now) {
     log(state, `${bidder.name} kann ${failed} nicht zahlen und muss alle Karten zeigen: ${bidder.money.join(', ') || 'keine'}. Die Versteigerung beginnt neu.`);
     return state; // Phase bleibt 'auction'
   }
-  state.payment = { payer: bidder.id, payee: auctioneer.id, amount: a.high.amount, animal: a.animal, buyer: bidder.id, ...(a.forced ? { forced: true } : {}) };
+  state.payment = { payer: bidder.id, payee: auctioneer.id, amount: a.high.amount, animal: a.animal, buyer: bidder.id, ...(a.forced ? { forced: true } : {}), ...(a.sp ? { sp: true } : {}) };
   log(state, `Zuschlag: ${bidder.name} für ${a.high.amount}.`);
   state.phase = 'payment';
   return state;
@@ -1412,6 +1436,13 @@ export function pay(prev, playerId, cardIndices) {
   const cards = takeCards(payer, cardIndices);
   giveCards(player(state, pm.payee), cards);
   const buyer = player(state, pm.buyer);
+  if (pm.sp) { // v2.64: gepfändete Spezialkarte
+    buyer.specials.push(pm.animal); stat(state, buyer.id).specialsWon += 1;
+    log(state, `${payer.name} zahlt mit ${cards.length} Karte(n). ${buyer.name} bekommt die ${animalName(pm.animal)}-Spezialkarte.`);
+    state.lastEvent = { n: logNo(state), type: 'auction_won', animal: pm.animal, sp: true, buyer: buyer.id, amount: pm.amount, cardCount: cards.length, payer: pm.payer, payee: pm.payee, self: !!pm.self, forced: true };
+    nextTurn(state);
+    return state;
+  }
   buyer.animals[pm.animal] += 1;
   const st = stat(state, buyer.id);
   st.buys += 1;

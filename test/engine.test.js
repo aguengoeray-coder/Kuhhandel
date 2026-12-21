@@ -1309,22 +1309,51 @@ test('v2.25 Einspruch: der Gepfändete entscheidet pro Pfändung (ja / nein / Ze
   const to = E.vetoTimeout(q, 1000 + E.VETO_ASK_MS); assert.equal(to.phase, 'auction'); assert.ok(to.hands.b.includes('einspruch'));
 });
 
-test('v2.63 alle Handkarten gratis: nach Zwangsversteigerung/Notverkauf/Duell ist der Spieler wieder dran (alte Partien: nächster)', async () => {
+test('v2.63/v2.64: Handkarten gratis (v2.63) – ab v2.64 kosten Zwangsversteigerung/Notverkauf/Duell wieder den Zug', async () => {
   const E = await import('../src/engine.js');
   const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
   const mk = (rules) => { const s = E.createGame({ players: P, seed: 5, settings: { boerse: true } }); s.rules = rules; s.turn = 0; s.phase = 'turn'; s.mustDraw = false; s.hands = { a: ['pfaendung', 'duell'], b: [], c: [] }; s.players[1].animals.hahn = 1; s.players[0].animals.hahn = 1; s.players[0].animals.gans = 1; return s; };
-  // Zwangsversteigerung, niemand bietet → B behält, A ist wieder dran (Handkarte verbraucht)
-  let q = E.playPfaendung(mk(E.RULES_NOW), 'a', 'b', 'hahn', 1000); assert.equal(q.phase, 'auction');
-  q = E.closeAuction(q, 'b', 'sell', 1e9); assert.equal(q.phase, 'turn'); assert.equal(E.currentPlayer(q).id, 'a'); assert.equal(q.handUsed, 'a');
-  assert.ok(!E.canDuel(q, 'a', 'b', 'hahn'), 'nur 1 Handkarte pro Zug');
-  // Notverkauf → auch wieder dran
-  let n = E.playPfaendung(mk(E.RULES_NOW), 'a', 'a', 'gans', 1000); n = E.closeAuction(n, 'a', 'sell', 1e9); assert.equal(E.currentPlayer(n).id, 'a');
-  // alte Partie (v2.61): Zug ist weg
-  let o = E.playPfaendung(mk(261), 'a', 'b', 'hahn', 1000); o = E.closeAuction(o, 'b', 'sell', 1e9); assert.equal(E.currentPlayer(o).id, 'b');
-  // Duell: nach dem Ende wieder A
-  let d = E.playDuell(mk(E.RULES_NOW), 'a', 'b', 'hahn', 1000); assert.equal(d.phase, 'duel');
-  for (let i = 0; i < 40 && d.phase === 'duel'; i++) d = E.duelTimeout(d, 1e6 * (i + 1));
-  assert.equal(d.phase, 'turn'); assert.equal(E.currentPlayer(d).id, 'a'); assert.equal(d.handUsed, 'a');
+  // v2.63: wieder dran
+  let q = E.playPfaendung(mk(263), 'a', 'b', 'hahn', 1000); q = E.closeAuction(q, 'b', 'sell', 1e9); assert.equal(E.currentPlayer(q).id, 'a'); assert.equal(q.handUsed, 'a');
+  let d = E.playDuell(mk(263), 'a', 'b', 'hahn', 1000); for (let i = 0; i < 40 && d.phase === 'duel'; i++) d = E.duelTimeout(d, 1e6 * (i + 1)); assert.equal(E.currentPlayer(d).id, 'a');
+  // v2.64: Zug ist weg (Pfändung, Notverkauf, Duell)
+  let r = E.playPfaendung(mk(E.RULES_NOW), 'a', 'b', 'hahn', 1000); r = E.closeAuction(r, 'b', 'sell', 1e9); assert.equal(E.currentPlayer(r).id, 'b');
+  let n = E.playPfaendung(mk(E.RULES_NOW), 'a', 'a', 'gans', 1000); n = E.closeAuction(n, 'a', 'sell', 1e9); assert.equal(E.currentPlayer(n).id, 'b');
+  let e = E.playDuell(mk(E.RULES_NOW), 'a', 'b', 'hahn', 1000); for (let i = 0; i < 40 && e.phase === 'duel'; i++) e = E.duelTimeout(e, 1e6 * (i + 1)); assert.equal(E.currentPlayer(e).id, 'b');
+});
+
+test('v2.64 Spezialkarten pfändbar: versteigert wie ein Tier, Versicherung schützt sie mit, alte Partien nicht', async () => {
+  const E = await import('../src/engine.js');
+  const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  const mk = (rules) => { const s = E.createGame({ players: P, seed: 5, settings: { boerse: true } }); s.rules = rules; s.turn = 0; s.phase = 'turn'; s.mustDraw = false; s.hands = { a: ['pfaendung'], b: [], c: [] }; s.players[1].specials = ['kuh']; s.players[0].money = [100, 50]; return s; };
+  assert.ok(!E.canPfaend(mk(263), 'a', 'b', 'kuh', true), 'alte Partie: nein');
+  const g = mk(E.RULES_NOW);
+  assert.ok(E.pfaendTargets(g, 'a').some((t) => t.special && t.target === 'b' && t.animal === 'kuh'));
+  let s = E.playPfaendung(g, 'a', 'b', 'kuh', 1000, true);
+  assert.equal(s.phase, 'auction'); assert.ok(s.auction.sp); assert.deepEqual(s.players[1].specials, []);
+  // niemand bietet → B behält sie
+  let k = E.closeAuction(s, 'b', 'sell', 1e9); assert.deepEqual(k.players[1].specials, ['kuh']);
+  // A bietet 100, Zuschlag → A zahlt, bekommt Spezialkarte
+  let t = E.bid(s, 'a', 100, 5000); t = E.closeAuction(t, 'b', 'sell', 1e9); assert.equal(t.phase, 'payment');
+  t = E.pay(t, 'a', [0]); assert.ok(t.players[0].specials.includes('kuh')); assert.ok(!t.players[1].specials.includes('kuh'));
+  // Versicherung schützt die passende Spezialkarte
+  const v = mk(E.RULES_NOW); v.insured = { b: ['kuh'] }; assert.ok(!E.canPfaend(v, 'a', 'b', 'kuh', true));
+  // Notverkauf der eigenen Spezialkarte
+  const o = mk(E.RULES_NOW); o.players[0].specials = ['pferd']; assert.ok(E.canPfaend(o, 'a', 'a', 'pferd', true));
+});
+
+test('v2.64 Esel-Dividende: nach der Dividenden-Karte schüttet jeder Esel nochmal +50 je Quartett aus', async () => {
+  const E = await import('../src/engine.js');
+  const P = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  const s = E.createGame({ players: P, seed: 5, settings: { boerse: true } }); s.rules = E.RULES_NOW; s.turn = 0; s.phase = 'turn'; s.mustDraw = false; s.hands = { a: [], b: [], c: [] };
+  s.players[1].animals.hahn = 4; s.players[1].animals.gans = 4;
+  const sum = (p) => p.money.reduce((x, y) => x + y, 0);
+  // ohne Dividende vorher: nur Esel-Bonus
+  s.deck = ['esel', ...s.deck.filter((c) => c !== 'esel')]; let m0 = sum(s.players[1]);
+  let t = E.drawForAuction(s, 'a', 1000); assert.equal(sum(t.players[1]) - m0, 50);
+  // nach Dividende: Esel-Bonus + 2 Quartette × 50
+  const u = JSON.parse(JSON.stringify(s)); u.divOn = true; m0 = sum(u.players[1]);
+  let w = E.drawForAuction(u, 'a', 1000); assert.equal(sum(w.players[1]) - m0, 50 + 100); assert.deepEqual(w.lastEvent.div, { b: 100 });
 });
 
 test('v2.2.2 Börsen-Chaos: Herausforderer zeigt einen Schein offen, nur dort erlaubt', () => {

@@ -470,13 +470,13 @@ const DOCK_HOLD = 260;
 export const HAND_INFO = {
   geruecht: { icon: '📢', name: 'Gerücht', cost: 'gratis', text: 'Wähle ein Tier: Sein <b>Kurs</b> (Wert bei der Wertung) ändert sich für alle. Hast du das Tier, wettest du auf <b>↑ teurer</b>, sonst auf <b>↓ billiger</b>. Glücksrad: 60 % in deine Richtung (davon 5 % Jackpot ×2 bzw. auf 0), 40 % in die falsche Richtung. Mitspieler mit Einspruch können es blocken.' },
   einspruch: { icon: '✋', name: 'Einspruch', cost: 'abwehr', text: 'Spielst du nicht selbst aus: Wirst du <b>gepfändet</b> oder zum <b>Duell</b> gefordert oder streut ein anderer ein <b>Gerücht</b>, fragt dich das Spiel 10 s lang, ob du ihn einsetzt. Ja = abgewehrt, beide Karten sind weg.' },
-  pfaendung: { icon: '⚖️', name: 'Pfändung', cost: 'zug', text: 'Vor deinem Zug wird 1 Tier eines Mitspielers <b>versteigert</b>. Er bekommt das Geld oder kauft es zum Höchstgebot zurück. Nicht: Ratten, versicherte Quartette. <b>💸 Notverkauf:</b> auch ein eigenes Tier versteigern – das Geld bekommst du. Danach bist du wieder dran.' },
+  pfaendung: { icon: '⚖️', name: 'Pfändung', cost: 'zug', text: 'Statt deines Zugs wird 1 Tier oder eine ⭐ Spezialkarte eines Mitspielers <b>versteigert</b>. Er bekommt das Geld oder kauft es zum Höchstgebot zurück. Nicht: Ratten, versicherte Quartette (samt Spezialkarte). <b>💸 Notverkauf:</b> auch ein eigenes Tier oder eine eigene Spezialkarte versteigern – das Geld bekommst du.' },
   versicherung: { icon: '🛡️', name: 'Versicherung', cost: 'gratis', text: 'Ein <b>volles Quartett</b> ist bis Spielende vor Pfändung und Duell geschützt. Kurse und Kuhhandel treffen es weiter. Danach spielst du normal weiter.' },
-  duell: { icon: '✊', name: 'Duell', cost: 'zug', text: 'Vor deinem Zug um ein Tier, das <b>ihr beide habt</b>: Schnick-Schnack-Schnuck, wer zuerst <b>3 Runden</b> gewinnt, bekommt 1 Karte davon vom anderen – ohne Geld. Danach bist du wieder dran.' },
+  duell: { icon: '✊', name: 'Duell', cost: 'zug', text: 'Statt deines Zugs um ein Tier, das <b>ihr beide habt</b>: Schnick-Schnack-Schnuck, wer zuerst <b>3 Runden</b> gewinnt, bekommt 1 Karte davon vom anderen – ohne Geld.' },
 };
-const HAND_COST = { gratis: ['GRATIS', 'kostet keinen Zug – 1 Handkarte pro Zug, vor dem Aufdecken'], zug: ['KOSTET ZUG', 'statt Aufdecken/Kuhhandel'], abwehr: ['ABWEHR', 'kommt im Zug der anderen'] };
+const HAND_COST = { gratis: ['GRATIS', 'kostet keinen Zug – danach normal weiter (1 Handkarte pro Zug)'], zug: ['KOSTET ZUG', 'statt Aufdecken/Kuhhandel'], abwehr: ['ABWEHR', 'kommt im Zug der anderen'] };
 export const HAND_ORDER = ['geruecht', 'einspruch', 'pfaendung', 'versicherung', 'duell'];
-const handCost = (state, k) => (HAND_INFO[k] || {}).cost === 'zug' && (state.rules || 0) >= 263 ? 'gratis' : (HAND_INFO[k] || {}).cost; // v2.63: alle Handkarten gratis
+const handCost = (state, k) => (HAND_INFO[k] || {}).cost === 'zug' && (state.rules || 0) === 263 ? 'gratis' : (HAND_INFO[k] || {}).cost; // v2.63: alle gratis – v2.64: Pfändung/Duell kosten wieder den Zug
 // v2.62: einmaliger Hinweis auf die Dock-Lupe (ab 8 Scheinen), bis man sie einmal benutzt hat
 function dockTipSeen() { try { return localStorage.getItem('kh_docktip') === '1'; } catch { return true; } }
 function dockTipDone(root) { try { localStorage.setItem('kh_docktip', '1'); } catch {} root.querySelectorAll('.docktip').forEach((e) => e.remove()); }
@@ -1323,7 +1323,7 @@ export function renderGame(root, ctx) {
     const ainfo = `<div class="owners ${infoFresh ? 'fade' : ''}">
       ${!a.animal ? '<span class="onew blindinfo">🙈 Blindmarkt<br><small>Was es ist, siehst du erst nach dem Zuschlag</small></span>' : holders.length ? `<small>Haben schon</small><div class="olist">${holders.map(([p, i]) => `<span class="own ${p.id === meId ? 'me' : ''}">${avatar(p, i)}<b>${p.id === meId ? 'Du' : esc(p.name)} ×${p.animals[a.animal]}</b></span>`).join('')}</div>`
         : '<span class="onew">Neu im Spiel</span>'}
-      ${a.animal === 'esel' && v.lastEvent?.type === 'donkey' ? `<span class="ebonus">Esel-Bonus: alle +${v.lastEvent.payout}</span>` : ''}
+      ${a.animal === 'esel' && v.lastEvent?.type === 'donkey' ? `<span class="ebonus">Esel-Bonus: alle +${v.lastEvent.payout}${v.lastEvent.div ? ` · 💰 Dividende: ${Object.entries(v.lastEvent.div).map(([pid, x]) => `${esc(nameOf(pid))} +${x}`).join(', ')}` : ''}</span>` : ''}
     </div>`;
     // Countdown: Ring um die Karte – bieten nur solange er läuft, Zuschlag erst danach
     const now = ctx.now();
@@ -1336,9 +1336,9 @@ export function renderGame(root, ctx) {
     // v0.85: Bei jedem neuen Zeichnen (Teams: viele Updates) startete die Dreh-Animation neu und die Karte „zappelte“ – jetzt läuft sie zeitlich weiter
     const revealDelay = revealing ? -Math.max(0, Math.min(revealMs(state), revealMs(state) - (a.opensAt - nowR))) : 0;
     const card = revealing
-      ? (!a.animal ? `<div class="revealcard blindc" style="--rd:${revealDelay}ms">${blindCard()}</div>` : a.forced ? `<div class="revealcard forced">${playCard(a.animal)}${seal}</div>` : `<div class="revealcard ${aval(a.animal) >= 650 ? 'big' : ''} ga-${a.animal}" style="--rd:${revealDelay}ms">${playCard(a.animal)}${aval(a.animal) >= 650 ? glitz(14, 'burst') : ''}${revealGag(a.animal)}</div>`)
+      ? (!a.animal ? `<div class="revealcard blindc" style="--rd:${revealDelay}ms">${blindCard()}</div>` : a.forced ? `<div class="revealcard forced">${playCard(a.animal, a.sp ? 'special' : undefined)}${seal}</div>` : `<div class="revealcard ${aval(a.animal) >= 650 ? 'big' : ''} ga-${a.animal}" style="--rd:${revealDelay}ms">${playCard(a.animal)}${aval(a.animal) >= 650 ? glitz(14, 'burst') : ''}${revealGag(a.animal)}</div>`)
       : `<div class="aucard center ringwrap ${infoFresh ? 'settle' : ''} ${running ? (secs <= 3 ? 'low' : '') : 'over'}" ${a.endsAt != null ? `data-ends="${a.endsAt}" data-total="${total}" data-fmt="n"` : ''}>
-          ${a.animal ? playCard(a.animal) : blindCard()}${aval(a.animal) >= 650 ? glitz(7, 'calm') : ''}${seal}
+          ${a.animal ? playCard(a.animal, a.sp ? 'special' : undefined) : blindCard()}${aval(a.animal) >= 650 ? glitz(7, 'calm') : ''}${seal}
           <svg class="ring" viewBox="0 0 112 152" aria-hidden="true"><rect class="ringbg" x="4" y="4" width="104" height="144" rx="16" pathLength="100"></rect><rect class="ringp" x="4" y="4" width="104" height="144" rx="16" pathLength="100" style="stroke-dashoffset:${100 - pct}"></rect></svg>
           <span class="ringsec">${running ? secs : '✓'}</span></div>`;
     // Auktionator lässt sich Zeit: nach 8 s freundlicher Hinweis, die Knöpfe pulsieren
@@ -1367,7 +1367,7 @@ export function renderGame(root, ctx) {
           ${avatar(v.players[bi], bi)}<span class="bwho">${a.high.player === meId ? '🔨 Du<small>führst</small>' : `${esc(nameOf(a.high.player))}<small>bietet</small>`}</span><b>${high}</b>${outbidTag()}</div>`;
       })();
 
-    aucBanner = urge ? 'Alle warten auf dich!' : a.forced && a.forced.self ? `💸 Notverkauf · ${iAmAuctioneer ? 'dein Tier' : `${esc(nameOf(a.auctioneer))}s Tier`}` : a.forced ? `⚖️ Pfändung · ${iAmAuctioneer ? 'dein Tier' : `${esc(nameOf(a.auctioneer))}s Tier`}` : `${esc(nameOf(a.auctioneer))} ${iAmAuctioneer ? 'versteigerst' : 'versteigert'}`;
+    aucBanner = urge ? 'Alle warten auf dich!' : a.forced && a.forced.self ? `💸 Notverkauf · ${iAmAuctioneer ? (a.sp ? 'deine Spezialkarte' : 'dein Tier') : `${esc(nameOf(a.auctioneer))}s ${a.sp ? 'Spezialkarte' : 'Tier'}`}` : a.forced ? `⚖️ Pfändung · ${iAmAuctioneer ? (a.sp ? 'deine Spezialkarte' : 'dein Tier') : `${esc(nameOf(a.auctioneer))}s ${a.sp ? 'Spezialkarte' : 'Tier'}`}` : `${esc(nameOf(a.auctioneer))} ${iAmAuctioneer ? 'versteigerst' : 'versteigert'}`;
     // Nach Ablauf entscheidet der Auktionator: „Zuschlag“ sitzt beim Gebot des Höchstbietenden, „Selbst kaufen“ unten links – weit auseinander
     const decideHere = iAmAuctioneer && !revealing && !running && a.high;
     // v2.0.1 (Alp): beide Entscheidungen klar benannt (Geld nehmen ↔ Tier behalten); Plätze tauschbar unter Aussehen
@@ -2135,7 +2135,7 @@ export function renderGame(root, ctx) {
   if (local.pfOpen && !pfTargets.length) local.pfOpen = false;
   H.pfOpen = () => { local.pfOpen = true; ctx.rerender(); };
   H.pfClose = () => { local.pfOpen = false; ctx.rerender(); };
-  H.pfGo = (val) => { if (showBusy() || calmLeft) return; const [tid, an] = String(val).split('|'); local.pfOpen = false; ctx.act((s) => playPfaendung(s, meId, tid, an, ctx.now())); };
+  H.pfGo = (val) => { if (showBusy() || calmLeft) return; const [tid, an, sp] = String(val).split('|'); local.pfOpen = false; ctx.act((s) => playPfaendung(s, meId, tid, an, ctx.now(), sp === 'sp')); };
   let leftActionsHtml = aucLeft;
   // Nicht dran: unten links bleibt frei (wer dran ist, steht oben im Schild und an der Sanduhr)
   if (state.phase === 'turn' && myTurn && !local.tradeOpen) {
@@ -3409,8 +3409,8 @@ export function renderGame(root, ctx) {
     ${local.reactTo && ctx.reactionList && idxOf(local.reactTo) >= 0 ? reactPicker() : ''}
     ${local.pfOpen ? `<div class="rpback" data-a="pfClose" aria-hidden="true"></div><div class="pfpick" role="dialog" aria-label="Pfändungerung">
       <div class="rphead"><span>⚖️ Pfändung – welches Tier wird versteigert?</span><button type="button" data-a="pfClose" aria-label="Schließen">✕</button></div>
-      <p class="pfhint">Der Besitzer muss verkaufen und bekommt das Geld. Geschützt sind nur Ratten – auch fertige Quartette und Spieler ohne Geld sind pfändbar. <b>💸 Notverkauf:</b> eigenes Tier versteigern – der Höchstbietende zahlt dir (kein Zurückkaufen, ohne Gebot behältst du es).</p>
-      ${[...v.players.filter((p) => p.id !== meId), ...v.players.filter((p) => p.id === meId)].filter((p) => pfTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow ${p.id === meId ? 'pfself' : ''}"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${p.id === meId ? '💸 Notverkauf' : esc(p.name)}</b></span><div class="pfcards">${pfTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard" data-a="pfGo" data-v="${esc(p.id)}|${x.animal}" aria-label="${esc(p.name)}: ${esc(ANIMAL_BY_ID[x.animal].name)} pfänden">${playCard(x.animal)}<small>${p.animals[x.animal]}×</small></button>`).join('')}</div></div>`).join('')}
+      <p class="pfhint">Der Besitzer bekommt das Geld oder kauft zurück. Pfändbar sind Tiere und ⭐ Spezialkarten – nicht Ratten und versicherte Quartette (samt Spezialkarte). Kostet deinen Zug. <b>💸 Notverkauf:</b> eigenes Tier versteigern – der Höchstbietende zahlt dir (kein Zurückkaufen, ohne Gebot behältst du es).</p>
+      ${[...v.players.filter((p) => p.id !== meId), ...v.players.filter((p) => p.id === meId)].filter((p) => pfTargets.some((x) => x.target === p.id)).map((p) => `<div class="pfrow ${p.id === meId ? 'pfself' : ''}"><span class="pfwho">${avatar(p, idxOf(p.id))}<b>${p.id === meId ? '💸 Notverkauf' : esc(p.name)}</b></span><div class="pfcards">${pfTargets.filter((x) => x.target === p.id).map((x) => `<button type="button" class="pfcard${x.special ? ' pfsp' : ''}" data-a="pfGo" data-v="${esc(p.id)}|${x.animal}${x.special ? '|sp' : ''}" aria-label="${esc(p.name)}: ${esc(ANIMAL_BY_ID[x.animal].name)}${x.special ? '-Spezialkarte' : ''} pfänden">${playCard(x.animal, x.special ? 'special' : undefined)}<small>${x.special ? '⭐' : `${p.animals[x.animal]}×`}</small></button>`).join('')}</div></div>`).join('')}
     </div>` : ''}
     ${local.duOpen ? `<div class="rpback" data-a="duClose" aria-hidden="true"></div><div class="pfpick duelpick" role="dialog" aria-label="Duell">
       <div class="rphead"><span>✊ Duell – gegen wen, um welches Tier?</span><button type="button" data-a="duClose" aria-label="Schließen">✕</button></div>
