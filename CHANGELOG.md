@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.64.0 – Pfändung kostet wieder Zug, Spezialkarten pfändbar, Esel-Dividende (Alp 21.12.)
+
+- [x] Pfändung, Notverkauf und Duell kosten wieder den Zug (Bennet war am Ende per Gratis-Pfändung + Kuhhandel doppelt dran); Gerücht/Versicherung bleiben gratis. Neue Partien (`RULES_NOW = 264`).
+- [x] ⭐ Spezialkarten pfändbar: wie ein Tier versteigert (Besitzer bekommt Geld oder kauft zurück, ohne Gebot behält er sie), versichertes Quartett schützt die passende Spezialkarte, Notverkauf auch der eigenen.
+- [x] 💰 Esel-Dividende: nach der Dividenden-Karte zahlt jeder Esel zusätzlich +50 je Quartett (Anzeige beim Esel-Bonus).
+- [x] Texte (Erklärfenster, Regeln, Pfändungs-Auswahl) angepasst.
+
 ## v2.63.0 – Alle Handkarten gratis, offen gezogen (Alp 19.12.)
 
 - [x] **Regel (Alp):** Zwangsversteigerung/Pfändung, Notverkauf und Duell kosten keinen Zug mehr – höchstens 1 Handkarte pro Zug, nur vor dem Aufdecken/Kuhhandel; danach ist der Spieler wieder dran (`state.returnTo`). Nur neue Partien (`RULES_NOW = 263`).

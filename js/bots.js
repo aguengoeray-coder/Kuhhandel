@@ -46,10 +46,10 @@ function botHandCard(s, me, persona, now, rand) {
   if (hand.includes('pfaendung')) {
     const all = pfaendTargets(s, me.id);
     const self = all.filter((t) => t.target === me.id);
-    if (self.length && sum(me.money) < 40 && chance(0.4, 0.5, 0.6)) { const t = self.sort((x, y) => kursValue(y.animal, s.kurse) - kursValue(x.animal, s.kurse))[0]; return playPfaendung(s, me.id, t.target, t.animal, now); }
+    if (self.length && sum(me.money) < 40 && chance(0.4, 0.5, 0.6)) { const t = self.sort((x, y) => kursValue(y.animal, s.kurse) - kursValue(x.animal, s.kurse))[0]; return playPfaendung(s, me.id, t.target, t.animal, now, !!t.special); }
     const lead = leaderOf(s, me.id);
     const other = all.filter((t) => t.target !== me.id).sort((x, y) => kursValue(y.animal, s.kurse) + (y.target === lead?.id ? 200 : 0) - kursValue(x.animal, s.kurse) - (x.target === lead?.id ? 200 : 0));
-    if (other.length && chance(0.55, 0.15, 0.3)) return playPfaendung(s, me.id, other[0].target, other[0].animal, now);
+    if (other.length && chance(0.55, 0.15, 0.3)) return playPfaendung(s, me.id, other[0].target, other[0].animal, now, !!other[0].special);
   }
   // ✊ Duell
   if (hand.includes('duell') && chance(0.45, 0.1, 0.35)) { const dt = duelTargets(s, me.id); if (dt.length) { const t = dt.sort((x, y) => kursValue(y.animal, s.kurse) - kursValue(x.animal, s.kurse))[0]; return playDuell(s, me.id, t.target, t.animal, now); } }
