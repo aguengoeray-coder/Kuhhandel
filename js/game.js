@@ -1030,6 +1030,7 @@ export function renderGame(root, ctx) {
   const me = v.players[meIdx];
   const idxOf = (id) => v.players.findIndex((p) => p.id === id);
   const nameOf = (id) => (id === meId ? 'Du' : v.players[idxOf(id)]?.name || '?');
+  const nameAcc = (id) => (id === meId ? 'dich' : nameOf(id)); // v2.66: „Nico gegen dich“ statt „gegen Du“
   WAIT_NAME = nameOf; WAIT_ME = meId; WAIT_COLOR = (pid) => SEAT_COLORS[idxOf(pid)] || '#FFD34E';
   // v0.62 „Profilbild wird lebendig“: Figur springt aus dem Profilbild (Kopf = Profilbildgröße) und steht daneben
   const figOf = (pid) => { const i = idxOf(pid); const pr = avatarLookup(pid); return aliveFig(v.players[i], i, pr?.shop); };
@@ -1404,6 +1405,7 @@ export function renderGame(root, ctx) {
     } else if (running) {
       const passed = a.passed.includes(meId);
       const otherBidders = v.players.filter((p) => p.id !== a.auctioneer && p.id !== meId);
+      const leading = !!(a.high && a.high.player === meId); // v2.66: wer führt, kann nicht passen (nur „Beenden“, wenn alle anderen raus sind)
       const lastIn = !passed && !held && otherBidders.length > 0 && otherBidders.every((p) => a.passed.includes(p.id)) && !!(a.high && a.high.player === meId);
       // Ein Knopf pro Scheinwert, den es im Spiel gibt: aufs Höchstgebot draufbieten
       const steps = [10, 20, 50, 100]; // mehr bieten = mehrmals tippen (z. B. 100, dann 20)
@@ -1419,7 +1421,7 @@ export function renderGame(root, ctx) {
           const bs = local.bidSel || []; const bsum = bs.reduce((x, y) => x + y, 0);
           return bs.length ? `<button type="button" class="pill pill-red bidsend" data-a="bidSel" ${canBid(bsum) ? '' : 'disabled'}><small>${bs.length} Schein${bs.length > 1 ? 'e' : ''} · ${canBid(bsum) ? 'als Gebot' : `mind. ${high + BID_STEP}`}</small>${bsum} bieten</button><button type="button" class="pill pill-white pill-small" data-a="bidClear">Auswahl weg</button>` : '';
         })()}
-        <button type="button" class="pill pill-white pill-small passbtn ${lastIn ? 'endnow' : ''}" data-a="pass" ${passed ? 'disabled' : ''}>${passed ? 'Gepasst' : lastIn ? 'Beenden' : 'Passen'}</button>`;
+        <button type="button" class="pill pill-white pill-small passbtn ${lastIn ? 'endnow' : ''}" data-a="pass" ${passed || leading ? 'disabled' : ''}>${passed ? 'Gepasst' : lastIn ? 'Beenden' : leading ? 'Du führst' : 'Passen'}</button>`;
       // v0.87 (Nico): Haben alle anderen Bieter gepasst, bekommt der letzte eine Anzeige und kann selbst beenden
       if (lastIn) aucLeft = `<div class="lastin" role="status">🙋 Alle anderen haben gepasst<small>Du führst mit ${a.high ? a.high.amount : 0} – nochmal erhöhen oder jetzt beenden</small></div>` + aucLeft;
       if (!passed && !held) pickMode = 'bid';
@@ -1645,7 +1647,7 @@ export function renderGame(root, ctx) {
       const picked = r?.picks?.[meId];
       const last = r?.last;
       const lastRow = last ? `<div class="rpslast">${Object.entries(last.picks).map(([id, c]) => `${esc(nameOf(id))} ${RPS_ICON[c]}`).join(' · ')}${last.winners ? '' : ' → nochmal!'}</div>` : '';
-      aucCenter = `<div class="auc spauc"><div class="bigcard compact">${playCard(sp.animal, 'special')}</div><div class="aucinfo">Gleichstand bei <b>${top}</b>: ${players.map((id) => esc(nameOf(id))).join(' gegen ')}</div>${lastRow}</div>`;
+      aucCenter = `<div class="auc spauc"><div class="bigcard compact">${playCard(sp.animal, 'special')}</div><div class="aucinfo">Gleichstand bei <b>${top}</b>: ${players.map((id, k) => esc(k ? nameAcc(id) : nameOf(id))).join(' gegen ')}</div>${lastRow}</div>`;
       if (inIt && !picked) {
         aucLeft = `<div class="lhead">Schnick-Schnack-Schnuck</div>
           <div class="rpsgrid">${['stein', 'schere', 'papier'].map((c) => `<button type="button" class="rpsbtn" data-a="rps" data-v="${c}"><b>${RPS_ICON[c]}</b><small>${RPS_NAME[c]}</small></button>`).join('')}</div>`;
@@ -1874,7 +1876,7 @@ export function renderGame(root, ctx) {
     const oel = local.offerAt ? Date.now() - local.offerAt : 1e9;
     const arr = oel < OFFER_LAND + 400 ? ` arr" style="--ad:${OFFER_LAND - oel}ms` : '';
     if (oel < OFFER_LAND + 400) wakeLocal(local.offerAt + OFFER_LAND + 450);
-    aucBanner = `${isRat ? 'Rattenhandel' : 'Kuhhandel'}: ${esc(nameOf(t.challenger))} gegen ${esc(nameOf(t.target))}`;
+    aucBanner = `${isRat ? 'Rattenhandel' : 'Kuhhandel'}: ${esc(nameOf(t.challenger))} gegen ${esc(nameAcc(t.target))}`;
     const challengerPanel = (extra = '') => `<div class="tpanel">
         ${who(t.challenger, t.challenger === meId ? 'Du' : null)}
         <div class="kslots${offerCount > 5 ? ' many' : ''}${arr}">${offerCards || '<span class="tnone">keine Karten</span>'}</div>
@@ -2244,10 +2246,10 @@ export function renderGame(root, ctx) {
       const inIt = r.from === meId || r.to === meId;
       if (r.done) {
         const a = r.picks[r.from], b = r.picks[r.to];
-        const txt = r.declined ? `${nm(r.to)} ${r.to === meId ? 'willst' : 'will'} gerade nicht` : r.winner == null ? `${RPS_IC[a]} Unentschieden ${RPS_IC[b]}` : `${RPS_IC[r.picks[r.winner]]} ${nm(r.winner)} ${r.winner === meId ? 'gewinnst' : 'gewinnt'} gegen ${nm(r.winner === r.from ? r.to : r.from)} ${RPS_IC[r.picks[r.winner === r.from ? r.to : r.from]]}`;
+        const txt = r.declined ? `${nm(r.to)} ${r.to === meId ? 'willst' : 'will'} gerade nicht` : r.winner == null ? `${RPS_IC[a]} Unentschieden ${RPS_IC[b]}` : `${RPS_IC[r.picks[r.winner]]} ${nm(r.winner)} ${r.winner === meId ? 'gewinnst' : 'gewinnt'} gegen ${(r.winner === r.from ? r.to : r.from) === meId ? 'dich' : nm(r.winner === r.from ? r.to : r.from)} ${RPS_IC[r.picks[r.winner === r.from ? r.to : r.from]]}`;
         return `<div class="rpsbox done ${r.winner === meId ? 'win' : inIt && r.winner ? 'lose' : ''}" role="status">${txt}</div>`;
       }
-      if (!inIt) return `<div class="rpsbox mini" role="status">✊✋✌️ ${nm(r.from)} gegen ${nm(r.to)} …</div>`;
+      if (!inIt) return `<div class="rpsbox mini" role="status">✊✋✌️ ${nm(r.from)} gegen ${r.to === meId ? 'dich' : nm(r.to)} …</div>`;
       if (r.picks[meId]) return `<div class="rpsbox mini" role="status">${RPS_IC[r.picks[meId]]} gewählt – warte auf ${nm(r.from === meId ? r.to : r.from)} …</div>`;
       return `<div class="rpsbox" role="dialog" aria-label="Schnick-Schnack-Schnuck"><b>${r.from === meId ? `Schnick-Schnack-Schnuck gegen ${nm(r.to)}` : `${nm(r.from)} fordert dich heraus!`}</b>
         <div class="rpsch">${Object.entries(RPS_IC).map(([k, ic]) => `<button type="button" data-a="rpsPick" data-v="${k}" aria-label="${k}">${ic}</button>`).join('')}</div>

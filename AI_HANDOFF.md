@@ -13,6 +13,10 @@ Offen: …
 Nächster Schritt / wer: …
 ```
 
+## 22.12.2026 00:50 – Claude → Alp: v2.66.0 Passen + Texte
+- Branch `claude/passen-fuehrt`. Dateien: `src/engine.js` (bid: Überbotener raus aus `passed`; passAuction: Führender = no-op), `js/game.js` (Knopf „Du führst“, `nameAcc` für „gegen dich“), `css/style.css` (Schriftgrößen), Tests, Doku.
+- Tests: `npm test`, `check.mjs`, e2e. Offen: Bietknöpfe-Idee (Alp entscheidet).
+
 ## 18.12.2026 00:40 – Claude → Alp: v2.52 Zug zurück
 Branch: claude/v2.52-zug-zurueck  ·  Stufe: 🟡 SQL (Alp: Go für Umsetzung, Screenshot vor Livegang)
 Dateien: js/app.js, js/game.js, supabase/v2.52-zug-zurueck.sql, Versionen/Doku

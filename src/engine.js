@@ -1260,9 +1260,11 @@ export function bid(prev, playerId, amount, now) {
   if (a.endsAt != null && now != null && now > a.endsAt + GRACE_MS) fail('Die Versteigerung ist schon vorbei.');
   if (a.opensAt != null && now != null && now < a.opensAt - GRACE_MS) fail('Die Karte wird gerade aufgedeckt – gleich geht es los.');
   if (a.holdUntil != null && now != null && now < a.holdUntil - GRACE_MS) fail('Erst schauen alle die Scheine an – gleich geht es weiter.');
+  const outbid = a.high && a.high.player !== playerId ? a.high.player : null;
   a.high = { player: playerId, amount };
   a.hist = [{ p: playerId, a: amount }, ...(a.hist || [])].slice(0, 3); // v2.27 (Alp): letzte Gebote sichtbar
-  a.passed = a.passed.filter((id) => id !== playerId);
+  // v2.66 (Alp): Wer überboten wird, ist wieder im Rennen – sein früheres Passen zählt nicht mehr
+  a.passed = a.passed.filter((id) => id !== playerId && id !== outbid);
   const bs = stat(state, playerId); bs.bids = (bs.bids || 0) + 1; bs.maxBid = Math.max(bs.maxBid || 0, amount);
   if (a.endsAt != null && now != null) a.endsAt = Math.max(a.endsAt, now + auctionBidMs(state));
   log(state, `${me.name} bietet ${amount}.`);
@@ -1339,6 +1341,7 @@ export function passAuction(prev, playerId, now) {
   const others = state.players.filter((p) => p.id !== a.auctioneer && p.id !== playerId);
   const lastLeft = others.every((p) => a.passed.includes(p.id));
   if (lastLeft && a.high && a.high.player === playerId) { if (a.endsAt != null && now != null) a.endsAt = Math.min(a.endsAt, now); return state; }
+  if (a.high && a.high.player === playerId) return state; // v2.66: wer führt, passt nicht (ändert nichts)
   if (!a.passed.includes(playerId)) a.passed.push(playerId);
   return state;
 }

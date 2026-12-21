@@ -93,6 +93,24 @@ test('Countdown: Zuschlag erst nach Ablauf, jedes Gebot verlängert, alle passen
   assert.equal(g.payment.amount, 20);
 });
 
+test('v2.66: Führender passt nicht, Überbotener ist wieder im Rennen', () => {
+  let g = gameWithDeck(['kuh', 'hahn']);
+  const t0 = 1_000_000;
+  g = drawForAuction(g, 'a', t0);
+  const t1 = t0 + REVEAL_MS + 500;
+  g = bid(g, 'b', 60, t1);
+  g = passAuction(g, 'b', t1 + 100); // führt → Passen ändert nichts
+  assert.deepEqual(g.auction.passed, []);
+  g = passAuction(g, 'c', t1 + 200);
+  g = passAuction(g, 'd', t1 + 250);
+  assert.deepEqual(g.auction.passed, ['c', 'd']);
+  g.auction.passed.push('b'); // alter Spielstand: b hatte beim Führen gepasst
+  g = bid(g, 'c', 70, t1 + 300);
+  assert.ok(!g.auction.passed.includes('b'), 'b ist wieder im Rennen');
+  g = bid(g, 'b', 80, t1 + 400);
+  assert.equal(g.auction.high.player, 'b');
+});
+
 test('Vorkaufsrecht: Auktionator kauft selbst und zahlt den Höchstbietenden', () => {
   let g = gameWithDeck(['pferd', 'hahn']);
   g = drawForAuction(g, 'a');

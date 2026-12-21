@@ -1139,7 +1139,7 @@ html, body { touch-action: manipulation; } /* kein Doppeltipp-Zoom, schnellere R
 .deckcow { width: 50px; height: 50px; }
 button.deck { position: relative; cursor: pointer; padding: 0; font: inherit; animation: deckwiggle 2.2s ease-in-out infinite; touch-action: manipulation; }
 button.deck:active { transform: scale(.95); }
-.deckgo { position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 0 9px; font-family: var(--font-body); font-size: 11px; font-weight: 800; }
+.deckgo { position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 0 9px; font-family: var(--font-body); font-size: 13px; font-weight: 800; }
 @keyframes deckwiggle { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-4deg); } 82% { transform: rotate(4deg); } 89% { transform: rotate(-2deg); } }
 
 /* Esel: eine Einblendung, Scheine fliegen zu allen */
@@ -2401,14 +2401,14 @@ html.bigtext .stage .prow .tag-s { font-size: 13px; }
 .tstake { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tstk { display: flex; align-items: center; gap: 3px; }
 .tstk .mcard { width: 30px; height: 30px; border-radius: 6px; box-shadow: 0 2px 0 rgba(0,0,0,.3); }
-.tkeep { font-size: 11px; font-weight: 800; color: rgba(255,255,255,.75); background: rgba(255,255,255,.12); border-radius: 999px; padding: 0 6px; line-height: 18px; margin-left: 2px; }
+.tkeep { font-size: 14px; font-weight: 800; color: rgba(255,255,255,.75); background: rgba(255,255,255,.12); border-radius: 999px; padding: 0 6px; line-height: 18px; margin-left: 2px; }
 .tstake small { font-size: 10.5px; font-weight: 700; opacity: .85; white-space: nowrap; }
 .tq { background: var(--gold); color: var(--ink); border-radius: 999px; padding: 0 6px; font-size: 10px; margin-left: 2px; }
 .tmid.tmpot { width: 104px; gap: 2px; }
 .tpot { position: relative; width: 100px; height: 88px; }
 .tpc { position: absolute; left: 50%; top: 4px; width: 52px; height: 72px; margin-left: -26px; transform: translateX(calc((var(--k) - (var(--pn) - 1) / 2) * 13px)) rotate(calc((var(--k) - (var(--pn) - 1) / 2) * 7deg)); transform-origin: 50% 120%; border-radius: 8px; box-shadow: 0 0 0 2px var(--gold), 0 4px 10px rgba(0,0,0,.35); }
 .tpc .pcard { transform: scale(.4); transform-origin: 0 0; position: absolute; left: 0; top: 0; }
-.tpotl { font-size: 10px; font-weight: 800; color: #fff; opacity: .85; text-align: center; line-height: 1.1; }
+.tpotl { font-size: 14px; font-weight: 800; color: #fff; opacity: .85; text-align: center; line-height: 1.1; }
 .tduel.pop .tpc { animation: tpcin .4s var(--e-pop) both; animation-delay: calc(var(--k) * 70ms); }
 @keyframes tpcin { from { opacity: 0; translate: 0 -30px; } to { opacity: 1; translate: 0 0; } }
 /* kompakter: Einsatz in einer Zeile, Topf aus Tierkärtchen */
@@ -2419,7 +2419,7 @@ html.bigtext .stage .prow .tag-s { font-size: 13px; }
 .tpot { width: 100px; height: 66px; }
 .tpc { width: 44px; height: 44px; top: 8px; margin-left: -22px; border-radius: 8px; box-shadow: 0 0 0 2px #fff, 0 3px 8px rgba(0,0,0,.35); transform: translateX(calc((var(--k) - (var(--pn) - 1) / 2) * 15px)) rotate(calc((var(--k) - (var(--pn) - 1) / 2) * 8deg)); }
 .tpc .mcard { width: 44px; height: 44px; border-radius: 8px; }
-.tmid.tmpot .tmidcnt { font-size: 13px; line-height: 20px; }
+.tmid.tmpot .tmidcnt { font-size: 15px; line-height: 22px; }
 .tmid.tmpot .tvs { display: none; }
 .tduel.respond .tpanel { gap: 3px; }
 .tmid.tmpot .tmidcnt { opacity: 1; }
@@ -4015,9 +4015,9 @@ button.stake-badge.ask { cursor: pointer; background: #FFD34E; color: #2B2B2B; b
 .awcard { flex: 0 1 170px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px 10px; border-radius: 16px; background: #fff; color: #2B2B2B;
   border: 3px solid var(--c); box-shadow: 0 6px 0 rgba(0,0,0,.3); opacity: 0; transform: translateY(30px) scale(.7) rotate(-4deg); animation: awin .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--d); }
 .awicon { font-style: normal; font-size: 26px; line-height: 1; }
-.awtitle { font: 800 14px/1.1 var(--font-head); text-align: center; color: #172E55; }
+.awtitle { font: 800 16px/1.1 var(--font-head); text-align: center; color: #172E55; }
 .awfig { margin: 4px 0 2px; } .awfig .avatar { width: 52px; height: 52px; font-size: 24px; box-shadow: 0 0 0 3px var(--c); }
-.awname { font: 800 15px/1 var(--font-head); color: var(--c); filter: brightness(.8); }
+.awname { font: 800 16px/1 var(--font-head); color: var(--c); filter: brightness(.8); }
 .awcard small { font-size: 11.5px; font-weight: 600; text-align: center; color: #556; line-height: 1.25; }
 @keyframes awin { 0% { opacity: 0; transform: translateY(30px) scale(.7) rotate(-4deg); } 70% { opacity: 1; transform: translateY(-4px) scale(1.04) rotate(1deg); } 100% { opacity: 1; transform: none; } }
 .ending.awards .awsub { color: #FFE27A; }
@@ -4925,7 +4925,7 @@ html[data-fx="ruhig"] .stage .prow .afull *, html[data-fx="ruhig"] .stage .prow 
 .stage .fan-wrap { padding-left: 74px !important; }
 .stage .fan-wrap .fansum.wallet, :is(.stage.h-tduel, .stage.h-batzen) .fan-wrap .fansum.wallet { position: absolute !important; left: 0 !important; right: auto !important; top: auto !important; bottom: 22px !important; margin: 0 !important; display: flex !important; flex-direction: column; align-items: center; gap: 1px; min-width: 64px; padding: 5px 8px 4px; border-radius: 14px; background: #2B2F36; box-shadow: 0 2px 0 rgba(0,0,0,.3), 0 0 0 2px rgba(255,255,255,.12); z-index: 5; }
 .stage .fan-wrap .fansum.wallet > b { display: inline-flex; align-items: center; gap: 3px; font: 800 18px var(--font-head); line-height: 1; color: #fff; }
-.stage .fan-wrap .fansum.wallet > small { font: 700 10.5px var(--font-body); color: #fff; opacity: .7; white-space: nowrap; line-height: 1.1; }
+.stage .fan-wrap .fansum.wallet > small { font: 700 12px var(--font-body); color: #fff; opacity: .7; white-space: nowrap; line-height: 1.1; }
 .stage .fan-wrap .fansum.wallet .fanrest { top: auto !important; bottom: calc(100% + 4px) !important; }
 html[data-hand="l"] .stage .fan-wrap { padding-left: 0 !important; padding-right: 74px !important; }
 html[data-hand="l"] .stage .fan-wrap .fansum.wallet { left: auto !important; right: 0 !important; }

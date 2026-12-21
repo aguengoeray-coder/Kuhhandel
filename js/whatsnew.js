@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.66.0', date: '22.12.', items: ['🙋 Versteigerung: Wer führt, kann nicht passen – wirst du überboten, bist du wieder im Rennen', '🔎 Kleine Texte am Tisch sind größer und besser lesbar', '✏️ „Nico gegen dich“ statt „gegen Du“'] },
   { v: '2.65.0', date: '21.12.', items: ['🎬 Große Ansagen: ⚖️ Zwangsversteigerung, 💸 Notverkauf, ✋ Einspruch (STOP!), 📢 Gerücht und 🛡️ Versicherung – jede mit eigener Farbe', '🔁 Sofort-Revanche beim Kuhhandel wieder erlaubt – niemand wird am Ende mehr unfair übersprungen', '🐛 Kein dunkler Schatten mehr über dem Spiel · Kuhhandel mit Quartett zeigt erst das Ergebnis · Kurse bei vielen Änderungen zweispaltig'] },
   { v: '2.64.0', date: '21.12.', items: ['⚖️ Pfändung und ✊ Duell kosten wieder deinen Zug – 📢 Gerücht und 🛡️ Versicherung bleiben gratis', '⭐ Spezialkarten sind jetzt pfändbar (Versicherung schützt sie mit)', '💰 Nach der Dividende schüttet jeder Esel die Dividende nochmal aus'] },
   { v: '2.63.0', date: '19.12.', items: ['🃏 Alle Handkarten kosten keinen Zug mehr: eine pro Zug ausspielen, danach normal aufdecken oder handeln', '👀 Zieht jemand eine Handkarte, sehen alle kurz, welche – danach nur noch die Anzahl (merken!)', '🗂️ Deine Handkarten gestapelt mit Anzahl – alle passen auf den Bildschirm'] },

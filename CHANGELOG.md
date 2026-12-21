@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.66.0 – Passen repariert, lesbarere Texte (Alp 22.12.)
+
+- [x] Versteigerung: Wer führt, kann nicht mehr passen (Knopf zeigt „Du führst“). Wirst du überboten, bist du wieder im Rennen – früher beendete ein Gebot nach deinem Passen sofort die Versteigerung.
+- [x] Kleine Info-Texte größer (gemessen auf dem iPhone, alle über 10 px): Kuhhandel-Mitte („Gewinner bekommt alle …“, „+1 behält“, „1 gegen 1“), Auszeichnungen am Ende, „Tippen“ am Stapel, Scheine-Anzahl.
+- [x] Grammatik: „Nico gegen dich“ statt „Nico gegen Du“ (Kuhhandel-Banner, Spezialkarten-Gleichstand, Schnick-Schnack-Schnuck).
+
 ## v2.65.0 – Große Ansagen, Revanche-Sperre raus, Reparaturen (Alp 21.12.)
 
 - [x] 🎬 Ansagen im Kuhhandel-VS-Stil (`encounterHtml` mit `theme`): Zwangsversteigerung (rot, Hammer + Stempel), Notverkauf (grün), Einspruch (blau, Hand „STOP!“), Gerücht (pink, Megafon + Sprechblase, danach Glücksrad), Versicherung (grün, Stempel). Abschaltbar wie die Duell-Intros.
