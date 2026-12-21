@@ -6592,3 +6592,29 @@ html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[da
 @keyframes eistamp { from { scale: 3; opacity: 0; } 70% { scale: .9; opacity: 1; } }
 @keyframes eihammer { 0% { rotate: -60deg; opacity: 0; } 30% { opacity: 1; } 80% { rotate: 25deg; } 100% { rotate: 0deg; } }
 .eintro[class*=" th-"] { z-index: 85; } /* v2.65: über dem Gerichtsvollzieher-Auftritt, der darunter schon startet */
+
+.eintro.th-gr .eititle b { background: #C2185B; color: #FFE3F0; }
+.eintro.th-ein .eititle b { background: #1F5FBF; color: #E6F0FF; }
+.eintro.th-ins .eititle b { background: #1F7A3A; color: #E9FFD8; }
+.eintro.th-ein .eivs > b { color: #FFFFFF; text-shadow: 0 4px 0 #1F5FBF, 0 0 18px rgba(80,150,255,.8); }
+.eintro .eigr { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.eintro .eigrcard { position: relative; width: 78px; animation: eipfin .45s cubic-bezier(.2,1.4,.4,1) .3s both; }
+.eintro .eigrcard .card { width: 100%; }
+.eintro .eigrarrow { font-style: normal; position: absolute; right: -16px; top: -10px; width: 34px; height: 34px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font: 900 18px/1 var(--font-head); box-shadow: 0 3px 0 rgba(0,0,0,.25); animation: eigrbob .6s ease-in-out .7s infinite alternate; }
+.eintro .eigrarrow.up { color: #3CCB7F; } .eintro .eigrarrow.down { color: #FF5A6E; }
+.eintro .eibubble { font-style: normal; max-width: 260px; padding: 5px 12px; border-radius: 14px; background: #fff; color: #7A1340; font: 800 13px var(--font-head); text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.2); animation: eistamp .35s cubic-bezier(.3,1.6,.5,1) .9s both; }
+@keyframes eigrbob { to { translate: 0 -6px; } }
+.eintro .eiein { position: relative; display: inline-block; width: 86px; height: 112px; }
+.eintro .eieincard { position: absolute; inset: 0; animation: eicrack .4s ease-in 1.15s both; }
+.eintro .eieincard .card { width: 100%; }
+.eintro .eihand { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-size: 92px; font-style: normal; filter: drop-shadow(0 6px 0 rgba(0,0,0,.3)); animation: eihand .5s cubic-bezier(.3,1.5,.5,1) .7s both; }
+@keyframes eihand { from { scale: 3.2; opacity: 0; rotate: -20deg; } }
+@keyframes eicrack { to { rotate: 8deg; scale: .9; opacity: .45; filter: grayscale(1); } }
+.eintro .eiins { position: relative; display: inline-block; }
+.eintro .eiinscards { display: flex; }
+.eintro .eiinscards > span { width: 58px; margin-left: -20px; rotate: calc((var(--k) - 1.5) * 7deg); animation: eipfin .4s cubic-bezier(.2,1.4,.4,1) calc(.25s + var(--k) * .08s) both; }
+.eintro .eiinscards > span:first-child { margin-left: 0; }
+.eintro .eiinscards .card { width: 100%; }
+.eintro .eistamp.ins { border-color: #1F7A3A; color: #1F7A3A; top: 50%; }
+.eintro .eigrpic { display: flex; align-items: center; justify-content: center; width: 78px; height: 78px; border-radius: 18px; background: var(--a); border: 4px solid #fff; box-shadow: 0 5px 0 rgba(0,0,0,.25); } .eintro .eigrpic svg { width: 64px; height: 64px; } /* v2.65: ohne Kurs – das Ergebnis verrät erst das Glücksrad */
+.kurszettel.two { display: grid; grid-template-columns: repeat(2, auto); grid-auto-flow: row; gap: 3px 4px; align-items: start; }
