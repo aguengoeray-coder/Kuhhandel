@@ -22,7 +22,7 @@ Eingeführt nach dem Fehler vom 21.12.2026: Bei der Sofort-Revanche wurde mit �
 | Kein Wechselgeld, überzahlt ist weg | Wie im Original-Kuhhandel: Wer bietet, muss mit seinen Scheinen rechnen. | Original |
 | Kann nicht zahlen → alle Scheine offen, neu versteigern | Wie im Original. Wer zu hoch blufft, wird bestraft und muss sein Geld zeigen. | Original, v2.1.7 Obergrenze = eigenes Geld |
 | Ohne Gebot nach „kann nicht zahlen“ gibt es das Tier nicht umsonst | Sonst lohnt es sich, absichtlich nicht zahlen zu können. Nach 2 Runden bekommt es der Auktionator, damit nichts hängt. | v0.87 |
-| Passen beendet die Versteigerung nicht | Grund offen. | v0.89 |
+| Passen beendet die Versteigerung nicht | Grund offen. v2.66 (Alp): Wer führt, kann nicht passen; wer überboten wird, ist wieder im Rennen – sonst beendete ein Gegengebot sofort die Versteigerung. | v0.89, v2.66 |
 | „Warte, warte, warte!“ einmal pro Versteigerung | Grund offen. Vermutlich: Bedenkzeit am Handy, ohne dass jemand die Versteigerung blockiert. | v0.79 |
 | Kuhhandel: Gleichstand → Herausforderer gewinnt | Wie im Original. | Original |
 | Kuhhandel: 2 gegen 2 → um beide, sonst um 1 | Wie im Original. Mathematisch wichtig: Bei 4 Karten verhindert das jedes endlose Hin und Her (3:1 → 4:0 oder 2:2 → fertig). | Original |

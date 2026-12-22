@@ -7,6 +7,8 @@ Stand: 13.12.2026, 09:55 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live
 
 ## 1. Was ist live?
 
+> 22.12.: v2.66.0 (Branch `claude/passen-fuehrt`): Führender kann nicht passen, Überbotener wieder im Rennen (Alp-Go), lesbarere Info-Texte (gemessen, alle sichtbaren Texte am iPhone ≥ 10 px), Grammatik „gegen dich“. Entscheidung Alp: kein großer Layout-Umbau (Risiko > Nutzen); Bietknöpfe in Diskussion.
+
 > 13.12.: `main` = **v2.47.0** (#207: Spiel-Geräusche im Sprach-Studio `fx_*`, 0,7 s Pause nach eigenem Gebot, größere Start-Hand-Knöpfe). Davor v2.46.0 (#206: VS-Hintergrund je Waffenstufe, große Kuhhandel-Auswahl, Gong raus, Studio-Mikrofon, Duell bis 3 Siege), v2.45.3 (#205: ⓘ im Börsenbericht, Push lautlos bei offenem Spiel), v2.45.2 (#204: fertige Quartette pfändbar, iPad-Doppelklick), v2.44 Tagesbonus (SQL ausgeführt), v2.38–v2.43 Sprach-Studio (SQL ausgeführt).
 > Offen (ohne Go): Emote-Spam-Sperre (Sprüche max. 3, Attacken 1–5 Dublonen = 🟡), Dock-Lupe für Geldscheine.
 
