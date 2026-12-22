@@ -6658,3 +6658,7 @@ html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[da
 .stage .sidep { max-height: none; overflow: visible; }
 .stage .sidep .eva { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .tcenter > .deckrow { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+/* Seitenfenster bestimmen die Zeilenhöhe nicht mit (sonst schiebt ein langer Text den Stapel ins Banner) */
+.tcenter > .deckrow { align-items: stretch; }
+.tcenter > .deckrow > .sidecell { position: relative; min-width: 0; }
+.tcenter > .deckrow > .sidecell > .sidep { position: absolute; top: 0; left: 0; right: 0; width: auto; }

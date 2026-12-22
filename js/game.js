@@ -1644,7 +1644,7 @@ export function renderGame(root, ctx) {
         const label = mine != null ? `${preHit && sp.buzzes[meId] == null ? '🤖 ' : ''}Gebuzzert bei ${mine}` : cap === 0 ? 'Keine Karten – kein Buzz' : stage === 'wait' ? (cap != null ? `Gleich … · erst ab ${cap}` : 'Gleich …') : tie ? `Gleichziehen bei ${num}!` : top != null ? 'Zu spät' : cap != null && num > cap ? `Erst ab ${cap}` : `bei ${num} = ${karten(num)}`;
         // v2.66 (Alp): Auto-Buzz – Zahl vorher einstellen, das Spiel buzzert genau bei dieser Zahl (unabhängig vom Ping)
         const preMax = Math.min(SPECIAL_FROM, cap ?? SPECIAL_FROM, stage === 'countdown' ? num - 1 : SPECIAL_FROM);
-        const preOk = newBuzz && mine == null && cap !== 0 && top == null && preMax >= 1;
+        const preOk = newBuzz && bz !== 'ask' && mine == null && cap !== 0 && top == null && preMax >= 1; // nicht während „Zeig Batzen!“ (sonst wird der Knopfbereich zu hoch)
         const preRow = !preOk ? '' : pre == null
           ? `<button type="button" class="autobuzz" data-a="preset" data-v="${Math.min(5, preMax)}">🤖 Auto-Buzz einstellen</button>`
           : `<div class="autobuzz on" role="group" aria-label="Auto-Buzz"><button type="button" data-a="preset" data-v="${Math.max(1, pre - 1)}" ${pre <= 1 ? 'disabled' : ''} aria-label="eine weniger">−</button><span>🤖 bei <b>${pre}</b></span><button type="button" data-a="preset" data-v="${pre + 1}" ${pre + 1 > preMax ? 'disabled' : ''} aria-label="eine mehr">+</button><button type="button" data-a="preset" data-v="0" aria-label="Auto-Buzz aus">✕</button></div>`;
@@ -2197,11 +2197,11 @@ export function renderGame(root, ctx) {
     ${'' /* v2.1.3 (Alp): Stapel-Anzeige hängt jetzt rechts am Banner statt oben rechts unter einem Mitspieler */}
     ${shownHolder === meId && realHolder === meId && state.phase === 'turn' ? `<div class="myglow ${flashing ? 'in' : ''}" style="--fl:-${Math.min(flashEl, 99999)}ms" aria-hidden="true"></div>` : ''}
     <div class="tcenter">${aucCenter || `
-    <div class="deckrow${showSides ? '' : ' solo'}">${showSides ? sidePanelL || '<div class="sidep-gap"></div>' : ''}<div class="deck-wrap">
+    <div class="deckrow${showSides ? '' : ' solo'}">${showSides ? `<div class="sidecell l">${sidePanelL}</div>` : ''}<div class="deck-wrap">
       ${canDraw ? `<button type="button" class="deck go ${topCls}" data-a="auction" aria-label="${isDuo(state) ? 'Karte ansehen' : topMoney ? 'Geldschein aufdecken' : topNews ? 'Börsen-News aufdecken' : 'Karte aufdecken'}">${deckFace}<span class="deckn" aria-hidden="true">${v.deck}</span></button>`
         : `<div class="deck ${v.deck === 0 ? 'empty' : ''} ${topCls}">${v.deck > 0 ? `${deckFace}<span class="deckn" aria-hidden="true">${v.deck}</span>` : ''}</div>`}
       <span class="deck-count ${v.deck > 0 && v.deck <= 5 ? 'low' : ''}">${v.deck > 0 ? `${v.deck} im Stapel${v.deck <= 5 ? ' – bald nur noch Kuhhandel' : ''}` : 'Stapel leer – nur Kuhhandel'}${isTurbo(state) ? '<b class="turbotag">⚡ Turbo</b>' : ''}${isBoerse(state) ? `<b class="turbotag boersetag">📈 Börse${state.hektik ? ` · ⚡ Hektik ${state.hektik}` : ''}${state.blind ? ` · 🙈 Blind ${state.blind}` : ''}</b>` : ''}${state.settings?.stake ? `<b class="turbotag staketag" title="Einsatz: Platz 1 bekommt den Topf">💶 Topf ${state.settings.stake * v.players.length} €</b>` : ''}${kursZettel(state)}</span>
-    </div>${showSides ? sidePanelR || '<div class="sidep-gap"></div>' : ''}</div>`}</div>
+    </div>${showSides ? `<div class="sidecell r">${sidePanelR}</div>` : ''}</div>`}</div>
     <div class="auslage shelf ${local.tradeOpen && !local.tradePicked && state.phase !== 'trade' ? 'hide' : ''}${state.phase === 'trade' || (local.tradeOpen && local.tradePicked) ? ' intrade' : ''}" style="--sc:${Math.min(SHELF_MAX * 1.22, (myItems.length >= 8 ? 390 : myItems.length >= 6 ? 430 : 470) / Math.max(1, myItems.length * 44)).toFixed(3)};--sg:${myItems.length > 8 ? 5 : 12}px" aria-label="Deine Karten">${myAnimals}</div>
     ${'' /* v2.0.1 (Alp): beim Kuhhandel dieselbe Auslage wie immer statt eigener Leiste */}
     ${leftActionsHtml ? `<div class="dock">${leftActionsHtml}</div>` : ''}
