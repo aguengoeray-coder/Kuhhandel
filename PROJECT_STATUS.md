@@ -7,6 +7,8 @@ Stand: 13.12.2026, 09:55 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live
 
 ## 1. Was ist live?
 
+> 22.12.: v2.68.0 (Branch `claude/seiten-layout`): Seitenfenster beim Zug (`.sidep.l/.r`), Stapelzahl auf dem Stapel (`.deckn`), Kuhhandel-Summe beim Antworten. Schritt 2 (Gebot/Countdown an die Karte, „Haben“ rechts) erst mit Screenshots + Alp-Auswahl.
+
 > 22.12.: v2.67.0 (Branch `claude/auto-buzz`): Auto-Buzz + gleiche Zahl → Schnick-Schnack-Schnuck (10 s, Zufall), Pfändung/Notverkauf/Einspruch in „Letzte Runde“ (Alp-Go).
 
 > 22.12.: v2.66.0 (Branch `claude/passen-fuehrt`): Führender kann nicht passen, Überbotener wieder im Rennen (Alp-Go), lesbarere Info-Texte (gemessen, alle sichtbaren Texte am iPhone ≥ 10 px), Grammatik „gegen dich“. Entscheidung Alp: kein großer Layout-Umbau (Risiko > Nutzen); Bietknöpfe in Diskussion.

@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## v2.68.0 – Ruhigere Mitte: zwei Fenster neben dem Stapel (Alp 22.12.)
+
+- [x] Dein Zug: links „Letzte Runde“, rechts gleich groß die Zahlen (Kurse zweispaltig, Hektik/Blind, Topf, „Nur noch 5 im Stapel“) – spiegelbildlich, nichts ragt mehr ins „… ist dran“.
+- [x] Stapelzahl als Plakette auf dem Stapel; „23 im Stapel“, „Tippen“, „📈 Börse“ und „⚡ Turbo“ entfallen am Stapel.
+- [x] Kuhhandel: Summe deines Gegenangebots steht unter deinen Scheinen (vorher nur im Knopf); dein Kästchen hat einen goldenen Rahmen.
+
 ## v2.67.0 – Auto-Buzz, Schnick-Schnack-Schnuck mit Uhr, Pfändung in „Letzte Runde“ (Alp 22.12.)
 
 - [x] Spezialkarte: 🤖 Auto-Buzz – Zahl vorher einstellen (−/+/✕), das Spiel buzzert genau bei dieser Zahl, egal welcher Ping. Live buzzern geht weiter (`rules >= 266`).

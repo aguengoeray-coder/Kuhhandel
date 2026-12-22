@@ -6634,3 +6634,27 @@ html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[da
 .rpstime { background: #2B2F36; border-radius: 999px; padding: 2px 10px; font-size: 14px; }
 .rpstime.low { background: #C8372D; }
 .sprpsinfo .rpslast { font-size: 14px; }
+
+/* v2.68 (Alp 22.12.): zwei gleiche Fenster neben dem Stapel – links „Letzte Runde“, rechts Zahlen (Kurse, Hektik/Blind, Topf, Stapel fast leer) */
+.stage .tcenter .deck-wrap .deck-count { display: none; }
+.tcenter > .deckrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 14px; width: 430px; zoom: var(--bz); }
+.tcenter > .deckrow > .deck-wrap { zoom: 1; }
+.tcenter > .deckrow.solo { display: flex; justify-content: center; width: auto; }
+.stage .sidep { position: relative; z-index: 5; width: 100%; max-height: 118px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 6px 9px 7px; border-radius: 14px; background: rgba(0,0,0,.28); box-sizing: border-box; overflow: hidden; pointer-events: none; margin-top: 4px; }
+.stage .sidep > small { font: 800 10px/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.stage .sidep .evstrip { font-size: 12px; line-height: 1.25; gap: 2px 3px; padding: 0; white-space: normal; flex-wrap: wrap; justify-content: flex-start; max-width: 100%; background: none; box-shadow: none; border-radius: 0; }
+.stage .sidep .evstrip .avatar { width: 18px; height: 18px; }
+.stage .sidep .evstrip .mcard { width: 16px; height: 22px; }
+.stage .sidep .sdtags { display: flex; flex-wrap: wrap; gap: 3px 5px; }
+.stage .sidep .sdlow { font: 800 12px/1.2 var(--font-body); color: var(--gold); }
+.stage .sidep .turbotag { font-size: 11px; margin: 0; }
+.stage .sidep .kurszettel { display: grid; grid-template-columns: repeat(2, auto); gap: 3px 4px; margin: 0; }
+/* Stapelzahl direkt auf dem Stapel (statt „23 im Stapel“ und „Tippen“) */
+.deck { position: relative; }
+.deck .deckn { position: absolute; top: -9px; right: -9px; min-width: 26px; height: 26px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: var(--gold); color: var(--ink); border: 2px solid var(--ink); font: 800 13px/22px var(--font-head); text-align: center; pointer-events: none; }
+/* v2.68 (Alp): dein Kästchen im Kuhhandel sofort erkennbar */
+.tpanel:has(> .twho.me) { border-style: solid; border-color: var(--gold); background: rgba(255, 211, 78, .08); }
+.stage .sidep .eva { white-space: normal; }
+.stage .sidep { max-height: none; overflow: visible; }
+.stage .sidep .eva { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.tcenter > .deckrow { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }

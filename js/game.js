@@ -1762,7 +1762,7 @@ export function renderGame(root, ctx) {
     if (more) ids = ids.slice(0, 5);
     return `<div class="atiles mine">${ids.map((id) => `<span class="atile ${id === focus ? 'on' : focus ? 'dim' : ''}" style="--a:${ANIMAL_COLORS[id]}" title="${me.animals[id]}× ${aname(id)}">${miniCard(id, 'fill')}${aval(id) != null ? `<em class="cv">${aval(id)}</em>` : ''}<span class="tcount">×${me.animals[id]}</span></span>`).join('')}${more ? `<span class="amore">+${more}</span>` : ''}</div>`;
   };
-  const who = (id, label) => { const i = idxOf(id); return `<div class="twho">${avatar(v.players[i], i)}<span class="ribbon-s" style="--c:${SEAT_COLORS[i]}">${esc(label || nameOf(id))}</span></div>`; };
+  const who = (id, label) => { const i = idxOf(id); return `<div class="twho${id === meId ? ' me' : ''}">${avatar(v.players[i], i)}<span class="ribbon-s" style="--c:${SEAT_COLORS[i]}">${esc(label || nameOf(id))}</span></div>`; };
   // Einsatz sichtbar: jede Seite zeigt, was sie setzt und was sie hätte, wenn sie gewinnt
   const stakeOf = (id, animal, count, otherId) => {
     if (!animal) return '';
@@ -1911,8 +1911,9 @@ export function renderGame(root, ctx) {
         ${tmid(t.animal, t.count, ttHtml)}
         <div class="tpanel">
           ${who(meId, 'Du')}
-          ${stakeOf(meId, t.animal, t.count, t.challenger)}
           <div class="kslots ${local.sel.length > 5 ? 'many' : ''}">${chosenCards(me.money, local.sel, 3, local.justAdded)}</div>
+          ${local.sel.length ? `<div class="tline big"><b>${karten(local.sel.length)} · ${selSum}</b><small>dein Gegenangebot</small></div>` : '<div class="tline"><small>Scheine unten antippen</small></div>'}
+          ${stakeOf(meId, t.animal, t.count, t.challenger)}
         </div>
       </div>`;
       aucLeft = `<div class="tdock">${ctx.decideSwap ? acceptBtn + counterBtn : counterBtn + acceptBtn}</div>`;
@@ -2183,16 +2184,24 @@ export function renderGame(root, ctx) {
   // Farbe des Spielers, der dran ist – erst wenn der Wechsel sichtbar ist (nach Tier + Geld), dann klappt die Überschrift um
   const banIdx = state.phase === 'turn' && !local.turnHold && realHolder ? idxOf(realHolder) : askMe ? meIdx : -1;
   const banFlip = flashing && state.phase === 'turn' && !aucBanner;
+  // v2.68 (Alp): zwei gleiche Fenster neben dem Stapel – links „Letzte Runde“ (wer hat was getan), rechts die Zahlen (Kurse, Hektik/Blind, Topf, Stapel fast leer)
+  const sideTags = [v.deck === 0 ? '<b class="sdlow">Stapel leer – nur Kuhhandel</b>' : v.deck <= 5 ? `<b class="sdlow">Nur noch ${v.deck} im Stapel – dann nur Kuhhandel</b>` : '',
+    state.hektik ? `<b class="turbotag">⚡ Hektik ${state.hektik}</b>` : '', state.blind ? `<b class="turbotag">🙈 Blind ${state.blind}</b>` : '',
+    state.settings?.stake ? `<b class="turbotag staketag" title="Einsatz: Platz 1 bekommt den Topf">💶 Topf ${state.settings.stake * v.players.length} €</b>` : ''].filter(Boolean).join('');
+  const sideKurs = kursZettel(state);
+  const showSides = state.phase === 'turn' && !local.tradeOpen && !local.reactTo;
+  const sidePanelL = evStrip ? `<div class="sidep l" role="status"><small>Letzte Runde</small><div class="evstrip">${evStrip}</div></div>` : '';
+  const sidePanelR = sideTags || sideKurs ? `<div class="sidep r" aria-label="Infos">${sideTags ? `<div class="sdtags">${sideTags}</div>` : ''}${sideKurs}</div>` : '';
   const table = `<div class="gtable">
     <div class="tbanner ${askMe || banIdx >= 0 ? 'mine' : ''} ${banFlip ? 'flip' : ''} ${local.urgeNow ? 'pulse' : ''}" ${banIdx >= 0 || banFlip ? `style="${banIdx >= 0 ? `--c:${SEAT_COLORS[banIdx]};` : ''}--fl:-${flashEl}ms"` : ''}>${banner}${aucCenter && state.phase !== 'ended' ? `<div class="deckpill ${v.deck <= 5 ? 'low' : ''}${local.deckTick && Date.now() - local.deckTick < 1600 ? ' tick' : ''}" style="--tk:-${local.deckTick ? Math.min(1600, Date.now() - local.deckTick) : 0}ms" title="Karten im Stapel" aria-label="${v.deck} Karten im Stapel"><i></i><b>${v.deck}</b><small>im Stapel</small></div>` : ''}</div>
     ${'' /* v2.1.3 (Alp): Stapel-Anzeige hängt jetzt rechts am Banner statt oben rechts unter einem Mitspieler */}
     ${shownHolder === meId && realHolder === meId && state.phase === 'turn' ? `<div class="myglow ${flashing ? 'in' : ''}" style="--fl:-${Math.min(flashEl, 99999)}ms" aria-hidden="true"></div>` : ''}
     <div class="tcenter">${aucCenter || `
-    <div class="deck-wrap">
-      ${canDraw ? `<button type="button" class="deck go ${topCls}" data-a="auction" aria-label="${isDuo(state) ? 'Karte ansehen' : topMoney ? 'Geldschein aufdecken' : topNews ? 'Börsen-News aufdecken' : 'Karte aufdecken'}">${deckFace}<span class="deckgo">Tippen</span></button>`
-        : `<div class="deck ${v.deck === 0 ? 'empty' : ''} ${topCls}">${v.deck > 0 ? deckFace : ''}</div>`}
+    <div class="deckrow${showSides ? '' : ' solo'}">${showSides ? sidePanelL || '<div class="sidep-gap"></div>' : ''}<div class="deck-wrap">
+      ${canDraw ? `<button type="button" class="deck go ${topCls}" data-a="auction" aria-label="${isDuo(state) ? 'Karte ansehen' : topMoney ? 'Geldschein aufdecken' : topNews ? 'Börsen-News aufdecken' : 'Karte aufdecken'}">${deckFace}<span class="deckn" aria-hidden="true">${v.deck}</span></button>`
+        : `<div class="deck ${v.deck === 0 ? 'empty' : ''} ${topCls}">${v.deck > 0 ? `${deckFace}<span class="deckn" aria-hidden="true">${v.deck}</span>` : ''}</div>`}
       <span class="deck-count ${v.deck > 0 && v.deck <= 5 ? 'low' : ''}">${v.deck > 0 ? `${v.deck} im Stapel${v.deck <= 5 ? ' – bald nur noch Kuhhandel' : ''}` : 'Stapel leer – nur Kuhhandel'}${isTurbo(state) ? '<b class="turbotag">⚡ Turbo</b>' : ''}${isBoerse(state) ? `<b class="turbotag boersetag">📈 Börse${state.hektik ? ` · ⚡ Hektik ${state.hektik}` : ''}${state.blind ? ` · 🙈 Blind ${state.blind}` : ''}</b>` : ''}${state.settings?.stake ? `<b class="turbotag staketag" title="Einsatz: Platz 1 bekommt den Topf">💶 Topf ${state.settings.stake * v.players.length} €</b>` : ''}${kursZettel(state)}</span>
-    </div>`}</div>
+    </div>${showSides ? sidePanelR || '<div class="sidep-gap"></div>' : ''}</div>`}</div>
     <div class="auslage shelf ${local.tradeOpen && !local.tradePicked && state.phase !== 'trade' ? 'hide' : ''}${state.phase === 'trade' || (local.tradeOpen && local.tradePicked) ? ' intrade' : ''}" style="--sc:${Math.min(SHELF_MAX * 1.22, (myItems.length >= 8 ? 390 : myItems.length >= 6 ? 430 : 470) / Math.max(1, myItems.length * 44)).toFixed(3)};--sg:${myItems.length > 8 ? 5 : 12}px" aria-label="Deine Karten">${myAnimals}</div>
     ${'' /* v2.0.1 (Alp): beim Kuhhandel dieselbe Auslage wie immer statt eigener Leiste */}
     ${leftActionsHtml ? `<div class="dock">${leftActionsHtml}</div>` : ''}
@@ -3489,7 +3498,7 @@ export function renderGame(root, ctx) {
     ${memoPart('gright', `<div class="gright">${playersCol}</div>`)}
     ${overlay}
     ${handPop}
-    ${standingsHtml}${setsPop}${quickHtml}${rpsHtml}${evStrip && state.phase === 'turn' && !local.tradeOpen && !local.reactTo ? `<div class="lastround" role="status"><small>Letzte Runde</small><div class="evstrip">${evStrip}</div></div>` : ''}
+    ${standingsHtml}${setsPop}${quickHtml}${rpsHtml}
     ${effects}
     ${wake ? `<i hidden data-wake="${wake}"></i>` : ''}
     ${(ctx.autoplay || []).includes(meId) && state.phase !== 'ended' ? `<div class="botbar" role="alert"><span>🤖 Ein Test-Spieler spielt gerade für dich.</span><button type="button" data-a="selfPlay">Selbst weiterspielen</button></div>` : ''}
