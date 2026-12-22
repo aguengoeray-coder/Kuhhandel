@@ -7,7 +7,7 @@ import {
   startTrade, acceptTrade, counterTrade, bestPay,
   RAT, RAT_COUNT, SPECIAL_VALUE, awards, SPECIAL_TICK_MS, SPECIAL_FROM, BATZEN_SHOW_MS, scoreFor,
   isBoerse, isNewsCard, kursValue, KURS_STEP, KURS_MAX_FACTOR, DIVIDENDE, HEKTIK_COUNT, BLIND_COUNT, isMoneyCard, playPfaendung, pfaendTargets, playDuell, duelTargets, insureTargets, playVersicherung, playGeruecht, canGeruecht, geruechtDir, handUsed, isNewRules, duelPick, duelTimeout, DUEL_WINS, DUEL_SHOW_MS,
-  ratCurrent, ratLay, ratTake, buzz, rpsPick, specialDecide, specialStage, specialNumber, specialResult, specialDecideAt, chooseBlock, waitAuction, waitExtraMs, tradeWait, divideWait, batzenStage, showBatzen,
+  ratCurrent, ratLay, ratTake, buzz, rpsPick, setBuzzPreset, rpsTimeout, specialTop, specialBuzzes, SP_RPS_MS, specialDecide, specialStage, specialNumber, specialResult, specialDecideAt, chooseBlock, waitAuction, waitExtraMs, tradeWait, divideWait, batzenStage, showBatzen,
   isDuo, vetoDecide, vetoTimeout, startPick, startTimeout, START_RPS_MS, RPS, divideLook, divideChoose, divideTimeout, duoPass, DIVIDE_MS, isSpecialCard, specialAnimal, moneyValue, tempoFactor,
 } from '../src/engine.js';
 import { art, STAR } from './animals.js';
@@ -1241,7 +1241,7 @@ export function renderGame(root, ctx) {
     if (state.phase === 'special') {
       const sp = v.special;
       if (p.id === sp.revealer) status = 'Aufdecker';
-      else if (sp.buzzes[p.id] != null) status = `Buzz ${sp.buzzes[p.id]}`;
+      else if (specialBuzzes(v, ctx.now())[p.id] != null) status = `Buzz ${specialBuzzes(v, ctx.now())[p.id]}`;
       else if (sp.caps[p.id] != null) status = sp.caps[p.id] === 0 ? 'kein Buzz' : `erst ab ${sp.caps[p.id]}`;
     }
     const chips = playerChips(p, tradeMap[p.id], p.id === meId ? 5 : CHIP_MAX); // deine eigenen Tiere liegen groß in der Auslage
@@ -1580,11 +1580,13 @@ export function renderGame(root, ctx) {
     const num = specialNumber(v, now);
     const iRevealed = sp.revealer === meId;
     const res = specialResult(v);
+    const newBuzz = (v.rules || 0) >= 266; // v2.66 Auto-Buzz + gleiche Zahl → Schnick-Schnack-Schnuck
+    const bt = newBuzz && stage !== 'wait' ? specialTop(v, now) : null;
     // v0.86: Ist ein Buzz schon per Live-Verbindung angekündigt, aber noch nicht gespeichert, gilt er für die Anzeige schon
     const hint = ctx.buzzHint ? ctx.buzzHint() : null;
     const hintOn = hint && stage === 'countdown' && hint.startsAt === sp.startsAt && !Object.keys(sp.buzzes).length;
-    const top = Object.values(sp.buzzes).length ? Math.max(...Object.values(sp.buzzes)) : hintOn ? hint.n : null;
-    const buzzed = hintOn ? [hint.seat] : Object.keys(sp.buzzes).filter((id) => sp.buzzes[id] === top);
+    const top = bt ? bt.number : Object.values(sp.buzzes).length ? Math.max(...Object.values(sp.buzzes)) : hintOn ? hint.n : null;
+    const buzzed = bt ? bt.players : hintOn ? [hint.seat] : Object.keys(sp.buzzes).filter((id) => sp.buzzes[id] === top);
     const bz = batzenStage(v, now);
     if (bz === 'ask') wake = sp.batzen.until;
     else if (bz === 'show') wake = sp.batzen.at + BATZEN_SHOW_MS;
@@ -1634,11 +1636,20 @@ export function renderGame(root, ctx) {
         aucLeft = '<div class="ldecide">Die anderen buzzern …</div>';
       } else {
         const cap = sp.caps[meId];
-        const mine = sp.buzzes[meId];
-        const blocked = stage === 'wait' || mine != null || top != null || (cap != null && num > cap); // v2.25: nach dem ersten Buzz ist Schluss
-        const label = mine != null ? `Gebuzzert bei ${mine}` : cap === 0 ? 'Keine Karten – kein Buzz' : stage === 'wait' ? (cap != null ? `Gleich … · erst ab ${cap}` : 'Gleich …') : top != null ? 'Zu spät' : cap != null && num > cap ? `Erst ab ${cap}` : `bei ${num} = ${karten(num)}`;
+        const pre = newBuzz ? sp.presets?.[meId] : null;
+        const preHit = pre != null && stage === 'countdown' && num <= pre; // Voreinstellung hat ausgelöst
+        const mine = sp.buzzes[meId] ?? (preHit ? pre : null);
+        const tie = newBuzz && top != null && top === num; // v2.66: gleiche Zahl darf noch mitdrücken → Schnick-Schnack-Schnuck
+        const blocked = stage === 'wait' || mine != null || (top != null && !tie) || (cap != null && num > cap); // v2.25: nach dem ersten Buzz ist Schluss
+        const label = mine != null ? `${preHit && sp.buzzes[meId] == null ? '🤖 ' : ''}Gebuzzert bei ${mine}` : cap === 0 ? 'Keine Karten – kein Buzz' : stage === 'wait' ? (cap != null ? `Gleich … · erst ab ${cap}` : 'Gleich …') : tie ? `Gleichziehen bei ${num}!` : top != null ? 'Zu spät' : cap != null && num > cap ? `Erst ab ${cap}` : `bei ${num} = ${karten(num)}`;
+        // v2.66 (Alp): Auto-Buzz – Zahl vorher einstellen, das Spiel buzzert genau bei dieser Zahl (unabhängig vom Ping)
+        const preMax = Math.min(SPECIAL_FROM, cap ?? SPECIAL_FROM, stage === 'countdown' ? num - 1 : SPECIAL_FROM);
+        const preOk = newBuzz && mine == null && cap !== 0 && top == null && preMax >= 1;
+        const preRow = !preOk ? '' : pre == null
+          ? `<button type="button" class="autobuzz" data-a="preset" data-v="${Math.min(5, preMax)}">🤖 Auto-Buzz einstellen</button>`
+          : `<div class="autobuzz on" role="group" aria-label="Auto-Buzz"><button type="button" data-a="preset" data-v="${Math.max(1, pre - 1)}" ${pre <= 1 ? 'disabled' : ''} aria-label="eine weniger">−</button><span>🤖 bei <b>${pre}</b></span><button type="button" data-a="preset" data-v="${pre + 1}" ${pre + 1 > preMax ? 'disabled' : ''} aria-label="eine mehr">+</button><button type="button" data-a="preset" data-v="0" aria-label="Auto-Buzz aus">✕</button></div>`;
         aucLeft = `<div class="lhead">Spezialkarte</div>
-          <button type="button" class="buzzer" data-a="buzz" ${blocked ? 'disabled' : ''}><b>BUZZ!</b><small>${label}</small></button>`;
+          <button type="button" class="buzzer" data-a="buzz" ${blocked ? 'disabled' : ''}><b>BUZZ!</b><small>${label}</small></button>${preRow}`;
       }
     } else if (stage === 'rps') {
       const r = sp.rps;
@@ -1646,10 +1657,16 @@ export function renderGame(root, ctx) {
       const inIt = players.includes(meId);
       const picked = r?.picks?.[meId];
       const last = r?.last;
+      // v2.66: 10 s Bedenkzeit je Runde, danach Zufallswahl (vorher konnte es hier hängen)
+      const rUntil = r?.until ?? (newBuzz ? specialDecideAt(v) + SP_RPS_MS : null);
+      if (rUntil != null) { if (now >= rUntil) { if (local.spRpsTo !== rUntil) { local.spRpsTo = rUntil; setTimeout(() => ctx.act((s) => rpsTimeout(s, ctx.now())), 50); } } else wake = Math.min(wake ?? Infinity, now + 1000 - ((now - (rUntil - SP_RPS_MS)) % 1000)); }
+      const rLeft = rUntil != null ? Math.max(0, Math.ceil((rUntil - now) / 1000)) : null;
       const lastRow = last ? `<div class="rpslast">${Object.entries(last.picks).map(([id, c]) => `${esc(nameOf(id))} ${RPS_ICON[c]}`).join(' · ')}${last.winners ? '' : ' → nochmal!'}</div>` : '';
-      aucCenter = `<div class="auc spauc"><div class="bigcard compact">${playCard(sp.animal, 'special')}</div><div class="aucinfo">Gleichstand bei <b>${top}</b>: ${players.map((id, k) => esc(k ? nameAcc(id) : nameOf(id))).join(' gegen ')}</div>${lastRow}</div>`;
+      aucCenter = newBuzz
+        ? `<div class="auc spauc sprps"><div class="bigcard compact">${playCard(sp.animal, 'special')}</div><div class="sprpsinfo"><b class="sprpsh">Gleichstand bei ${top}</b><span>${players.map((id, k) => esc(k ? nameAcc(id) : nameOf(id))).join(' gegen ')}</span>${rLeft != null ? `<span class="rpstime ${rLeft <= 3 ? 'low' : ''}">⏱ noch ${rLeft} s</span>` : ''}${lastRow}</div></div>`
+        : `<div class="auc spauc"><div class="bigcard compact">${playCard(sp.animal, 'special')}</div><div class="aucinfo">Gleichstand bei <b>${top}</b>: ${players.map((id, k) => esc(k ? nameAcc(id) : nameOf(id))).join(' gegen ')}</div>${lastRow}</div>`;
       if (inIt && !picked) {
-        aucLeft = `<div class="lhead">Schnick-Schnack-Schnuck</div>
+        aucLeft = `<div class="lhead">Schnick-Schnack-Schnuck${rLeft != null ? ` <small>noch ${rLeft} s</small>` : ''}</div>
           <div class="rpsgrid">${['stein', 'schere', 'papier'].map((c) => `<button type="button" class="rpsbtn" data-a="rps" data-v="${c}"><b>${RPS_ICON[c]}</b><small>${RPS_NAME[c]}</small></button>`).join('')}</div>`;
       } else if (inIt) {
         aucLeft = `<div class="ldecide">Du hast ${RPS_ICON[picked]} gewählt.<br>Warte auf die anderen …</div>`;
@@ -1667,6 +1684,7 @@ export function renderGame(root, ctx) {
       aucLeft = `<div class="ldecide">${esc(nameOf(sp.revealer))} entscheidet …</div>`;
     }
     H.buzz = () => { const t = ctx.now(); haptic('buzz', ctx.vibe !== false); const n = specialNumber(v, t); if (n > 0 && !(top != null && n < top) && ctx.sendBuzz) { ctx.sendBuzz(n); if (local.buzzSnd !== state.special?.startsAt) { local.buzzSnd = state.special?.startsAt; ctx.playSound?.('buzzer'); } } ctx.act((s) => buzz(s, meId, t)); };
+    H.preset = (n) => { const k = Number(n) || null; haptic('tap', ctx.vibe !== false); ctx.act((s) => setBuzzPreset(s, meId, k, ctx.now())); };
     H.rps = (c) => { const k = `${state.special?.rps?.round}|${state.special?.startsAt}`; ctx.act((s) => (`${s.special?.rps?.round}|${s.special?.startsAt}` === k && !s.special?.rps?.picks?.[meId] ? rpsPick(s, meId, c, ctx.now()) : null)); }; // v2.32.1: wie oben
     H.spSell = () => { if (spRes && Date.now() - (local.spArm?.at || 0) < SP_ARM_MS) return; ctx.act((s) => specialDecide(s, meId, 'sell', ctx.now())); };
     H.spBuy = () => { if (spRes && Date.now() - (local.spArm?.at || 0) < SP_ARM_MS) return; ctx.act((s) => specialDecide(s, meId, 'buy', ctx.now())); };
@@ -1998,7 +2016,19 @@ export function renderGame(root, ctx) {
     // v0.88 (Alp): beim Kuhhandel auch die Differenz der Gebote (sehen alle, die Beträge selbst bleiben verdeckt)
     const tdiff = (e) => (e.paid != null ? ea(`· effektiv <b>${e.paid}</b>${e.accepted ? ' (angenommen)' : ''}`) : e.diff != null ? ea(`· Differenz <b>${e.diff}</b>`) : '');
     const karten = (n) => `<b>${n}</b> Karte${n === 1 ? '' : 'n'}`;
-    if (le0.type === 'auction_won') {
+    if (le0.type === 'auction_won' && le0.fby) {
+      // v2.66 (Alp): Pfändung/Notverkauf auch in „Letzte Runde“ – wer hat gepfändet, wer hat gekauft oder zurückgekauft
+      const an = le0.sp ? `die ${aname(le0.animal)}-Spezialkarte` : aname(le0.animal);
+      const pic = `${miniCard(le0.animal)}${le0.sp ? `<span class="evstar">${STAR}</span>` : ''}`;
+      const owner = le0.amount ? (le0.self ? le0.buyer : le0.payee) : le0.buyer;
+      const pv = le0.fby === meId ? ea('⚖️ Deine Pfändung') : `${ea('⚖️ Pfändung von')}${who2(le0.fby)}`;
+      if (le0.fself) evStrip = !le0.amount
+        ? `${ea('💸 Notverkauf:')}${who2(owner)}${ea(`${owner === meId ? 'behältst' : 'behält'}`)}${ea(an)}${pic}${ea('– niemand hat geboten')}`
+        : `${ea('💸 Notverkauf:')}${who2(le0.buyer)}${ea(hat(le0.buyer))}${ea(an)}${pic}${ea('von')}${who2(owner, 'dir')}${ea(`für <b>${le0.amount}</b> gekauft`)}`;
+      else if (!le0.amount) evStrip = `${pv}${ea('– niemand hat geboten,')}${who2(owner)}${ea(owner === meId ? 'behältst' : 'behält')}${ea(an)}${pic}`;
+      else if (le0.self) evStrip = `${pv}${ea('–')}${who2(owner)}${ea(`${hat(owner)}`)}${ea(an)}${pic}${ea(`für <b>${le0.amount}</b> zurückgekauft`)}`;
+      else evStrip = `${pv}${ea('–')}${who2(le0.buyer)}${ea(hat(le0.buyer))}${ea(an)}${pic}${ea('von')}${who2(owner, 'dir')}${ea(`für <b>${le0.amount}</b> ersteigert`)}`;
+    } else if (le0.type === 'auction_won') {
       // „Nico hat Kuh [Bild] von Alp für 90 gekauft“ · Vorkaufsrecht: „Alp hat Kuh [Bild] selbst gekauft – für 90 an Nico“
       if (!le0.amount) evStrip = `${who2(le0.buyer)}${ea(hat(le0.buyer))}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea('umsonst bekommen')}`;
       else if (le0.self) evStrip = `${who2(le0.buyer)}${ea(hat(le0.buyer))}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea(`selbst gekauft – ${le0.buyer === meId ? 'zahlst' : 'zahlt'} <b>${le0.amount}</b> an`)}${who2(le0.payee, 'dich')}`;
@@ -2018,7 +2048,7 @@ export function renderGame(root, ctx) {
 
     else if (le0.type === 'hand') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} eine Börsen-Karte auf die Hand genommen${le0.kind ? `: <b>${({ pfaendung: '⚖️ Pfändung', einspruch: '✋ Einspruch', duell: '✊ Duell', versicherung: '🛡️ Versicherung', geruecht: '📢 Gerücht' }[le0.kind] || '')}</b>` : ''}`)}`;
     else if (le0.type === 'pfaendung') evStrip = `${who2(le0.by)}${ea(`${hat(le0.by)}`)}${who2(le0.target, 'dir')}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea('gepfändet ⚖️')}`;
-    else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt ✋ – ${le0.kind === 'duell' ? 'kein Duell um' : le0.kind === 'geruecht' ? 'kein Gerücht über' : 'keine Pfändung von'}`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea(`· ${le0.by === meId ? 'du bist' : `${esc(nameOf(le0.by))} ist`} nochmal dran`)}`; // v2.51
+    else if (le0.type === 'einspruch') evStrip = `${who2(le0.target)}${ea(`${hat(le0.target)} Einspruch eingelegt ✋ gegen`)}${who2(le0.by, 'dich')}${ea(`– ${le0.kind === 'duell' ? 'kein Duell um' : le0.kind === 'geruecht' ? 'kein Gerücht über' : 'keine Pfändung von'}`)}${ea(aname(le0.animal))}${miniCard(le0.animal)}${ea(`· ${le0.by === meId ? 'du bist' : `${esc(nameOf(le0.by))} ist`} nochmal dran`)}`; // v2.51
     else if (le0.type === 'duel_end') evStrip = `${who2(le0.winner)}${ea(`${hat(le0.winner)} das Duell ${le0.score[le0.winner]}:${le0.score[le0.loser]} gewonnen ✊ –`)}${ea(`<b>${le0.count}×</b> ${aname(le0.animal)}`)}${miniCard(le0.animal)}${ea('von')}${who2(le0.loser, 'dir')}${ea('gratis')}`;
     else if (le0.type === 'insure') evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} versichert 🛡️`)}${ea(aname(le0.animal))}`;
     else if (le0.type === 'news' && le0.geruecht) evStrip = `${who2(le0.player)}${ea(`${hat(le0.player)} ein Gerücht gestreut 📢`)}${ea(le0.wheel && local.grDone !== le0.n && (local.grStart === le0.n || (evFresh && local.newsSig !== `${le0.n}|${le0.kind}`)) ? `<b>${le0.dir === 'up' ? '↑' : '↓'} ${esc(aname(le0.animal))} …</b>` : `<b>${esc(aname(le0.animal))} ${le0.kind === 'rallye' ? '+' : '−'}${le0.pct} %</b>`)}`; // v2.56: Ergebnis erst, wenn das Rad steht
@@ -2768,8 +2798,9 @@ export function renderGame(root, ctx) {
     const st = specialStage(v, t);
     const n = st === 'countdown' ? specialNumber(v, t) : null;
     // v2.38 (Alp): Raketen-Countdown mit euren Stimmen – nach 1–3 Zahlen übernimmt der Nächste; ohne Aufnahmen wie bisher Ticken bei 3, 2, 1
-    if (n != null && n > 0 && !Object.keys(sp.buzzes).length && local.lastTick !== `${sp.startsAt}|${n}`) { local.lastTick = `${sp.startsAt}|${n}`; sounds.push(vline(COUNT_LINE(n), `${sp.startsAt}~${10 - n}`, n <= 3 ? 'tick' : '')); }
-    const nb = Object.keys(sp.buzzes).length;
+    const spAll = specialBuzzes(v, t);
+    if (n != null && n > 0 && !Object.keys(spAll).length && local.lastTick !== `${sp.startsAt}|${n}`) { local.lastTick = `${sp.startsAt}|${n}`; sounds.push(vline(COUNT_LINE(n), `${sp.startsAt}~${10 - n}`, n <= 3 ? 'tick' : '')); }
+    const nb = Object.keys(spAll).length;
     if ((local.prevBuzz ?? nb) < nb && !hasVoiceFile('buzzer')) sounds.push('buzz'); // v2.35.1 sonst kam alter + neuer Buzzer gleichzeitig
     local.prevBuzz = nb;
     // Schnick-Schnack-Schnuck: Hände schütteln, dann aufdecken
@@ -2790,7 +2821,7 @@ export function renderGame(root, ctx) {
     else if (!last && sc[0].id === meId) later.push([vline('jubel', 'end'), winAt + 1500]); else if (!last && sc.length > 1) later.push([vline('lachen', 'end'), winAt + 1500]); // v2.38 eigene Stimmen // v2.37 eigener Sieg-/Verlierer-Sound
   }
   // v2.34.1 Gameshow-Buzzer, sobald jemand bei der Spezialkarte buzzert (einmal pro Countdown)
-  if (state.phase === 'special' && state.special && Object.keys(state.special.buzzes || {}).length && local.buzzSnd !== state.special.startsAt) { local.buzzSnd = state.special.startsAt; sounds.push('buzzer'); }
+  if (state.phase === 'special' && state.special && Object.keys(specialBuzzes(state, ctx.now())).length && local.buzzSnd !== state.special.startsAt) { local.buzzSnd = state.special.startsAt; sounds.push('buzzer'); }
   // v2.34.4 (Alp): Trommelwirbel, solange die oberste Karte noch verdeckt ist und aufgedeckt werden kann (Phase „turn“),
   // bis sie sich beim Aufdecken umdreht; geht es anders weiter (Kuhhandel, Pfändung …), endet er sofort. v2.35.5: ohne Zeitgrenze (Alp: Variante A).
   {
@@ -3007,8 +3038,7 @@ export function renderGame(root, ctx) {
   if (evFresh && le?.type === 'trade' && le.winner) { const pk = pairKey(le.challenger, le.target); local.duelWins[pk] = local.duelWins[pk] || {}; local.duelWins[pk][le.winner] = (local.duelWins[pk][le.winner] || 0) + 1; }
   // Schnick-Schnack-Schnuck beginnt (2–4 mit gleicher Zahl)
   if (state.phase === 'special' && v.special && specialStage(v, Date.now()) === 'rps') {
-    const vals = Object.values(v.special.buzzes || {}); const mx = vals.length ? Math.max(...vals) : 0;
-    const who = Object.keys(v.special.buzzes || {}).filter((id) => v.special.buzzes[id] === mx);
+    const spT = specialTop(v, null); const who = spT?.players || []; const mx = spT?.number || 0;
     if (who.length > 1) playIntro(`rps|${v.special.revealer}|${v.special.startsAt}|${who.join(',')}`, { parts: who.map(partOf), title: 'GLEICHSTAND!', vs: 'SCHNICK! SCHNACK! SCHNUCK!', ms: 1500, fixed: true, center: `<span class="eium">bei ${mx}</span>` });
   }
   // Spielstart: alle Spieler, „Die Börse ist eröffnet!“

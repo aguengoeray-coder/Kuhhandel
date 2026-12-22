@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createGame, drawForAuction, bid, closeAuction, pay, startTrade, acceptTrade, counterTrade,
-  possibleTrades, scores, viewFor, currentPlayer, GameError, ANIMALS, passAuction,
+  possibleTrades, scores, viewFor, currentPlayer, GameError, ANIMALS, passAuction, setBuzzPreset, rpsTimeout, specialResult,
   AUCTION_START_MS, AUCTION_BID_MS, REVEAL_MS, bestPay,
   RAT, ratLay, ratTake, ratCurrent, buzz, rpsPick, specialDecide, specialStage, specialNumber, showBatzen, batzenStage, BATZEN_WAIT_MS, BATZEN_SHOW_MS,
   chooseBlock, scoreFor, SPECIAL_DELAY_MS, CANTPAY_HOLD_MS, moneyDeckFrom, awards,
@@ -501,9 +501,10 @@ test('Spezialkarte zahlungsunfähig: Karten offen, Countdown neu, darf erst bei 
 
 test('Spezialkarte Gleichstand: Schnick-Schnack-Schnuck entscheidet', () => {
   let g = specialGame();
+  { const old = { ...g, rules: 265 }; const o2 = buzz(old, 'b', at(6)); assert.throws(() => buzz(o2, 'c', at(6) + 300), /schneller/); } // v2.25 (alte Partien): wer zuerst drückt, zählt
   g = buzz(g, 'b', at(6));
-  assert.throws(() => buzz(g, 'c', at(6) + 300), /schneller/); // v2.25: wer zuerst drückt, zählt
-  g = { ...g, special: { ...g.special, buzzes: { ...g.special.buzzes, c: 6 } } }; // alter Gleichstand (Altstand) → Schnick-Schnack-Schnuck bleibt möglich
+  g = buzz(g, 'c', at(6) + 300); // v2.66: gleiche Zahl → Schnick-Schnack-Schnuck
+  assert.throws(() => buzz(g, 'd', at(5)), /schneller/); // niedrigere Zahl ist zu spät
   assert.equal(specialStage(g, at(4)), 'rps');
   assert.throws(() => rpsPick(g, 'd', 'stein', at(4)), GameError);
   g = rpsPick(g, 'b', 'stein', at(4));
@@ -516,6 +517,30 @@ test('Spezialkarte Gleichstand: Schnick-Schnack-Schnuck entscheidet', () => {
   g = specialDecide(g, 'a', 'sell', at(4));
   assert.equal(g.payment.payer, 'c');
   assert.equal(g.payment.count, 6);
+});
+
+test('v2.66 Auto-Buzz: Voreinstellung zählt genau bei der Zahl, gleiche Zahl live → Schnick-Schnack-Schnuck, Zeit läuft ab', () => {
+  let g = specialGame();
+  g = setBuzzPreset(g, 'b', 5, at(9));
+  assert.equal(specialResult(g, at(7)), null, 'vor der 5 ist noch nichts sichtbar');
+  assert.throws(() => setBuzzPreset(g, 'c', 8, at(8) + 100), /schon bei 8/);
+  g = buzz(g, 'c', at(5) + 400); // live bei 5 → Gleichstand mit der Voreinstellung
+  assert.throws(() => buzz(g, 'b', at(5) + 500), /automatisch/);
+  assert.equal(specialStage(g, at(3)), 'rps');
+  g = rpsPick(g, 'b', 'stein', at(3));
+  assert.equal(rpsTimeout(g, at(3) + 1000), g, 'noch Zeit');
+  const end = g.special.rps.until;
+  g = rpsTimeout(g, end + 1); // c hat nicht gewählt → Zufallswahl
+  assert.ok(g.special.rps.last, 'Runde wurde aufgelöst');
+  // Voreinstellung allein: Countdown stoppt bei 5, niemand live
+  let h = setBuzzPreset(specialGame(), 'd', 5, at(10));
+  h = setBuzzPreset(h, 'd', 4, at(10)); // ändern
+  assert.equal(specialStage(h, at(2)), 'decide');
+  assert.deepEqual(specialResult(h), { player: 'd', count: 4 });
+  // Live höher schlägt Voreinstellung
+  let k = setBuzzPreset(specialGame(), 'b', 3, at(10));
+  k = buzz(k, 'c', at(7));
+  assert.deepEqual(specialResult(k), { player: 'c', count: 7 });
 });
 
 // ---------- Wertung mit Spezialkarten und Ratten ----------

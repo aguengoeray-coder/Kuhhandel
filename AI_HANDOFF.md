@@ -13,6 +13,10 @@ Offen: …
 Nächster Schritt / wer: …
 ```
 
+## 22.12.2026 02:00 – Claude → Alp: v2.67.0 Auto-Buzz
+- Branch `claude/auto-buzz`. `src/engine.js` (`setBuzzPreset`, `rpsTimeout`, `specialTop`, `specialBuzzes`, `SP_RPS_MS`, Events `fby`/`fself`), `js/game.js`, `js/bots.js`, `js/app.js`, `js/demo.js` (`?demo=specialauto`, `specialtie`), CSS, Tests, Doku.
+- Geprüft: Engine-Tests, Browser-Ablauf (Tipp, Zeitablauf, Auto-Buzz feuert), Start-Schnick-Schnack-Schnuck 6/6.
+
 ## 22.12.2026 00:50 – Claude → Alp: v2.66.0 Passen + Texte
 - Branch `claude/passen-fuehrt`. Dateien: `src/engine.js` (bid: Überbotener raus aus `passed`; passAuction: Führender = no-op), `js/game.js` (Knopf „Du führst“, `nameAcc` für „gegen dich“), `css/style.css` (Schriftgrößen), Tests, Doku.
 - Tests: `npm test`, `check.mjs`, e2e. Offen: Bietknöpfe-Idee (Alp entscheidet).

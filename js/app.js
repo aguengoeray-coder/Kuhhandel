@@ -28,9 +28,9 @@ import { dingArt, recipeList, RECIPES, RECIPE_NEED, BOX_ITEMS, RARITIES, BOX_PRI
 // v1.3 Startseite: Set-Name nur, wenn man das Set komplett trägt – sonst der eigene Name
 function heroLabel(a) { const st = setOf(fullOutfit(a.id, shopMe.outfit || {})); return st ? (BOX_SETS[st]?.name || SHOP_AVATARS.find((x) => x.id === st)?.name || me?.name || '') : (me?.name || a.name); }
 import { loadTheme, saveTheme, applyTheme, themeModal, PRESETS, SPECIAL_PRESETS, SHOP_DESIGNS, bgForTable, DEFAULT_THEME } from './theme.js';
-import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
+import { scores, ANIMALS, ANIMAL_BY_ID, RAT, isSpecialCard, specialAnimal, ratCurrent, specialStage, specialTop, isMoneyCard, moneyValue, MONEY_VALUES, MAX_MONEY_CARDS, isNewsCard } from '../src/engine.js';
 
-export const APP_VERSION = '2.66.0';
+export const APP_VERSION = '2.67.0';
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo'); // nur für Screenshots: ?demo=start oder ?demo=room
@@ -1061,7 +1061,7 @@ function checkSignal() {
   else if (s.phase === 'special') {
     const st = specialStage(s, now());
     if (st === 'decide' && s.special.revealer === seat) need = 'special';
-    else if (st === 'rps' && (s.special.rps ? s.special.rps.players.includes(seat) : s.special.buzzes[seat] != null)) need = `rps${s.special.rps?.round || 1}`;
+    else if (st === 'rps' && (s.special.rps ? s.special.rps.players.includes(seat) : (specialTop(s, now())?.players || []).includes(seat))) need = `rps${s.special.rps?.round || 1}`;
     else if (st === 'wait' && s.special.revealer !== seat) need = 'buzz';
   }
   const key = need ? `${need}|${logNo(s)}` : '';

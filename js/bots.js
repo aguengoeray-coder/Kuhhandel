@@ -2,7 +2,7 @@
 import {
   ANIMAL_BY_ID, possibleTrades, drawForAuction, bid, passAuction, closeAuction, buyPrice,
   pay, startTrade, acceptTrade, counterTrade, ANIMALS, RAT, scoreFor, kursValue,
-  ratCurrent, ratLay, ratTake, isTeams, teamPool, teamOf, buzz, rpsPick, RPS, specialDecide, specialStage, specialNumber, specialResult, chooseBlock,
+  ratCurrent, ratLay, ratTake, isTeams, teamPool, teamOf, buzz, rpsPick, rpsTimeout, specialTop, RPS, specialDecide, specialStage, specialNumber, specialResult, chooseBlock,
   pfaendTargets, playPfaendung, insureTargets, playVersicherung, canGeruecht, playGeruecht, geruechtDir, partnerOf,
   isDuo, needOf, startPick, startTimeout, vetoDecide, vetoTimeout, duelPick, duelTimeout, duelTargets, playDuell, divideLook, divideChoose, divideTimeout, duoPass, isMoneyCard, isSpecialCard, specialAnimal, moneyValue,
 } from '../src/engine.js';
@@ -136,8 +136,8 @@ export function botStep(s, bots, now, rand = Math.random) {
     const st = specialStage(s, now);
     if (st === 'countdown') {
       const n = specialNumber(s, now);
-      const top = Object.values(sp.buzzes).length ? Math.max(...Object.values(sp.buzzes)) : 0;
-      if (!n || n < top) return null;
+      const top = specialTop(s, now)?.number || 0;
+      if (!n || n < top || ((s.rules || 0) < 266 && top)) return null;
       const want = s.players.filter((p) => isBot(p.id) && p.id !== sp.revealer && sp.buzzes[p.id] == null
         && (sp.caps[p.id] == null || n <= sp.caps[p.id]) && n <= Math.max(1, Math.floor(p.money.length * 0.6)));
       if (want.length && rand() < 0.35) return buzz(s, pick(want, rand).id, now);
@@ -145,8 +145,8 @@ export function botStep(s, bots, now, rand = Math.random) {
     }
     if (st === 'rps') {
       const r = sp.rps;
-      const top = Math.max(...Object.values(sp.buzzes));
-      const ids = r ? r.players.filter((id) => !r.picks[id]) : Object.keys(sp.buzzes).filter((id) => sp.buzzes[id] === top);
+      if (r?.until != null && now >= r.until) return rpsTimeout(s, now);
+      const ids = r ? r.players.filter((id) => !r.picks[id]) : (specialTop(s, now)?.players || []);
       const bot = ids.find(isBot);
       return bot ? rpsPick(s, bot, pick(RPS, rand), now) : null;
     }
@@ -234,8 +234,7 @@ export function whoMustAct(s, now) {
     if (st === 'decide') return s.special.revealer;
     if (st === 'rps') {
       const r = s.special.rps;
-      const top = Math.max(...Object.values(s.special.buzzes));
-      const ids = r ? r.players.filter((id) => !r.picks[id]) : Object.keys(s.special.buzzes).filter((id) => s.special.buzzes[id] === top);
+      const ids = r ? r.players.filter((id) => !r.picks[id]) : (specialTop(s, now)?.players || []);
       return ids[0] || null;
     }
   }

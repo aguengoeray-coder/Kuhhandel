@@ -58,7 +58,7 @@ export const DIVIDENDE = 50;
 // Gespeichert bleibt der Kurs in Prozentpunkten zum Grundwert (+100 = ×2), damit laufende Partien weiter stimmen.
 export const KURS_MAX_FACTOR = 4;
 // v2.56 (Grill mit Alp 18.12.): neue Börsen-Regeln nur für neue Partien (state.rules >= 256)
-export const RULES_NOW = 265; // v2.61: Versicherung kostet keinen Zug mehr · v2.63: alle Handkarten gratis · v2.64: Pfändung/Notverkauf/Duell kosten wieder den Zug, Spezialkarten pfändbar, Esel-Dividende
+export const RULES_NOW = 266; // v2.61: Versicherung kostet keinen Zug mehr · v2.63: alle Handkarten gratis · v2.64: Pfändung/Notverkauf/Duell kosten wieder den Zug, Spezialkarten pfändbar, Esel-Dividende
 export const isNewRules = (state) => ((state && state.rules) || 0) >= 256;
 // v2.56: Kurssturz spiegelbildlich zur Rallye (+p % ↔ ÷(1+p %)), keine Obergrenze mehr
 export function crashFactor(state, p) { return isNewRules(state) ? 100 / (100 + p) : 1 - p / 100; }
@@ -1382,7 +1382,7 @@ export function closeAuction(prev, playerId, mode, now) {
   if (!a.high) {
     if (a.sp) auctioneer.specials.push(a.animal); else auctioneer.animals[a.animal] += 1; // v2.64 Spezialkarte
     if (!a.forced) { const fs = stat(state, auctioneer.id); fs.freebies = (fs.freebies || 0) + 1; } // v2.0 umsonst bekommen
-    state.lastEvent = { n: logNo(state), type: 'auction_won', animal: a.animal, buyer: auctioneer.id, amount: 0, ...(a.forced ? { forced: true } : {}) };
+    state.lastEvent = { n: logNo(state), type: 'auction_won', animal: a.animal, buyer: auctioneer.id, amount: 0, ...(a.forced ? { forced: true } : {}), ...(a.forced ? { fby: a.forced.by, ...(a.forced.self ? { fself: true } : {}) } : {}), ...(a.sp ? { sp: true } : {}) };
     log(state, a.forced ? `Niemand bietet – ${auctioneer.name} behält ${animalName(a.animal)}.` : `Niemand bietet – ${auctioneer.name} bekommt ${animalName(a.animal)} umsonst.`);
     nextTurn(state);
     return state;
@@ -1393,7 +1393,7 @@ export function closeAuction(prev, playerId, mode, now) {
   if (mode === 'buy') {
     // v2.23 (Alp Go: „bei Pfändung sein eigenes Tier kaufen können“): auch bei der Zwangsversteigerung darf der Besitzer zum Höchstgebot zurückkaufen (zahlt dem Höchstbietenden)
     if (sum(auctioneer.money) < a.high.amount) fail('Du hast nicht genug Geld für das Vorkaufsrecht.');
-    state.payment = { payer: auctioneer.id, payee: bidder.id, amount: a.high.amount, animal: a.animal, buyer: auctioneer.id, self: true, ...(a.sp ? { sp: true } : {}) }; // Vorkaufsrecht
+    state.payment = { payer: auctioneer.id, payee: bidder.id, amount: a.high.amount, animal: a.animal, buyer: auctioneer.id, self: true, ...(a.sp ? { sp: true } : {}), ...(a.forced ? { fby: a.forced.by, ...(a.forced.self ? { fself: true } : {}) } : {}) }; // Vorkaufsrecht · v2.66 fby/fself: für „Letzte Runde“
     log(state, `${auctioneer.name} nutzt das Vorkaufsrecht für ${a.high.amount}.`);
     state.phase = 'payment';
     return state;
@@ -1417,7 +1417,7 @@ export function closeAuction(prev, playerId, mode, now) {
     log(state, `${bidder.name} kann ${failed} nicht zahlen und muss alle Karten zeigen: ${bidder.money.join(', ') || 'keine'}. Die Versteigerung beginnt neu.`);
     return state; // Phase bleibt 'auction'
   }
-  state.payment = { payer: bidder.id, payee: auctioneer.id, amount: a.high.amount, animal: a.animal, buyer: bidder.id, ...(a.forced ? { forced: true } : {}), ...(a.sp ? { sp: true } : {}) };
+  state.payment = { payer: bidder.id, payee: auctioneer.id, amount: a.high.amount, animal: a.animal, buyer: bidder.id, ...(a.forced ? { forced: true } : {}), ...(a.sp ? { sp: true } : {}), ...(a.forced ? { fby: a.forced.by, ...(a.forced.self ? { fself: true } : {}) } : {}) };
   log(state, `Zuschlag: ${bidder.name} für ${a.high.amount}.`);
   state.phase = 'payment';
   return state;
@@ -1453,7 +1453,7 @@ export function pay(prev, playerId, cardIndices) {
   if (pm.sp) { // v2.64: gepfändete Spezialkarte
     buyer.specials.push(pm.animal); stat(state, buyer.id).specialsWon += 1;
     log(state, `${payer.name} zahlt mit ${cards.length} Karte(n). ${buyer.name} bekommt die ${animalName(pm.animal)}-Spezialkarte.`);
-    state.lastEvent = { n: logNo(state), type: 'auction_won', animal: pm.animal, sp: true, buyer: buyer.id, amount: pm.amount, cardCount: cards.length, payer: pm.payer, payee: pm.payee, self: !!pm.self, forced: true };
+    state.lastEvent = { n: logNo(state), type: 'auction_won', animal: pm.animal, sp: true, buyer: buyer.id, amount: pm.amount, cardCount: cards.length, payer: pm.payer, payee: pm.payee, self: !!pm.self, forced: true, ...(pm.fby ? { fby: pm.fby, ...(pm.fself ? { fself: true } : {}) } : {}) };
     nextTurn(state);
     return state;
   }
@@ -1466,7 +1466,7 @@ export function pay(prev, playerId, cardIndices) {
     if (av >= 250 && av - pm.amount > 0 && (!st.bestDeal || av - pm.amount > st.bestDeal.gain)) st.bestDeal = { animal: pm.animal, amount: pm.amount, gain: av - pm.amount }; }
   log(state, `${payer.name} zahlt mit ${cards.length} Karte(n). ${buyer.name} bekommt ${animalName(pm.animal)}.`);
   if (pm.amount > 0) moment(state, { t: 'buy', p: buyer.id, o: pm.self ? null : pm.payee, a: pm.animal, v: pm.amount, ...(pm.forced ? { f: 1 } : {}) });
-  state.lastEvent = { n: logNo(state), type: 'auction_won', animal: pm.animal, buyer: buyer.id, amount: pm.amount, cardCount: cards.length, payer: pm.payer, payee: pm.payee, self: !!pm.self, ...(pm.forced ? { forced: true } : {}) };
+  state.lastEvent = { n: logNo(state), type: 'auction_won', animal: pm.animal, buyer: buyer.id, amount: pm.amount, cardCount: cards.length, payer: pm.payer, payee: pm.payee, self: !!pm.self, ...(pm.forced ? { forced: true } : {}) , ...(pm.fby ? { fby: pm.fby, ...(pm.fself ? { fself: true } : {}) } : {}) };
   { const av = ANIMALS.find((x) => x.id === pm.animal)?.value || 0; if (pm.amount <= av) bumpStreak(state, buyer.id, 1); } // v1.2 Schnäppchen
   nextTurn(state);
   return state;
@@ -1626,12 +1626,32 @@ export function specialNumber(state, now) {
   return Math.max(0, n);
 }
 
-function topBuzz(sp) {
-  const vals = Object.values(sp.buzzes);
+// v2.66 (Alp): Auto-Buzz – voreingestellte Zahl zählt wie ein Druck genau bei dieser Zahl (unabhängig vom Ping).
+// curN = aktuelle Countdown-Zahl: nur schon erreichte Voreinstellungen zählen (null = alle, z. B. nach dem Countdown).
+function allBuzzes(sp, curN) {
+  const all = { ...sp.buzzes };
+  for (const [id, n] of Object.entries(sp.presets || {})) if (all[id] == null && (curN == null || n >= curN)) all[id] = n;
+  return all;
+}
+function topBuzz(sp, curN = null) {
+  const b = allBuzzes(sp, curN);
+  const vals = Object.values(b);
   if (!vals.length) return null;
   const max = Math.max(...vals);
-  return { number: max, players: Object.keys(sp.buzzes).filter((id) => sp.buzzes[id] === max) };
+  return { number: max, players: Object.keys(b).filter((id) => b[id] === max) };
 }
+// v2.66: wer steht gerade vorn (Live-Buzz + schon erreichte Voreinstellungen)? Für die Anzeige
+export function specialTop(state, now) {
+  const sp = state.special; if (!sp) return null;
+  const n = now != null && now >= sp.startsAt && now < specialDecideAt(state) ? Math.max(1, specialNumber(state, now)) : null;
+  return topBuzz(sp, n);
+}
+export function specialBuzzes(state, now) {
+  const sp = state.special; if (!sp) return {};
+  const n = now != null && now >= sp.startsAt && now < specialDecideAt(state) ? Math.max(1, specialNumber(state, now)) : now != null && now < sp.startsAt ? SPECIAL_FROM + 1 : null;
+  return allBuzzes(sp, n);
+}
+export const SP_RPS_MS = 10000; // v2.66: Bedenkzeit je Runde Schnick-Schnack-Schnuck bei der Spezialkarte
 
 // Ab wann steht fest, wer gebuzzert hat (Zahl ist vorbei + kleine Toleranz)
 export function specialDecideAt(state) {
@@ -1676,10 +1696,11 @@ export function specialStage(state, now) {
   return 'decide';
 }
 
-// Wer hat den Buzzer gewonnen (und für wie viele Karten)?
-export function specialResult(state) {
+// Wer hat den Buzzer gewonnen (und für wie viele Karten)? Mit now: während des Countdowns nur, was schon gebuzzert ist
+export function specialResult(state, now) {
   const sp = state.special;
-  const top = topBuzz(sp);
+  const n = now != null && sp && now >= sp.startsAt && now < specialDecideAt(state) ? Math.max(1, specialNumber(state, now)) : null;
+  const top = topBuzz(sp, n);
   if (!top) return null;
   const winner = top.players.length === 1 ? top.players[0] : sp.winner;
   return winner ? { player: winner, count: top.number } : null;
@@ -1695,13 +1716,61 @@ export function buzz(prev, playerId, now) {
   const n = specialNumber(state, now);
   if (n == null) fail('Der Countdown hat noch nicht begonnen.');
   if (n <= 0) fail('Der Countdown ist schon vorbei.');
-  const top = topBuzz(sp);
+  const nr = (state.rules || 0) >= 266;
+  if (nr && sp.presets?.[playerId] != null && sp.presets[playerId] >= n) fail('Du hast schon automatisch gebuzzert.');
+  const top = nr ? topBuzz(sp, n) : topBuzz(sp);
   // v2.25 (Alp: „Wer zuerst drückt, bei dem muss es zählen“): sobald jemand gebuzzert hat, zählt nur noch er – kein Nachdrücken bei gleicher Zahl
-  if (top) fail(`Zu spät – ${top.players.map((id) => player(state, id).name).join(', ')} war schneller.`);
+  // v2.66 (Alp): gleiche Zahl (live oder voreingestellt) → Schnick-Schnack-Schnuck; nur eine höhere Zahl ist schneller
+  if (top && (!nr || top.number > n)) fail(`Zu spät – ${top.players.map((id) => player(state, id).name).join(', ')} war schneller.`);
+  if (nr && sp.presets) delete sp.presets[playerId]; // live gedrückt ersetzt die Voreinstellung
   if (sp.caps[playerId] != null && n > sp.caps[playerId]) fail(`Du darfst erst bei ${sp.caps[playerId]} drücken.`);
   sp.buzzes[playerId] = n;
   stat(state, playerId).buzzes += 1;
   log(state, `${player(state, playerId).name} buzzert bei ${n}.`);
+  return state;
+}
+
+// v2.66 (Alp): Auto-Buzz voreinstellen (n = 1 … 10) oder löschen (n = null) – bis der Countdown diese Zahl erreicht
+export function setBuzzPreset(prev, playerId, n, now) {
+  const state = clone(prev);
+  if (state.phase !== 'special') fail('Gerade läuft keine Spezialkarte.');
+  if ((state.rules || 0) < 266) fail('Auto-Buzz gibt es erst in neuen Partien.');
+  const sp = state.special;
+  if (playerId === sp.revealer) fail('Wer die Karte aufgedeckt hat, buzzert nicht.');
+  player(state, playerId);
+  if (sp.buzzes[playerId] != null) fail('Du hast schon gebuzzert.');
+  const started = now != null && now >= sp.startsAt;
+  const cur = started ? specialNumber(state, now) : null;
+  if (started && (cur <= 0 || now >= specialDecideAt(state))) fail('Der Countdown ist schon vorbei.');
+  const old = sp.presets?.[playerId];
+  if (started && old != null && old >= cur) fail('Du hast schon automatisch gebuzzert.');
+  if (n != null) {
+    if (!Number.isInteger(n) || n < 1 || n > SPECIAL_FROM) fail(`Wähle eine Zahl von 1 bis ${SPECIAL_FROM}.`);
+    if (sp.caps[playerId] != null && n > sp.caps[playerId]) fail(`Du darfst höchstens ${sp.caps[playerId]} wählen.`);
+    if (started && n >= cur) fail(`Der Countdown ist schon bei ${cur} – wähle weniger.`);
+    const top = topBuzz(sp, cur);
+    if (top && top.number > n) fail('Zu spät – jemand hat schon höher gebuzzert.');
+  }
+  sp.presets = { ...(sp.presets || {}) };
+  if (n == null) delete sp.presets[playerId]; else sp.presets[playerId] = n;
+  return state;
+}
+
+function spRpsAuto(r, id) { let h = ((r.until || 0) ^ (r.round * 2654435761)) >>> 0; for (const c of id) { h = Math.imul(h ^ c.charCodeAt(0), 2246822519) >>> 0; h = (h ^ (h >>> 13)) >>> 0; } return RPS[h % 3]; }
+function spRpsInit(state, now) {
+  const sp = state.special;
+  if (!sp.rps) sp.rps = { players: topBuzz(sp).players, picks: {}, round: 1, last: null };
+  if ((state.rules || 0) >= 266 && sp.rps.until == null) sp.rps.until = (now != null ? now : specialDecideAt(state)) + SP_RPS_MS;
+}
+// v2.66: Zeit abgelaufen → wer nicht gewählt hat, bekommt eine Zufallswahl (vorher konnte das Spiel hier hängen)
+export function rpsTimeout(prev, now) {
+  if (prev.phase !== 'special' || specialStage(prev, now) !== 'rps' || (prev.rules || 0) < 266) return prev;
+  const state = clone(prev);
+  spRpsInit(state, specialDecideAt(state));
+  const r = state.special.rps;
+  if (now < r.until) return prev;
+  for (const id of r.players) if (!r.picks[id]) r.picks[id] = spRpsAuto(r, id);
+  spRpsResolve(state, now);
   return state;
 }
 
@@ -1711,12 +1780,17 @@ export function rpsPick(prev, playerId, choice, now) {
   if (state.phase !== 'special' || specialStage(state, now) !== 'rps') fail('Gerade gibt es kein Schnick-Schnack-Schnuck.');
   if (!RPS.includes(choice)) fail('Stein, Schere oder Papier?');
   const sp = state.special;
-  if (!sp.rps) sp.rps = { players: topBuzz(sp).players, picks: {}, round: 1, last: null };
+  spRpsInit(state, (state.rules || 0) >= 266 ? specialDecideAt(state) : now);
   const r = sp.rps;
   if (!r.players.includes(playerId)) fail('Du spielst nicht mit.');
   if (r.picks[playerId]) fail('Du hast schon gewählt.');
   r.picks[playerId] = choice;
-  if (r.players.some((id) => !r.picks[id])) return state;
+  spRpsResolve(state, now);
+  return state;
+}
+function spRpsResolve(state, now) {
+  const sp = state.special; const r = sp.rps;
+  if (r.players.some((id) => !r.picks[id])) return;
   const used = [...new Set(r.players.map((id) => r.picks[id]))];
   r.last = { picks: { ...r.picks }, round: r.round };
   if (used.length !== 2) {
@@ -1729,8 +1803,8 @@ export function rpsPick(prev, playerId, choice, now) {
     else { r.players = winners; r.round += 1; }
   }
   r.picks = {};
+  if (r.until != null && now != null) r.until = now + SP_RPS_MS;
   state.lastEvent = { n: logNo(state), type: 'rps', ...r.last };
-  return state;
 }
 
 // Aufdecker entscheidet: 'buy' = er zahlt dem Buzzer-Gewinner die Karten und behält die Spezialkarte,
@@ -1766,6 +1840,7 @@ export function specialDecide(prev, playerId, mode, now) {
     state.lastEvent = { n: logNo(state), type: 'cant_pay', player: other.id, count: res.count, revealed: other.money.slice(), special: true };
     sp.caps[other.id] = other.money.length;
     sp.buzzes = {};
+    sp.presets = {};
     sp.rps = null;
     sp.winner = null;
     sp.startsAt = (now != null ? now : 0) + cantpayMs(state) + SPECIAL_DELAY_MS; // erst Scheine anschauen, dann „Achtung“
