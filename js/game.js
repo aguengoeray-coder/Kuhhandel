@@ -901,7 +901,7 @@ const waitBtn = (can, plus, act, cls = '') => (can ? `<button type="button" clas
 let WAIT_NAME = (pid) => pid, WAIT_ME = null, WAIT_COLOR = () => '#FFD34E';
 const waitPop = (pid, sec) => `<div class="waitpop" role="status" style="--c:${WAIT_COLOR(pid)}"><b>✋ WARTE, WARTE, WARTE!</b><small>${esc(pid === WAIT_ME ? 'Du' : WAIT_NAME(pid))} ${pid === WAIT_ME ? 'brauchst' : 'braucht'} Bedenkzeit · +${sec} s</small></div>`;
 const pick3 = (arr, n) => arr[Math.abs(Number(n) || 0) % arr.length];
-const GR_INTRO_MS = 2200, EIN_INTRO_MS = 2200, INS_INTRO_MS = 2000; // v2.65 Ansagen Gerücht/Einspruch/Versicherung
+const GR_INTRO_MS = 3500, EIN_INTRO_MS = 3500, INS_INTRO_MS = 3000; // v2.65 Ansagen Gerücht/Einspruch/Versicherung · v2.70 (Alp: „viel zu schnell“) länger
 const introDur = (o) => (o.fixed ? o.ms : Math.round((o.short ? INTRO_SHORT_MS : o.ms || INTRO_MS) * INFO_F)); // fixed: Spezialkarten-Takt bleibt immer gleich
 
 // ---------- v0.62 „Profilbild wird lebendig“ ----------
@@ -1326,7 +1326,7 @@ export function renderGame(root, ctx) {
     const ainfo = `<div class="owners ${infoFresh ? 'fade' : ''}">
       ${!a.animal ? '<span class="onew blindinfo">🙈 Blindmarkt<br><small>Was es ist, siehst du erst nach dem Zuschlag</small></span>' : holders.length ? `<small>Haben schon</small><div class="olist">${holders.map(([p, i]) => `<span class="own ${p.id === meId ? 'me' : ''}">${avatar(p, i)}<b>${p.id === meId ? 'Du' : esc(p.name)} ×${p.animals[a.animal]}</b></span>`).join('')}</div>`
         : '<span class="onew">Neu im Spiel</span>'}
-      ${a.animal === 'esel' && v.lastEvent?.type === 'donkey' ? `<span class="ebonus">Esel-Bonus: alle +${v.lastEvent.payout}${v.lastEvent.div ? ` · 💰 Dividende: ${Object.entries(v.lastEvent.div).map(([pid, x]) => `${esc(nameOf(pid))} +${x}`).join(', ')}` : ''}</span>` : ''}
+      ${a.animal === 'esel' && v.lastEvent?.type === 'donkey' ? `<span class="ebonus">Esel-Bonus: alle <b>+${v.lastEvent.payout}</b></b>${v.lastEvent.div ? ` · 💰 Dividende: ${Object.entries(v.lastEvent.div).map(([pid, x]) => `${esc(nameOf(pid))} +${x}`).join(', ')}` : ''}</span>` : ''}
     </div>`;
     // Countdown: Ring um die Karte – bieten nur solange er läuft, Zuschlag erst danach
     const now = ctx.now();
@@ -1367,7 +1367,7 @@ export function renderGame(root, ctx) {
         const isNew = local.bidKey !== key;
         local.bidKey = key;
         return `<div class="bidbox ${isNew ? 'pop' : ''}" style="--c:${SEAT_COLORS[bi]}">
-          ${avatar(v.players[bi], bi)}<span class="bwho">${a.high.player === meId ? '🔨 Du<small>führst</small>' : `${esc(nameOf(a.high.player))}<small>bietet</small>`}</span><b>${high}</b>${outbidTag()}</div>`;
+          ${avatar(v.players[bi], bi)}<span class="bwho">${a.high.player === meId ? '🔨 Du<small>führst</small>' : `${esc(nameOf(a.high.player))}<small>bietet</small>`}</span><b>${high}</b></div>`; // v2.70: „Überboten!“ nur noch groß in der Mitte
       })();
 
     aucBanner = urge ? 'Alle warten auf dich!' : a.forced && a.forced.self ? `💸 Notverkauf · ${iAmAuctioneer ? (a.sp ? 'deine Spezialkarte' : 'dein Tier') : `${esc(nameOf(a.auctioneer))}s ${a.sp ? 'Spezialkarte' : 'Tier'}`}` : a.forced ? `⚖️ Pfändung · ${iAmAuctioneer ? (a.sp ? 'deine Spezialkarte' : 'dein Tier') : `${esc(nameOf(a.auctioneer))}s ${a.sp ? 'Spezialkarte' : 'Tier'}`}` : `${esc(nameOf(a.auctioneer))} ${iAmAuctioneer ? 'versteigerst' : 'versteigert'}`;
@@ -1416,12 +1416,12 @@ export function renderGame(root, ctx) {
           const over = amt > mine;
           return `<button type="button" class="bidbtn ${st === 10 ? 'main' : ''} ${over ? 'over' : ''} ${bidFlash ? 'newamt' : ''} ${bidLock ? 'locked' : ''}" style="--bfl:-${bidFlash ? Date.now() - local.bidFlashAt : 0}ms" data-a="bid" data-v="${amt}" ${canBid(amt) && !bidLock ? '' : 'disabled'} aria-label="${amt} bieten${over ? ', mehr als du hast' : ''}"><b>${amt}</b><small>${over ? '⚠ zu viel' : `+${st}`}</small></button>`;
         }).join('')}</div>
-        ${a.hist && a.hist.length ? `<div class="bidhist" aria-label="Letzte Gebote">${a.hist.slice(0, 2).map((h, k) => { const i = idxOf(h.p); return `<span class="bh ${k ? '' : 'top'}" style="--c:${SEAT_COLORS[i] || '#888'}"><b>${esc(h.p === meId ? 'Du' : nameOf(h.p))}</b> ${h.a}</span>`; }).join('<i>←</i>')}</div>` : ''}
+        ${a.hist && a.hist.length > 1 ? `<div class="bidhist" aria-label="Gebot davor"><i>davor</i>${a.hist.slice(1, 2).map((h) => { const i = idxOf(h.p); return `<span class="bh" style="--c:${SEAT_COLORS[i] || '#888'}"><b>${esc(h.p === meId ? 'Du' : nameOf(h.p))}</b> ${h.a}</span>`; }).join('')}</div>` : ''}
         ${(() => { // v0.87 (Nico): wie bei Balatro – Scheine im Fächer antippen (sie springen hoch), dann zusammen als Gebot abschicken
           const bs = local.bidSel || []; const bsum = bs.reduce((x, y) => x + y, 0);
           return bs.length ? `<button type="button" class="pill pill-red bidsend" data-a="bidSel" ${canBid(bsum) ? '' : 'disabled'}><small>${bs.length} Schein${bs.length > 1 ? 'e' : ''} · ${canBid(bsum) ? 'als Gebot' : `mind. ${high + BID_STEP}`}</small>${bsum} bieten</button><button type="button" class="pill pill-white pill-small" data-a="bidClear">Auswahl weg</button>` : '';
         })()}
-        <button type="button" class="pill pill-white pill-small passbtn ${lastIn ? 'endnow' : ''}" data-a="pass" ${passed || leading ? 'disabled' : ''}>${passed ? 'Gepasst' : lastIn ? 'Beenden' : leading ? 'Du führst' : 'Passen'}</button>`;
+        ${leading && !lastIn ? '' : `<button type="button" class="pill pill-white pill-small passbtn ${lastIn ? 'endnow' : ''}" data-a="pass" ${passed ? 'disabled' : ''}>${passed ? 'Gepasst' : lastIn ? 'Beenden' : 'Passen'}</button>`}`;
       // v0.87 (Nico): Haben alle anderen Bieter gepasst, bekommt der letzte eine Anzeige und kann selbst beenden
       if (lastIn) aucLeft = `<div class="lastin" role="status">🙋 Alle anderen haben gepasst<small>Du führst mit ${a.high ? a.high.amount : 0} – nochmal erhöhen oder jetzt beenden</small></div>` + aucLeft;
       if (!passed && !held) pickMode = 'bid';
@@ -2182,7 +2182,12 @@ export function renderGame(root, ctx) {
     || (state.phase === 'trade' && v.trade.target === meId) || (state.phase === 'rat' && ratCurrent(v) === meId) || (state.phase === 'block' && v.block.player === meId);
   const banner = aucBanner || (state.phase === 'ended' || state.phase === 'block' ? 'Spielende' : myTurn ? (v.mustDraw ? 'Nochmal aufdecken!' : 'Du bist dran') : `${esc(cur.name)} ist dran`);
   // Farbe des Spielers, der dran ist – erst wenn der Wechsel sichtbar ist (nach Tier + Geld), dann klappt die Überschrift um
-  const banIdx = state.phase === 'turn' && !local.turnHold && realHolder ? idxOf(realHolder) : askMe ? meIdx : -1;
+  // v2.70 (Alp): Banner in der Farbe dessen, auf den gewartet wird; gelb = alle gleichzeitig (Versteigerung läuft, Spezialkarte, News)
+  const nowB = ctx.now();
+  const actorId = state.phase === 'payment' ? v.payment?.payer : state.phase === 'trade' ? v.trade?.target : state.phase === 'rat' ? ratCurrent(v) : state.phase === 'block' ? v.block?.player
+    : state.phase === 'auction' && v.auction && v.auction.endsAt != null && nowB >= v.auction.endsAt ? v.auction.auctioneer
+    : state.phase === 'special' && v.special && specialStage(v, nowB) === 'decide' ? v.special.revealer : null;
+  const banIdx = state.phase === 'turn' && !local.turnHold && realHolder ? idxOf(realHolder) : actorId != null && idxOf(actorId) >= 0 ? idxOf(actorId) : askMe ? meIdx : -1;
   const banFlip = flashing && state.phase === 'turn' && !aucBanner;
   // v2.68 (Alp): zwei gleiche Fenster neben dem Stapel – links „Letzte Runde“ (wer hat was getan), rechts die Zahlen (Kurse, Hektik/Blind, Topf, Stapel fast leer)
   const sideTags = [v.deck === 0 ? '<b class="sdlow">Stapel leer – nur Kuhhandel</b>' : v.deck <= 5 ? `<b class="sdlow">Nur noch ${v.deck} im Stapel – dann nur Kuhhandel</b>` : '',
@@ -3042,8 +3047,8 @@ export function renderGame(root, ctx) {
       const nmS = (id) => (id === meId ? 'Du' : nameOf(id));
       const card = `<span class="eipfcard${le.special ? ' sp' : ''}">${playCard(le.animal, le.special ? 'special' : undefined)}<i class="eistamp${self ? ' sell' : ''}">${self ? '💸 VERKAUF' : '⚖️ GEPFÄNDET'}</i>${self ? '' : '<i class="eihammer">🔨</i>'}</span>`;
       playIntro(`pf|${le.n}|${pfk}`, self
-        ? { parts: [partOf(le.by)], title: 'NOTVERKAUF!', vs: '💸', theme: 'sell', ms: 2300, center: card, sub: `${nmS(le.by)} ${le.by === meId ? 'verkaufst' : 'verkauft'} ${le.by === meId ? 'dein' : 'sein'}${le.special ? 'e' : ''} ${what}`, sound: 'intro' }
-        : { parts: [partOf(le.by), partOf(le.target)], title: 'ZWANGSVERSTEIGERUNG!', vs: 'VS', theme: 'pfand', ms: 2400, center: card, sub: `${nmS(le.by)} ${le.by === meId ? 'pfändest' : 'pfändet'} ${le.target === meId ? 'dein' : `${nmS(le.target)}s`} ${what}`, sound: 'intro' });
+        ? { parts: [partOf(le.by)], title: 'NOTVERKAUF!', vs: '💸', theme: 'sell', ms: 3200, center: card, sub: `${nmS(le.by)} ${le.by === meId ? 'verkaufst' : 'verkauft'} ${le.by === meId ? 'dein' : 'sein'}${le.special ? 'e' : ''} ${what}`, sound: 'intro' }
+        : { parts: [partOf(le.by), partOf(le.target)], title: 'ZWANGSVERSTEIGERUNG!', vs: 'VS', theme: 'pfand', ms: 3500, center: card, sub: `${nmS(le.by)} ${le.by === meId ? 'pfändest' : 'pfändet'} ${le.target === meId ? 'dein' : `${nmS(le.target)}s`} ${what}`, sound: 'intro' });
     }
   }
   if (evFresh && le?.type === 'trade' && le.winner) { const pk = pairKey(le.challenger, le.target); local.duelWins[pk] = local.duelWins[pk] || {}; local.duelWins[pk][le.winner] = (local.duelWins[pk][le.winner] || 0) + 1; }

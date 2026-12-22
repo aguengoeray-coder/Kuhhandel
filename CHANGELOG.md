@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.70.0 – Einheitliche Farben, nichts doppelt, Ansagen langsamer (Alp 22.12.)
+
+- [x] Banner: in der Farbe dessen, auf den gewartet wird (Zug, Ratte, Kuhhandel-Antwort, Bezahlen, Entscheiden); gelb, wenn alle gleichzeitig dran sind.
+- [x] Nicht mehr doppelt: „Überboten!“ nur groß in der Mitte; kein „Du führst“-Knopf; Gebots-Pille zeigt nur noch das Gebot davor.
+- [x] Esel-Bonus als dunkles Infofeld mit goldener Zahl (gelb = nur Knöpfe); „zu viel“ an Gebotsknöpfen lesbar; Auto-Buzz im Stil von Auto-0; „Tier nehmen“ lesbar wie „Scheine nehmen“.
+- [x] Ansagen Gerücht/Einspruch/Pfändung 3,5 s (vorher 2,2–2,4 s), Versicherung 3 s, Notverkauf 3,2 s; Einspruch-Frage 13,5 s (10 s nach der Ansage).
+
 ## v2.69.0 – Nichts mehr verdeckt in der Mitte (Alp 22.12.)
 
 - [x] Spezialkarte: „Lea buzzert bei 8“, „… hat keine 9 Karten“, Schnick-Schnack-Schnuck-Ergebnis stehen rechts neben der Karte (vorher unter der Karte, von deinen Tieren verdeckt).
