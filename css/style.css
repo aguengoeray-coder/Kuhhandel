@@ -6661,3 +6661,11 @@ html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[da
 .tcenter > .deckrow { align-items: stretch; }
 .tcenter > .deckrow > .sidecell { position: relative; min-width: 0; }
 .tcenter > .deckrow > .sidecell > .sidep { position: absolute; top: 0; left: 0; right: 0; width: auto; }
+
+/* v2.69 (Alp 22.12.): „… haben“ im selben Fenster-Look wie „Letzte Runde“ (links = wer, rechts = Zahlen/Aktionen) */
+.aucrow .aside.l > .owners { background: rgba(0,0,0,.28); border-radius: 14px; padding: 6px 10px 8px; box-sizing: border-box; }
+.aucrow .aside.l > .owners > small { font: 800 10px/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.aucrow .aside.l > .sidep.inrow { position: relative; width: 100%; max-width: 220px; }
+.aucrow .aside.r > .timeup { margin: 0 0 6px; }
+/* v2.69: Rattenkönig-Auswahl liegt vor der eigenen Tierreihe (vorher von den Karten verdeckt) */
+.tcenter > .blockpanel { position: relative; z-index: 40; background: rgba(10, 16, 40, .92); }

@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## v2.69.0 – Nichts mehr verdeckt in der Mitte (Alp 22.12.)
+
+- [x] Spezialkarte: „Lea buzzert bei 8“, „… hat keine 9 Karten“, Schnick-Schnack-Schnuck-Ergebnis stehen rechts neben der Karte (vorher unter der Karte, von deinen Tieren verdeckt).
+- [x] Versteigerung: „Zeit abgelaufen“ steht rechts über dem Gebot statt unter der Karte.
+- [x] Rattenkönig: „Welches Quartett fällt weg?“ liegt vor deinen Tieren.
+- [x] Rattenrunde: wer dran ist, steht im Banner („Rattenrunde – Lea ist dran“); links ist Platz für „Letzte Runde“.
+- [x] „Haben schon“/„Kuh haben“ im selben Fenster-Look wie „Letzte Runde“; Stapel-Anzeige neben dem Banner nur noch Symbol + Zahl.
+
 ## v2.68.0 – Ruhigere Mitte: zwei Fenster neben dem Stapel (Alp 22.12.)
 
 - [x] Dein Zug: links „Letzte Runde“, rechts gleich groß die Zahlen (Kurse zweispaltig, Hektik/Blind, Topf, „Nur noch 5 im Stapel“) – spiegelbildlich, nichts ragt mehr ins „… ist dran“.

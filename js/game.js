@@ -775,7 +775,7 @@ function syncLoops() {
 // v2.19 (e2e spät im Spiel): eigene Tierreihe schrumpft, falls sie sonst in die Mitte (Versteigerung, Kasse, Kuhhandel) ragt
 function shelfFit(root) {
   const sh = root.querySelector('.stage .auslage.shelf'); if (!sh || !sh.children.length) return;
-  const mids = [...root.querySelectorAll('.aucard, .kasse, .tduel, .tpanel, .dbtn, .owners, .tpick')].filter((e) => e.offsetParent && !e.closest('.evcard'));
+  const mids = [...root.querySelectorAll('.aucard, .kasse, .tduel, .tpanel, .dbtn, .owners, .tpick, .blockopt, .sidep, .aside .aucinfo, .aside .timeup')].filter((e) => e.offsetParent && !e.closest('.evcard'));
   if (!mids.length) return;
   for (let k = 0; k < 4; k++) {
     const kids = [...sh.children].map((c) => c.getBoundingClientRect());
@@ -1383,7 +1383,7 @@ export function renderGame(root, ctx) {
       : `<button type="button" class="dbtn moneyb ${urge ? 'urge' : 'hintme'}" data-a="sell">${sellInner}</button>`) : '';
     // v0.79 „Warte, warte, warte!“ sitzt unter dem Gebots-Schild – direkt bei Uhr und Preis
     const aWaitBtn = !iAmAuctioneer && running && !(a.waits || []).includes(meId) ? waitBtn(true, `+${Math.round(waitExtraMs(state, (a.waits || []).length) / 1000)} s`, 'aWait') : '';
-    aucCenter = revealing ? `<div class="auc aucreveal">${card}</div>` : `<div class="auc aucmain"><div class="aucrow"><div class="aside l">${ainfo}</div>${card}<div class="aside r">${info}${sellBtn}${aWaitBtn}</div></div>${countdown}</div>`;
+    aucCenter = revealing ? `<div class="auc aucreveal">${card}</div>` : `<div class="auc aucmain"><div class="aucrow"><div class="aside l">${ainfo}</div>${card}<div class="aside r">${countdown}${info}${sellBtn}${aWaitBtn}</div></div></div>`; // v2.69: „Zeit abgelaufen“ rechts statt unter der Karte (war von den eigenen Tieren verdeckt)
 
     if (iAmAuctioneer) {
       const myTotal = sum(me.money);
@@ -1461,9 +1461,9 @@ export function renderGame(root, ctx) {
     const ratLow = ctx.rat0Low !== false && turnId === meId; // v2.54: „0er legen“ unten in der Ecke
     const potCount = r.pot;
     const pot = `<div class="pot">${Array.from({ length: Math.min(potCount, 14) }, (_, k) => `<div class="money xs back" style="--r:${(k * 37) % 21 - 10}deg"></div>`).join('') || '<span>noch leer</span>'}</div>`;
-    aucBanner = 'Rattenrunde';
+    aucBanner = turnId === meId ? 'Rattenrunde – du bist dran' : `Rattenrunde – ${esc(nameOf(turnId))} ist dran`; // v2.69 (Alp): wer dran ist, steht im Banner
     aucCenter = `<div class="auc aucmain"><div class="aucrow">
-      <div class="aside l"><div class="ratnow ${turnId === meId ? 'me' : ''}">${turnId === meId ? 'Du bist dran' : `${esc(nameOf(turnId))} ist dran`}</div></div>
+      <div class="aside l"><!--LASTROUND--></div>
       <div class="bigcard compact ${entered ? 'deal' : ''}${local.ratWinkAt && Date.now() < local.ratWinkAt + 1400 ? ' wink' : ''}" style="--wk:${local.ratWinkAt ? local.ratWinkAt - Date.now() : 0}ms">${playCard(RAT, 'rat')}</div>
       <div class="aside r"><div class="potbox">${pot}<small>Gelegt: <b>${karten(potCount)}</b></small></div>${turnId === meId && (!ratSwap || ratLow) ? `<button type="button" class="tbtn counter sidebtn" data-a="ratTake"><small>RATTE NEHMEN</small><span class="amt in">+${karten(potCount)}</span></button>` : ''}${turnId === meId && ratSwap && !ratLow ? '<span data-ratgo-mid></span>' : ''}</div>
     </div></div>`;
@@ -1617,8 +1617,8 @@ export function renderGame(root, ctx) {
     aucCenter = `<div class="auc aucmain"><div class="aucrow">
       <div class="aside l">${(() => { const hs = v.players.map((p, i) => [p, i]).filter(([p]) => p.animals[sp.animal] > 0); return `<div class="owners">${hs.length ? `<small>${esc(aname(sp.animal))} haben</small><div class="olist">${hs.map(([p, i]) => `<span class="own ${p.id === meId ? 'me' : ''}">${avatar(p, i)}<b>${p.id === meId ? 'Du' : esc(p.name)} ×${p.animals[sp.animal]}</b></span>`).join('')}</div>` : `<span class="onew">Noch keiner hat ${esc(aname(sp.animal))}</span>`}</div>`; })()}</div>
       <div class="bigcard compact ${entered ? 'deal' : ''}">${playCard(sp.animal, 'special')}</div>
-      <div class="aside r">${big || ''}</div>
-    </div>${info}</div>`;
+      <div class="aside r">${info}${big || ''}</div>
+    </div></div>`; // v2.69: Info rechts statt unter der Karte (war von den eigenen Tieren verdeckt)
     // Batzen liegen auf dem Tisch: jeder Geldstapel verdeckt mit Anzahl
     if (bz === 'show') {
       const cnt = sp.batzen.counts || {};
@@ -1662,7 +1662,7 @@ export function renderGame(root, ctx) {
       if (rUntil != null) { if (now >= rUntil) { if (local.spRpsTo !== rUntil) { local.spRpsTo = rUntil; setTimeout(() => ctx.act((s) => rpsTimeout(s, ctx.now())), 50); } } else wake = Math.min(wake ?? Infinity, now + 1000 - ((now - (rUntil - SP_RPS_MS)) % 1000)); }
       const rLeft = rUntil != null ? Math.max(0, Math.ceil((rUntil - now) / 1000)) : null;
       const lastRow = last ? `<div class="rpslast">${Object.entries(last.picks).map(([id, c]) => `${esc(nameOf(id))} ${RPS_ICON[c]}`).join(' · ')}${last.winners ? '' : ' → nochmal!'}</div>` : '';
-      aucCenter = newBuzz
+      aucCenter = true
         ? `<div class="auc spauc sprps"><div class="bigcard compact">${playCard(sp.animal, 'special')}</div><div class="sprpsinfo"><b class="sprpsh">Gleichstand bei ${top}</b><span>${players.map((id, k) => esc(k ? nameAcc(id) : nameOf(id))).join(' gegen ')}</span>${rLeft != null ? `<span class="rpstime ${rLeft <= 3 ? 'low' : ''}">⏱ noch ${rLeft} s</span>` : ''}${lastRow}</div></div>`
         : `<div class="auc spauc"><div class="bigcard compact">${playCard(sp.animal, 'special')}</div><div class="aucinfo">Gleichstand bei <b>${top}</b>: ${players.map((id, k) => esc(k ? nameAcc(id) : nameOf(id))).join(' gegen ')}</div>${lastRow}</div>`;
       if (inIt && !picked) {
@@ -2192,8 +2192,10 @@ export function renderGame(root, ctx) {
   const showSides = state.phase === 'turn' && !local.tradeOpen && !local.reactTo;
   const sidePanelL = evStrip ? `<div class="sidep l" role="status"><small>Letzte Runde</small><div class="evstrip">${evStrip}</div></div>` : '';
   const sidePanelR = sideTags || sideKurs ? `<div class="sidep r" aria-label="Infos">${sideTags ? `<div class="sdtags">${sideTags}</div>` : ''}${sideKurs}</div>` : '';
+  if (evStrip) local.lastStrip = evStrip; // v2.69: „Letzte Runde“ auch in der Rattenrunde (letzter bekannter Stand)
+  if (aucCenter && aucCenter.includes('<!--LASTROUND-->')) aucCenter = aucCenter.replace('<!--LASTROUND-->', local.lastStrip ? `<div class="sidep l inrow" role="status"><small>Letzte Runde</small><div class="evstrip">${local.lastStrip}</div></div>` : '');
   const table = `<div class="gtable">
-    <div class="tbanner ${askMe || banIdx >= 0 ? 'mine' : ''} ${banFlip ? 'flip' : ''} ${local.urgeNow ? 'pulse' : ''}" ${banIdx >= 0 || banFlip ? `style="${banIdx >= 0 ? `--c:${SEAT_COLORS[banIdx]};` : ''}--fl:-${flashEl}ms"` : ''}>${banner}${aucCenter && state.phase !== 'ended' ? `<div class="deckpill ${v.deck <= 5 ? 'low' : ''}${local.deckTick && Date.now() - local.deckTick < 1600 ? ' tick' : ''}" style="--tk:-${local.deckTick ? Math.min(1600, Date.now() - local.deckTick) : 0}ms" title="Karten im Stapel" aria-label="${v.deck} Karten im Stapel"><i></i><b>${v.deck}</b><small>im Stapel</small></div>` : ''}</div>
+    <div class="tbanner ${askMe || banIdx >= 0 ? 'mine' : ''} ${banFlip ? 'flip' : ''} ${local.urgeNow ? 'pulse' : ''}" ${banIdx >= 0 || banFlip ? `style="${banIdx >= 0 ? `--c:${SEAT_COLORS[banIdx]};` : ''}--fl:-${flashEl}ms"` : ''}>${banner}${aucCenter && state.phase !== 'ended' ? `<div class="deckpill ${v.deck <= 5 ? 'low' : ''}${local.deckTick && Date.now() - local.deckTick < 1600 ? ' tick' : ''}" style="--tk:-${local.deckTick ? Math.min(1600, Date.now() - local.deckTick) : 0}ms" title="Karten im Stapel" aria-label="${v.deck} Karten im Stapel"><i></i><b>${v.deck}</b></div>` : ''}</div>
     ${'' /* v2.1.3 (Alp): Stapel-Anzeige hängt jetzt rechts am Banner statt oben rechts unter einem Mitspieler */}
     ${shownHolder === meId && realHolder === meId && state.phase === 'turn' ? `<div class="myglow ${flashing ? 'in' : ''}" style="--fl:-${Math.min(flashEl, 99999)}ms" aria-hidden="true"></div>` : ''}
     <div class="tcenter">${aucCenter || `
