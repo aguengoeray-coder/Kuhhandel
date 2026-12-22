@@ -6691,3 +6691,13 @@ html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[da
 .evp > b { background: var(--pc, transparent); color: #fff; padding: 0 5px; border-radius: 6px; }
 .own { box-shadow: inset 0 0 0 2px var(--pc, transparent); }
 .aucinfo .pn { background: var(--pc); color: #fff; padding: 0 6px; border-radius: 6px; }
+
+/* v2.72 (Alp 22.12.): Kuhhandel-Mitte lesbarer – das Feld ist auf dem iPhone auf 74 % verkleinert, daher größere Grundschrift */
+.stage .tduel .tline b { font-size: 16px; }
+.stage .tduel .tline.big b { font-size: 22px; }
+.stage .tduel .tline small { font-size: 14px; opacity: .9; }
+.stage .tduel .tstake small { font-size: 13px; }
+.stage .tduel .tpanel:not(:has(> .twho.me)) .tstake small { display: none; } /* „gewinnt → …“ nur bei dir */
+.stage .tduel .tpotl { font-size: 15px; white-space: normal; max-width: 86px; text-align: center; line-height: 1.1; }
+.stage .tduel .tmidcnt { font-size: 17px; white-space: nowrap; padding: 0 8px; }
+.stage .tduel .twho { font-size: 15px; }

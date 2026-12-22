@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.72.0', date: '22.12.', items: ['🔎 Kuhhandel: größere, kürzere Texte in der Mitte'] },
   { v: '2.71.0', date: '22.12.', items: ['🎨 Banner, Kartenrahmen und Namen in der Farbe des Spielers, um den es geht', '🟦 „Letzte Runde“ und „Haben schon“ zeigen Namen in Spielerfarbe'] },
   { v: '2.70.0', date: '22.12.', items: ['🎨 Banner in der Farbe dessen, auf den gewartet wird – gelb, wenn alle dran sind', '🧹 „Überboten!“ und „Du führst“ nicht mehr doppelt', '🐢 Pfändung, Gerücht und Einspruch: Ansagen bleiben länger stehen'] },
   { v: '2.69.0', date: '22.12.', items: ['👀 Spezialkarte & Versteigerung: Infos stehen neben der Karte statt verdeckt darunter', '🐀 Rattenrunde: im Banner steht, wer dran ist', '👑 Rattenkönig: Auswahl liegt vor deinen Karten'] },

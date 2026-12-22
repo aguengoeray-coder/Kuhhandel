@@ -1780,7 +1780,7 @@ export function renderGame(root, ctx) {
     const n = count * 2; const isRat = animal === RAT;
     const pw = local.potLand ? local.potLand - Date.now() : 0; // v0.70: Topf füllt sich erst, wenn die Tiere angekommen sind
     return `<div class="tmid tmpot"><div class="tpot ${pw > 0 ? 'pwait' : ''}" style="--pw:${Math.max(0, pw)}ms;--pn:${n};--sp:${Math.min(22, Math.round(54 / Math.max(1, n - 1)))}px">${Array.from({ length: n }, (_, k) => `<span class="tpc" style="--k:${k}">${miniCard(animal, 'fill')}</span>`).join('')}</div>
-      <span class="tmidcnt">${count} gegen ${count}</span><small class="tpotl">${isRat ? `Verlierer bekommt alle ${n}` : `Gewinner bekommt alle ${n}`}</small><span class="tvs">VS</span>${extra}</div>`;
+      <span class="tmidcnt">${count} gegen ${count}</span><small class="tpotl">${isRat ? `Verlierer: alle ${n}` : `Gewinner: alle ${n}`}</small><span class="tvs">VS</span>${extra}</div>`;
   };
   // (alt) Mitte zwischen den beiden Seiten: das umkämpfte Tier groß, darunter „um 2“
   const tmidOld = (animal, count, extra = '') => `<div class="tmid">${animal ? `<div class="tmidcard">${playCard(animal, animal === RAT ? 'rat' : undefined)}</div><span class="tmidcnt">um ${count}</span>` : '<div class="tmidcard empty">?</div><span class="tmidcnt">Tier wählen</span>'}<span class="tvs">VS</span>${extra}</div>`;

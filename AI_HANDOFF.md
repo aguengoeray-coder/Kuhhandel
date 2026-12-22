@@ -13,6 +13,9 @@ Offen: …
 Nächster Schritt / wer: …
 ```
 
+## 22.12.2026 13:30 – Claude → Alp: v2.72.0 Kuhhandel-Schrift
+- Branch `claude/kuhhandel-schrift`. `js/game.js` (Text „Gewinner: alle n“), `css/style.css` (`.stage .tduel` Schriftgrößen).
+
 ## 22.12.2026 13:15 – Claude → Alp: v2.71.0 Spielerfarben
 - Branch `claude/spielerfarben`. `js/game.js` (`actorId` Hauptperson, `--pc`/`--wc`, `who2`, `.own`, `.pn`), `css/style.css`.
 - Offen: Kuhhandel-Mitte Schrift.
