@@ -13,6 +13,10 @@ Offen: …
 Nächster Schritt / wer: …
 ```
 
+## 22.12.2026 03:00 – Claude → Alp: v2.68.0 Seitenfenster
+- Branch `claude/seiten-layout`. `js/game.js` (`sidePanels`, `.deckn`, `twho.me`, Gegenangebot-Summe), `css/style.css`, `e2e/lib/checks.mjs` (`.sidep` in Gruppe center).
+- Offen: Schritt 2 (Versteigerung/Spezialkarte/Ratte) – Screenshots vorlegen, Alp wählt.
+
 ## 22.12.2026 02:00 – Claude → Alp: v2.67.0 Auto-Buzz
 - Branch `claude/auto-buzz`. `src/engine.js` (`setBuzzPreset`, `rpsTimeout`, `specialTop`, `specialBuzzes`, `SP_RPS_MS`, Events `fby`/`fself`), `js/game.js`, `js/bots.js`, `js/app.js`, `js/demo.js` (`?demo=specialauto`, `specialtie`), CSS, Tests, Doku.
 - Geprüft: Engine-Tests, Browser-Ablauf (Tipp, Zeitablauf, Auto-Buzz feuert), Start-Schnick-Schnack-Schnuck 6/6.
