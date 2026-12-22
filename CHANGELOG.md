@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.71.0 – Spielerfarben (Alp 22.12.)
+
+- [x] Banner in der Farbe der Hauptperson: wer versteigert, aufdeckt, pfändet, herausfordert oder dran ist; gelb nur ohne Hauptperson (z. B. Spielende).
+- [x] Uhr-Ring um die Versteigerungskarte und Rahmen der Spezialkarte in der Farbe des Auktionators/Aufdeckers (letzte 3 s weiter rot).
+- [x] „Letzte Runde“: Namen als Farbpillen; „Haben schon“/„Kuh haben“ mit Rand in Spielerfarbe; „Lea buzzert bei 8“ mit Leas Farbe; Ergebnisfenster mit Rand in der Farbe des Gewinners.
+- [x] Knöpfe bleiben unverändert (rot/grün/orange/dunkel/gelb).
+
 ## v2.70.0 – Einheitliche Farben, nichts doppelt, Ansagen langsamer (Alp 22.12.)
 
 - [x] Banner: in der Farbe dessen, auf den gewartet wird (Zug, Ratte, Kuhhandel-Antwort, Bezahlen, Entscheiden); gelb, wenn alle gleichzeitig dran sind.

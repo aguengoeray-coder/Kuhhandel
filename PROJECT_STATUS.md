@@ -7,6 +7,8 @@ Stand: 13.12.2026, 09:55 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live
 
 ## 1. Was ist live?
 
+> 22.12.: v2.71.0 (Branch `claude/spielerfarben`): Banner = Farbe der Hauptperson (`actorId`), `--pc` an der Bühne für Ring/Kartenrahmen, Namen-Pillen, Ergebnisfenster `--wc`. Spielerfarben nie auf Knöpfen.
+
 > 22.12.: v2.70.0 (Branch `claude/farben`): Farbregel Banner (Spielerfarbe = auf wen gewartet wird, gelb = alle), Knöpfe rot=Haupt, grün=bekommen, orange=zahlen, dunkel=Neben, gelb=Sonder; Infos dunkel mit Goldzahl. Ansagen 3,5 s, `VETO_ASK_MS` 13,5 s.
 
 > 22.12.: v2.69.0 (Branch `claude/mitte-fixes`): verdeckte Texte unter der Karte nach rechts, Rattenkönig vorn, Ratten-Banner, Fenster-Look links. Danach geplant: Banner-Farben (Spielerfarbe = wer dran, gelb = Ereignis), Kuhhandel-Schrift.
