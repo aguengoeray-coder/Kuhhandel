@@ -1324,7 +1324,7 @@ export function renderGame(root, ctx) {
     if (!revealing) local.infoShown = infoKey;
     const holders = v.players.map((p, i) => [p, i]).filter(([p]) => p.animals[a.animal] > 0);
     const ainfo = `<div class="owners ${infoFresh ? 'fade' : ''}">
-      ${!a.animal ? '<span class="onew blindinfo">🙈 Blindmarkt<br><small>Was es ist, siehst du erst nach dem Zuschlag</small></span>' : holders.length ? `<small>Haben schon</small><div class="olist">${holders.map(([p, i]) => `<span class="own ${p.id === meId ? 'me' : ''}">${avatar(p, i)}<b>${p.id === meId ? 'Du' : esc(p.name)} ×${p.animals[a.animal]}</b></span>`).join('')}</div>`
+      ${!a.animal ? '<span class="onew blindinfo">🙈 Blindmarkt<br><small>Was es ist, siehst du erst nach dem Zuschlag</small></span>' : holders.length ? `<small>Haben schon</small><div class="olist">${holders.map(([p, i]) => `<span class="own ${p.id === meId ? 'me' : ''}" style="--pc:${SEAT_COLORS[i]}">${avatar(p, i)}<b>${p.id === meId ? 'Du' : esc(p.name)} ×${p.animals[a.animal]}</b></span>`).join('')}</div>`
         : '<span class="onew">Neu im Spiel</span>'}
       ${a.animal === 'esel' && v.lastEvent?.type === 'donkey' ? `<span class="ebonus">Esel-Bonus: alle <b>+${v.lastEvent.payout}</b></b>${v.lastEvent.div ? ` · 💰 Dividende: ${Object.entries(v.lastEvent.div).map(([pid, x]) => `${esc(nameOf(pid))} +${x}`).join(', ')}` : ''}</span>` : ''}
     </div>`;
@@ -1607,7 +1607,7 @@ export function renderGame(root, ctx) {
     } else if (top != null && sp.winner && buzzed.length > 1) {
       info = `<div class="aucinfo">${esc(sp.winner === meId ? 'Du gewinnst' : `${nameOf(sp.winner)} gewinnt`)} Schnick-Schnack-Schnuck · bei <b>${top}</b></div>`;
     } else if (top != null) {
-      info = `<div class="aucinfo ${fresh ? 'pop' : ''}">${buzzed.map((id) => esc(nameOf(id))).join(' & ')} ${buzzed.length > 1 ? 'buzzern' : buzzed[0] === meId ? 'buzzerst' : 'buzzert'} bei <b>${top}</b></div>`;
+      info = `<div class="aucinfo ${fresh ? 'pop' : ''}">${buzzed.map((id) => `<b class="pn" style="--pc:${SEAT_COLORS[idxOf(id)] || '#888'}">${esc(nameOf(id))}</b>`).join(' & ')} ${buzzed.length > 1 ? 'buzzern' : buzzed[0] === meId ? 'buzzerst' : 'buzzert'} bei <b>${top}</b></div>`;
     } else if (stage === 'decide') {
       info = '<div class="aucinfo">Niemand hat gebuzzert</div>';
     }
@@ -1615,7 +1615,7 @@ export function renderGame(root, ctx) {
     if (!big && stage !== 'wait' && stage !== 'countdown' && stage !== 'rps' && iRevealed && res) big = ctx.decideSwap ? spKeepBtn('dbtn keepb') : spMoneyBtn('dbtn moneyb');
     aucBanner = `${esc(nameOf(sp.revealer))} ${iRevealed ? 'hast' : 'hat'} eine Spezialkarte`;
     aucCenter = `<div class="auc aucmain"><div class="aucrow">
-      <div class="aside l">${(() => { const hs = v.players.map((p, i) => [p, i]).filter(([p]) => p.animals[sp.animal] > 0); return `<div class="owners">${hs.length ? `<small>${esc(aname(sp.animal))} haben</small><div class="olist">${hs.map(([p, i]) => `<span class="own ${p.id === meId ? 'me' : ''}">${avatar(p, i)}<b>${p.id === meId ? 'Du' : esc(p.name)} ×${p.animals[sp.animal]}</b></span>`).join('')}</div>` : `<span class="onew">Noch keiner hat ${esc(aname(sp.animal))}</span>`}</div>`; })()}</div>
+      <div class="aside l">${(() => { const hs = v.players.map((p, i) => [p, i]).filter(([p]) => p.animals[sp.animal] > 0); return `<div class="owners">${hs.length ? `<small>${esc(aname(sp.animal))} haben</small><div class="olist">${hs.map(([p, i]) => `<span class="own ${p.id === meId ? 'me' : ''}" style="--pc:${SEAT_COLORS[i]}">${avatar(p, i)}<b>${p.id === meId ? 'Du' : esc(p.name)} ×${p.animals[sp.animal]}</b></span>`).join('')}</div>` : `<span class="onew">Noch keiner hat ${esc(aname(sp.animal))}</span>`}</div>`; })()}</div>
       <div class="bigcard compact ${entered ? 'deal' : ''}">${playCard(sp.animal, 'special')}</div>
       <div class="aside r">${info}${big || ''}</div>
     </div></div>`; // v2.69: Info rechts statt unter der Karte (war von den eigenen Tieren verdeckt)
@@ -1701,7 +1701,7 @@ export function renderGame(root, ctx) {
       : `<div class="aucard center ringwrap over paystay">${playCard(pm.animal)}<svg class="ring" viewBox="0 0 112 152" aria-hidden="true"><rect class="ringbg" x="4" y="4" width="104" height="144" rx="16" pathLength="100"></rect></svg>${stamp}</div>`;
     const payAnimal = isSp ? pm.special : pm.animal;
     const holders = v.players.map((p, i) => [p, i]).filter(([p]) => p.animals[payAnimal] > 0);
-    const ownersHtml = `<div class="owners">${holders.length ? `<small>${isSp ? `${esc(aname(payAnimal))} haben` : 'Haben schon'}</small><div class="olist">${holders.map(([p, i]) => `<span class="own ${p.id === meId ? 'me' : ''}">${avatar(p, i)}<b>${p.id === meId ? 'Du' : esc(p.name)} ×${p.animals[payAnimal]}</b></span>`).join('')}</div>` : '<span class="onew">Neu im Spiel</span>'}</div>`;
+    const ownersHtml = `<div class="owners">${holders.length ? `<small>${isSp ? `${esc(aname(payAnimal))} haben` : 'Haben schon'}</small><div class="olist">${holders.map(([p, i]) => `<span class="own ${p.id === meId ? 'me' : ''}" style="--pc:${SEAT_COLORS[i]}">${avatar(p, i)}<b>${p.id === meId ? 'Du' : esc(p.name)} ×${p.animals[payAnimal]}</b></span>`).join('')}</div>` : '<span class="onew">Neu im Spiel</span>'}</div>`;
     const payRow = (kasse) => `<div class="auc aucmain paymain"><div class="aucrow"><div class="aside l">${ownersHtml}</div>${card}<div class="aside r">${kasse}</div></div></div>`;
     if (pm.payer === meId) {
       // Einmal pro Zahlung vorwählen: genau passende Scheine (möglichst wenige) bzw. bei der Spezialkarte die kleinsten.
@@ -2008,7 +2008,7 @@ export function renderGame(root, ctx) {
   const stripNew = state.phase === 'turn' && local.stripAt && Date.now() - local.stripAt < 1400 ? 'flash' : '';
   // Letzte Aktion als kleine Bildzeile (wer → was), sonst Textzeile
   // Spieler mit Bild; du = „Du“ / nach „von“ „dir“ / nach „an“ „dich“
-  const who2 = (id, du = 'Du') => { const i = idxOf(id); return i >= 0 ? `<span class="evp">${avatar(v.players[i], i)}<b>${id === meId ? du : esc(v.players[i].name)}</b></span>` : ''; };
+  const who2 = (id, du = 'Du') => { const i = idxOf(id); return i >= 0 ? `<span class="evp" style="--pc:${SEAT_COLORS[i]}">${avatar(v.players[i], i)}<b>${id === meId ? du : esc(v.players[i].name)}</b></span>` : ''; };
   let evStrip = '';
   const le0 = v.lastEvent;
   if (le0 && state.phase === 'turn') {
@@ -2184,9 +2184,10 @@ export function renderGame(root, ctx) {
   // Farbe des Spielers, der dran ist – erst wenn der Wechsel sichtbar ist (nach Tier + Geld), dann klappt die Überschrift um
   // v2.70 (Alp): Banner in der Farbe dessen, auf den gewartet wird; gelb = alle gleichzeitig (Versteigerung läuft, Spezialkarte, News)
   const nowB = ctx.now();
-  const actorId = state.phase === 'payment' ? v.payment?.payer : state.phase === 'trade' ? v.trade?.target : state.phase === 'rat' ? ratCurrent(v) : state.phase === 'block' ? v.block?.player
-    : state.phase === 'auction' && v.auction && v.auction.endsAt != null && nowB >= v.auction.endsAt ? v.auction.auctioneer
-    : state.phase === 'special' && v.special && specialStage(v, nowB) === 'decide' ? v.special.revealer : null;
+  // v2.71 (Alp): Banner in der Farbe der Hauptperson (wer versteigert, aufdeckt, pfändet, dran ist); gelb nur ohne Hauptperson
+  const actorId = state.phase === 'payment' ? v.payment?.payer : state.phase === 'trade' ? v.trade?.challenger : state.phase === 'rat' ? ratCurrent(v) : state.phase === 'block' ? v.block?.player
+    : state.phase === 'auction' && v.auction ? (v.auction.forced && !v.auction.forced.self ? v.auction.forced.by : v.auction.auctioneer)
+    : state.phase === 'special' && v.special ? v.special.revealer : state.phase === 'veto' && v.veto ? v.veto.by : state.phase === 'duel' && v.duel ? (v.duel.by ?? v.duel.challenger ?? null) : null;
   const banIdx = state.phase === 'turn' && !local.turnHold && realHolder ? idxOf(realHolder) : actorId != null && idxOf(actorId) >= 0 ? idxOf(actorId) : askMe ? meIdx : -1;
   const banFlip = flashing && state.phase === 'turn' && !aucBanner;
   // v2.68 (Alp): zwei gleiche Fenster neben dem Stapel – links „Letzte Runde“ (wer hat was getan), rechts die Zahlen (Kurse, Hektik/Blind, Topf, Stapel fast leer)
@@ -3269,7 +3270,7 @@ export function renderGame(root, ctx) {
       } else {
       const html = duel ? `<div class="evcard duel ${tone} ${reveal ? 'reveal' : ''}" data-a="resClose" role="button" aria-live="polite" style="--el:-${el}ms;--dur:${local.res.dur}ms">
         <small class="ec-kind">${kind}</small>${verdict || `<b class="ec-title">${title}</b>`}${duel}${local.res.quartet ? `<span class="ec-sub du-q"><span class="ec-badge">Quartett!</span> ${nm(receiverOf(e))} ${verb(receiverOf(e), 'hast', 'hat')} jetzt alle 4× ${esc(aname(e.animal))}</span>` : ''}
-        ${local.res.hint ? '<small class="ec-hint">Tippen zum Schließen</small>' : ''}<i class="rtimer"></i></div>` : `<div class="evcard ${tone} ${reveal ? 'reveal' : ''}" data-a="resClose" role="button" aria-live="polite" style="--el:-${el}ms;--dur:${local.res.dur}ms">
+        ${local.res.hint ? '<small class="ec-hint">Tippen zum Schließen</small>' : ''}<i class="rtimer"></i></div>` : `<div class="evcard ${tone} ${reveal ? 'reveal' : ''}" data-a="resClose" role="button" aria-live="polite" style="${(() => { const e = local.res.ev || {}; const w = e.winner || e.buyer || e.player; const wi = w != null ? idxOf(w) : -1; return wi >= 0 ? `--wc:${SEAT_COLORS[wi]};` : ''; })()}--el:-${el}ms;--dur:${local.res.dur}ms">
         <div class="ec-art">${card}${badge}</div>
         <div class="ec-body"><small class="ec-kind">${kind}</small><b class="ec-title">${title}</b>${body}${local.res.quartet ? `<span class="ec-sub">${nm(receiverOf(e))} ${verb(receiverOf(e), 'hast', 'hat')} jetzt alle 4× ${esc(aname(e.animal))}</span>` : ''}</div>
         ${local.res.hint ? '<small class="ec-hint">Tippen zum Schließen</small>' : ''}<i class="rtimer"></i></div>`;
@@ -3491,7 +3492,7 @@ export function renderGame(root, ctx) {
   // v2.58.2 (Alp: „Spiel muss flüssig auf mindestens 30 fps laufen“): Figuren-Deko (Aura, Set-Effekte, Atmen) steht am Tisch IMMER still –
   // nicht nur in hektischen Phasen. Nur während eines Angriffs (Szene) läuft alles voll. Messung: +10-Figuren 12 → 40 fps (CPU ×2).
   const calmFx = !(local.fx || []).some((f) => f.tag === 'scene' && f.until > Date.now()); // v2.32.1: während eines Angriffs (Szene) läuft alles voll // v2.31 (Alp: „bei Auktionen lagt es“): in den heißen Momenten stehen die Deko-Animationen der Figuren still
-  const stageHtml = `<div class="stage-wrap"><div class="stage p${v.players.length}${calmFx ? ' calm-fx' : ''}" id="stage">
+  const stageHtml = `<div class="stage-wrap"><div class="stage p${v.players.length}${calmFx ? ' calm-fx' : ''}" id="stage" style="--pc:${banIdx >= 0 ? SEAT_COLORS[banIdx] : 'var(--gold)'}">
     ${pausedLeft > 0 ? '<div class="clockpause" role="status">⏸ Uhr steht kurz</div>' : ''}
     ${memoPart('gleft', left)}
     ${memoPart('gtable', table)}

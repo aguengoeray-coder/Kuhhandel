@@ -6682,3 +6682,12 @@ html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[da
 .dpill .dchoice > i { display: none; }
 .dpill .dchoice b { font-size: 15px; }
 .dpill .dchoice small { font-size: 11px; line-height: 1.2; }
+
+/* v2.71 (Alp 22.12.): Spielerfarben dort, wo es um eine Person geht – nie auf Knöpfen */
+.ringwrap .ringp { stroke: var(--pc, var(--gold)); }
+.ringwrap.low .ringp { stroke: var(--red); }
+.phase-special .aucmain .bigcard, .aucmain .bigcard.compact { box-shadow: 0 0 0 4px var(--pc, var(--gold)), 0 8px 20px rgba(0,0,0,.25); }
+.evcard[style*="--wc"] { outline: 4px solid var(--wc); outline-offset: -2px; }
+.evp > b { background: var(--pc, transparent); color: #fff; padding: 0 5px; border-radius: 6px; }
+.own { box-shadow: inset 0 0 0 2px var(--pc, transparent); }
+.aucinfo .pn { background: var(--pc); color: #fff; padding: 0 6px; border-radius: 6px; }
