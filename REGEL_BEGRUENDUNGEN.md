@@ -37,6 +37,7 @@ Eingeführt nach dem Fehler vom 21.12.2026: Bei der Sofort-Revanche wurde mit �
 | Rattenrunde (Karten verdeckt legen oder Ratte nehmen) | Hausregel. Genauer Grund offen. | früh |
 | Rattenkönig blockiert ein eigenes Quartett | Hausregel. Genauer Grund offen. | v0.79 |
 | Spezialkarte: Buzzer-Countdown, wer zuerst drückt | Wer zuerst drückt, gewinnt. Vorher entschied bei gleicher Zahl Schnick-Schnack-Schnuck, das war zu langsam. | v2.25 |
+| Auto-Buzz + gleiche Zahl → Schnick-Schnack-Schnuck | Live-Buzzern hing vom Ping ab. Eingestellte Zahl zählt exakt; wer live bei derselben Zahl drückt, zieht gleich (kein Vorteil durch Voreinstellen). 10 s je Runde, sonst Zufall – vorher konnte es dort hängen. | v2.66 (Alp 22.12.) |
 
 ## Börsen-Chaos
 

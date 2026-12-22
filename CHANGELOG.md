@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.67.0 – Auto-Buzz, Schnick-Schnack-Schnuck mit Uhr, Pfändung in „Letzte Runde“ (Alp 22.12.)
+
+- [x] Spezialkarte: 🤖 Auto-Buzz – Zahl vorher einstellen (−/+/✕), das Spiel buzzert genau bei dieser Zahl, egal welcher Ping. Live buzzern geht weiter (`rules >= 266`).
+- [x] Gleiche Zahl (live oder eingestellt) → Schnick-Schnack-Schnuck; nur eine höhere Zahl ist schneller.
+- [x] Schnick-Schnack-Schnuck bei der Spezialkarte: 10 s je Runde mit Anzeige, danach Zufallswahl (vorher konnte es hängen); Text steht neben der Karte statt unter den Tieren.
+- [x] „Letzte Runde“ zeigt Pfändung (wer gepfändet hat, wer ersteigert oder zurückgekauft hat) und Notverkauf; Einspruch nennt, gegen wen.
+
 ## v2.66.0 – Passen repariert, lesbarere Texte (Alp 22.12.)
 
 - [x] Versteigerung: Wer führt, kann nicht mehr passen (Knopf zeigt „Du führst“). Wirst du überboten, bist du wieder im Rennen – früher beendete ein Gebot nach deinem Passen sofort die Versteigerung.

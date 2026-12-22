@@ -1,7 +1,7 @@
 // Beispiel-Spielstände für Screenshots (?demo=turn, auction, …). Im echten Spiel nicht benutzt.
 import { pay,
   createGame, drawForAuction, bid, closeAuction, startTrade, counterTrade, acceptTrade, ANIMALS,
-  RAT, ratLay, buzz, scores, specialDecide, rpsPick, SPECIAL_DELAY_MS, showBatzen, playPfaendung, playDuell, duelPick,
+  RAT, ratLay, buzz, setBuzzPreset, scores, specialDecide, rpsPick, SPECIAL_DELAY_MS, showBatzen, playPfaendung, playDuell, duelPick,
   divideLook, divideChoose, waitAuction,
 } from '../src/engine.js';
 
@@ -277,6 +277,21 @@ function buildDemoState0(kind, local) {
       g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
       g = drawForAuction(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
       g.special.startsAt = Date.now() - 3200;
+      return g;
+    }
+    case 'specialauto': { // v2.66 Alp hat Auto-Buzz bei 4 eingestellt, Countdown läuft
+      const t0 = Date.now() - 2300;
+      g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
+      g = drawForAuction(g, 'u2', t0 - SPECIAL_DELAY_MS); if (g.special) { g.special.batzen = null; g.special.startsAt = t0; }
+      g = setBuzzPreset(g, 'u1', 4, t0 - 100);
+      return g;
+    }
+    case 'specialtie': { // v2.66 Alp (Auto-Buzz 6) und Lea (live bei 6) → Schnick-Schnack-Schnuck mit Uhr
+      const t0 = Date.now() - 6500;
+      g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
+      g = drawForAuction(g, 'u2', t0 - SPECIAL_DELAY_MS); if (g.special) { g.special.batzen = null; g.special.startsAt = t0; }
+      g = setBuzzPreset(g, 'u1', 6, t0 - 100);
+      g = buzz(g, 'u3', t0 + 4300);
       return g;
     }
     case 'batzen': { // „Zeig Batzen!“ – Knopf
