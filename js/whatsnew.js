@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.69.0', date: '22.12.', items: ['👀 Spezialkarte & Versteigerung: Infos stehen neben der Karte statt verdeckt darunter', '🐀 Rattenrunde: im Banner steht, wer dran ist', '👑 Rattenkönig: Auswahl liegt vor deinen Karten'] },
   { v: '2.68.0', date: '22.12.', items: ['🧭 Ruhigere Mitte: links „Letzte Runde“, rechts Kurse & Infos – gleich große Fenster', '🃏 Stapelzahl steht jetzt direkt auf dem Stapel', '🐄 Kuhhandel: dein Gegenangebot (Anzahl · Summe) steht unter deinen Scheinen, dein Kästchen ist golden umrandet'] },
   { v: '2.67.0', date: '22.12.', items: ['🤖 Spezialkarte: Auto-Buzz – Zahl vorher einstellen, das Spiel buzzert genau dann, egal wie schnell dein Internet ist', '✊ Gleiche Zahl → Schnick-Schnack-Schnuck, jetzt mit 10-Sekunden-Uhr', '⚖️ „Letzte Runde“ zeigt Pfändungen, Notverkäufe und gegen wen ein Einspruch ging'] },
   { v: '2.66.0', date: '22.12.', items: ['🙋 Versteigerung: Wer führt, kann nicht passen – wirst du überboten, bist du wieder im Rennen', '🔎 Kleine Texte am Tisch sind größer und besser lesbar', '✏️ „Nico gegen dich“ statt „gegen Du“'] },

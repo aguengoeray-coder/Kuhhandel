@@ -7,6 +7,8 @@ Stand: 13.12.2026, 09:55 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live
 
 ## 1. Was ist live?
 
+> 22.12.: v2.69.0 (Branch `claude/mitte-fixes`): verdeckte Texte unter der Karte nach rechts, Rattenkönig vorn, Ratten-Banner, Fenster-Look links. Danach geplant: Banner-Farben (Spielerfarbe = wer dran, gelb = Ereignis), Kuhhandel-Schrift.
+
 > 22.12.: v2.68.0 (Branch `claude/seiten-layout`): Seitenfenster beim Zug (`.sidep.l/.r`), Stapelzahl auf dem Stapel (`.deckn`), Kuhhandel-Summe beim Antworten. Schritt 2 (Gebot/Countdown an die Karte, „Haben“ rechts) erst mit Screenshots + Alp-Auswahl.
 
 > 22.12.: v2.67.0 (Branch `claude/auto-buzz`): Auto-Buzz + gleiche Zahl → Schnick-Schnack-Schnuck (10 s, Zufall), Pfändung/Notverkauf/Einspruch in „Letzte Runde“ (Alp-Go).

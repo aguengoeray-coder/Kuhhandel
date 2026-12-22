@@ -13,6 +13,10 @@ Offen: …
 Nächster Schritt / wer: …
 ```
 
+## 22.12.2026 11:30 – Claude → Alp: v2.69.0 Mitte
+- Branch `claude/mitte-fixes`. `js/game.js` (Spezialkarte/Versteigerung Info in `aside.r`, Ratten-Banner, `<!--LASTROUND-->`, `shelfFit` + `.blockopt/.sidep`), `css/style.css`.
+- Offen: Banner-Farben, Kuhhandel-Schrift (separates Update).
+
 ## 22.12.2026 03:00 – Claude → Alp: v2.68.0 Seitenfenster
 - Branch `claude/seiten-layout`. `js/game.js` (`sidePanels`, `.deckn`, `twho.me`, Gegenangebot-Summe), `css/style.css`, `e2e/lib/checks.mjs` (`.sidep` in Gruppe center).
 - Offen: Schritt 2 (Versteigerung/Spezialkarte/Ratte) – Screenshots vorlegen, Alp wählt.
