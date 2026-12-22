@@ -988,7 +988,7 @@ export function playPfaendung(prev, playerId, targetId, animal, now, special = f
   startForced(state, playerId, targetId, animal, now, special);
   return state;
 }
-export const VETO_ASK_MS = 10000;
+export const VETO_ASK_MS = 13500; // v2.70: 10 s Bedenkzeit + 3,5 s Ansage davor
 
 // ---------- v2.33 (Alp 11.12.) Duell: Handkarte im Börsen-Chaos ----------
 // Statt deines Zuges forderst du einen Mitspieler um ein Tier heraus, das ihr BEIDE habt (wie beim Kuhhandel, 2 gegen 2 → um 2).

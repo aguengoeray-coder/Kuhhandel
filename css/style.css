@@ -6669,3 +6669,16 @@ html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[da
 .aucrow .aside.r > .timeup { margin: 0 0 6px; }
 /* v2.69: Rattenkönig-Auswahl liegt vor der eigenen Tierreihe (vorher von den Karten verdeckt) */
 .tcenter > .blockpanel { position: relative; z-index: 40; background: rgba(10, 16, 40, .92); }
+
+/* v2.70 (Alp 22.12.): einheitliche Farben – Gelb nur für Knöpfe, Infos dunkel mit goldener Zahl */
+.ebonus { background: rgba(0,0,0,.35); color: #fff; border: 0; font-weight: 700; }
+.ebonus b, .ebonus strong { color: var(--gold); }
+.bidgrid .bidbtn.over:disabled { opacity: 1; }
+.bidgrid .bidbtn.over small { color: #A3200F; font-weight: 800; }
+.autobuzz { background: #3A2A1A; border-color: var(--gold); color: #FFE7B0; }
+.bidhist > i { font-style: normal; font-size: 10px; opacity: .7; margin-right: 4px; text-transform: uppercase; letter-spacing: .06em; }
+/* „Tier nehmen“ unten rechts wie „Scheine nehmen“: Titel groß, eine kurze Zeile darunter */
+.dpill .dchoice { flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.dpill .dchoice > i { display: none; }
+.dpill .dchoice b { font-size: 15px; }
+.dpill .dchoice small { font-size: 11px; line-height: 1.2; }

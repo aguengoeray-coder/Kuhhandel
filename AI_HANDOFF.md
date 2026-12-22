@@ -13,6 +13,10 @@ Offen: …
 Nächster Schritt / wer: …
 ```
 
+## 22.12.2026 12:30 – Claude → Alp: v2.70.0 Farben
+- Branch `claude/farben`. `js/game.js` (`actorId` → Banner-Farbe, Überboten klein weg, Passen ausgeblendet beim Führen, Gebot „davor“, Intro-Zeiten), `src/engine.js` (`VETO_ASK_MS` 13500), `css/style.css`, CLAUDE/AGENTS.
+- Offen: Kuhhandel-Mitte Schrift.
+
 ## 22.12.2026 11:30 – Claude → Alp: v2.69.0 Mitte
 - Branch `claude/mitte-fixes`. `js/game.js` (Spezialkarte/Versteigerung Info in `aside.r`, Ratten-Banner, `<!--LASTROUND-->`, `shelfFit` + `.blockopt/.sidep`), `css/style.css`.
 - Offen: Banner-Farben, Kuhhandel-Schrift (separates Update).
