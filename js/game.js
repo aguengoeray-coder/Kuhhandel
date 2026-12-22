@@ -757,7 +757,7 @@ function aimFx(root) {
 // Dauerschleifen (Wackeln, Leuchten, Sanduhr): an eine gemeinsame Uhr hängen, damit sie beim Neuzeichnen nicht auf Anfang springen
 // v1.9.1 Tempo: Zustände als Klassen am Tisch setzen (ersetzt .stage:has(...) im CSS)
 const HAS_STAGE = [['h-tpick', '.tpick'], ['h-respond', '.tduel.respond'], ['h-batzen', '.batzen'], ['h-tduel', '.tduel'], ['h-mreveal', '.moneyreveal'], ['h-ratrun', '.ratrun'], ['h-pwalkme', '.pwalk.mine'], ['h-receipt', '.evcard.receipt'], ['h-busy', '.evcard, .tpick, .tduel, .ending, .overlay'], ['h-endtable', '.endtable'], ['h-eclimb', '.eclimb'], ['h-bidgrid', '.bidgrid'], ['h-aliveme', '.alive.mine']];
-const HAS_CENTER = [['t-deck', '.deck-wrap'], ['t-tpick', '.tpick'], ['t-evstrip', '.evstrip']];
+const HAS_CENTER = [['t-deck', '.deck-wrap'], ['t-tpick', '.tpick'], ['t-evstrip', '.evstrip:not(.sidep .evstrip)']];
 function hasFlags(root) {
   const st = root.querySelector('.stage'); if (!st) return;
   HAS_STAGE.forEach(([c, sel]) => st.classList.toggle(c, !!st.querySelector(sel)));
