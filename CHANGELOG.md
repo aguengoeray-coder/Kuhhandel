@@ -1,5 +1,10 @@
 # Änderungsprotokoll
 
+## v2.72.0 – Kuhhandel-Mitte lesbarer (Alp 22.12.)
+
+- [x] Größere Schrift im Kuhhandel: „3 Karten verdeckt geboten“, „dein Gegenangebot“, „1 gegen 1“, Namen (vorher auf dem iPhone 7–8 Pixel).
+- [x] Kürzer: „Gewinner: alle 2“ statt „Gewinner bekommt alle 2“; „gewinnt → …“ steht nur noch bei dir.
+
 ## v2.71.0 – Spielerfarben (Alp 22.12.)
 
 - [x] Banner in der Farbe der Hauptperson: wer versteigert, aufdeckt, pfändet, herausfordert oder dran ist; gelb nur ohne Hauptperson (z. B. Spielende).
