@@ -1,6 +1,7 @@
 // „Was ist neu“: kurze Liste der letzten Versionen (für Spieler, nicht für Entwickler).
 // Neue Version → oben einen Eintrag ergänzen (gleiche Nummer wie APP_VERSION). Wird nach einem Update einmal automatisch gezeigt.
 export const WHATS_NEW = [
+  { v: '2.74.0', date: '31.12.', items: ['🎉 Quartett-Show kürzer (4 s)'] },
   { v: '2.73.0', date: '31.12.', items: ['🫏 Esel: Die Uhr startet erst nach der Esel-Show', '🏅 Spielende-Highlights kommen schneller', '💸 „Kann nicht zahlen“ macht nach 3 s wieder Platz fürs Gebot'] },
   { v: '2.72.0', date: '22.12.', items: ['🔎 Kuhhandel: größere, kürzere Texte in der Mitte'] },
   { v: '2.71.0', date: '22.12.', items: ['🎨 Banner, Kartenrahmen und Namen in der Farbe des Spielers, um den es geht', '🟦 „Letzte Runde“ und „Haben schon“ zeigen Namen in Spielerfarbe'] },

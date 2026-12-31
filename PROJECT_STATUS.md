@@ -7,6 +7,8 @@ Stand: 13.12.2026, 09:55 Uhr · Repository `aguengoeray-coder/Kuhhandel` · Live
 
 ## 1. Was ist live?
 
+> 31.12.: v2.74.0 (Branch `claude/quartett-kuerzer`): `QSHOW_MS` 5500 → 4000.
+
 > 31.12.: v2.73.0 (Branch `claude/feinschliff-ende`): `ESEL_SHOW_MS` verlängert das Ansehen beim Esel (`auction.eselX`), Highlights 1,5 s je Karte, Kann-nicht-zahlen nach 3 s klein, Dock-Tipp unten.
 
 > 22.12.: v2.72.0 (Branch `claude/kuhhandel-schrift`): Kuhhandel-Mitte größere Schrift (`.stage .tduel …`), „Gewinner: alle n“.

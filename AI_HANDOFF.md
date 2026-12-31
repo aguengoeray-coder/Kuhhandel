@@ -13,6 +13,9 @@ Offen: …
 Nächster Schritt / wer: …
 ```
 
+## 31.12.2026 13:15 – Claude → Alp: v2.74.0 Quartett-Show 4 s
+- Branch `claude/quartett-kuerzer`. `js/quartets.js` (`QSHOW_MS`).
+
 ## 31.12.2026 12:30 – Claude → Alp: v2.73.0 Feinschliff
 - Branch `claude/feinschliff-ende`. `src/engine.js` (`ESEL_SHOW_MS`, `auction.eselX`), `js/game.js` (Esel-Show-Start, `AW_*`, `cantBig`), `css/style.css`, Test, Doku.
 - Offen: Quartett-Show-Länge (Alp entscheidet), Spickzettel-Update.
