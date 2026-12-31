@@ -13,6 +13,10 @@ Offen: …
 Nächster Schritt / wer: …
 ```
 
+## 31.12.2026 12:30 – Claude → Alp: v2.73.0 Feinschliff
+- Branch `claude/feinschliff-ende`. `src/engine.js` (`ESEL_SHOW_MS`, `auction.eselX`), `js/game.js` (Esel-Show-Start, `AW_*`, `cantBig`), `css/style.css`, Test, Doku.
+- Offen: Quartett-Show-Länge (Alp entscheidet), Spickzettel-Update.
+
 ## 22.12.2026 13:30 – Claude → Alp: v2.72.0 Kuhhandel-Schrift
 - Branch `claude/kuhhandel-schrift`. `js/game.js` (Text „Gewinner: alle n“), `css/style.css` (`.stage .tduel` Schriftgrößen).
 

@@ -6701,3 +6701,8 @@ html[data-fx="alle"] .stage.calm-fx :is(.prow .seatfig, .mefig)::before, html[da
 .stage .tduel .tpotl { font-size: 15px; white-space: normal; max-width: 86px; text-align: center; line-height: 1.1; }
 .stage .tduel .tmidcnt { font-size: 17px; white-space: nowrap; padding: 0 8px; }
 .stage .tduel .twho { font-size: 15px; }
+/* v2.73 (Alp): Tipp „Finger halten und wischen“ unten auf den Scheinen statt über den Tier-Zählern */
+.fan-wrap .docktip { top: auto; bottom: 2px; }
+/* v2.73: Highlights mittig im Fenster statt oben angeklebt */
+.ending.awards { display: flex; flex-direction: column; align-items: center; }
+.ending.awards .awcards { flex: 1; align-items: center; }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createGame, drawForAuction, bid, closeAuction, pay, startTrade, acceptTrade, counterTrade,
-  possibleTrades, scores, viewFor, currentPlayer, GameError, ANIMALS, passAuction, setBuzzPreset, rpsTimeout, specialResult,
+  possibleTrades, scores, viewFor, currentPlayer, GameError, ANIMALS, passAuction, ESEL_SHOW_MS, REVEAL_MS as RMS, setBuzzPreset, rpsTimeout, specialResult,
   AUCTION_START_MS, AUCTION_BID_MS, REVEAL_MS, bestPay,
   RAT, ratLay, ratTake, ratCurrent, buzz, rpsPick, specialDecide, specialStage, specialNumber, showBatzen, batzenStage, BATZEN_WAIT_MS, BATZEN_SHOW_MS,
   chooseBlock, scoreFor, SPECIAL_DELAY_MS, CANTPAY_HOLD_MS, moneyDeckFrom, awards,
@@ -1703,4 +1703,15 @@ test('v2.58 Test-Spieler: Börsen-Chaos-Partien mit allen Handkarten laufen bis 
   for (const ty of ['pfaendung', 'geruecht']) assert.ok(used[ty] > 0, // v2.63: Versicherung nur noch per Einzeltest (Quartett + Karte selten gleichzeitig)
  `Test-Spieler spielen ${ty}: ${JSON.stringify(used)}`);
   assert.equal(B.personaOf({ players: [] }, 't2', ['t1', 't2', 't3']), 'vorsichtig');
+});
+
+test('v2.73: Esel – Bietzeit startet erst nach der Esel-Show', () => {
+  let g = gameWithDeck(['esel', 'hahn']);
+  const t0 = 2_000_000;
+  g = drawForAuction(g, 'a', t0);
+  assert.equal(g.lastEvent.type, 'donkey');
+  assert.equal(g.auction.opensAt, t0 + RMS + ESEL_SHOW_MS);
+  let h = gameWithDeck(['hahn', 'esel']);
+  h = drawForAuction(h, 'a', t0);
+  assert.equal(h.auction.opensAt, t0 + RMS);
 });
