@@ -169,6 +169,7 @@ export function isDuo(stateOrSettings) { const st = stateOrSettings && (stateOrS
 export const MAX_PLAYERS = 4;
 export const BID_STEP = 10;
 export const AUCTION_START_MS = 10000; // so lange läuft eine Versteigerung ohne Gebot
+export const ESEL_SHOW_MS = 4800;     // v2.73 (Alp): Esel-Show (Scheine knüllen, werfen) läuft, bevor die Bietzeit startet
 export const REVEAL_MS = 3000;          // Karte in Ruhe anschauen (v0.78: 1,5 → 3 s, Alp): erst danach läuft die Zeit und man kann bieten
 export const AUCTION_BID_MS = 10000;   // nach jedem Gebot startet der Countdown neu
 const GRACE_MS = 800;                  // kleine Toleranz für Handys mit leicht abweichender Uhr
@@ -843,7 +844,8 @@ export function drawForAuction(prev, playerId, now) {
   }
   const fast = (state.hektik || 0) > 0; // Börsen-Chaos „Hektik“: diese Versteigerung nur 5 s
   if (fast) state.hektik -= 1;
-  state.auction = { animal, auctioneer: playerId, high: null, caps: {}, passed: [], opensAt: now != null ? now + revealMs(state) : null, endsAt: now != null ? now + revealMs(state) + (fast ? hektikMs(state) : auctionStartMs(state)) : null, ...(fast ? { fast: true } : {}), ...(blind ? { blind: true } : {}) };
+  const eselX = state.lastEvent?.type === 'donkey' ? ESEL_SHOW_MS : 0; // v2.73: Uhr startet erst nach der Esel-Show
+  state.auction = { animal, auctioneer: playerId, high: null, caps: {}, passed: [], opensAt: now != null ? now + revealMs(state) + eselX : null, endsAt: now != null ? now + revealMs(state) + eselX + (fast ? hektikMs(state) : auctionStartMs(state)) : null, ...(eselX ? { eselX } : {}), ...(fast ? { fast: true } : {}), ...(blind ? { blind: true } : {}) };
   state.phase = 'auction';
   return state;
 }

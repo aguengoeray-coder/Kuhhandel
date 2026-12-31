@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## v2.73.0 – Feinschliff: Esel, Spielende, Kann nicht zahlen (Alp 31.12.)
+
+- [x] Esel aufgedeckt: Die Bietzeit startet erst nach der Esel-Show (+4,8 s) – vorher lief die Uhr schon, während der Esel Scheine warf.
+- [x] Spielende-Highlights: Karten kommen alle 1,5 s (vorher 2,6 s, dazu 1,3 s leer) und stehen mittig im Fenster.
+- [x] „Kann nicht zahlen“: Scheine nur 3 s groß neben der Karte, danach kleine Zeile „Mo: max. 190“ und wieder die Gebotsanzeige.
+- [x] Tipp „Finger halten und wischen“ unten auf den Scheinen statt über den Tier-Zählern.
+
 ## v2.72.0 – Kuhhandel-Mitte lesbarer (Alp 22.12.)
 
 - [x] Größere Schrift im Kuhhandel: „3 Karten verdeckt geboten“, „dein Gegenangebot“, „1 gegen 1“, Namen (vorher auf dem iPhone 7–8 Pixel).

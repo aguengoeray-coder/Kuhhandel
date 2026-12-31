@@ -4,6 +4,8 @@ import { pay,
   RAT, ratLay, buzz, setBuzzPreset, scores, specialDecide, rpsPick, SPECIAL_DELAY_MS, showBatzen, playPfaendung, playDuell, duelPick,
   divideLook, divideChoose, waitAuction,
 } from '../src/engine.js';
+// v2.73: Demos zeigen die Versteigerung ohne die zusätzliche Esel-Show-Zeit (sonst liefen die Beispiel-Gebote ins Ansehen)
+const dfa = (...a) => { const g = drawForAuction(...a); if (g.auction?.eselX) { g.auction.opensAt -= g.auction.eselX; g.auction.endsAt -= g.auction.eselX; delete g.auction.eselX; } return g; };
 
 const PLAYERS = [
   { id: 'u1', name: 'Alp' },
@@ -85,26 +87,26 @@ function buildDemoState0(kind, local) {
       g.players[0].animals[RAT] = 1; g.players[0].specials = ['ziege'];
       g.players[0].money = [0, 0, 10, 10, 10, 10, 20, 50, 50, 100, 100, 200, 200, 500];
       g.donkeysDrawn = 3; g.turn = 1; g.deck = g.deck.filter((c) => c !== 'esel'); g.deck.unshift('esel');
-      g = drawForAuction(g, 'u2', t); g = bid(g, 'u3', 10, t + 3200);
+      g = dfa(g, 'u2', t); g = bid(g, 'u3', 10, t + 3200);
       return g;
     }
     case 'revealbig': { // teure Karte wird gerade aufgedeckt (Glitzer)
       g = base(); g.turn = 1; g.deck[0] = new URLSearchParams(location.search).get('a') || 'pferd';
-      g = drawForAuction(g, 'u2', Date.now());
+      g = dfa(g, 'u2', Date.now());
       local.prev = { logLen: g.log.length - 1, phase: 'turn' };
       return g;
     }
     case 'auctionlead': { // du führst
       const t = Date.now() - 4100;
       g = base(); g.turn = 1; g.deck[0] = 'kuh';
-      g = drawForAuction(g, 'u2', t); g = bid(g, 'u3', 120, t + 3200); g = bid(g, 'u1', 200, t + 3300);
+      g = dfa(g, 'u2', t); g = bid(g, 'u3', 120, t + 3200); g = bid(g, 'u1', 200, t + 3300);
       return g;
     }
     case 'auction': { // &fresh=1: Karte wird gerade erst aufgedeckt (Esel-Bonus von Anfang an)
       const t = Date.now() - (new URLSearchParams(location.search).get('fresh') ? 0 : 4100);
       g = base(); g.turn = 1; g.deck[0] = new URLSearchParams(location.search).get('card') || 'esel';
       if (new URLSearchParams(location.search).get('teams')) g.settings = { ...(g.settings || {}), teams: true };
-      g = drawForAuction(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
       g = bid(g, 'u4', 60, t + 3200); g = bid(g, 'u1', 100, t + 3200); g = bid(g, 'u3', 120, t + 3200);
       if (new URLSearchParams(location.search).get('wpop')) g = waitAuction(g, 'u3', Date.now() - 200); // v0.79: „Warte, warte, warte!“ von Lea
       if (new URLSearchParams(location.search).get('outbid')) local.prev = { logLen: g.log.length - 1, phase: 'auction', highMe: true }; // v0.87: du wurdest gerade überboten
@@ -113,21 +115,21 @@ function buildDemoState0(kind, local) {
     case 'auctionrun': {
       const t = Date.now() - 3600;
       g = base(); g.deck[0] = 'pferd';
-      g = drawForAuction(g, 'u1', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u1', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
       g = bid(g, 'u3', 90, t + 3200); g = bid(g, 'u2', 130, t + 3200);
       return g;
     }
     case 'auctioneer': {
       const t = Date.now() - 30000;
       g = base(); g.deck[0] = 'pferd';
-      g = drawForAuction(g, 'u1', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u1', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
       g = bid(g, 'u3', 90, t + 2600); g = bid(g, 'u2', 130, t + 3600);
       return g;
     }
     case 'bidderover': {
       const t = Date.now() - 30000;
       g = base(); g.turn = 1; g.deck[0] = 'kuh';
-      g = drawForAuction(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
       g = bid(g, 'u1', 100, t + 2600); g = bid(g, 'u3', 120, t + 3600);
       return g;
     }
@@ -144,7 +146,7 @@ function buildDemoState0(kind, local) {
       const t = Date.now() - 60000;
       g = base(); g.turn = 1; g.deck[0] = 'schwein';
       g.players[0].money = [0, 0, 10, 10, 10, 10, 50, 50, 100, 200, 500, 500];
-      g = drawForAuction(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
       g = bid(g, 'u1', 270, t + 2600);
       g = closeAuction(g, 'u2', 'sell', t + 30000);
       local.key = `${g.phase}|${g.turn}|${g.log.length}`; local.sel = [9, 6, 2];
@@ -161,7 +163,7 @@ function buildDemoState0(kind, local) {
       return g;
     case 'payment':
       g = base(); g.turn = 1; g.deck[0] = 'schwein';
-      g = drawForAuction(g, 'u2');
+      g = dfa(g, 'u2');
       g = bid(g, 'u1', 70);
       g = closeAuction(g, 'u2', 'sell');
       local.sel = []; local.key = `${g.phase}|${g.turn}|${g.log.length}`; local.sel = [5, 6];
@@ -169,7 +171,7 @@ function buildDemoState0(kind, local) {
     case 'cantpay': {
       const t = Date.now() - 25000;
       g = base(); g.turn = 1; g.deck[0] = 'kuh';
-      g = drawForAuction(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
       g = bid(g, 'u4', 200, t + 2600);
       g = closeAuction(g, 'u2', 'sell', Date.now() - 800); // gerade eben: Pause zum Anschauen läuft noch
       return g;
@@ -178,7 +180,7 @@ function buildDemoState0(kind, local) {
       const t = Date.now() - 25000;
       g = base(); g.turn = 1; g.deck[0] = 'kuh';
       g.players[3].money = [0, 0, 0, 0, 0, 0, 10, 10, 10, 10, 10, 10, 10, 10, 20, 20, 20, 50, 50];
-      g = drawForAuction(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
       g = bid(g, 'u4', 400, t + 2600);
       g = closeAuction(g, 'u2', 'sell', Date.now() - 800);
       return g;
@@ -261,13 +263,13 @@ function buildDemoState0(kind, local) {
     }
     case 'rat': {
       g = base(); g.turn = 1; g.deck[0] = RAT;
-      g = drawForAuction(g, 'u2');
+      g = dfa(g, 'u2');
       g = ratLay(g, 'u3', 0); g = ratLay(g, 'u4', 2);
       return g;
     }
     case 'ratme': {
       g = base(); g.turn = 2; g.deck[0] = RAT;
-      g = drawForAuction(g, 'u3');
+      g = dfa(g, 'u3');
       g = ratLay(g, 'u4', 1); // dann ist Alp (u1) dran
       g.rat.pot.push(10, 0); g.rat.laid.u4 = 1; g.rat.laid.u3 = 1; g.rat.laid.u2 = 1;
       return g;
@@ -275,47 +277,47 @@ function buildDemoState0(kind, local) {
     case 'special': { // Countdown läuft, Alp kann buzzern
       const t = Date.now() - SPECIAL_DELAY_MS - 3200;
       g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
-      g = drawForAuction(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u2', t); if (g.special) { g.special.batzen = null; g.special.startsAt = t + SPECIAL_DELAY_MS; }
       g.special.startsAt = Date.now() - 3200;
       return g;
     }
     case 'specialauto': { // v2.66 Alp hat Auto-Buzz bei 4 eingestellt, Countdown läuft
       const t0 = Date.now() - 2300;
       g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
-      g = drawForAuction(g, 'u2', t0 - SPECIAL_DELAY_MS); if (g.special) { g.special.batzen = null; g.special.startsAt = t0; }
+      g = dfa(g, 'u2', t0 - SPECIAL_DELAY_MS); if (g.special) { g.special.batzen = null; g.special.startsAt = t0; }
       g = setBuzzPreset(g, 'u1', 4, t0 - 100);
       return g;
     }
     case 'specialtie': { // v2.66 Alp (Auto-Buzz 6) und Lea (live bei 6) → Schnick-Schnack-Schnuck mit Uhr
       const t0 = Date.now() - 6500;
       g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
-      g = drawForAuction(g, 'u2', t0 - SPECIAL_DELAY_MS); if (g.special) { g.special.batzen = null; g.special.startsAt = t0; }
+      g = dfa(g, 'u2', t0 - SPECIAL_DELAY_MS); if (g.special) { g.special.batzen = null; g.special.startsAt = t0; }
       g = setBuzzPreset(g, 'u1', 6, t0 - 100);
       g = buzz(g, 'u3', t0 + 4300);
       return g;
     }
     case 'batzen': { // „Zeig Batzen!“ – Knopf
       g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
-      g = drawForAuction(g, 'u2', Date.now() - 1200);
+      g = dfa(g, 'u2', Date.now() - 1200);
       return g;
     }
     case 'batzenshow': { // Stapel liegen auf dem Tisch
       g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
       g.players[2].money = [0, 10, 10, 20, 50]; g.players[3].money = [0, 0, 10, 10, 10, 20, 50, 50, 100, 200];
-      g = drawForAuction(g, 'u2', Date.now() - 1500);
+      g = dfa(g, 'u2', Date.now() - 1500);
       g = showBatzen(g, 'u4', Date.now() - 400);
       return g;
     }
     case 'specialhit': { // Lea hat bei 8 gebuzzert, die kurze Gleichzieh-Zeit läuft noch: Zahl bleibt stehen
       g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
       const t0 = Date.now() - 2900;
-      g = drawForAuction(g, 'u2', t0 - SPECIAL_DELAY_MS); if (g.special) { g.special.batzen = null; g.special.startsAt = t0; }
+      g = dfa(g, 'u2', t0 - SPECIAL_DELAY_MS); if (g.special) { g.special.batzen = null; g.special.startsAt = t0; }
       g = buzz(g, 'u3', t0 + 2100);
       return g;
     }
     case 'paynew': { // Bezahlen ohne Auswahl: passende Scheine werden vorgewählt
       g = base(); g.turn = 1; g.deck[0] = 'schwein';
-      g = drawForAuction(g, 'u2');
+      g = dfa(g, 'u2');
       g = bid(g, 'u1', 70);
       g = closeAuction(g, 'u2', 'sell');
       return g;
@@ -323,14 +325,14 @@ function buildDemoState0(kind, local) {
     case 'specialbuzzed': {
       const t0 = Date.now() - SPECIAL_DELAY_MS - 4500;
       g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
-      g = drawForAuction(g, 'u2', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u2', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
       g = buzz(g, 'u3', t0 + SPECIAL_DELAY_MS + 4100);
       return g;
     }
     case 'specialdecide': {
       const t0 = Date.now() - 60000;
       g = base(); g.deck[0] = 'sp-schwein';
-      g = drawForAuction(g, 'u1', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u1', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
       g = buzz(g, 'u2', t0 + SPECIAL_DELAY_MS + 3500);
       return g;
     }
@@ -338,7 +340,7 @@ function buildDemoState0(kind, local) {
       const t0 = Date.now() - 60000;
       g = base(); g.turn = 1; g.deck[0] = 'sp-schwein';
       g.players[0].money = [0, 0, 0, 0, 10, 10, 10, 10, 10, 10, 10, 20, 20, 50, 50, 100];
-      g = drawForAuction(g, 'u2', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u2', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
       g = buzz(g, 'u1', t0 + SPECIAL_DELAY_MS + 0);
       g = specialDecide(g, 'u2', 'sell', t0 + 30000);
       return g;
@@ -346,7 +348,7 @@ function buildDemoState0(kind, local) {
     case 'rps': {
       const t0 = Date.now() - 60000;
       g = base(); g.turn = 3; g.deck[0] = 'sp-ziege';
-      g = drawForAuction(g, 'u4', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u4', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
       g = buzz(g, 'u1', t0 + SPECIAL_DELAY_MS + 5100);
       g.special.buzzes.u3 = g.special.buzzes.u1; // v2.25: Gleichstand gibt es nur noch aus alten Ständen
       g = rpsPick(g, 'u1', 'stein', t0 + 30000); g = rpsPick(g, 'u3', 'stein', t0 + 30000);
@@ -355,7 +357,7 @@ function buildDemoState0(kind, local) {
     case 'rpsshow': {
       const t0 = Date.now() - 60000;
       g = base(); g.turn = 3; g.deck[0] = 'sp-ziege';
-      g = drawForAuction(g, 'u4', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u4', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
       g = buzz(g, 'u1', t0 + SPECIAL_DELAY_MS + 5100);
       g.special.buzzes.u3 = g.special.buzzes.u1; // v2.25: Gleichstand gibt es nur noch aus alten Ständen
       g = rpsPick(g, 'u1', 'papier', t0 + 30000); g = rpsPick(g, 'u3', 'stein', t0 + 30000);
@@ -365,7 +367,7 @@ function buildDemoState0(kind, local) {
       const t0 = Date.now() - 30000;
       g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
       g.players[2].money = [0, 10, 20];
-      g = drawForAuction(g, 'u2', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u2', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
       g = buzz(g, 'u3', t0 + SPECIAL_DELAY_MS + 1500);
       g = specialDecide(g, 'u2', 'sell', Date.now() - SPECIAL_DELAY_MS - 1200);
       return g;
@@ -373,7 +375,7 @@ function buildDemoState0(kind, local) {
     case 'spay': {
       const t0 = Date.now() - 60000;
       g = base(); g.turn = 1; g.deck[0] = 'sp-kuh';
-      g = drawForAuction(g, 'u2', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
+      g = dfa(g, 'u2', t0); if (g.special) { g.special.batzen = null; g.special.startsAt = t0 + SPECIAL_DELAY_MS; }
       g = buzz(g, 'u1', t0 + SPECIAL_DELAY_MS + 5500);
       g = specialDecide(g, 'u2', 'sell', t0 + 30000);
       local.key = `${g.phase}|${g.turn}|${g.log.length}`; local.sel = [0, 1];
@@ -400,7 +402,7 @@ function buildDemoState0(kind, local) {
       g.kurse = { pferd: -50, schaf: 50 };
       g.turn = 1; g.deck = [`news-${k}`, ...b.deck];
       const km = new URLSearchParams(location.search).get('km'); if (km) g.forceKapital = km; // v2.29: Ausgang der Kapitalmaßnahme für Screenshots
-      g = drawForAuction(g, 'u2');
+      g = dfa(g, 'u2');
       local.prev = { logLen: g.log.length - 1, phase: 'turn' };
       return g;
     }
@@ -427,7 +429,7 @@ function buildDemoState0(kind, local) {
       const q = new URLSearchParams(location.search);
       g.blind = q.get('open') ? 0 : 3; g.deck.unshift(q.get('esel') ? 'esel' : q.get('open') || 'kuh');
       const t = Date.now() - 4200;
-      g = drawForAuction(g, g.players[1].id, t);
+      g = dfa(g, g.players[1].id, t);
       g = bid(g, g.players[2].id, 60, t + 3300);
       if (q.get('rev')) { g.auction.endsAt = Date.now() - 100; g = closeAuction(g, g.players[1].id, 'sell', Date.now()); local.prev = { logLen: g.log.length - 1, phase: 'auction' }; }
       return g;
@@ -456,7 +458,7 @@ function buildDemoState0(kind, local) {
     }
     case 'ratrun': { // v0.62: Ratte gerade aufgedeckt → Ratte flitzt zu jedem Geldstapel
       g = base(); g.turn = 1; g.deck[0] = RAT;
-      g = drawForAuction(g, 'u2');
+      g = dfa(g, 'u2');
       local.prev = { logLen: g.log.length - 1, phase: 'turn' };
       return g;
     }
@@ -465,7 +467,7 @@ function buildDemoState0(kind, local) {
       const qa = qs.get('qa') || 'schwein'; // v2.13: ?qa=kuh … Quartett-Show eines anderen Tiers
       g = base(); g.turn = 1; g.deck[0] = qa;
       if (qs.get('q4')) g.players.find((x) => x.id === wb).animals[qa] = 3; // v0.77: ?demo=won&pop=1&q4=1 → Quartett-Show
-      g = drawForAuction(g, 'u2');
+      g = dfa(g, 'u2');
       g = bid(g, wb, 50);
       g = closeAuction(g, 'u2', 'sell');
       const pl = g.players.find((x) => x.id === wb); const idx = []; let sum = 0;
@@ -477,7 +479,7 @@ function buildDemoState0(kind, local) {
     }
     case 'moneydrawn': {
       g = base(); g.turn = 1; g.deck[0] = `geld-${new URLSearchParams(location.search).get('v') || 200}`;
-      g = drawForAuction(g, 'u2');
+      g = dfa(g, 'u2');
       local.prev = { logLen: g.log.length - 1, phase: 'turn' };
       return g;
     }

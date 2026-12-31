@@ -1352,14 +1352,17 @@ export function renderGame(root, ctx) {
     const countdown = !revealing && !running && a.endsAt != null ? '<div class="timeup">Zeit abgelaufen</div>' : '';
 
     const ev = v.lastEvent;
-    const info = ev?.type === 'cant_pay' && !a.high
+    // v2.73 (Alp): „kann nicht zahlen“ nur 3 s groß, danach eine kleine Zeile – die Scheine stehen ohnehin am Platz
+    const cantP = ev?.type === 'cant_pay' && !a.high; const cantBig = a.opensAt == null || now < a.opensAt + 3000;
+    if (cantP && cantBig && a.opensAt != null) wake = Math.min(wake ?? Infinity, a.opensAt + 3000);
+    const info = cantP && cantBig
       ? `<div class="reveal-row ${fresh ? 'shake' : ''}"><strong>${esc(nameOf(ev.player))} ${ev.player === meId ? 'kannst' : 'kann'} ${ev.amount} nicht zahlen:</strong>
           <span class="reveal-cards">${ev.revealed.length > 8
             // viele Scheine: zusammengefasst („×6“), damit die Zeile nicht nach unten in die Tierreihe wächst
             ? [...new Set(ev.revealed)].sort((x, y) => x - y).map((m) => `<span class="rvgrp">${moneyCard(m, { size: 'xs' })}<b>×${ev.revealed.filter((x) => x === m).length}</b></span>`).join('')
             : ev.revealed.map((m) => moneyCard(m, { size: 'xs' })).join('') || 'keine Karten'}</span>
           <span>→ max. ${ev.amount - BID_STEP}</span></div>`
-      : (() => {
+      : (cantP ? `<div class="reveal-row mini"><strong>${esc(nameOf(ev.player))}: max. ${ev.amount - BID_STEP}</strong></div>` : '') + (() => {
         // Gebots-Schild: wer bietet wie viel – groß, mit Spielerfarbe, springt bei jedem neuen Gebot auf
         if (!a.high) return '<div class="bidbox empty"><span>Noch kein Gebot</span></div>';
         const bi = idxOf(a.high.player);
@@ -2415,7 +2418,7 @@ export function renderGame(root, ctx) {
   // v0.85 (Alp): Vor der Abrechnung werden die Highlights der Partie angeteasert (Kuhhandel-König, teuerster Kauf …) – erst danach erfährt man den Sieger
   const AW_ORDER = ['trade', 'buy', 'deal', 'rat', 'special', 'bluff', 'spend', 'pech', 'geiz', 'money', 'ratcards', 'tip', 'rich', 'poor'];
   const awList = state.phase === 'ended' ? reportList().filter((a) => a.who).sort((a, b) => (AW_ORDER.indexOf(a.key) + 99) % 99 - (AW_ORDER.indexOf(b.key) + 99) % 99).slice(0, 5) : [];
-  const AW_INTRO = 1300; const AW_STEP = Math.round(2600 * INFO_F);
+  const AW_INTRO = 600; const AW_STEP = Math.round(1500 * INFO_F); // v2.73 (Alp): schneller – vorher 1,3 s leer + 2,6 s je Karte
   const awMs = ctx.demoPodium || !awList.length ? 0 : AW_INTRO + awList.length * AW_STEP + 600;
   const endEl = local.tallyAt ? Date.now() - local.tallyAt : Infinity;
   const tallyEl = endEl - awMs;
@@ -2853,7 +2856,7 @@ export function renderGame(root, ctx) {
   if (entered && state.phase === 'auction') {
     // v2.35.1 (Alp): eigener Aufdeck-Sound (Freesound 84322) beim Umdrehen der Tierkarte; gepfändete Karten drehen sich nicht → alter Ton
     if (auction && !auction.forced) later.push(['aufdecken', auction.animal && aval(auction.animal) >= 650 ? 360 : 0]); else sounds.push('flip');
-    if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['papierball', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
+    if (v.lastEvent?.type === 'donkey') { const sh = auction.opensAt != null ? Math.max(0, auction.opensAt - (auction.eselX || 0) - ctx.now()) : 0; later.push(['crumple', sh + ESEL_CLIMB_AT + 350]); v.players.forEach((_, pi) => later.push(['papierball', sh + ESEL_THROW_AT + pi * ESEL_THROW_GAP + ESEL_FLIGHT - 20])); later.push(['coins', sh + ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT]); }
     const VOICE = ANIMAL_VOICE; // v2.33: alle 10 Tiere mit echtem Geräusch
     if (auction.animal && aval(auction.animal) >= 650) { later.push(['glitz', 1050]); } // teure Karte: Glitzern nach dem Umdrehen (Trommelwirbel siehe v2.34.4 oben) ; bis sich die Karte umdreht (v2.34.1), dann Glitzern
     if (auction.animal && VOICE[auction.animal]) later.push([vline(`t_${auction.animal}`, `t${auction.opensAt}`, VOICE[auction.animal]), 1350]); // v2.38.1 (Alp): gibt es eigene Tierlaute, immer einer davon (zufällig wer), sonst der echte
@@ -3315,7 +3318,7 @@ export function renderGame(root, ctx) {
   if (state.phase === 'auction' && v.lastEvent?.type === 'donkey') {
     const dSig = `${v.lastEvent.n}|${v.lastEvent.number}`;
     // Startpunkt = Karte liegt offen (nach dem Umdrehen), nicht das Aufdecken selbst
-    if (local.donkeySig !== dSig) { local.donkeySig = dSig; local.donkeyAt = entered ? Date.now() + (state.auction?.opensAt != null ? Math.max(0, state.auction.opensAt - ctx.now()) : 0) : 0; }
+    if (local.donkeySig !== dSig) { local.donkeySig = dSig; local.donkeyAt = entered ? Date.now() + (state.auction?.opensAt != null ? Math.max(0, state.auction.opensAt - (state.auction.eselX || 0) - ctx.now()) : 0) : 0; /* v2.73: Show nach dem Ansehen, Uhr erst danach */ }
     const el = Date.now() - (local.donkeyAt || 0);
     const DONKEY_END = ESEL_THROW_AT + v.players.length * ESEL_THROW_GAP + ESEL_FLIGHT + OUCH_MS + 300;
     if (local.donkeyAt && el < 0) wakeLocal(local.donkeyAt);
