@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## v2.74.0 – Quartett-Show kürzer (Alp 31.12.)
+
+- [x] Quartett-Show 4 s statt 5,5 s (Szene läuft einmal statt zweimal).
+
 ## v2.73.0 – Feinschliff: Esel, Spielende, Kann nicht zahlen (Alp 31.12.)
 
 - [x] Esel aufgedeckt: Die Bietzeit startet erst nach der Esel-Show (+4,8 s) – vorher lief die Uhr schon, während der Esel Scheine warf.

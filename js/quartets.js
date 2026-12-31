@@ -3,7 +3,7 @@
 import { animalBody } from './beasts.js';
 import { art } from './animals.js';
 
-export const QSHOW_MS = 5500; // v0.78 (Alp): länger (3,8 → 5,5 s), Tiere und Requisiten spielen ihre Szene zweimal
+export const QSHOW_MS = 4000; // v0.78 (Alp): 3,8 → 5,5 s · v2.74 (Alp 31.12.): kürzer, 4 s (Szene einmal)
 export const qshowMs = (f = 1) => Math.round(QSHOW_MS * f); // Info-Fenster: folgt dem Tempo leicht
 
 // Szene je Tier: bg = Hintergrund, move = Bewegung der Tiere, shout = Ruf, props = Requisiten (Emoji), fx = Art der Requisiten, extra = Bühnenbild
